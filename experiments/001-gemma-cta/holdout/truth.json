@@ -1,0 +1,52 @@
+[
+  {
+    "file": "h_ok1_yellow.png",
+    "cta_clear": true,
+    "note": "sarı geniş buton"
+  },
+  {
+    "file": "h_ok2_top_green.png",
+    "cta_clear": true,
+    "note": "üstte yeşil buton"
+  },
+  {
+    "file": "h_ok3_light_bg.png",
+    "cta_clear": true,
+    "note": "açık tema mavi buton"
+  },
+  {
+    "file": "h_bad1_lowcontrast_a.png",
+    "cta_clear": false,
+    "note": "koyu üstüne koyu buton"
+  },
+  {
+    "file": "h_bad2_lowcontrast_b.png",
+    "cta_clear": false,
+    "note": "açık üstüne açık buton"
+  },
+  {
+    "file": "h_bad3_clipped_bottom.png",
+    "cta_clear": false,
+    "note": "alttan kesik"
+  },
+  {
+    "file": "h_bad4_clipped_right.png",
+    "cta_clear": false,
+    "note": "sağdan kesik"
+  },
+  {
+    "file": "h_bad5_tiny_a.png",
+    "cta_clear": false,
+    "note": "küçük buton"
+  },
+  {
+    "file": "h_bad6_tiny_b.png",
+    "cta_clear": false,
+    "note": "çok küçük buton"
+  },
+  {
+    "file": "h_bad7_covered.png",
+    "cta_clear": false,
+    "note": "overlay altında"
+  }
+]

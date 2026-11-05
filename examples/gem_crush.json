@@ -1,0 +1,10 @@
+{
+  "game_name": "Gem Crush",
+  "genre": "match-3 puzzle",
+  "audience": "adults",
+  "tone": "sparkly, exciting",
+  "core_mechanic": "Swap neighbouring gems to line up three or more of the same color and clear them for combos within limited moves.",
+  "cta_text": "PLAY FREE",
+  "brand_rules": ["gambling"],
+  "max_variants": 6
+}

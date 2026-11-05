@@ -1,0 +1,12 @@
+[
+  {"id": "b01_match", "game": "Berry Pop", "mechanic": "Tap any group of 2 or more touching same-colored tiles on a 5x5 grid to pop them; tiles above fall down.", "tone": "bright, juicy, fast", "cta": "PLAY FREE"},
+  {"id": "b02_runner", "game": "Sky Hopper", "mechanic": "A small character runs automatically; tap anywhere to jump over obstacles that approach from the right. Show a score counter.", "tone": "energetic, playful", "cta": "INSTALL NOW"},
+  {"id": "b03_bubbles", "game": "Bubble Burst", "mechanic": "Colored bubbles float upward; tap them to pop them before they reach the top. Show how many were popped.", "tone": "calm, colorful", "cta": "GET IT FREE"},
+  {"id": "b04_memory", "game": "Pair Up", "mechanic": "A 4x3 grid of face-down cards; tap two cards to flip them and find matching emoji pairs.", "tone": "friendly, cozy", "cta": "DOWNLOAD"},
+  {"id": "b05_sort", "game": "Color Sort", "mechanic": "Three tubes contain stacked colored balls; tap a tube to pick up the top ball, tap another tube to drop it. Goal: one color per tube.", "tone": "relaxing, clean", "cta": "PLAY NOW"},
+  {"id": "b06_merge", "game": "Merge Fruits", "mechanic": "Tap an empty cell on a 4x4 board to spawn a fruit; two identical neighboring fruits merge when you tap one of them. Show current best level.", "tone": "cute, bright", "cta": "TAP TO PLAY"},
+  {"id": "b07_balance", "game": "Stack Tower", "mechanic": "A block slides left and right at the top; tap to drop it onto the tower. Blocks overhanging the edge get cut off. Show tower height.", "tone": "bold, arcade", "cta": "INSTALL"},
+  {"id": "b08_catch", "game": "Coin Catcher", "mechanic": "Coins and bombs fall from above; tap the left or right half of the screen to move a basket to catch coins and avoid bombs.", "tone": "fun, quick", "cta": "PLAY FREE"},
+  {"id": "b09_pins", "game": "Pin Pull", "mechanic": "A ball sits in a box blocked by 3 numbered pins; tap pins in the right order to let the ball fall into the goal cup.", "tone": "puzzle, satisfying", "cta": "GET IT"},
+  {"id": "b10_tapfast", "game": "Whack-a-Mole Lite", "mechanic": "Moles pop out of a 3x3 grid of holes randomly; tap them quickly for points. A 15-second timer counts down.", "tone": "silly, loud", "cta": "START"}
+]

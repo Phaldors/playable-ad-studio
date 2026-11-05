@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+<meta charset="utf-8">
+<title>Sky Hopper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+  body{margin:0;overflow:hidden;background:#87CEEB;font-family:sans-serif;}
+  #gameContainer{position:relative;width:100%;height:calc(100vh - 8vh);overflow:hidden;}
+  canvas{display:block;width:100%;height:100%;}
+  #cta{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+    width:45vw;min-width:40vw;height:8vh;
+    background:#FF4500;color:#fff;font-weight:bold;border:none;border-radius:5px;
+    line-height:8vh;text-align:center;font-size:1.2em;z-index:10;
+  }
+</style>
+</head>
+<body>
+<div id="gameContainer"><canvas id="gameCanvas"></canvas></div>
+<button id="cta">INSTALL NOW</button>
+<script>
+(function(){
+  const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
+  const container=document.getElementById('gameContainer');
+  let cw, ch, groundY, char, obstacles=[], score=0, gameOver=false, lastTime=0;
+  function resize(){
+    cw=container.clientWidth; ch=container.clientHeight;
+    canvas.width=cw; canvas.height=ch;
+    groundY=ch-40;
+    if(!char){char={x:50,y:groundY,w:30,h:50,vy:0,grounded:true};}
+  }
+  function spawn(){
+    const h=30+Math.random()*40, w=20;
+    obstacles.push({x:cw,y:groundY-h,w,h});
+  }
+  function update(dt){
+    if(gameOver)return;
+    // character
+    char.vy+=0.5; char.y+=char.vy;
+    if(char.y>groundY){char.y=groundY; char.vy=0; char.grounded=true;}
+    // obstacles
+    obstacles.forEach(o=>o.x-=2);
+    obstacles=obstacles.filter(o=>o.x+o.w>0);
+    // collision
+    for(let o of obstacles){
+      if(o.x< char.x+char.w && o.x+o.w>char.x && o.y< char.y+char.h && o.y+o.h>char.y){
+        gameOver=true; break;
+      }
+    }
+    // score
+    score+=dt*0.01;
+  }
+  function draw(){
+    ctx.clearRect(0,0,cw,ch);
+    // ground
+    ctx.fillStyle='#228B22';
+    ctx.fillRect(0,groundY, cw, ch-groundY);
+    // character
+    ctx.fillStyle='#FF0000';
+    ctx.fillRect(char.x, char.y, char.w, char.h);
+    // obstacles
+    ctx.fillStyle='#006400';
+    obstacles.forEach(o=>ctx.fillRect(o.x,o.y,o.w,o.h));
+    // score
+    ctx.fillStyle='#000';
+    ctx.font='20px sans-serif';
+    ctx.fillText('Score: '+Math.floor(score),10,30);
+    if(gameOver){
+      ctx.fillStyle='rgba(0,0,0,0.5)';
+      ctx.fillRect(0,0,cw,ch);
+      ctx.fillStyle='#fff';
+      ctx.font='30px sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText('Game Over',cw/2,ch/2);
+    }
+  }
+  function loop(t){
+    const dt=t-lastTime; lastTime=t;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  function jump(){
+    if(char.grounded){char.vy=-12; char.grounded=false;}
+  }
+  function initMraid(){
+    if(!window.mraid){window.mraid={getState:()=> 'ready', open:()=>{}, addEventListener:()=>{}};}
+    if(mraid.getState()==='loading'){
+      mraid.addEventListener('ready', initCTA);
+    }else initCTA();
+  }
+  function initCTA(){
+    document.getElementById('cta').addEventListener('click',()=>{mraid.open('https://example.com/store');});
+  }
+  function init(){
+    resize();
+    window.addEventListener('resize',resize);
+    document.addEventListener('click',e=>{if(e.target.id!=='cta')jump();});
+    document.addEventListener('touchstart',e=>{if(e.target.id!=='cta')jump();});
+    setInterval(spawn,1500);
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener('DOMContentLoaded',()=>{initMraid();init();});
+})();
+</script>
+</body>
+</html>

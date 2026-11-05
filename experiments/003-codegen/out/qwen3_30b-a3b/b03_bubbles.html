@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+   <html>
+   <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+      <title>Bubble Burst</title>
+      <style>
+        /* We'll use CSS for layout */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+          width: 100vw; 
+          height: 100vh; 
+          overflow: hidden; 
+          background: #f0f5ff; /* calm background */
+          font-family: Arial, sans-serif;
+        }
+        #game-container {
+          position: relative;
+          width: 100%;
+          height: 100%;
+        }
+        #score {
+          position: absolute;
+          top: 10px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: rgba(255,255,255,0.7);
+          padding: 5px 15px;
+          border-radius: 20px;
+          font-weight: bold;
+          color: #333;
+          z-index: 10;
+        }
+        #game-canvas {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: calc(100% - 100px); /* Adjust for score and CTA */
+          /* We'll adjust the height in JS to account for the CTA height? Actually, we'll set the CTA height to 8% of the screen, so we can calculate: */
+          /* But note: we have the score bar (about 40px) and the CTA (8% of screen height). We'll set the canvas to take the middle. */
+          /* Instead, we'll use a flex container for the game area? Actually, we'll use absolute positioning for everything. */
+        }
+        #cta {
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 40vw; /* 40% of the viewport width */
+          height: 8vh; /* 8% of the viewport height */
+          background: #4CAF50; /* green for "free" */
+          color: white;
+          border: none;
+          border-radius: 50px;
+          font-size: 1.2em;
+          font-weight: bold;
+          cursor: pointer;
+          z-index: 10;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          padding: 0;
+          box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+      </style>
+   </head>
+   <body>
+      <div id="game-container">
+        <div id="score">Score: 0</div>
+        <canvas id="game-canvas"></canvas>
+        <button id="cta">GET IT FREE</button>
+      </div>
+
+      <script>
+        // We'll put all the game logic here.
+
+        // We'll use a simple state
+        let score = 0;
+        let bubbles = [];
+        let canvas, ctx;
+        let hasUserInteracted = false;
+
+        // Bubble class
+        class Bubble {
+          constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = canvas.height - 50;
+            this.radius = 20 + Math.random() * 20;
+            this.color = this.getRandomColor();
+            this.speed = 1 + Math.random() * 2;
+          }
+
+          getRandomColor() {
+            const colors = ['#4FC3F7', '#81C784', '#FFB74D', '#E57373', '#BA68C8'];
+            return colors[Math.floor(Math.random() * colors.length)];
+          }
+
+          update() {
+            this.y -= this.speed;
+          }
+
+          draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          isClicked(x, y) {
+            const dx = x - this.x;
+            const dy = y - this.y;
+            return dx * dx + dy * dy <= this.radius * this.radius;
+          }
+        }
+
+        function init() {
+          // Get the canvas and context
+          canvas = document.getElementById('game-canvas');
+          ctx = canvas.getContext('2d');
+
+          // Set canvas size to the container
+          resizeCanvas();
+
+          // Start the game loop
+          gameLoop();
+
+          // Add event listeners
+          canvas.addEventListener('touchstart', handleTouch, { passive: false });
+          canvas.addEventListener('mousedown', handleTouch, { passive: false });
+
+          // Set up the CTA button
+          document.getElementById('cta').addEventListener('click', function() {
+            if (hasUserInteracted) {
+              openStore();
+            }
+          });
+
+          // Set up the first interaction flag
+          document.body.addEventListener('touchstart', function() {
+            if (!hasUserInteracted) {
+              hasUserInteracted = true;
+            }
+          }, { once: true });
+        }
+
+        function resizeCanvas() {
+          canvas.width = canvas.clientWidth;
+          canvas.height = canvas.clientHeight;
+        }
+
+        function handleTouch(e) {
+          // Prevent the touch from scrolling the page
+          e.preventDefault();
+
+          // Convert touch coordinates to canvas coordinates
+          const rect = canvas.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          // Check if we clicked on a bubble
+          for (let i = bubbles.length - 1; i >= 0; i--) {
+            if (bubbles[i].isClicked(x, y)) {
+              bubbles.splice(i, 1);
+              score++;
+              document.getElementById('score').textContent = 'Score: ' + score;
+              break;
+            }
+          }
+        }
+
+        function gameLoop() {
+          // Clear the canvas
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          // Update and draw bubbles
+          for (let i = 0; i < bubbles.length; i++) {
+            bubbles[i].update();
+            bubbles[i].draw();
+          }
+
+          // Remove bubbles that are off the top
+          bubbles = bubbles.filter(bubble => bubble.y > -bubble.radius);
+
+          // Add new bubbles at a steady rate
+          if (Math.random() < 0.02) { // 2% chance per frame
+            bubbles.push(new Bubble());
+          }
+
+          requestAnimationFrame(gameLoop);
+        }
+
+        function openStore() {
+          if (window.mraid) {
+            if (mraid.getState() === 'loading') {
+              mraid.addEventListener('ready', function() {
+                mraid.open('https://example.com/store');
+              });
+            } else {
+              mraid.open('https://example.com/store');
+            }
+          }
+          // Else: do nothing (harmless fallback)
+        }
+
+        // Wait for the DOM to be ready
+        document.addEventListener('DOMContentLoaded', init);
+      </script>
+   </body>
+   </html>

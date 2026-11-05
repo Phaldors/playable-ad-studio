@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Whack-a-Mole Lite</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            width: 100vw; height: 100vh; overflow: hidden; 
+            background: linear-gradient(to bottom, #4CAF50, #2E7D32);
+            font-family: Arial, sans-serif; 
+            display: flex; flex-direction: column; align-items: center;
+        }
+        #game-container { 
+            width: 100%; height: 100%; 
+            display: flex; flex-direction: column; align-items: center;
+            padding: 10px;
+        }
+        #timer, #score { 
+            font-size: 2.5em; font-weight: bold; 
+            color: white; text-shadow: 0 0 10px rgba(0,0,0,0.5);
+            margin: 10px 0;
+            text-align: center;
+        }
+        #grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 15px; width: 80vw; margin: 15px auto;
+        }
+        .hole {
+            aspect-ratio: 1/1; border-radius: 50%;
+            background: #FFD700; border: 3px solid #FFA500;
+            position: relative; cursor: pointer;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+        .mole {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 50%; background: #8B4513; 
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-weight: bold; font-size: 2em;
+            transform: scale(0.8); opacity: 0;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+        .mole.active { 
+            opacity: 1; transform: scale(1); 
+            animation: pop 0.3s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        #cta {
+            position: absolute; bottom: 10px; left: 50%;
+            transform: translateX(-50%);
+            width: 40vw; height: 8vh;
+            background: linear-gradient(to bottom, #FF5722, #E64A19);
+            color: white; font-size: 1.8em; font-weight: bold;
+            border: none; border-radius: 50px;
+            cursor: pointer; padding: 0;
+            text-align: center; line-height: 8vh;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 100;
+        }
+        .score-badge {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(0,0,0,0.5); color: white;
+            border-radius: 20px; padding: 5px 15px;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="timer">15</div>
+        <div class="score-badge">Score: <span id="score">0</span></div>
+        <div id="grid">
+            <div class="hole"><div class="mole">🐭</div></div>
+            <div class="hole"><div class="mole">🐭</div></div>
+            <div class="hole"><div class="mole">🐭</div></div>
+            <div class="hole"><div class="mole">🐭</div></div>
+            <div class="hole"><div class="mole">🐭</div></div>
+            <div class="hole"><div class="mole">🐭</div></div>
+            <div class="hole"><div class="mole">🐭</div></div>
+            <div class="hole"><div class="mole">🐭</div></div>
+            <div class="hole"><div class="mole">🐭</div></div>
+        </div>
+        <button id="cta">START</button>
+    </div>
+
+    <script>
+        if (typeof mraid === 'undefined') {
+            window.mraid = {
+                open: function(url) {},
+                getState: function() { return 'ready'; },
+                addEventListener: function(event, callback) {
+                    if (event === 'ready') callback();
+                }
+            };
+        }
+
+        let ctaClickCount = 0;
+        let score = 0;
+        let gameActive = false;
+        let timer = 15;
+        const moleElements = document.querySelectorAll('.mole');
+        const grid = document.getElementById('grid');
+
+        function updateTimer() {
+            document.getElementById('timer').textContent = timer;
+            if (timer <= 5) {
+                document.getElementById('timer').style.color = '#FF5722';
+                document.getElementById('timer').style.textShadow = '0 0 15px rgba(255,87,34,0.7)';
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+        }
+
+        function showRandomMole() {
+            if (!gameActive) return;
+            
+            moleElements.forEach(mole => {
+                mole.classList.remove('active');
+            });
+
+            const randomIndex = Math.floor(Math.random() * 9);
+            const mole = moleElements[randomIndex];
+            mole.classList.add('active');
+            
+            setTimeout(() => {
+                mole.classList.remove('active');
+                if (gameActive) {
+                    showRandomMole();
+                }
+            }, 1000);
+        }
+
+        function startGame() {
+            gameActive = true;
+            score = 0;
+            timer = 15;
+            updateScore();
+            updateTimer();
+            
+            const countdown = setInterval(() => {
+                timer--;
+                updateTimer();
+                if (timer <= 0) {
+                    clearInterval(countdown);
+                    gameActive = false;
+                }
+            }, 1000);
+            
+            showRandomMole();
+        }
+
+        function openStore() {
+            if (mraid.getState() === 'loading') {
+                mraid.addEventListener('ready', () => mraid.open('https://example.com/store'));
+            } else {
+                mraid.open('https://example.com/store');
+            }
+        }
+
+        document.getElementById('cta').addEventListener('click', () => {
+            ctaClickCount++;
+            if (ctaClickCount === 1) {
+                startGame();
+            } else {
+                openStore();
+            }
+        });
+
+        document.querySelectorAll('.hole').forEach(hole => {
+            hole.addEventListener('click', (e) => {
+                if (e.target.classList.contains('mole') && gameActive) {
+                    const mole = e.target;
+                    mole.classList.remove('active');
+                    score++;
+                    updateScore();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

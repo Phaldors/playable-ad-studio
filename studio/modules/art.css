@@ -1,0 +1,104 @@
+/* ---- Ortak sanat kiti: parlak jöle/camsı şeker-mücevher stili. Idle animasyon YOK (yalnız etkileşim ve kazanma efektleri). ---- */
+html,body,button{font-family:"AdFont","Arial Rounded MT Bold","Trebuchet MS",system-ui,-apple-system,Helvetica,sans-serif;font-weight:700}
+#bg{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;
+ background:radial-gradient(130% 55% at 50% -8%,var(--bg-hi),transparent 62%),radial-gradient(90% 45% at 50% 112%,var(--bg-lo),transparent 70%),var(--bg)}
+#bg::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;
+ background:radial-gradient(circle at 14% 24%,rgba(255,255,255,.07) 0 9vmin,transparent 9.6vmin),radial-gradient(circle at 88% 42%,rgba(255,255,255,.06) 0 15vmin,transparent 15.6vmin),
+ radial-gradient(circle at 26% 82%,rgba(255,255,255,.05) 0 11vmin,transparent 11.6vmin),radial-gradient(circle at 70% 12%,rgba(255,255,255,.05) 0 6vmin,transparent 6.6vmin)}
+#hud{z-index:3;background:linear-gradient(180deg,var(--bg-hi),var(--bg) 70%);border-color:var(--acc-hi);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.18),0 4px 0 var(--acc-deep),0 10px 18px rgba(0,0,0,.32)}
+#title{text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#score{background:linear-gradient(180deg,var(--bg-hi),var(--bg));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 var(--acc-deep),0 4px 8px rgba(0,0,0,.28)}
+#field{z-index:2}
+#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:8}
+#cta{z-index:10;isolation:isolate;overflow:hidden;border:0;
+ background:linear-gradient(180deg,var(--cta-hi) 0%,var(--cta-bg) 48%,var(--cta-lo) 100%);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.16),0 6px 0 var(--cta-deep),0 12px 18px rgba(0,0,0,.38)}
+#cta::after{content:"";position:absolute;z-index:-1;left:7%;right:7%;top:7%;height:38%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.04))}
+#cta:active{transform:translateX(-50%) translateY(3px)}
+/* jöle: --c taban rengi; parlak yansıma, alt gölge, iç ışık */
+.jelly{position:relative;background:radial-gradient(120% 95% at 30% 18%,var(--hi,#fff) 0%,var(--c) 46%,var(--lo,#000) 100%);
+ box-shadow:inset 0 3px 3px rgba(255,255,255,.55),inset 0 -5px 7px rgba(0,0,0,.28),0 4px 0 var(--deep,rgba(0,0,0,.35)),0 8px 12px rgba(0,0,0,.28)}
+.jelly::after{content:"";position:absolute;left:14%;top:8%;width:46%;height:26%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.05));transform:rotate(-12deg);pointer-events:none}
+.plate{background:radial-gradient(100% 100% at 40% 25%,#ffffff 0%,#f3f0ea 70%,#e0dbd0 100%);box-shadow:inset 0 -3px 4px rgba(0,0,0,.12),0 3px 0 rgba(0,0,0,.18),0 6px 10px rgba(0,0,0,.25)}
+.glass{background:linear-gradient(90deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 30%,rgba(255,255,255,.04) 70%,rgba(255,255,255,.18));box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -8px 12px rgba(0,0,0,.18),0 8px 12px rgba(0,0,0,.25)}
+.pop{animation:apop .28s ease-out}
+.nope{animation:anope .3s}
+@keyframes apop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes anope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* ---- tahta paneli (match3, ileride diğerleri) ---- */
+.board{position:absolute;border-radius:22px;background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.42));border:3px solid var(--acc-hi);
+ box-shadow:inset 0 0 22px rgba(0,0,0,.45),0 5px 0 var(--acc-deep),0 12px 18px rgba(0,0,0,.35)}
+.cell{position:absolute;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+/* ================= CHUNKY (kalın dış çizgi, tombul, sert gölge, temiz parlak) ================= */
+body.st-chunky #bg{background:linear-gradient(180deg,var(--bg-hi) 0%,var(--bg) 100%)}
+body.st-chunky #bg::before{background:radial-gradient(rgba(255,255,255,.09) 2.4px,transparent 3px) 0 0/22px 22px}
+body.st-chunky #hud{border:4px solid rgba(12,12,30,.78);border-radius:24px;background:var(--bg-hi);box-shadow:0 6px 0 rgba(12,12,30,.5)}
+body.st-chunky #title{-webkit-text-stroke:5px rgba(12,12,30,.7);paint-order:stroke fill;text-shadow:none;letter-spacing:.5px}
+body.st-chunky #score{border:3px solid rgba(12,12,30,.78);background:var(--bg-hi);box-shadow:0 3px 0 rgba(12,12,30,.5)}
+body.st-chunky #cta{border:4px solid rgba(12,12,30,.78);background:linear-gradient(180deg,var(--cta-hi),var(--cta-bg) 60%);box-shadow:0 7px 0 rgba(12,12,30,.55)}
+body.st-chunky #cta::after{left:12%;right:auto;width:16%;top:14%;height:22%;border-radius:50%;background:rgba(255,255,255,.55)}
+body.st-chunky .jelly{border:3px solid rgba(12,12,30,.78);background:linear-gradient(180deg,var(--hi,#fff) 0%,var(--c) 55%,var(--lo,#000) 100%);box-shadow:0 5px 0 rgba(12,12,30,.5)}
+body.st-chunky .jelly::after{left:16%;top:12%;width:22%;height:18%;border-radius:50%;background:rgba(255,255,255,.7);transform:none}
+body.st-chunky .plate{border:3px solid rgba(12,12,30,.78);box-shadow:0 3px 0 rgba(12,12,30,.4);background:#fff}
+body.st-chunky .glass{background:rgba(255,255,255,.35);box-shadow:0 6px 0 rgba(12,12,30,.4);border:4px solid rgba(12,12,30,.78)}
+body.st-chunky .board{background:rgba(255,255,255,.2);border:4px solid rgba(12,12,30,.78);box-shadow:0 6px 0 rgba(12,12,30,.5)}
+body.st-chunky .cell{background:rgba(255,255,255,.22);box-shadow:inset 0 3px 0 rgba(12,12,30,.12)}
+
+body.has-scene #bg::before{display:none}
+#bg svg{position:absolute;left:0;top:0}
+
+/* maskot */
+#mascot{position:absolute;left:2vmin;top:50%;transform:translateY(-50%);width:12vmin;height:12vmin;max-width:56px;max-height:56px;border-radius:50%;padding:.6vmin;box-sizing:border-box;z-index:4;
+ background:radial-gradient(100% 100% at 35% 25%,var(--acc-hi),var(--acc-lo));border:max(2px,.5vmin) solid #fff;box-shadow:0 3px 0 var(--acc-deep),0 6px 10px rgba(0,0,0,.3);overflow:hidden}
+#mascot svg{width:100%;height:100%}
+body.has-mascot #hud{padding-left:min(17vmin,74px)}
+body.st-chunky #mascot{border-color:rgba(12,12,30,.8);box-shadow:0 4px 0 rgba(12,12,30,.5)}
+#hero{position:fixed;left:50%;top:15%;width:min(34vmin,200px);height:min(34vmin,200px);margin-left:calc(min(34vmin,200px) / -2);z-index:6;pointer-events:none;animation:ahero 1s ease-in-out .4s infinite;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+@keyframes ahero{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+
+/* ses düğmesi (başlık kutusunun sağında) */
+#mute{position:absolute;right:2vmin;top:50%;transform:translateY(-50%);width:9vmin;height:9vmin;max-width:40px;max-height:40px;border-radius:50%;padding:1.6vmin;box-sizing:border-box;pointer-events:auto;cursor:pointer;z-index:4;
+ background:radial-gradient(100% 100% at 35% 25%,var(--acc-hi),var(--acc-lo));border:max(2px,.4vmin) solid rgba(255,255,255,.9);box-shadow:0 2px 0 var(--acc-deep),0 4px 8px rgba(0,0,0,.3)}
+#hud{padding-right:min(14vmin,60px)}
+body.st-chunky #mute{border-color:rgba(12,12,30,.8);box-shadow:0 3px 0 rgba(12,12,30,.5)}
+
+/* çizilmiş ikonlar (studio/icons.py): dış çizgi stile göre */
+:root{--ol:rgba(46,22,74,.6);--ow:2.6}
+body.st-chunky{--ol:#0c0c1e;--ow:5}
+.ic{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.15em;overflow:visible;pointer-events:none}
+.ic .o{stroke:var(--ol);stroke-width:var(--ow);stroke-linejoin:round}
+.gi .ic,.sbin-e .ic,.dpiece .ic,.dslot .ic,.cf .ic,.tile .ic{width:100%;height:100%;vertical-align:top}
+.gi{display:flex;align-items:center;justify-content:center}
+
+/* kaybetme: üzgün maskot, gözyaşları */
+#hero.sad{animation:asad 2.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4)) saturate(.8)}
+@keyframes asad{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(6px) rotate(2deg) scale(.985)}}
+#hero.sad .tear{position:absolute;top:47%;width:7%;height:11%;border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;background:linear-gradient(#bfe9ff,#5fb4ff);box-shadow:0 0 0 1.5px rgba(255,255,255,.7);opacity:0;animation:atear 1.3s ease-in infinite}
+#hero.sad .t1{left:34%} #hero.sad .t2{left:60%;animation-delay:.55s}
+@keyframes atear{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(80%) scale(1)}}
+body.lost #hook{color:#ffd0d0}
+
+/* öğretici el (Juice): dokunmayı/sürüklemeyi gösterir; etkileşimi engellemez */
+#hand{position:fixed;left:0;top:0;width:46px;height:46px;z-index:9;pointer-events:none;opacity:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+#hand.show{animation:hdin .25s ease-out}
+#hand.tap svg{animation:hdtap 1s ease-in-out infinite;transform-origin:30% 10%}
+#hand.drag svg{animation:hdtap 1.4s ease-in-out 1;transform-origin:30% 10%}
+#hand .hd-ring{position:absolute;left:-4px;top:-8px;width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.9);opacity:0;animation:none}
+#hand.tap .hd-ring{animation:hdring 1s ease-out infinite}
+@keyframes hdin{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+@keyframes hdtap{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-2px,5px) scale(.9)}60%{transform:translate(-2px,5px) scale(.9)}}
+@keyframes hdring{0%,40%{opacity:0;transform:scale(.4)}55%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.5)}}
+
+/* ---- telefon YATAY (kısa ekran): kompakt başlık + CTA sağ kenarda dikey blok => oyun alanı hem yükseklikte hem genişlikte büyür (2026-11-05: "yatayda oyunlar çok küçük") ---- */
+@media (orientation:landscape) and (max-height:560px){
+ #hud{left:3%;right:3%;top:1.2%;padding:.9vmin 2vmin;display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:2.6vmin;flex-wrap:nowrap;white-space:nowrap}
+ #title{font-size:min(5.2vmin,24px)} #hook{font-size:min(3.8vmin,16px);margin-top:0}
+ #score{font-size:min(3.6vmin,15px);padding:.4vmin 1.8vmin}
+ #field{top:19%;bottom:3%;right:30%}
+ #cta{left:auto;right:2%;bottom:4%;transform:none;width:26%;height:34%;max-height:none;font-size:min(5.2vmin,22px);border-radius:14px;line-height:1.1;padding:0 6px}
+ #cta:active{transform:translateY(3px)}
+ #cta.pulse{animation:ctapulseL 1s infinite} @keyframes ctapulseL{50%{transform:scale(1.06)}}
+ body.ended #cta{left:50%;right:auto;top:50%;bottom:auto;width:56%;height:28%;font-size:min(8vmin,36px);transform:translate(-50%,-50%) scale(1)}
+ body.has-mascot #hud{padding-left:min(15vmin,66px)}
+}

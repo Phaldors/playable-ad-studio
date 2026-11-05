@@ -1,0 +1,576 @@
+[
+ {
+  "id": "o01",
+  "module": "tap_score",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 3.44 < 4.5"
+  ],
+  "first_sec": 4.5,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 3.7,
+    "tokens": 379
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 3.5,
+    "tokens": 379
+   }
+  ]
+ },
+ {
+  "id": "o02",
+  "module": "tap_score",
+  "first_ok": true,
+  "first_errors": [],
+  "first_sec": 3.7,
+  "first_contrast_error": false
+ },
+ {
+  "id": "o03",
+  "module": "tap_score",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA zemin/sayfa kontrastı 1.35 < 3.0"
+  ],
+  "first_sec": 4.4,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 4.4,
+    "tokens": 448
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.30 < 4.5"
+    ],
+    "sec": 4.2,
+    "tokens": 444
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 4.4,
+    "tokens": 449
+   }
+  ]
+ },
+ {
+  "id": "o04",
+  "module": "memory",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 4.25 < 4.5"
+  ],
+  "first_sec": 2.9,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.1,
+    "tokens": 207
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.0,
+    "tokens": 212
+   }
+  ]
+ },
+ {
+  "id": "o05",
+  "module": "memory",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.65 < 4.5"
+  ],
+  "first_sec": 2.6,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.1,
+    "tokens": 206
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.60 < 4.5"
+    ],
+    "sec": 2.1,
+    "tokens": 206
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.3,
+    "tokens": 211
+   }
+  ]
+ },
+ {
+  "id": "o06",
+  "module": "memory",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.87 < 4.5"
+  ],
+  "first_sec": 2.9,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.2,
+    "tokens": 209
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 4.34 < 4.5"
+    ],
+    "sec": 2.1,
+    "tokens": 214
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.2,
+    "tokens": 214
+   }
+  ]
+ },
+ {
+  "id": "o07",
+  "module": "catch",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 3.44 < 4.5"
+  ],
+  "first_sec": 4.5,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: metin/sayfa kontrastı 1.74 < 4.5"
+    ],
+    "sec": 3.8,
+    "tokens": 396
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 3.9,
+    "tokens": 401
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 4.0,
+    "tokens": 400
+   }
+  ]
+ },
+ {
+  "id": "o08",
+  "module": "catch",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 3.64 < 4.5"
+  ],
+  "first_sec": 4.4,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 4.0,
+    "tokens": 401
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 3.7,
+    "tokens": 405
+   }
+  ]
+ },
+ {
+  "id": "o09",
+  "module": "catch",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 3.27 < 4.5"
+  ],
+  "first_sec": 4.6,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 4.1,
+    "tokens": 414
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 3.8,
+    "tokens": 414
+   }
+  ]
+ },
+ {
+  "id": "o10",
+  "module": "sort",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.87 < 4.5"
+  ],
+  "first_sec": 3.2,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.5,
+    "tokens": 237
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.48 < 4.5"
+    ],
+    "sec": 2.3,
+    "tokens": 237
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.5,
+    "tokens": 242
+   }
+  ]
+ },
+ {
+  "id": "o11",
+  "module": "sort",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 4.39 < 4.5"
+  ],
+  "first_sec": 3.2,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.4,
+    "tokens": 240
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.3,
+    "tokens": 245
+   }
+  ]
+ },
+ {
+  "id": "o12",
+  "module": "sort",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 1.93 < 4.5"
+  ],
+  "first_sec": 2.8,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.3,
+    "tokens": 227
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.37 < 4.5"
+    ],
+    "sec": 2.2,
+    "tokens": 227
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.3,
+    "tokens": 232
+   }
+  ]
+ },
+ {
+  "id": "o13",
+  "module": "runner",
+  "first_ok": false,
+  "first_errors": [
+   "params.player: Value error, emoji beklenir (harf/rakam yok, ≤8 karakter): 'dino_sprite'; params.obstacles: Value error, emoji beklenir (harf/rakam yok, ≤8 karakter): 'cactus_sprite'"
+  ],
+  "first_sec": 4.1,
+  "first_contrast_error": false,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 3.4,
+    "tokens": 345
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 3.1,
+    "tokens": 345
+   }
+  ]
+ },
+ {
+  "id": "o14",
+  "module": "runner",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 3.44 < 4.5"
+  ],
+  "first_sec": 3.9,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": false,
+    "errors": [
+     "params.player: Value error, emoji beklenir (harf/rakam yok, ≤8 karakter): 'fox_sprite'; params.obstacles: Value error, emoji beklenir (harf/rakam yok, ≤8 karakter): 'log_obstacle'"
+    ],
+    "sec": 3.8,
+    "tokens": 396
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 3.8,
+    "tokens": 393
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "params.player: Value error, emoji beklenir (harf/rakam yok, ≤8 karakter): 'fox_sprite'; params.obstacles: Value error, emoji beklenir (harf/rakam yok, ≤8 karakter): 'log_obstacle'"
+    ],
+    "sec": 3.7,
+    "tokens": 400
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 3.9,
+    "tokens": 397
+   }
+  ]
+ },
+ {
+  "id": "o15",
+  "module": "runner",
+  "first_ok": false,
+  "first_errors": [
+   "params.player: Value error, emoji beklenir (harf/rakam yok, ≤8 karakter): 'urban_runner'; params.obstacles: Value error, emoji beklenir (harf/rakam yok, ≤8 karakter): 'traffic_cone'"
+  ],
+  "first_sec": 4.0,
+  "first_contrast_error": false,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 3.9,
+    "tokens": 393
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 3.6,
+    "tokens": 393
+   }
+  ]
+ },
+ {
+  "id": "o16",
+  "module": "drag_drop",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+  ],
+  "first_sec": 2.6,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 1.9,
+    "tokens": 186
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 1.8,
+    "tokens": 186
+   }
+  ]
+ },
+ {
+  "id": "o17",
+  "module": "drag_drop",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+  ],
+  "first_sec": 2.4,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 1.9,
+    "tokens": 179
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 1.8,
+    "tokens": 179
+   }
+  ]
+ },
+ {
+  "id": "o18",
+  "module": "drag_drop",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+  ],
+  "first_sec": 2.4,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 1.8,
+    "tokens": 183
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.37 < 4.5"
+    ],
+    "sec": 1.8,
+    "tokens": 183
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 1.9,
+    "tokens": 188
+   }
+  ]
+ },
+ {
+  "id": "o19",
+  "module": "match3",
+  "first_ok": false,
+  "first_errors": [
+   "params.kinds: Value error, emoji beklenir (harf/rakam yok, ≤8 karakter): 'ruby'"
+  ],
+  "first_sec": 2.7,
+  "first_contrast_error": false,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.1,
+    "tokens": 197
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 1.9,
+    "tokens": 197
+   }
+  ]
+ },
+ {
+  "id": "o20",
+  "module": "match3",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 3.64 < 4.5"
+  ],
+  "first_sec": 2.8,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.0,
+    "tokens": 197
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 2.0,
+    "tokens": 201
+   }
+  ]
+ }
+]

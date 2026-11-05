@@ -1,0 +1,15 @@
+.target{position:absolute;border-radius:50%;box-sizing:border-box;cursor:pointer;transition:transform .12s,opacity .18s}
+.target .gi{position:absolute;left:15%;top:15%;right:15%;bottom:15%;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1}
+.target.pop{transform:scale(1.5);opacity:0}
+.target.spawn{animation:aspawn .28s ease-out}
+.target.warn{animation:awarn .24s infinite}
+@keyframes aspawn{0%{transform:scale(0)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes awarn{50%{opacity:.5;transform:scale(.9)}}
+.target.sprite{filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.target.sprite .gi{left:0;top:0;right:0;bottom:0;border-radius:0}
+
+.target.bomb{filter:drop-shadow(0 0 6px rgba(255,80,60,.65))}
+.target.gold{filter:drop-shadow(0 0 10px #ffd23c);animation:aspawn .28s ease-out,goldp .9s .3s ease-in-out infinite}
+@keyframes goldp{50%{transform:scale(1.12)}}
+.ts-lives{position:absolute;top:0;left:0;right:0;height:22px;display:flex;gap:4px;justify-content:center;pointer-events:none;z-index:5}
+.ts-h{width:22px;height:22px}.ts-h.off{opacity:.25;filter:grayscale(1)}

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Coin Catcher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: none;
+        }
+        
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        #game-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #score-display {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+        
+        #basket {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 60px;
+            background: #FFD700;
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            z-index: 5;
+        }
+        
+        #basket::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 20px;
+            background: #FFA500;
+            border-radius: 50%;
+        }
+        
+        .coin {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle at 30% 30%, #FFD700, #FFA500);
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            z-index: 3;
+        }
+        
+        .bomb {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle at 30% 30%, #8B0000, #000000);
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            z-index: 3;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        
+        #cta {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 12%;
+            background: linear-gradient(to bottom, #FFD700, #FFA500);
+            color: #8B0000;
+            border: none;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
+        }
+        
+        #start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.7);
+            z-index: 15;
+        }
+        
+        #title {
+            color: white;
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        }
+        
+        #instructions {
+            color: white;
+            font-size: 20px;
+            text-align: center;
+            max-width: 80%;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+        
+        #start-button {
+            background: linear-gradient(to bottom, #FFD700, #FFA500);
+            color: #8B0000;
+            border: none;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+        
+        #game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.8);
+            z-index: 25;
+        }
+        
+        #final-score {
+            color: white;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        
+        #restart-button {
+            background: linear-gradient(to bottom, #FFD700, #FFA500);
+            color: #8B0000;
+            border: none;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="score-display">Score: 0</div>
+        <div id="basket"></div>
+        
+        <div id="start-screen">
+            <h1 id="title">COIN CATCHER</h1>
+            <p id="instructions">Tap left or right to move the basket!<br>Catch coins, avoid bombs!</p>
+            <button id="start-button">START GAME</button>
+        </div>
+        
+        <div id="game-over">
+            <h2 id="final-score">Score: 0</h2>
+            <button id="restart-button">PLAY AGAIN</button>
+        </div>
+        
+        <button id="cta">PLAY FREE</button>
+    </div>
+
+    <script>
+        // MRAID fallback
+        const mraid = window.mraid || {
+            getState: () => 'loading',
+            addEventListener: () => {},
+            open: (url) => window.open(url, '_blank')
+        };
+
+        // Game state
+        let gameState = {
+            score: 0,
+            basketX: 0,
+            gameActive: false,
+            objects: [],
+            lastSpawnTime: 0,
+            spawnRate: 1000,
+            speed: 2,
+            width: window.innerWidth,
+            height: window.innerHeight
+        };
+
+        // DOM elements
+        const gameContainer = document.getElementById('game-container');
+        const basket = document.getElementById('basket');
+        const scoreDisplay = document.getElementById('score-display');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('game-over');
+        const finalScore = document.getElementById('final-score');
+        const startButton = document.getElementById('start-button');
+        const restartButton = document.getElementById('restart-button');
+        const ctaButton = document.getElementById('cta');
+
+        // Initialize game
+        function init() {
+            if (mraid.getState() === 'loading') {
+                mraid.addEventListener('ready', () => {
+                    console.log('MRAID ready');
+                });
+            }
+            
+            // Set up event listeners
+            startButton.addEventListener('click', startGame);
+            restartButton.addEventListener('click', restartGame);
+            ctaButton.addEventListener('click', () => {
+                if (mraid.getState() === 'ready') {
+                    mraid.open('https://example.com/store');
+                } else {
+                    window.open('https://example.com/store', '_blank');
+                }
+            });
+            
+            // Touch/mouse controls
+            gameContainer.addEventListener('touchstart', handleTouchStart);
+            gameContainer.addEventListener('mousedown', handleTouchStart);
+            
+            // Initial basket position
+            updateBasketPosition();
+        }
+
+        // Start the game
+        function startGame() {
+            gameState.score = 0;
+            gameState.gameActive = true;
+            gameState.objects = [];
+            gameState.lastSpawnTime = 0;
+            scoreDisplay.textContent = 'Score: 0';
+            
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            
+            // Start game loop
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Restart the game
+        function restartGame() {
+            startGame();
+        }
+
+        // Handle touch/mouse start
+        function handleTouchStart(e) {
+            if (!gameState.gameActive) return;
+            
+            e.preventDefault();
+            const rect = gameContainer.getBoundingClientRect();
+            const touchX = e.touches ? e.touches[0].clientX : e.clientX;
+            const containerX = touchX - rect.left;
+            const halfWidth = rect.width / 2;
+            
+            // Move basket based on which side was touched
+            if (containerX < halfWidth) {
+                gameState.basketX = Math.max(0, gameState.basketX - 30);
+            } else {
+                gameState.basketX = Math.min(rect.width - 80, gameState.basketX + 30);
+            }
+            
+            updateBasketPosition();
+        }
+
+        // Update basket position
+        function updateBasketPosition() {
+            basket.style.left = `${gameState.basketX}px`;
+        }
+
+        // Game loop
+        function gameLoop(timestamp) {
+            if (!gameState.gameActive) return;
+            
+            // Spawn objects
+            if (timestamp - gameState.lastSpawnTime > gameState.spawnRate) {
+                spawnObject();
+                gameState.lastSpawnTime = timestamp;
+                
+                // Increase difficulty over time
+                if (gameState.spawnRate > 300) {
+                    gameState.spawnRate -= 2;
+                }
+                if (gameState.speed < 5) {
+                    gameState.speed += 0.01;
+                }
+            }
+            
+            // Update objects
+            updateObjects();
+            
+            // Check collisions
+            checkCollisions();
+            
+            // Continue game loop
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Spawn a new coin or bomb
+        function spawnObject() {
+            const type = Math.random() > 0.8 ? 'bomb' : 'coin';
+            const obj = document.createElement('div');
+            obj.className = type;
+            
+            const x = Math.random() * (gameState.width - 30);
+            obj.style.left = `${x}px`;
+            obj.style.top = '-30px';
+            
+            gameContainer.appendChild(obj);
+            
+            gameState.objects.push({
+                element: obj,
+                x: x,
+                y: -30,
+                width: 30,
+                height: 30,
+                type: type
+            });
+        }
+
+        // Update all objects
+        function updateObjects() {
+            for (let i = gameState.objects.length - 1; i >= 0; i--) {
+                const obj = gameState.objects[i];
+                obj.y += gameState.speed;
+                obj.element.style.top = `${obj.y}px`;
+                
+                // Remove if out of bounds
+                if (obj.y > gameState.height) {
+                    obj.element.remove();
+                    gameState.objects.splice(i, 1);
+                }
+            }
+        }
+
+        // Check for collisions
+        function checkCollisions() {
+            const basketRect = basket.getBoundingClientRect();
+            const basketLeft = basketRect.left;
+            const basketRight = basketRect.right;
+            const basketTop = basketRect.top;
+            const basketBottom = basketRect.bottom;
+            
+            for (let i = gameState.objects.length - 1; i >= 0; i--) {
+                const obj = gameState.objects[i];
+                const objRect = obj.element.getBoundingClientRect();
+                
+                // Simple collision detection
+                if (
+                    obj.x < basketRight &&
+                    obj.x + obj.width > basketLeft &&
+                    obj.y < basketBottom &&
+                    obj.y + obj.height > basketTop
+                ) {
+                    if (obj.type === 'coin') {
+                        gameState.score += 10;
+                        scoreDisplay.textContent = `Score: ${gameState.score}`;
+                        
+                        // Create coin particles
+                        createParticles(obj.x + 15, obj.y + 15, '#FFD700');
+                    } else {
+                        // Game over on bomb hit
+                        gameOver();
+                        return;
+                    }
+                    
+                    obj.element.remove();
+                    gameState.objects.splice(i, 1);
+                }
+            }
+        }
+
+        // Create particles effect
+        function createParticles(x, y, color) {
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.backgroundColor = color;
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                
+                gameContainer.appendChild(particle);
+                
+                // Animate particle
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 3;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                
+                let opacity = 1;
+                const animate = () => {
+                    opacity -= 0.02;
+                    if (opacity <= 0) {
+                        particle.remove();
+                        return;
+                    }
+                    
+                    x += vx;
+                    y += vy;
+                    
+                    particle.style.left = `${x}px`;
+                    particle.style.top = `${y}px`;
+                    particle.style.opacity = opacity;
+                    
+                    requestAnimationFrame(animate);
+                };
+                
+                animate();
+            }
+        }
+
+        // Game over
+        function gameOver() {
+            gameState.gameActive = false;
+            finalScore.textContent = `Score: ${gameState.score}`;
+            gameOverScreen.style.display = 'flex';
+        }
+
+        // Initialize when ready
+        if (mraid.getState() === 'ready') {
+            init();
+        } else {
+            mraid.addEventListener('ready', init);
+        }
+    </script>
+</body>
+</html>

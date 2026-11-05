@@ -1,0 +1,40 @@
+[gemma4:26b] o01
+  ilk: False A: [True] B: [True]
+[gemma4:26b] o02
+  ilk: True A: [] B: []
+[gemma4:26b] o03
+  ilk: False A: [True] B: [False, True]
+[gemma4:26b] o04
+  ilk: False A: [True] B: [True]
+[gemma4:26b] o05
+  ilk: False A: [True] B: [False, True]
+[gemma4:26b] o06
+  ilk: False A: [True] B: [False, True]
+[gemma4:26b] o07
+  ilk: False A: [False, True] B: [True]
+[gemma4:26b] o08
+  ilk: False A: [True] B: [True]
+[gemma4:26b] o09
+  ilk: False A: [True] B: [True]
+[gemma4:26b] o10
+  ilk: False A: [True] B: [False, True]
+[gemma4:26b] o11
+  ilk: False A: [True] B: [True]
+[gemma4:26b] o12
+  ilk: False A: [True] B: [False, True]
+[gemma4:26b] o13
+  ilk: False A: [True] B: [True]
+[gemma4:26b] o14
+  ilk: False A: [False, True] B: [False, True]
+[gemma4:26b] o15
+  ilk: False A: [True] B: [True]
+[gemma4:26b] o16
+  ilk: False A: [True] B: [True]
+[gemma4:26b] o17
+  ilk: False A: [True] B: [True]
+[gemma4:26b] o18
+  ilk: False A: [True] B: [False, True]
+[gemma4:26b] o19
+  ilk: False A: [True] B: [True]
+[gemma4:26b] o20
+  ilk: False A: [True] B: [True]

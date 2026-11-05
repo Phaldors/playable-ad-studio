@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Sky Hopper</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(to bottom, #87CEEB, #E6F3FF);
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      height: 100vh;
+      position: relative;
+    }
+
+    .game-container {
+      width: 100%;
+      height: calc(100vh - 8vh);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 8vh;
+    }
+
+    .character {
+      width: 30px;
+      height: 30px;
+      background: radial-gradient(circle, #FF69B4, #FF1493);
+      border-radius: 50%;
+      position: absolute;
+      bottom: 20px;
+      left: 50px;
+      transition: bottom 0.1s ease;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .obstacle {
+      width: 40px;
+      height: 20px;
+      background: #8B4513;
+      position: absolute;
+      bottom: 20px;
+      border-radius: 5px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .score {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+      z-index: 10;
+    }
+
+    #cta {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 8vh;
+      background: #FF69B4;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 8vh;
+      cursor: pointer;
+      border: none;
+      border-radius: 0;
+      box-shadow: 0 -2px 5px rgba(0,0,0,0.2);
+      z-index: 20;
+    }
+
+    #cta:hover {
+      background: #FF1493;
+    }
+
+    .jump {
+      animation: jump 0.3s ease-in-out;
+    }
+
+    @keyframes jump {
+      0% { bottom: 20px; }
+      50% { bottom: 80px; }
+      100% { bottom: 20px; }
+    }
+
+    .game-over {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 32px;
+      color: #FF0000;
+      font-weight: bold;
+      text-shadow: 0 0 10px rgba(255,0,0,0.7);
+      z-index: 10;
+    }
+
+    .game-over::after {
+      content: " Tap to restart";
+      display: block;
+      font-size: 24px;
+      margin-top: 20px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="character" id="character"></div>
+    <div class="score" id="score">0</div>
+    <div class="game-over" id="gameOver" style="display: none;"></div>
+  </div>
+  <button id="cta">INSTALL NOW</button>
+
+  <script>
+    // MRAID fallback
+    if (!window.mraid) {
+      window.mraid = {
+        getState: () => 'loaded',
+        addEventListener: (event, callback) => callback(),
+        open: (url) => window.open(url, '_blank')
+      };
+    }
+
+    // Initialize game
+    function init() {
+      const character = document.getElementById('character');
+      const scoreEl = document.getElementById('score');
+      const gameOverEl = document.getElementById('gameOver');
+      const cta = document.getElementById('cta');
+
+      let score = 0;
+      let isJumping = false;
+      let gameActive = true;
+      let obstacles = [];
+      let obstacleInterval;
+      let obstacleSpeed = 5;
+
+      // Game loop
+      function gameLoop() {
+        if (!gameActive) return;
+
+        // Move obstacles
+        obstacles.forEach((obstacle, index) => {
+          obstacle.style.left = parseInt(obstacle.style.left) - obstacleSpeed + 'px';
+
+          // Check collision
+          const charRect = character.getBoundingClientRect();
+          const obsRect = obstacle.getBoundingClientRect();
+
+          if (
+            obsRect.left < charRect.right &&
+            obsRect.right > charRect.left &&
+            obsRect.bottom > charRect.top &&
+            obsRect.top < charRect.bottom
+          ) {
+            endGame();
+            return;
+          }
+
+          // Remove obstacle if off screen
+          if (parseInt(obstacle.style.left) < -40) {
+            obstacle.remove();
+            obstacles.splice(index, 1);
+          }
+        });
+
+        // Add new obstacle
+        if (Math.random() < 0.05) {
+          const obstacle = document.createElement('div');
+          obstacle.className = 'obstacle';
+          obstacle.style.left = '100%';
+          obstacle.style.bottom = '20px';
+          obstacle.style.width = Math.random() * 40 + 20 + 'px';
+          obstacle.style.height = Math.random() * 20 + 10 + 'px';
+          obstacle.style.backgroundColor = `rgb(${Math.floor(Math.random() * 100 + 100)}, ${Math.floor(Math.random() * 100 + 100)}, ${Math.floor(Math.random() * 100 + 50)})`;
+          document.querySelector('.game-container').appendChild(obstacle);
+          obstacles.push(obstacle);
+        }
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      // Jump function
+      function jump() {
+        if (!gameActive || isJumping) return;
+        isJumping = true;
+        character.classList.add('jump');
+        setTimeout(() => {
+          character.classList.remove('jump');
+          isJumping = false;
+        }, 300);
+      }
+
+      // End game
+      function endGame() {
+        gameActive = false;
+        gameOverEl.style.display = 'block';
+        clearInterval(obstacleInterval);
+      }
+
+      // Restart game
+      function restartGame() {
+        gameOverEl.style.display = 'none';
+        gameActive = true;
+        score = 0;
+        scoreEl.textContent = score;
+        obstacles.forEach(obstacle => obstacle.remove());
+        obstacles = [];
+        character.style.bottom = '20px';
+        obstacleSpeed = 5;
+        gameLoop();
+      }
+
+      // Event listeners
+      document.addEventListener('click', (e) => {
+        if (gameActive) {
+          jump();
+          score++;
+          scoreEl.textContent = score;
+        } else {
+          restartGame();
+        }
+      });
+
+      // Start game loop
+      gameLoop();
+
+      // CTA click handler
+      cta.addEventListener('click', () => {
+        if (mraid.getState() === 'loading') {
+          mraid.addEventListener('ready', () => {
+            mraid.open('https://example.com/store');
+          });
+        } else {
+          mraid.open('https://example.com/store');
+        }
+      });
+    }
+
+    // Wait for MRAID if needed
+    if (mraid.getState() === 'loading') {
+      mraid.addEventListener('ready', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>

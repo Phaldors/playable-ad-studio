@@ -1,0 +1,30 @@
+{
+ "frozen": "2026-11-05T04:25",
+ "modeller": {
+  "qwen3-vl:8b-instruct": "digest 70e58e37beb1",
+  "qwen3-vl:32b-instruct": "digest c9a60b1a1a13"
+ },
+ "playtest_py_sha": "964d0a302c9cb40a",
+ "run_py_sha": "cf72d0fd80aa10d8",
+ "protokol": "8 modül örneği (EXAMPLES, sabit tohum) x 24 adım; 6 kusur örneği x 10 adım; sahte saat (eylem öncesi 500 ms, sonrası 300 ms); sıcaklık 0.2, seed 1; tek koşu, sonuca göre prompt/protokol değişmez.",
+ "kusur_ornekleri": "kolay (araç ölçer): bad_static, bad_console_error, bad_first_tap_store, mut_tap_dead; ZOR (araç yakalayamaz, yalnız ajan iddiası mümkün): mut_runner_nojump, mut_bottle_nopour.",
+ "onceden_yazilan_hipotezler": [
+  "H1: 32B, 8B'den fazla ilerler (kazanma/skor oranı) basit modüllerde (tap_score, sort, drag_drop, catch, runner).",
+  "H2: Hiçbir model memory ve bottle_sort'u kazanamaz (hafıza/planlama gerektirir) — 24 adımda.",
+  "H3: Kolay kusurların araç bulgusu, ajan en az 4 etkileşim denediği sürece %80+ yakalanır (modelden bağımsız, çünkü ölçüm koddadır).",
+  "H4: 'Temiz' 8 modül x 2 model = 16 koşuda araç bulgusu (yanlış alarm) en çok 1.",
+  "H5: Zor kusurlar araç bulgusu üretmez; ajan iddiası varsa 'doğrulanmamış' etiketlidir (iddia doğruluğu ayrıca elle sınıflanır).",
+  "H6: Tekrar oynatma (aynı eylemler) aynı son skoru verir (deterministik) en az %90 koşuda."
+ ],
+ "bilinen_sinirlar": [
+  "Gerçek zamanlı refleks ölçülmez (saat donuk).",
+  "n küçük (tek koşu, tek tohum): güven aralığı yok, tablo betimleyici.",
+  "Ajan iddialarının doğruluğu otomatik doğrulanmaz."
+ ],
+ "yeniden_dondurma": {
+  "ts": "2026-11-05T04:32",
+  "neden": "İlk koşu GEÇERSİZ: dedektör hatası. CTA üzerinde başlayan SÜRÜKLEME 'CTA dışı eylemde mağaza açıldı' diye yanlış raporlanıyordu (yalnız dokunuşlar CTA'ya göre kontrol ediliyordu). catch'te işaretlenen tek öğe CTA olduğu için 8B ajan bunu tetikledi (3 yanlış alarm). Düzeltildi, regresyon testi eklendi; koşu baştan başladı. İlk 3 sonuç _gecersiz_kosu1_surukleme_cta_hatasi/ altında.",
+  "playtest_py_sha_yeni": "3a2fcc0b050b694e",
+  "not": "Prompt, protokol, hipotezler ve model listesi değişmedi; yalnızca dedektör hatası düzeltildi."
+ }
+}

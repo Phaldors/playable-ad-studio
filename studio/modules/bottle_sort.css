@@ -1,0 +1,20 @@
+.btube{position:absolute;box-sizing:border-box;border:max(3px,.8vmin) solid rgba(255,255,255,.78);border-top-color:transparent;display:flex;flex-direction:column-reverse;justify-content:flex-start;overflow:hidden;cursor:pointer;
+ background:linear-gradient(90deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 34%,rgba(255,255,255,.05) 68%,rgba(255,255,255,.18));
+ box-shadow:inset 0 -10px 14px rgba(0,0,0,.22),0 8px 12px rgba(0,0,0,.3);transition:transform .15s,box-shadow .15s}
+.btube::before{content:"";position:absolute;left:11%;top:5%;width:13%;bottom:14%;border-radius:99px;z-index:2;pointer-events:none;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.06))}
+.btube.sel{transform:translateY(-12px);box-shadow:0 0 0 3px var(--acc-hi),0 0 18px var(--acc-hi),0 12px 16px rgba(0,0,0,.35)}
+.btube.nope{animation:bnope .3s}
+.btube.done{border-color:var(--acc-hi);box-shadow:0 0 0 2px var(--acc-hi),0 0 14px var(--acc-hi),inset 0 -10px 14px rgba(0,0,0,.22),0 8px 12px rgba(0,0,0,.3)}
+.blayer{width:100%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.35);text-align:center;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.75);font-weight:700}
+@keyframes bnope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+body.st-chunky .btube{border:4px solid rgba(12,12,30,.8);border-top-color:transparent;background:rgba(255,255,255,.3);box-shadow:0 6px 0 rgba(12,12,30,.45)}
+body.st-chunky .btube::before{background:rgba(255,255,255,.55);width:9%;left:14%}
+body.st-chunky .btube.done{border-color:rgba(12,12,30,.8);box-shadow:0 0 0 3px var(--acc-hi),0 6px 0 rgba(12,12,30,.45)}
+body.st-chunky .btube.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(12,12,30,.8),0 12px 0 rgba(12,12,30,.35)}
+body.st-chunky .blayer{box-shadow:inset 0 -3px 0 rgba(12,12,30,.4),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 2px 0 rgba(12,12,30,.55)}
+
+/* geri al düğmesi (başlık kutusunda, ses düğmesinin solunda) */
+#undo{position:absolute;right:calc(2vmin + min(9vmin,40px) + 1.4vmin);top:50%;transform:translateY(-50%);width:9vmin;height:9vmin;max-width:40px;max-height:40px;border-radius:50%;padding:1.5vmin;box-sizing:border-box;pointer-events:auto;cursor:pointer;z-index:5;
+ background:radial-gradient(100% 100% at 35% 25%,var(--acc-hi),var(--acc-lo));border:max(2px,.4vmin) solid rgba(255,255,255,.9);box-shadow:0 2px 0 var(--acc-deep),0 4px 8px rgba(0,0,0,.3)}
+#hud{padding-right:min(26vmin,110px)}
+body.st-chunky #undo{border-color:rgba(12,12,30,.8);box-shadow:0 3px 0 rgba(12,12,30,.5)}

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Stack Tower</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: none;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b, #ffa502);
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 90vmin;
+            height: 70vmin;
+            max-width: 400px;
+            max-height: 600px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        #tower {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        #block {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 20px;
+            background: #4ecdc4;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: left 0.3s ease;
+        }
+        
+        #height-display {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        #cta {
+            position: absolute;
+            bottom: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80vmin;
+            height: 10vmin;
+            max-width: 320px;
+            max-height: 60px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 60px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        #cta:active {
+            transform: translateX(-50%) scale(0.95);
+            background: #ff5252;
+        }
+        
+        .block-segment {
+            position: absolute;
+            background: #4ecdc4;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cut-block {
+            background: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="height-display">Height: 0</div>
+        <div id="tower"></div>
+        <div id="block"></div>
+    </div>
+    <button id="cta">INSTALL</button>
+
+    <script>
+        // MRAID fallback
+        const mraid = window.mraid || {
+            getState: () => 'loading',
+            addEventListener: () => {},
+            open: (url) => window.open(url, '_blank')
+        };
+
+        let gameStarted = false;
+        let blockPosition = 0;
+        let blockSpeed = 2;
+        let towerHeight = 0;
+        let isDropping = false;
+        let lastTime = 0;
+        let segments = [];
+        const gameContainer = document.getElementById('game-container');
+        const tower = document.getElementById('tower');
+        const block = document.getElementById('block');
+        const heightDisplay = document.getElementById('height-display');
+        const ctaButton = document.getElementById('cta');
+
+        function init() {
+            if (mraid.getState() === 'loading') {
+                mraid.addEventListener('ready', init);
+            } else {
+                // Game initialization
+                startGame();
+            }
+        }
+
+        function startGame() {
+            gameStarted = true;
+            blockPosition = 0;
+            blockSpeed = 2;
+            towerHeight = 0;
+            isDropping = false;
+            segments = [];
+            tower.innerHTML = '';
+            heightDisplay.textContent = 'Height: 0';
+            
+            // Add first block
+            addBlockToTower(0, 100);
+        }
+
+        function updateBlockPosition() {
+            if (!gameStarted || isDropping) return;
+            
+            blockPosition += blockSpeed;
+            if (blockPosition > 150) blockSpeed = -2;
+            if (blockPosition < -150) blockSpeed = 2;
+            
+            block.style.left = `calc(50% + ${blockPosition}px)`;
+        }
+
+        function addBlockToTower(x, width) {
+            const segment = document.createElement('div');
+            segment.className = 'block-segment';
+            segment.style.width = `${width}px`;
+            segment.style.height = '20px';
+            segment.style.left = `calc(50% + ${x}px - ${width/2}px)`;
+            segment.style.bottom = `${towerHeight}px`;
+            
+            tower.appendChild(segment);
+            segments.push({
+                element: segment,
+                x: x,
+                width: width,
+                bottom: towerHeight
+            });
+            
+            towerHeight += 20;
+            heightDisplay.textContent = `Height: ${Math.floor(towerHeight / 20)}`;
+        }
+
+        function dropBlock() {
+            if (!gameStarted || isDropping) return;
+            
+            isDropping = true;
+            
+            // Calculate overlap
+            const blockCenter = 50 + blockPosition;
+            let overlap = 0;
+            
+            // Check for existing blocks
+            for (let i = segments.length - 1; i >= 0; i--) {
+                const seg = segments[i];
+                if (seg.bottom === towerHeight - 20) {
+                    const segCenter = 50 + seg.x;
+                    overlap = Math.abs(blockCenter - segCenter);
+                    break;
+                }
+            }
+            
+            // Determine if block is overhanging
+            let blockWidth = 80;
+            if (overlap > 40) {
+                // Overlapping significantly, cut the block
+                const cutAmount = overlap - 40;
+                blockWidth -= cutAmount * 2;
+                if (blockWidth < 10) {
+                    blockWidth = 10;
+                }
+                
+                // Add cut block
+                addBlockToTower(blockPosition, blockWidth);
+            } else {
+                // Full block placement
+                addBlockToTower(blockPosition, 80);
+            }
+            
+            // Reset block position for next drop
+            setTimeout(() => {
+                isDropping = false;
+                blockPosition = 0;
+                blockSpeed = 2;
+            }, 300);
+        }
+
+        function handleTap(e) {
+            if (!gameStarted) {
+                startGame();
+                return;
+            }
+            
+            dropBlock();
+        }
+
+        // Event listeners
+        gameContainer.addEventListener('click', handleTap);
+        gameContainer.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleTap(e);
+        });
+
+        ctaButton.addEventListener('click', function() {
+            if (mraid.getState() === 'ready') {
+                mraid.open('https://example.com/store');
+            } else {
+                window.open('https://example.com/store', '_blank');
+            }
+        });
+
+        // Game loop
+        function gameLoop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const deltaTime = timestamp - lastTime;
+            
+            if (deltaTime > 16) { // ~60fps
+                updateBlockPosition();
+                lastTime = timestamp;
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start the game loop
+        requestAnimationFrame(gameLoop);
+
+        // Initialize MRAID
+        init();
+    </script>
+</body>
+</html>

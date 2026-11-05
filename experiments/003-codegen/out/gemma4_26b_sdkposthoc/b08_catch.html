@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, maximum-scale=1, minimum-scale=1">
+    <title>Coin Catcher</title>
+    <style>
+        :root {
+            --bg: #87CEEB;
+            --cta-bg: #FFD700;
+            --cta-text: #000;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background: var(--bg); font-family: 'Arial Black', sans-serif; }
+        
+        #ad-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #game-area {
+            flex-grow: 1;
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 100%);
+            touch-action: none;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            pointer-events: none;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-size: 24px;
+            z-index: 10;
+        }
+
+        #basket {
+            position: absolute;
+            bottom: 20px;
+            width: 60px;
+            height: 40px;
+            background: #8B4513;
+            border-radius: 0 0 20px 20px;
+            border-top: 5px solid #5D2E0C;
+            transition: transform 0.1s ease-out;
+            z-index: 5;
+        }
+        #basket::after {
+            content: '🧺';
+            font-size: 40px;
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .entity {
+            position: absolute;
+            font-size: 30px;
+            z-index: 4;
+        }
+
+        #overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            color: white;
+            text-align: center;
+        }
+
+        #cta {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 50px;
+            background: var(--cta-bg);
+            color: var(--cta-text);
+            border: none;
+            border-radius: 25px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #B8860B;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #cta:active { transform: translateX(-50%) translateY(2px); box-shadow: 0 2px 0 #B8860B; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div id="ad-container">
+    <div id="game-area">
+        <div id="ui-layer">
+            <div id="score-display">Score: 0</div>
+        </div>
+        <div id="basket"></div>
+        
+        <div id="overlay">
+            <h1 style="font-size: 40px; margin-bottom: 10px;">COIN CATCHER</h1>
+            <p>Tap Left/Right to Move</p>
+            <p style="font-size: 14px; margin-top: 10px;">Catch 💰 Avoid 💣</p>
+            <button id="start-btn" style="margin-top:20px; padding: 10px 30px; font-size: 20px; border-radius: 10px; border:none; background: #4CAF50; color: white;">START</button>
+        </div>
+    </div>
+    <button id="cta">PLAY FREE</button>
+</div>
+
+<script>
+    // MRAID Fallback
+    var mraid = mraid || {
+        getState: function() { return 'loading'; },
+        addEventListener: function(type, cb) { if(type === 'ready') setTimeout(cb, 100); }
+    };
+
+    const gameArea = document.getElementById('game-area');
+    const basket = document.getElementById('basket');
+    const scoreDisplay = document.getElementById('score-display');
+    const overlay = document.getElementById('overlay');
+    const startBtn = document.getElementById('start-btn');
+    const cta = document.getElementById('cta');
+
+    let score = 0;
+    let isPlaying = false;
+    let basketX = 0;
+    let entities = [];
+    let gameLoopReq;
+    let lastSpawn = 0;
+    const basketWidth = 60;
+
+    // Initialize basket position
+    function initBasket() {
+        const rect = gameArea.getBoundingClientRect();
+        basketX = rect.width / 2 - basketWidth / 2;
+        basket.style.left = basketX + 'px';
+    }
+
+    function spawnEntity() {
+        const rect = gameArea.getBoundingClientRect();
+        const type = Math.random() > 0.3 ? 'coin' : 'bomb';
+        const el = document.createElement('div');
+        el.className = 'entity';
+        el.innerHTML = type === 'coin' ? '💰' : '💣';
+        el.dataset.type = type;
+        
+        const x = Math.random() * (rect.width - 30);
+        el.style.left = x + 'px';
+        el.style.top = '-40px';
+        
+        gameArea.appendChild(el);
+        entities.push({
+            el: el,
+            x: x,
+            y: -40,
+            type: type,
+            speed: 3 + Math.random() * 3
+        });
+    }
+
+    function update() {
+        if (!isPlaying) return;
+
+        const rect = gameArea.getBoundingClientRect();
+        const now = Date.now();
+
+        // Spawning
+        if (now - lastSpawn > 800) {
+            spawnEntity();
+            lastSpawn = now;
+        }
+
+        // Update entities
+        for (let i = entities.length - 1; i >= 0; i--) {
+            const ent = entities[i];
+            ent.y += ent.speed;
+            ent.el.style.top = ent.y + 'px';
+
+            // Collision check
+            const bRect = basket.getBoundingClientRect();
+            const eRect = ent.el.getBoundingClientRect();
+
+            if (eRect.bottom > bRect.top && 
+                eRect.top < bRect.bottom &&
+                eRect.right > bRect.left && 
+                eRect.left < bRect.right) {
+                
+                if (ent.type === 'coin') {
+                    score += 10;
+                    scoreDisplay.innerText = `Score: ${score}`;
+                } else {
+                    gameOver();
+                }
+                
+                ent.el.remove();
+                entities.splice(i, 1);
+                continue;
+            }
+
+            // Remove off-screen
+            if (ent.y > rect.height) {
+                ent.el.remove();
+                entities.splice(i, 1);
+            }
+        }
+
+        gameLoopReq = requestAnimationFrame(update);
+    }
+
+    function gameOver() {
+        isPlaying = false;
+        cancelAnimationFrame(gameLoopReq);
+        overlay.classList.remove('hidden');
+        overlay.innerHTML = `
+            <h1 style="color:#ff4444">BOOM!</h1>
+            <p style="font-size:24px">Score: ${score}</p>
+            <button id="retry-btn" style="margin-top:20px; padding: 10px 30px; font-size: 20px; border-radius: 10px; border:none; background: #4CAF50; color: white;">TRY AGAIN</button>
+        `;
+        document.getElementById('retry-btn').addEventListener('click', startGame);
+    }
+
+    function startGame() {
+        score = 0;
+        scoreDisplay.innerText = `Score: 0`;
+        overlay.classList.add('hidden');
+        entities.forEach(e => e.el.remove());
+        entities = [];
+        isPlaying = true;
+        initBasket();
+        lastSpawn = Date.now();
+        update();
+    }
+
+    // Controls
+    function handleMove(e) {
+        if (!isPlaying) return;
+        const rect = gameArea.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const centerX = rect.left + rect.width / 2;
+
+        if (clientX < centerX) {
+            basketX -= 30;
+        } else {
+            basketX += 30;
+        }
+
+        // Bounds
+        if (basketX < 0) basketX = 0;
+        if (basketX > rect.width - basketWidth) basketX = rect.width - basketWidth;
+        
+        basket.style.left = basketX + 'px';
+    }
+
+    gameArea.addEventListener('touchstart', (e) => { e.preventDefault(); handleMove(e); }, {passive: false});
+    gameArea.addEventListener('mousedown', (e) => { handleMove(e); });
+
+    startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startGame();
+    });
+
+    // CTA Logic
+    function openStore() {
+        if (typeof mraid !== 'undefined' && mraid.getState() === 'loading') {
+            mraid.addEventListener('ready', () => {
+                mraid.open('https://example.com/store');
+            });
+        } else if (typeof mraid !== 'undefined') {
+            mraid.open('https://example.com/store');
+        } else {
+            window.open('https://example.com/store', '_blank');
+        }
+    }
+
+    cta.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openStore();
+    });
+
+    window.addEventListener('resize', initBasket);
+    initBasket();
+
+</script>
+</body>
+</html>

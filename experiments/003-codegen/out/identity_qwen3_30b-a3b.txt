@@ -1,0 +1,31 @@
+# qwen3:30b-a3b  Wed Nov  4 00:25:50 +03 2026
+NAME                     ID              SIZE      MODIFIED          
+qwen3:30b-a3b            ad815644918f    18 GB     2 weeks ago          
+  Model
+    architecture        qwen3moe       
+    parameters          30.5B          
+    context length      262144         
+    embedding length    2048           
+    quantization        Q4_K_M         
+    template source     go_template    
+
+  Capabilities
+    completion     
+    tools          
+    thinking       
+        levels     true    
+        default    true    
+
+  Parameters
+    temperature       0.6               
+    top_k             20                
+    top_p             0.95              
+    repeat_penalty    1                 
+    stop              "<|im_start|>"    
+    stop              "<|im_end|>"      
+
+  License
+    Apache License               
+    Version 2.0, January 2004    
+    ...                          
+

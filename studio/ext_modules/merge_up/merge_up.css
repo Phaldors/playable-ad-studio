@@ -1,0 +1,9 @@
+.mu-board{position:absolute;border-radius:20px;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.36));border:3px solid var(--acc-hi);box-shadow:inset 0 0 18px rgba(0,0,0,.4),0 5px 0 var(--acc-deep),0 12px 18px rgba(0,0,0,.3)}
+body.st-chunky .mu-board{background:rgba(255,255,255,.3);border:4px solid rgba(12,12,30,.8);box-shadow:0 6px 0 rgba(12,12,30,.5)}
+.mu-slot{position:absolute;border-radius:24%;cursor:pointer;box-sizing:border-box}
+.mu-slot:not(.has){background:rgba(255,255,255,.07);box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}      /* boş hücre; dolu hücre jöle stilinden boyanır */
+.mu-slot.sel{transform:scale(1.1);z-index:2;box-shadow:inset 0 3px 3px rgba(255,255,255,.55),0 0 0 4px #fff,0 0 18px 4px var(--acc-hi)}
+.mu-ic{position:absolute;left:14%;top:12%;right:14%;bottom:16%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.mu-ic svg{width:100%;height:100%}
+.mu-lv{position:absolute;right:6%;bottom:4%;font-size:min(3.4vmin,14px);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);pointer-events:none}
+.mu-info{position:absolute;top:0;height:26px;display:flex;justify-content:space-between;align-items:center;font-size:min(4vmin,17px);color:var(--fg);text-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none}

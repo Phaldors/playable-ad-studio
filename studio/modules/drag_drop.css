@@ -1,0 +1,14 @@
+.dslot{position:absolute;border-radius:24%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.22);
+ border:max(3px,.7vmin) dashed var(--acc-hi);box-shadow:inset 0 4px 8px rgba(0,0,0,.35);opacity:.9}
+.dslot{filter:grayscale(1) brightness(.55)}
+.dslot.ok{filter:none;border-style:solid;box-shadow:0 0 14px var(--acc-hi),inset 0 0 8px rgba(255,255,255,.2);background:rgba(255,255,255,.12)}
+.dpiece{position:absolute;border-radius:24%;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;box-sizing:border-box;z-index:2;transition:box-shadow .15s}
+.dpiece.drag{transform:scale(1.18) rotate(-4deg);z-index:5;box-shadow:inset 0 -3px 4px rgba(0,0,0,.12),0 14px 18px rgba(0,0,0,.4)}
+.dpiece.back{transition:left .26s cubic-bezier(.3,1.4,.5,1),top .26s cubic-bezier(.3,1.4,.5,1)}
+.dpiece.done{background:radial-gradient(100% 100% at 40% 25%,#fff,var(--acc-hi) 120%)}
+
+.dtray{position:absolute;border-radius:22px;background:rgba(0,0,0,.22);box-shadow:inset 0 4px 10px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.12)}
+.dtimer{position:absolute;left:4%;right:4%;top:0;height:10px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;z-index:4;box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+.dtimer i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc-hi),var(--accent));transition:background .3s}
+.dtimer.low i{background:linear-gradient(90deg,#ff7a7a,#ff3b3b)}
+.dslot{will-change:transform}

@@ -1,0 +1,372 @@
+"""Stüdyo sunucusu: menü (üretim formu, işler, üretimler) + M4 insan onayı arayüzü. Kullanım: python review/server.py [port=8767] [runs_dir=runs]
+Adres: / (menü), /review (insan onayı). Üretim işleri review/jobs.py ile kuyruğa alınır (tek hat aynı anda). Yalnız standart kütüphane; proje sanal ortamıyla çalıştırılırsa brief doğrulaması studio.brief ile yapılır.
+Orkestratör çıktılarını (runs/<oyun>-<özet>/) listeler, varyantları oynatır, uyarıları gösterir, kararları runs/<run>/decisions.jsonl'e EKLER (geçmiş korunur).
+Karar kaydı, o anda ekranda gösterilen uyarıları da içerir: hakemin ne kadar haklı çıktığı sonradan ölçülebilir (GET /api/export)."""
+import hashlib
+import json
+import re
+import sys
+import threading
+import urllib.request
+from urllib.parse import parse_qs
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
+import jobs  # noqa: E402
+RUNS = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE.parent / "runs"
+RUN_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+VAR_RE = re.compile(r"^v\d{2,3}$")
+DECISIONS = {"kabul", "revize", "ret"}
+STATIC_MODULES = ["tap_score", "memory", "catch", "sort", "runner", "drag_drop", "match3", "bottle_sort"]
+VISUAL_STYLES = [   # görsel stil hazırları: stil kelimeleri (LLM'e) + önerilen kilitler. Şirket adı yok: tarz kelimelerle tarif edilir.
+    {"id": "glossy", "label": "Zengin ve parlak (mücevher, altın çerçeve)", "label_en": "Rich & glossy (jewels, gold trim)", "words": "rich glossy jewels, gold trim, deep gradients, polished and premium",
+     "locks": {"preferred_style": "polished", "preferred_font": "fantasy", "preferred_scene": "castle"}},
+    {"id": "hypercasual", "label": "Kalın konturlu hyper-casual", "label_en": "Bold-outline hyper-casual", "words": "bold outlined hyper-casual, thick dark outlines, bright and squishy",
+     "locks": {"preferred_style": "chunky", "preferred_font": "chunky", "preferred_scene": "city"}},
+    {"id": "candy", "label": "Sevimli yumuşak şeker", "label_en": "Cute soft candy", "words": "cute soft candy colors, sweet and friendly", "locks": {"preferred_style": "polished", "preferred_font": "rounded", "preferred_scene": "candy"}},
+    {"id": "space", "label": "Uzay ve bilim kurgu", "label_en": "Space & sci-fi", "words": "space, sci-fi, glowing neon", "locks": {"preferred_style": "chunky", "preferred_font": "scifi", "preferred_scene": "space"}},
+    {"id": "fantasy", "label": "Şato ve fantezi", "label_en": "Castle & fantasy", "words": "fantasy kingdom, castle, magical", "locks": {"preferred_style": "polished", "preferred_font": "fantasy", "preferred_scene": "castle"}},
+    {"id": "ocean", "label": "Okyanus ve ferah", "label_en": "Fresh ocean", "words": "fresh ocean, calm and bright", "locks": {"preferred_style": "polished", "preferred_font": "rounded", "preferred_scene": "ocean"}},
+    {"id": "desert", "label": "Çöl ve macera", "label_en": "Desert adventure", "words": "desert adventure, warm and energetic", "locks": {"preferred_style": "chunky", "preferred_font": "comic", "preferred_scene": "desert"}},
+    {"id": "clean", "label": "Temiz ve modern", "label_en": "Clean & modern", "words": "clean modern minimal, soft shadows", "locks": {"preferred_style": "polished", "preferred_font": "rounded", "preferred_scene": "none"}},
+]
+OPTIONS_STATIC = {"style": ["polished", "chunky"], "scene": ["none", "candy", "space", "forest", "ocean", "desert", "castle", "city"], "font": ["rounded", "chunky", "fantasy", "scifi", "comic"],
+                  "character": ["none", "blob", "cat", "bear", "fox", "robot", "alien", "knight"]}
+
+
+def options():
+    """Menü seçenekleri. Modül listesi kayıt sisteminden gelir (yeni eklenen modüller kendiliğinden görünür); venv dışında statik yedek."""
+    try:
+        from studio import registry
+        from studio.config import EXTERNAL, MODULES
+        mods = registry.menu(MODULES, EXTERNAL)
+    except Exception:  # noqa: BLE001
+        mods = [{"id": m, "label": m, "mechanic": "", "builtin": True} for m in STATIC_MODULES]
+    return {"module": mods, "visual_styles": VISUAL_STYLES, **OPTIONS_STATIC}
+
+
+NEED_MODELS = {"gemma4:26b": "config yazımı (orkestratör)", "qwen3-vl:32b-instruct": "hook–oyun hakemi"}
+_MANAGER = None
+_MLOCK = threading.Lock()
+
+
+def manager():
+    """Tek iş yöneticisi (eşzamanlı ilk istekler iki yönetici yaratmasın diye kilitli)."""
+    global _MANAGER
+    with _MLOCK:
+        if _MANAGER is None or _MANAGER.runs != RUNS:
+            _MANAGER = jobs.JobManager(RUNS)
+        return _MANAGER
+
+
+def assets_mod():
+    """studio.assets (Pillow gerektirir); yoksa None: varlık uçları 501 döner."""
+    try:
+        from studio import assets
+        return assets
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def validate_brief(raw):
+    """(brief_dict, hatalar). studio.brief varsa tam doğrulama (pydantic), yoksa temel denetim."""
+    if not isinstance(raw, dict):
+        return None, ["brief nesne olmalı"]
+    try:
+        from studio.brief import Brief
+    except Exception:  # noqa: BLE001
+        need = ["game_name", "genre", "audience", "tone", "core_mechanic", "cta_text"]
+        miss = [k for k in need if not str(raw.get(k, "")).strip()]
+        return (raw, [f"{k} boş" for k in miss]) if miss else (raw, [])
+    try:
+        return Brief.model_validate(raw).model_dump(), []
+    except Exception as e:  # noqa: BLE001
+        errs = getattr(e, "errors", lambda: [])()
+        return None, [(".".join(str(x) for x in er["loc"]) + ": " + er["msg"]) if er.get("loc") else er["msg"] for er in errs] or [repr(e)[:200]]
+
+
+def ollama_status():
+    try:
+        tags = json.load(urllib.request.urlopen("http://localhost:11434/api/tags", timeout=2))["models"]
+        have = {m["name"] for m in tags}
+        return {"ollama": True, "models": sorted(have), "need": {k: {"ok": k in have, "for": v} for k, v in NEED_MODELS.items()}}
+    except Exception:  # noqa: BLE001
+        return {"ollama": False, "models": [], "need": {k: {"ok": False, "for": v} for k, v in NEED_MODELS.items()}}
+
+
+def run_dir(rid):
+    if not RUN_RE.match(rid or ""):
+        return None
+    d = RUNS / rid
+    return d if (d / "manifest.json").exists() else None
+
+
+def read_jsonl(p):
+    return [json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []
+
+
+def latest_decisions(d):
+    out = {}
+    for r in read_jsonl(d / "decisions.jsonl"):
+        out[r["variant"]] = r
+    return out
+
+
+def pending_revisions(d):
+    """studio/revise.py::pending ile aynı mantık (sunucu bağımsız çalışsın diye ayrı yazıldı): son karar 'revize' + istek dolu + işlenmemiş."""
+    done = {(r["variant"], r["decision_ts"]) for r in read_jsonl(d / "revisions.jsonl")}
+    return [r for r in latest_decisions(d).values() if r["decision"] == "revize" and r.get("revise_request", "").strip() and (r["variant"], r["ts"]) not in done]
+
+
+def run_view(rid):
+    d = run_dir(rid)
+    man = json.loads((d / "manifest.json").read_text())
+    rev = json.loads((d / "review" / "review.json").read_text()) if (d / "review" / "review.json").exists() else None
+    byv = {v["id"]: v for v in (rev or {}).get("variants", [])}
+    dec = latest_decisions(d)
+    revs = read_jsonl(d / "revisions.jsonl")
+    variants = []
+    for v in man.get("variants", []):
+        cfg_p = d / "variants" / f"{v['id']}.config.json"
+        cfg = json.loads(cfg_p.read_text()) if cfg_p.exists() else {}
+        variants.append({**v, "texts": cfg.get("texts", {}), "theme": cfg.get("theme", {}), "review": byv.get(v["id"]), "decision": dec.get(v["id"]),
+                         "revisions": [r for r in revs if r["variant"] == v["id"]]})
+    return {"id": rid, "status": man.get("status"), "brief": man.get("brief"), "module": man.get("module"), "model": man.get("model"),
+            "module_reason": man.get("module_reason"), "gates": man.get("gates"), "attempts": len(man.get("attempts", [])), "prepared": rev is not None, "pending_revisions": len(pending_revisions(d)),
+            "judge_model": (rev or {}).get("judge_model"), "variants": variants, "status": man.get("status"), "has_index": (d / "index.html").exists(), "gates_failed": ((man.get("gates") or {}).get("failed") or [])[:6]}
+
+
+def export_rows():
+    rows = []
+    for d in sorted(RUNS.iterdir()) if RUNS.exists() else []:
+        if not (d / "manifest.json").exists():
+            continue
+        man = json.loads((d / "manifest.json").read_text())
+        for vid, r in latest_decisions(d).items():
+            rows.append({"run": d.name, "variant": vid, "decision": r["decision"], "note": r.get("note", ""), "revise_request": r.get("revise_request", ""),
+                         "unsure": r.get("unsure", False), "texts": r.get("texts"), "module": man.get("module"), "brief": man.get("brief"),
+                         "warnings_shown": r.get("warnings_shown"), "config_sha": r.get("config_sha"), "ts": r["ts"]})
+    return rows
+
+
+def agreement(rows):
+    """Uyarı ne kadar işe yaradı: uyarı gösterilen öğelerde insan ret/revize dedi mi."""
+    def flagged(w):
+        return bool(w and (w.get("brand_hits") or (w.get("hook_match") in ("partly", "no"))))
+    n = len(rows)
+    f = [r for r in rows if flagged(r["warnings_shown"])]
+    nf = [r for r in rows if not flagged(r["warnings_shown"])]
+    rej = lambda xs: sum(r["decision"] != "kabul" for r in xs)  # noqa: E731
+    return {"n": n, "uyarili": len(f), "uyarili_ve_insan_kabul_etmedi": rej(f), "uyarisiz": len(nf), "uyarisiz_ve_insan_kabul_etmedi": rej(nf)}
+
+
+class H(BaseHTTPRequestHandler):
+    def _send(self, code, body, ctype="application/json"):
+        b = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith("text") or ctype == "application/json" else ""))
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if ctype == "text/html":
+            self.send_header("Cache-Control", "no-store")      # arayüz güncellemeleri hemen görünsün (eski önbellek kalmasın)
+        self.end_headers()
+        self.wfile.write(b)
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        p = urlparse(self.path).path
+        if p == "/":
+            return self._send(200, (HERE / "home.html").read_bytes(), "text/html")
+        if p.startswith("/api/pack") or p == "/api/asset-roles" or p.startswith("/asset/"):
+            A = assets_mod()
+            if A is None:
+                return self._send(501, {"error": "varlık kütüphanesi için proje sanal ortamı gerekir (Pillow)"})
+            try:
+                if p == "/api/asset-roles":
+                    return self._send(200, {"image_roles": [{"id": r, "help": A.ROLE_HELP[r], "max": A.IMAGE_ROLES[r]} for r in A.IMAGE_ROLES], "audio_events": A.AUDIO_EVENTS, "moods": A.MOODS,
+                                            "limits": A.LIMITS})
+                if p == "/api/packs":
+                    return self._send(200, A.list_packs())
+                m = re.match(r"^/api/pack/([a-z0-9-]+)$", p)
+                if m:
+                    return self._send(200, A.get_pack(m.group(1)))
+                m = re.match(r"^/asset/([a-z0-9-]+)/([a-f0-9]{10})$", p)
+                if m:
+                    f, mime = A.asset_path(m.group(1), m.group(2))
+                    return self._send(200, f.read_bytes(), mime)
+            except A.AssetError as e:
+                return self._send(404, {"error": str(e)})
+        if p in ("/logo.svg", "/favicon.svg"):
+            return self._send(200, (HERE / "logo.svg").read_bytes(), "image/svg+xml")
+        mf = re.match(r"^/font/(rounded|chunky|fantasy|scifi|comic)\.woff2$", p)
+        if mf:
+            fp = HERE.parent / "studio" / "assets" / "fonts" / f"{mf.group(1)}.woff2"
+            return self._send(200, fp.read_bytes(), "font/woff2") if fp.exists() else self._send(404, {"error": "yok"})
+        if p == "/favicon.ico":
+            return self._send(204, b"", "text/plain")
+        if p == "/review":
+            return self._send(200, (HERE / "ui.html").read_bytes(), "text/html")
+        if p == "/api/options":
+            return self._send(200, options())
+        if p == "/api/presets":
+            return self._send(200, json.loads((HERE / "presets.json").read_text()))
+        if p == "/api/status":
+            return self._send(200, {**ollama_status(), **manager().busy()})
+        if p == "/api/jobs":
+            return self._send(200, [{k: v for k, v in j.items() if k != "log"} for j in manager().list()])
+        m = re.match(r"^/api/job/([a-f0-9]{10})$", p)
+        if m:
+            q = dict(x.split("=", 1) for x in urlparse(self.path).query.split("&") if "=" in x)
+            j = manager().get(m.group(1), int(q.get("offset", 0) or 0))
+            return self._send(200, j) if j else self._send(404, {"error": "yok"})
+        m = re.match(r"^/api/run/([^/]+)/brief$", p)
+        if m and run_dir(m.group(1)):
+            bp = run_dir(m.group(1)) / "brief.json"
+            return self._send(200, json.loads(bp.read_text())) if bp.exists() else self._send(404, {"error": "brief yok"})
+        m = re.match(r"^/run/([^/]+)/report\.md$", p)
+        if m and run_dir(m.group(1)):
+            f = run_dir(m.group(1)) / "report.md"
+            return self._send(200, f.read_bytes(), "text/plain") if f.exists() else self._send(404, b"", "text/plain")
+        if p == "/api/runs":
+            out = []
+            for d in sorted(RUNS.iterdir(), reverse=True) if RUNS.exists() else []:
+                if (d / "manifest.json").exists():
+                    m = json.loads((d / "manifest.json").read_text())
+                    cfg = m.get("config") or {}
+                    out.append({"id": d.name, "game": (m.get("brief") or {}).get("game_name"), "status": m.get("status"), "variants": len(m.get("variants", [])),
+                                "module": m.get("module"), "style": cfg.get("style"), "scene": cfg.get("scene"), "font": cfg.get("font"), "character": cfg.get("character"),
+                                "passed": sum(1 for v in m.get("variants", []) if v.get("ok")), "sec": m.get("sec"),
+                                "decided": len(latest_decisions(d)), "pending": len(pending_revisions(d)), "prepared": (d / "review" / "review.json").exists()})
+            return self._send(200, out)
+        m = re.match(r"^/api/run/([^/]+)$", p)
+        if m:
+            return self._send(200, run_view(m.group(1))) if run_dir(m.group(1)) else self._send(404, {"error": "yok"})
+        if p == "/api/export":
+            rows = export_rows()
+            return self._send(200, {"rows": rows, "uyari_uyumu": agreement(rows)})
+        mi = re.match(r"^/run/([^/]+)/index\.html$", p)
+        if mi and run_dir(mi.group(1)) and (run_dir(mi.group(1)) / "index.html").exists():
+            return self._send(200, (run_dir(mi.group(1)) / "index.html").read_bytes(), "text/html")      # varyantı olmayan (kapıdan geçemeyen) run'ın ana oyunu
+        m = re.match(r"^/run/([^/]+)/variants/(v\d+)\.html$", p)
+        if m and run_dir(m.group(1)) and VAR_RE.match(m.group(2)):
+            f = run_dir(m.group(1)) / "variants" / f"{m.group(2)}.html"
+            return self._send(200, f.read_bytes(), "text/html") if f.exists() else self._send(404, b"", "text/plain")
+        m = re.match(r"^/run/([^/]+)/frames/(v\d+_\d\.png)$", p)
+        if m and run_dir(m.group(1)):
+            f = run_dir(m.group(1)) / "review" / "frames" / m.group(2)
+            return self._send(200, f.read_bytes(), "image/png") if f.exists() else self._send(404, b"", "text/plain")
+        self._send(404, b"", "text/plain")
+
+    def do_POST(self):
+        if self.path.startswith("/api/pack"):
+            A = assets_mod()
+            if A is None:
+                return self._send(501, {"error": "varlık kütüphanesi için proje sanal ortamı gerekir (Pillow)"})
+            u = urlparse(self.path)
+            q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 <= n <= A.LIMITS["image_bytes"] + 4096
+                body = self.rfile.read(n)
+                if u.path == "/api/packs":
+                    r = json.loads(body)
+                    return self._send(200, A.create_pack(r.get("name"), r.get("owner"), r.get("rights_confirmed") is True, r.get("note", "")))
+                m = re.match(r"^/api/pack/([a-z0-9-]+)/upload$", u.path)
+                if m:
+                    tags = [t for t in (q.get("tags") or "").split(",") if t.strip()]
+                    if q.get("kind") == "audio":
+                        return self._send(200, A.add_audio(m.group(1), body, q.get("role", ""), tags, q.get("label", "")))
+                    return self._send(200, A.add_image(m.group(1), body, q.get("role", ""), tags, q.get("label", "")))
+                m = re.match(r"^/api/pack/([a-z0-9-]+)/asset/([a-f0-9]{10})$", u.path)
+                if m:
+                    r = json.loads(body)
+                    return self._send(200, A.update_asset(m.group(1), m.group(2), role=r.get("role"), tags=r.get("tags"), label=r.get("label")))
+                m = re.match(r"^/api/pack/([a-z0-9-]+)/asset/([a-f0-9]{10})/delete$", u.path)
+                if m:
+                    A.delete_asset(m.group(1), m.group(2))
+                    return self._send(200, {"ok": True})
+                m = re.match(r"^/api/pack/([a-z0-9-]+)/delete$", u.path)
+                if m:
+                    A.delete_pack(m.group(1))
+                    return self._send(200, {"ok": True})
+            except A.AssetError as e:
+                return self._send(400, {"error": str(e)})
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": repr(e)[:150]})
+            return self._send(404, {"error": "yok"})
+        if self.path == "/api/generate":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 30000
+                r = json.loads(self.rfile.read(n))
+                brief, errs = validate_brief(r.get("brief"))
+                if errs:
+                    return self._send(400, {"error": "brief geçersiz", "details": errs})
+                job = manager().submit(brief, {k: (r.get("options") or {}).get(k) for k in ("model", "judge_model", "no_judge", "lang")})
+            except ValueError as e:
+                return self._send(400, {"error": str(e)})
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": repr(e)[:150]})
+            return self._send(200, {"ok": True, "id": job["id"]})
+        mr = re.match(r"^/api/run/([A-Za-z0-9_-]+)/revise$", self.path)
+        if mr:
+            d = run_dir(mr.group(1))
+            if not d:
+                return self._send(404, {"error": "yok"})
+            try:
+                from studio.revise import pending
+                n = len(pending(d))
+            except Exception:  # noqa: BLE001
+                n = len([r for r in latest_decisions(d).values() if r["decision"] == "revize" and r.get("revise_request", "").strip()])
+            if not n:
+                return self._send(400, {"error": "no pending revision requests"})
+            job = manager().submit_revise(d.name)
+            return self._send(200, {"ok": True, "id": job["id"], "pending": n})
+        md = re.match(r"^/api/run/([A-Za-z0-9_-]+)/delete$", self.path)
+        if md:
+            d = run_dir(md.group(1))
+            if not d:
+                return self._send(404, {"error": "yok"})
+            if any(j.get("run_id") == d.name and j.get("status") in ("running", "queued") for j in manager().list()):
+                return self._send(409, {"error": "bu run için çalışan bir iş var"})
+            trash = RUNS / "_trash"
+            trash.mkdir(exist_ok=True)
+            dest = trash / f"{d.name}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+            d.rename(dest)           # kalıcı silme yok: çöp klasörüne taşınır (kararlar/etiketler geri alınabilir), listelerde görünmez
+            return self._send(200, {"ok": True, "trash": dest.name})
+        m = re.match(r"^/api/job/([a-f0-9]{10})/cancel$", self.path)
+        if m:
+            return self._send(200, {"ok": manager().cancel(m.group(1))})
+        if self.path != "/api/decide":
+            return self._send(404, {"error": "yok"})
+        try:
+            r = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            d = run_dir(r["run"])
+            assert d and VAR_RE.match(r["variant"]) and r["decision"] in DECISIONS
+            v = next(x for x in run_view(r["run"])["variants"] if x["id"] == r["variant"])
+            cfg_p = d / "variants" / f"{r['variant']}.config.json"
+            rv = v.get("review") or {}
+            row = {"ts": datetime.now().isoformat(timespec="seconds"), "run": r["run"], "variant": r["variant"], "decision": r["decision"],
+                   "note": str(r.get("note", ""))[:1000], "revise_request": str(r.get("revise_request", ""))[:1000], "unsure": bool(r.get("unsure")),
+                   "ms": int(r.get("ms", 0)), "texts": v["texts"], "config_sha": hashlib.sha256(cfg_p.read_bytes()).hexdigest()[:16],
+                   "warnings_shown": {"brand_hits": rv.get("brand_hits", []), "hook_match": (rv.get("judge") or {}).get("hook_match"),
+                                      "hook_reason": (rv.get("judge") or {}).get("reason"), "judge_model": (v and (rv.get("judge") or {}).get("model")),
+                                      "prepared": bool(rv)}}
+        except Exception as e:  # noqa: BLE001
+            return self._send(400, {"error": repr(e)[:150]})
+        with (d / "decisions.jsonl").open("a") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        self._send(200, {"ok": True})
+
+
+if __name__ == "__main__":
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8767
+    print(f"İnceleme: http://localhost:{port}  (runs: {RUNS})", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()

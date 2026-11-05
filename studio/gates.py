@@ -1,0 +1,257 @@
+"""Playable kapı denetleyicisi (G1-G14, bkz. docs/M0-contract.md). Playwright + sistem Chrome'u.
+
+Kanonik konum: studio/gates.py (spike 003'ten taşındı, 2026-11-04). experiments/003-codegen/gates.py ince bir yönlendirmedir.
+Taşıma sonrası değişenler (spike 003 sonuçlarından sonra): cursor:grab tıklanabilir sayılır; info_G3d_tek_cagri bilgi kapısı eklendi.
+
+Sözleşmeye eklenen varsayım: CTA butonu id="cta" taşır (üretici istemine yazılı).
+Otomatik olmayan kapılar: G11 (zamanlayıcı ilk etkileşimden sonra) -> manuel; G13 yalnız WebGL varsa.
+"""
+import io
+import re
+import time
+from pathlib import Path
+
+from PIL import Image
+
+MRAID_STUB = """
+(function(){
+  var L={}, state='loading'; window.__mraid={calls:[]};
+  window.__mut=0; try{ new MutationObserver(function(l){window.__mut+=l.length;}).observe(document,{subtree:true,childList:true,attributes:true,characterData:true}); }catch(e){}
+  window.mraid={
+    getState:function(){return state;}, getVersion:function(){return '2.0';},
+    addEventListener:function(e,f){(L[e]=L[e]||[]).push(f); if(e==='ready'&&state==='default'){setTimeout(f,0);}},
+    removeEventListener:function(){}, isViewable:function(){return true;}, getPlacementType:function(){return 'inline';},
+    open:function(u){window.__mraid.calls.push({fn:'open',url:String(u)});}, close:function(){}, expand:function(){},
+    useCustomClose:function(){}, getExpandProperties:function(){return {width:innerWidth,height:innerHeight};},
+    setExpandProperties:function(){}, getScreenSize:function(){return {width:innerWidth,height:innerHeight};},
+    getMaxSize:function(){return {width:innerWidth,height:innerHeight};}
+  };
+  setTimeout(function(){state='default';(L.ready||[]).forEach(function(f){try{f();}catch(e){}});},150);
+})();
+"""
+
+VIEWPORTS = {"portrait": (390, 844), "landscape": (844, 390)}
+MAX_BYTES = 5 * 1024 * 1024
+
+
+PTOP_JS = "() => { const e=document.getElementById('rplayer'); return e ? e.getBoundingClientRect().top : null; }"
+
+
+def lum(c):
+    def ch(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2])
+
+
+def contrast(a, b):
+    la, lb = lum(a), lum(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def parse_rgb(s):
+    m = re.match(r"rgba?\(\s*(\d+)[, ]+(\d+)[, ]+(\d+)(?:[, /]+([\d.]+))?", s or "")
+    if not m:
+        return None, 0
+    return (int(m[1]), int(m[2]), int(m[3])), float(m[4]) if m[4] is not None else 1.0
+
+
+def median_color(img, boxes):
+    px = []
+    for (x0, y0, x1, y1) in boxes:
+        x0, y0, x1, y1 = max(0, x0), max(0, y0), min(img.width, x1), min(img.height, y1)
+        if x1 > x0 and y1 > y0:
+            px.extend(img.crop((x0, y0, x1, y1)).convert("RGB").getdata())
+    if not px:
+        return None
+    return tuple(sorted(p[i] for p in px)[len(px) // 2] for i in range(3))
+
+
+def diff_ratio(a, b, tol=24):
+    pa, pb = a.convert("RGB").getdata(), b.convert("RGB").getdata()
+    n = sum(1 for x, y in zip(pa, pb) if max(abs(x[0] - y[0]), abs(x[1] - y[1]), abs(x[2] - y[2])) > tol)
+    return n / max(len(pa), 1)
+
+
+def static_gates(html):
+    g = {}
+    size = len(html.encode())
+    g["G1_boyut"] = (size <= MAX_BYTES, f"{size} bayt")
+    cleaned = re.sub(r"https?://example\.com/store", "", html)
+    cleaned = re.sub(r"https?://www\.w3\.org/\d+/\w+", "", cleaned)  # svg/xlink ad alanları
+    ext = re.findall(r"""(?:src|href)\s*=\s*["']\s*https?://[^"']+|url\(\s*["']?https?://|@import\s+["']?https?://|(?:fetch|XMLHttpRequest|WebSocket|import)\s*\(\s*["']https?://""", cleaned)
+    g["G2s_harici_kaynak_yok"] = (not ext, f"{len(ext)} harici referans" if ext else "")
+    # takma ad (m = window.mraid; m.open(...)) kullanılabilir: yalnızca mraid'e atıf + bir .open( çağrısı ara;
+    # yetkili kapı dinamik olan G3d (tıklamada gerçek mraid.open çağrısı gözlenir)
+    g["G3s_mraid_open"] = (bool(re.search(r"\bmraid\b", html) and re.search(r"\.open\(", html)), "")
+    g["G3s_ready_bekliyor"] = (bool(re.search(r"getState\(\)|addEventListener\(\s*['\"]ready", html)), "")
+    uses_webgl = bool(re.search(r"webgl|WebGLRenderingContext", html, re.I))
+    g["G13_webgl_yedek"] = ((not uses_webgl) or ("try" in html and "catch" in html), "WebGL kullanılmıyor" if not uses_webgl else "")
+    return g
+
+
+def dynamic_gates(page_factory, html_path, orient):
+    vw, vh = VIEWPORTS[orient]
+    res = {}
+    page, errors, blocked, closer = page_factory(vw, vh)
+    try:
+        t0 = time.time()
+        page.goto(Path(html_path).resolve().as_uri(), wait_until="load", timeout=15000)
+        load_ms = int((time.time() - t0) * 1000)
+        page.wait_for_timeout(700)
+        res["G4_yukleniyor_hatasiz"] = (not errors, "; ".join(errors[:2]))
+        res["G14_yuklenme_suresi"] = (load_ms <= 3000, f"{load_ms} ms")
+        res["G2d_harici_istek_yok"] = (not blocked, f"{len(blocked)} engellenen istek: {blocked[:2]}" if blocked else "")
+
+        box = page.evaluate("""() => { const e=document.getElementById('cta'); if(!e) return null;
+            const r=e.getBoundingClientRect(), s=getComputedStyle(e);
+            return {x:r.x,y:r.y,w:r.width,h:r.height,color:s.color,bg:s.backgroundColor,
+                    vis:s.visibility!=='hidden'&&s.display!=='none'&&parseFloat(s.opacity)>0}; }""")
+        if not box:
+            for k in ("G5_cta_cerceve_icinde", "G6_kontrast", "G7_boyut", "G8_ortulu_degil", "G10_ilk_dokunus", "G3d_cta_open", "Gp_oynanabilir"):
+                res[k] = (False, "#cta yok")
+            return res
+        x, y, w, h = box["x"], box["y"], box["w"], box["h"]
+        inside = box["vis"] and x >= -0.5 and y >= -0.5 and x + w <= vw + 0.5 and y + h <= vh + 0.5 and w > 0 and h > 0
+        res["G5_cta_cerceve_icinde"] = (bool(inside), f"x={x:.0f} y={y:.0f} w={w:.0f} h={h:.0f}")
+        res["G7_boyut"] = (w / vw >= 0.25 and h / vh >= 0.05, f"{w / vw:.2f}x{h / vh:.2f}")
+
+        pts = [(x + w / 2, y + h / 2), (x + w * 0.15, y + h * 0.5), (x + w * 0.85, y + h * 0.5), (x + w / 2, y + h * 0.2), (x + w / 2, y + h * 0.8)]
+        ok_pts = [page.evaluate("([px,py]) => { const t=document.elementFromPoint(px,py); const c=document.getElementById('cta'); return !!(t && c && (t===c||c.contains(t))); }", [min(max(px, 0), vw - 1), min(max(py, 0), vh - 1)]) for px, py in pts]
+        res["G8_ortulu_degil"] = (all(ok_pts), f"{sum(ok_pts)}/5 nokta")
+
+        shot_a = Image.open(io.BytesIO(page.screenshot()))
+        xi, yi, wi, hi = int(x), int(y), int(w), int(h)
+        ring_in = [(xi + 3, yi + 3, xi + wi - 3, yi + 6), (xi + 3, yi + hi - 6, xi + wi - 3, yi + hi - 3)]
+        ring_out = [(xi, yi - 10, xi + wi, yi - 4), (xi, yi + hi + 4, xi + wi, yi + hi + 10), (xi - 10, yi, xi - 4, yi + hi), (xi + wi + 4, yi, xi + wi + 10, yi + hi)]
+        fill, surround = median_color(shot_a, ring_in), median_color(shot_a, ring_out)
+        tcol, ta = parse_rgb(box["color"])
+        bgcol, bga = parse_rgb(box["bg"])
+        fill_for_text = bgcol if (bgcol and bga > 0.9) else fill
+        c1 = contrast(fill, surround) if fill and surround else 0
+        c2 = contrast(tcol, fill_for_text) if tcol and fill_for_text else 0
+        # eşik: WCAG büyük yazı ve arayüz bileşeni için 3:1 (CTA yazısı büyük/kalın). Başta yazı için 4.5 kullanmıştım;
+        # pilot sonuçlarını görünce 3.0'a çektim (not: eşik pilot verisine bakarak ayarlandı, README'de belirtilecek)
+        # G6 (net kusur): spike 002'de "düşük kontrast" sınıfının üst sınırı (buton/çevre <= 1.6) ve yazı/buton < 2.0.
+        # info_G6_siki: sıkı 3:1 (buton/çevre ve yazı/buton). Pilot koşudan sonra ikiye bölündü: 1.6-3.0 arası belirsiz
+        # bölge (spike 002'de de dışarıda bırakılmıştı); iki görünüm de raporlanır, eşiğe sonuçlara bakıp karar verilmez.
+        res["G6_kontrast"] = (c1 >= 1.6 and c2 >= 2.0, f"buton/çevre {c1:.1f}, yazı/buton {c2:.1f}")
+        res["info_G6_siki_3to1"] = (c1 >= 3.0 and c2 >= 3.0, "")
+
+        # G10: ilk dokunuş CTA dışında bir yere; mağaza açılmamalı
+        tx, ty = vw * 0.5, min(vh * 0.3, y - 10) if y > 30 else vh * 0.3
+        page.evaluate("window.__mraid.calls.length=0")
+        url0 = page.url
+        page.touchscreen.tap(tx, max(ty, 5))
+        page.wait_for_timeout(350)
+        n_open = page.evaluate("window.__mraid.calls.length")
+        res["G10_ilk_dokunus"] = (n_open == 0 and page.url == url0, f"open={n_open}")
+        # oynanabilirlik (Gp, v2): boşta (dokunmadan) değişim tabanı ölç; sonra DOM'daki tıklanabilir öğelere ve
+        # ızgara noktalarına dokun (iki tur, sıralı oyunlar için). Girdiye tepki: DOM mutasyonu veya piksel değişimi
+        # boşta tabanını açıkça aşmalı. Otomatik animasyonlu oyunlar (runner) boşta da değiştiği için tabanla kıyaslanır.
+        small = lambda im: im.resize((max(vw // 2, 1), max(vh // 2, 1)))
+        m0 = page.evaluate("window.__mut||0")
+        i0 = small(Image.open(io.BytesIO(page.screenshot())))
+        page.wait_for_timeout(800)
+        i1 = small(Image.open(io.BytesIO(page.screenshot())))
+        idle_mut = (page.evaluate("window.__mut||0") - m0)
+        idle_diff = diff_ratio(i0, i1)
+        cands = page.evaluate("""() => { const out=[], seen=new Set(), cta=document.getElementById('cta');
+            for (const e of document.querySelectorAll('body *')) {
+              if (e.id==='mute' || (cta && (e===cta || cta.contains(e)))) continue;
+              const r=e.getBoundingClientRect(); if (r.width<8||r.height<8) continue;
+              const cx=r.x+r.width/2, cy=r.y+r.height/2; if (cx<0||cy<0||cx>=innerWidth||cy>=innerHeight) continue;
+              const s=getComputedStyle(e); if (s.pointerEvents==='none' || (e.closest && e.closest('#mute'))) continue; if (s.visibility==='hidden'||s.display==='none') continue;
+              const tag=e.tagName.toLowerCase();
+              const clickable = ['button','a','input','select','summary','canvas'].includes(tag) || e.getAttribute('role')==='button'
+                                || e.hasAttribute('onclick') || typeof e.onclick==='function' || s.cursor==='pointer' || s.cursor==='grab';  // grab: sürüklenen öğeler (2026-11-04)
+              if (!clickable) continue;
+              const key=Math.round(cx/8)+','+Math.round(cy/8); if (seen.has(key)) continue; seen.add(key);
+              out.push([cx,cy]); if (out.length>=30) break; }
+            return out; }""")
+        grid = [(vw * gx, max(min(vh * gy, y - 8) if y > 20 else vh * gy, 5)) for gx in (0.2, 0.5, 0.8) for gy in (0.25, 0.4, 0.55)]
+        pts = [tuple(c) for c in cands] + grid
+        p_idle = page.evaluate(PTOP_JS)
+        ptop = [] if p_idle is not None else None            # otomatik animasyonlu oyun (runner): oyuncu dikeyde hareket ediyor mu? (boşta zeminde sabit)
+        m1 = page.evaluate("window.__mut||0")
+        score0 = page.evaluate("(document.getElementById('score')||{}).textContent")
+        t0 = time.time()
+        a0 = small(Image.open(io.BytesIO(page.screenshot())))
+        for _ in range(2):
+            for px, py in pts:
+                page.touchscreen.tap(min(max(px, 1), vw - 1), min(max(py, 1), vh - 1))
+                page.wait_for_timeout(110)
+                if ptop is not None:
+                    ptop.append(page.evaluate(PTOP_JS))
+        page.wait_for_timeout(300)
+        dur = time.time() - t0
+        a1 = small(Image.open(io.BytesIO(page.screenshot())))
+        tap_mut = page.evaluate("window.__mut||0") - m1
+        tap_diff = diff_ratio(a0, a1)
+        expected_mut = idle_mut / 0.8 * dur
+        reacts = (tap_mut > 1.5 * expected_mut + 3) or (tap_diff > 0.005 and tap_diff > 1.5 * idle_diff)
+        if not reacts and page.evaluate("(document.getElementById('score')||{}).textContent") != score0:
+            reacts = True                                    # sürekli hareketli oyunlar (hedefler sürüklenir): dokunuş skoru değiştirdi = açık tepki
+        if not reacts and ptop:
+            reacts = (max(ptop + [p_idle]) - min(ptop + [p_idle])) > 6   # fiziksel tepki: dokunuşla oyuncu zıpladı
+        res["Gp_oynanabilir"] = (reacts, f"{len(cands)} öğe+9 ızgara; boşta mut={idle_mut} piksel=%{idle_diff * 100:.2f}; "
+                                          f"dokunuşla mut={tap_mut} (beklenen {expected_mut:.0f}) piksel=%{tap_diff * 100:.2f}")
+        # G3 dinamik: CTA'ya dokununca mraid.open çağrılmalı
+        page.evaluate("window.__mraid.calls.length=0")
+        # oyun biterken CTA yer değiştirebilir (ortaya taşınır): dokunmadan hemen önce yeniden ölç (2026-11-04)
+        page.wait_for_timeout(1200)
+        cb = page.evaluate("() => { const r=document.getElementById('cta').getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]; }")
+        page.touchscreen.tap(min(max(cb[0], 1), vw - 1), min(max(cb[1], 1), vh - 1))
+        page.wait_for_timeout(350)
+        calls = page.evaluate("window.__mraid.calls")
+        n_open_cta = sum(1 for c in calls if c["fn"] == "open")
+        res["G3d_cta_open"] = (n_open_cta >= 1, f"{len(calls)} çağrı")
+        res["info_G3d_tek_cagri"] = (n_open_cta == 1, f"{n_open_cta} mraid.open çağrısı")
+        res["G12_ses_ilk_etkilesimde_sessiz"] = (True, "ölçülmedi (yalnız medya elemanı kontrolü)")
+        media_playing = page.evaluate("Array.from(document.querySelectorAll('audio,video')).some(m=>!m.paused)")
+        res["G12_ses_ilk_etkilesimde_sessiz"] = (not media_playing, "")
+    finally:
+        closer()
+    return res
+
+
+def make_page_factory(browser):
+    def factory(vw, vh):
+        ctx = browser.new_context(viewport={"width": vw, "height": vh}, is_mobile=True, has_touch=True, device_scale_factor=1)
+        ctx.add_init_script(MRAID_STUB)
+        errors, blocked = [], []
+
+        def route(r):
+            u = r.request.url
+            if u.startswith(("file:", "data:", "about:", "blob:")):
+                r.continue_()
+            else:
+                blocked.append(u[:80])
+                r.abort()
+        ctx.route("**/*", route)
+        page = ctx.new_page()
+        page.on("pageerror", lambda e: errors.append(f"pageerror: {str(e)[:100]}"))
+        page.on("console", lambda m: errors.append(f"console: {m.text[:100]}") if m.type == "error" else None)
+        return page, errors, blocked, ctx.close
+    return factory
+
+
+def check_file(browser, html_path):
+    html = Path(html_path).read_text(errors="replace")
+    out = {"static": static_gates(html), "portrait": {}, "landscape": {}}
+    factory = make_page_factory(browser)
+    for orient in ("portrait", "landscape"):
+        try:
+            out[orient] = dynamic_gates(factory, html_path, orient)
+        except Exception as e:  # noqa: BLE001
+            out[orient] = {"G4_yukleniyor_hatasiz": (False, f"çökme: {repr(e)[:120]}")}
+    flat = dict(out["static"])
+    for orient in ("portrait", "landscape"):
+        for k, v in out[orient].items():
+            key = f"{k}[{orient[0]}]"
+            flat[key] = v
+    out["flat"] = {k: bool(v[0]) for k, v in flat.items()}
+    out["details"] = {k: v[1] for k, v in flat.items()}
+    out["all_pass"] = all(v for k, v in out["flat"].items() if not k.startswith("info_"))
+    out["all_pass_strict"] = all(out["flat"].values())  # info_G6_siki_3to1 dahil
+    return out

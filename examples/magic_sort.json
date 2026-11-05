@@ -1,0 +1,11 @@
+{
+  "game_name": "Magic Sort",
+  "genre": "puzzle",
+  "audience": "adults",
+  "tone": "relaxing, satisfying",
+  "core_mechanic": "Colorful liquids are mixed in glass tubes. Tap a tube and then another tube to pour the top color, until every tube contains a single color.",
+  "cta_text": "PLAY FREE",
+  "brand_rules": ["gambling"],
+  "target_network": "applovin-like",
+  "max_variants": 6
+}

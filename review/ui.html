@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review · Playable Ad Studio</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<style>
+@font-face{font-family:"Fredoka";src:url(/font/rounded.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#12141a;--card:#1b1e26;--line:#2b303b;--fg:#eceef3;--mut:#9aa3b2;--acc:#6aa9ff;--ok:#4cc38a;--warn:#f0b64a;--bad:#ef6b6b}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,Helvetica,Arial,sans-serif;min-height:100vh}
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bgfx i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.26;animation:drift 26s ease-in-out infinite alternate}
+.bgfx i:nth-child(1){background:#4b7bff;left:-12vmax;top:-14vmax} .bgfx i:nth-child(2){background:#a46bff;right:-14vmax;top:8vmax;animation-delay:-9s;animation-duration:32s} .bgfx i:nth-child(3){background:#ff7ab8;left:22vw;bottom:-26vmax;opacity:.14;animation-delay:-16s}
+@keyframes drift{to{transform:translate(7vmax,5vmax) scale(1.18)}}
+header{position:sticky;top:0;z-index:20;background:rgba(22,25,34,.72);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:Fredoka,-apple-system,sans-serif;font-size:20px;font-weight:700;color:var(--fg);text-decoration:none}
+.brand img{width:34px;height:34px;animation:bob 3.6s ease-in-out infinite;filter:drop-shadow(0 4px 8px rgba(120,130,255,.45))} .brand span{background:linear-gradient(90deg,#7fb8ff,#c79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+nav{display:flex;gap:4px} nav a{white-space:nowrap;color:var(--mut);padding:7px 14px;border-radius:9px;text-decoration:none;transition:color .2s,background .2s} nav a:hover{color:var(--fg)} nav a.on{background:linear-gradient(135deg,rgba(127,184,255,.2),rgba(167,123,255,.2));color:#fff;box-shadow:inset 0 0 0 1px rgba(150,170,255,.35)}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden} .lang button{font:700 11px inherit;font-family:inherit;color:var(--mut);background:none;border:0;padding:5px 10px;cursor:pointer;letter-spacing:.6px;border-radius:0} .lang button.on{background:var(--acc);color:#08121f}
+select,button,textarea{font:inherit;color:var(--fg);background:#232731;border:1px solid var(--line);border-radius:9px;padding:7px 12px}
+select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+button{cursor:pointer;transition:border-color .2s,transform .15s,background .2s} button:hover:not(:disabled){border-color:var(--acc);transform:translateY(-1px)} button:disabled{opacity:.5;cursor:default}
+.rvload{display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-weight:600} .rvload .sp{width:18px;height:18px;border-radius:50%;border:3px solid rgba(106,169,255,.25);border-top-color:var(--acc);border-right-color:#b48cff;animation:rvspin .9s linear infinite} @keyframes rvspin{to{transform:rotate(360deg)}}
+.rvbar{height:8px;background:#232731;border-radius:99px;overflow:hidden;margin:6px 0 8px} .rvbar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,var(--acc),#b48cff,var(--acc));background-size:200% 100%;animation:rvslide 1.4s ease-in-out infinite,rvflow 1.6s linear infinite} @keyframes rvslide{0%{margin-left:-40%}100%{margin-left:100%}} @keyframes rvflow{to{background-position:-200% 0}}
+.rvload.ok .sp,.rvload.fail .sp{animation:none;border-color:var(--ok)} .rvload.fail .sp{border-color:var(--bad)} .rvload.ok+.rvbar,.rvload.fail+.rvbar{display:none} button.danger{color:var(--bad)}
+button.primary{background:linear-gradient(135deg,#7fb8ff,#a77bff);color:#0b1020;border:0;font-weight:700;position:relative;overflow:hidden;box-shadow:0 6px 20px rgba(127,140,255,.35)} button.primary:hover:not(:disabled){box-shadow:0 10px 26px rgba(127,140,255,.5)}
+.bar{flex:1;min-width:120px;height:8px;background:#232731;border-radius:6px;overflow:hidden} .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#b48cff);width:0;transition:width .5s}
+.wrap{max-width:1300px;margin:0 auto;padding:20px}
+.card{background:rgba(27,30,38,.72);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 10px 34px rgba(0,0,0,.28);transition:transform .2s,border-color .2s}
+.grid .card:hover{transform:translateY(-3px);border-color:#4a5a86}
+.brief{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 18px;margin-bottom:16px}
+.brief div small{display:block;color:var(--mut);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;animation:rise .45s cubic-bezier(.2,.8,.2,1)} @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.phone{width:240px;height:520px;margin:0 auto 8px;background:#000;border-radius:22px;overflow:hidden;border:3px solid #2b303b;position:relative}
+.phone img{width:100%;height:100%;border:0;display:block;object-fit:cover} .phone iframe{border:0;display:block;transform-origin:0 0} .phone{transition:width .25s,height .25s}
+.ph{display:flex;align-items:center;justify-content:center;height:100%;color:var(--mut)}
+.skel{height:100%;background:linear-gradient(100deg,#1d212b 30%,#2a3040 50%,#1d212b 70%) 0 0/300% 100%;animation:sk 1.2s linear infinite} @keyframes sk{to{background-position:-300% 0}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.chip{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.chip.ok{color:var(--ok);border-color:var(--ok)} .chip.bad{color:var(--bad);border-color:var(--bad)} .chip.warn{color:var(--warn);border-color:var(--warn)}
+.warnbox{border-left:3px solid var(--warn);background:rgba(42,37,24,.85);padding:6px 10px;border-radius:6px;margin:6px 0;font-size:13px}
+.warnbox.bad{border-color:var(--bad);background:rgba(44,27,27,.85)} .warnbox.info{border-color:var(--acc);background:rgba(28,39,64,.85)}
+.opts label{display:inline-flex;gap:4px;align-items:center;margin-right:10px;cursor:pointer}
+.opts label span{padding:5px 12px;border:1px solid var(--line);border-radius:9px;transition:all .18s} .opts label:hover span{border-color:var(--acc)}
+.revreq{margin-top:8px;padding:8px;border:1px solid var(--acc);border-radius:10px;background:rgba(36,48,85,.35)} .revreq label{display:block;font-size:12px;color:var(--acc);font-weight:700} .revreq textarea{margin-top:4px;min-height:64px} .rerr{color:var(--bad);font-size:12px;min-height:0}
+.opts input{display:none} .opts input:checked+span{border-color:var(--acc);background:linear-gradient(135deg,#243055,#2b2250)}
+textarea{width:100%;min-height:50px;margin-top:6px} small.m{color:var(--mut)} code{background:#232731;padding:1px 5px;border-radius:5px;font-size:12px}
+.saved{color:var(--ok);font-size:13px} .empty{max-width:560px;margin:60px auto;text-align:center;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+</style></head><body>
+<div class="bgfx"><i></i><i></i><i></i></div>
+<header><a class="brand" href="/"><img src="/logo.svg" alt=""><div>Playable Ad <span>Studio</span></div></a>
+<nav><a href="/" data-i="studio"></a><a href="/#runs" data-i="runs"></a><a class="on" href="/review" data-i="review"></a></nav>
+<select id="runs"></select><select id="dev" onchange="setDev(this.value)"></select><div class="bar"><i id="prog"></i></div><span id="count"></span>
+<button id="exp" data-i="export" data-t="export_t"></button><button id="del" class="danger" data-i="delrun"></button>
+<div class="lang"><button id="l-en" onclick="setLang('en')">EN</button><button id="l-tr" onclick="setLang('tr')">TR</button></div></header>
+<div id="xmodal" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this)closeX()"><div class="card" id="xbody" style="max-width:460px;width:100%"></div></div>
+<div class="wrap" id="app"><div class="grid"><div class="card"><div class="phone"><div class="skel"></div></div></div><div class="card"><div class="phone"><div class="skel"></div></div></div><div class="card"><div class="phone"><div class="skel"></div></div></div></div></div>
+<script>
+var I = {
+ studio:['← Studio','← Stüdyo'], runs:['Runs','Üretimler'], review:['Review','İnceleme'], export:['Export','Dışa aktar'], export_t:['Decisions and warning agreement','Kararlar ve uyarı uyumu'],
+ loading:['Loading…','Yükleniyor…'], dev_pp:['Phone ↕','Telefon ↕'], dev_pl:['Phone ↔','Telefon ↔'], dev_tp:['Tablet ↕','Tablet ↕'], dev_tl:['Tablet ↔','Tablet ↔'], delrun:['Delete run','Üretimi sil'], dl_json:['Download JSON','JSON indir'], dl_csv:['Download CSV','CSV indir'], close:['Close','Kapat'], confirm_run:['Delete this run? It is moved to the trash folder (runs/_trash), not erased.','Bu üretim silinsin mi? Kalıcı silinmez, runs/_trash klasörüne taşınır.'], decisions:['{0} / {1} decisions','{0} / {1} karar'], revwait:[', {0} revisions waiting',', {0} revizyon bekliyor'],
+ norun:['No runs yet. Start one from the Studio.','Henüz run yok. Stüdyo\'dan bir üretim başlat.'],
+ exp:['Decisions: {0}\nWith a warning shown: {1} (human did not accept: {2})\nNo warning: {3} (human did not accept: {4})\n\nFull data: /api/export','Karar: {0}\nUyarı gösterilen: {1} (insan kabul etmedi: {2})\nUyarısız: {3} (insan kabul etmedi: {4})\n\nTam veri: /api/export'],
+ notprep1:['Automatic warnings were not prepared: ','Otomatik uyarılar hazırlanmadı: '], notprep2:['Automatic warnings were not prepared for this run. ','Bu run için otomatik uyarılar hazırlanmadı. '],
+ brandhit:['<b>Forbidden phrase:</b> “{0}” appears in the {1} field','<b>Yasaklı ifade:</b> “{0}” → {1} alanında geçiyor'],
+ stale:['<b>Stale template:</b> this HTML was not built from the current template (it cannot be re-rendered byte-for-byte from its config). What you see may differ from the approved config. ','<b>Eski şablon:</b> bu HTML güncel şablondan üretilmemiş (config\'ten birebir yeniden üretilemiyor). Gördüğün oyun, onayladığın config\'le aynı olmayabilir. '],
+ hookwarn:['<b>Hook–game warning ({0}):</b> {1}<br><small class="m">An AI warning, not a decision. Play it and judge for yourself.</small>','<b>Hook–oyun uyarısı ({0}):</b> {1}<br><small class="m">Yapay zekâ uyarısı; karar değil. Oyna ve kendin bak.</small>'], no:['does not fit','uymuyor'], partly:['partly','kısmen'],
+ judgeerr:['The judge did not run: {0}','Hakem çalışmadı: {0}'], nowarn:['No automatic warning','Otomatik uyarı yok'],
+ revision:['<b>Revision</b> ← {0} (round {1})<br>Request: {2}','<b>Revizyon</b> ← {0} (tur {1})<br>İstek: {2}'], model:['Model: {0}','Model: {0}'],
+ rv_ok:['new variant {0}','yeni varyant {0}'], rv_unsupported:['unsupported','desteklenmiyor'], rv_gates_failed:['failed the gates','kapılardan geçmedi'], rv_config_failed:['no valid config could be produced','geçerli config üretilemedi'], rv_no_change:['nothing changed','değişiklik yapılmadı'], rv_round_limit:['round limit','tur sınırı'],
+ revtried:['<b>Revision attempted:</b> {0}<br><small class="m">Request: {1}</small>','<b>Revizyon denendi:</b> {0}<br><small class="m">İstek: {1}</small>'],
+ gates_ok:['gates ✓','kapılar ✓'], gates_bad:['gate ✗ {0}','kapı ✗ {0}'], replay:['↻ Replay','↻ Baştan oyna'], accept:['Accept','Kabul'], revise:['Revise','Revize'], reject:['Reject','Ret'],
+ note_ph:['Note (optional)','Not (isteğe bağlı)'], req_ph:['e.g. use the sound of v01 · remove the circle in the background · make it easier','örn. v01\'deki sesi kullan · arka plandaki daireyi kaldır · daha kolay yap'], req_l:['✎ What should change in this variant? (required for Revise)','✎ Bu varyantta ne değişsin? (Revize için gerekli)'], err_req:['Write what should change first.','Önce ne değişeceğini yaz.'], save:['Save','Kaydet'], saved_at:['✓ saved {0}','✓ kayıtlı {0}'], saved:['✓ saved','✓ kaydedildi'],
+ g:['Game','Oyun'], gg:['Genre / audience','Tür / kitle'], tone:['Tone','Ton'], mech:['Core mechanic','Çekirdek mekanik'], rules:['Forbidden phrases','Yasaklı ifadeler'], mod:['Chosen module','Seçilen modül'], attempts:['{0}, {1} attempts','{0}, {1} deneme'],
+ pending:['<b>{0} revision request(s) waiting.</b> ','<b>{0} revizyon isteği bekliyor.</b> '], apply_rev:['Apply revisions','Revizyonları uygula'], rev_run:['Revising… (the local model rewrites each flagged variant, then the gates check it)','Revize ediliyor… (yerel model işaretli varyantları yeniden yazar, sonra kapılar denetler)'], rev_done:['Revisions finished.','Revizyonlar bitti.'], rev_fail:['Revision failed: ','Revizyon başarısız: '],
+ pick:['Pick Accept / Revise / Reject first.','Önce Kabul / Revize / Ret seç.'], failsave:['Could not save: ','Kaydedilemedi: ']
+};
+var LANG = 'en';
+try { var q = /[?&]lang=(en|tr)/.exec(location.search); LANG = q ? q[1] : (localStorage.getItem('pas_lang') || 'en'); } catch(e){}
+function t(k){ var e = I[k]; if(!e){ return k; } var s = e[LANG === 'tr' ? 1 : 0], a = Array.prototype.slice.call(arguments, 1); return s.replace(/\{(\d+)\}/g, function(m, i){ return a[+i] == null ? '' : a[+i]; }); }
+function setLang(l){ LANG = l; try { localStorage.setItem('pas_lang', l); } catch(e){} applyLang(); if(RUN){ var sc = window.scrollY; render(); window.scrollTo(0, sc); } fillRuns(); }
+function applyLang(){ if(document.getElementById('dev')){ devOptions(); }
+  document.documentElement.lang = LANG; document.getElementById('l-en').classList.toggle('on', LANG === 'en'); document.getElementById('l-tr').classList.toggle('on', LANG === 'tr');
+  document.querySelectorAll('[data-i]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i')); if(el.getAttribute('data-t')){ el.title = t(el.getAttribute('data-t')); } });
+}
+var RUN = null, T0 = {}, RUNS = [];
+function esc(s){return String(s == null ? '' : s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(p, o){return fetch(p, o).then(function(r){return r.json()})}
+function fillRuns(){
+  var sel = document.getElementById('runs'), cur = sel.value;
+  sel.innerHTML = RUNS.map(function(r){return '<option value="' + esc(r.id) + '">' + esc(r.game || r.id) + ' · ' + esc(r.id) + ' (' + r.decided + '/' + r.variants + (r.pending ? t('revwait', r.pending) : '') + ')</option>'}).join(''); if(cur){ sel.value = cur; }
+}
+function init(){
+  applyLang(); devOptions();
+  api('/api/runs').then(function(rs){
+    RUNS = rs; var sel = document.getElementById('runs'); fillRuns();
+    if(!rs.length){ document.getElementById('app').innerHTML = '<div class="empty">' + t('norun') + '</div>'; return; }
+    var want = new URLSearchParams(location.search).get('run'); if(want && rs.some(function(r){ return r.id === want; })){ sel.value = want; }
+    sel.onchange = function(){ load(sel.value) }; load(sel.value);
+  });
+  document.getElementById('del').onclick = function(){
+    var id = document.getElementById('runs').value; if(!id || !confirm(t('confirm_run'))){ return; }
+    api('/api/run/' + id + '/delete', {method: 'POST'}).then(function(r){ if(r.error){ alert(r.error); return; } RUN = null; init(); });
+  };
+  document.getElementById('exp').onclick = function(){
+    api('/api/export').then(function(x){ EXP = x; var u = x.uyari_uyumu;
+      document.getElementById('xbody').innerHTML = '<h3 style="margin:0 0 10px">' + t('export') + '</h3><p style="white-space:pre-line;color:var(--mut)">' + esc(t('exp', u.n, u.uyarili, u.uyarili_ve_insan_kabul_etmedi, u.uyarisiz, u.uyarisiz_ve_insan_kabul_etmedi)).replace(/\n\nFull data: \/api\/export|\n\nTam veri: \/api\/export/, '') + '</p>' +
+        '<div class="row"><button class="primary" onclick="dl(\'json\')">' + t('dl_json') + '</button><button onclick="dl(\'csv\')">' + t('dl_csv') + '</button><button onclick="closeX()">' + t('close') + '</button></div>';
+      document.getElementById('xmodal').style.display = 'flex'; });
+  };
+}
+var EXP = null;
+function closeX(){ document.getElementById('xmodal').style.display = 'none'; }
+function download(name, mime, text){ var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime + ';charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function dl(kind){
+  if(!EXP){ return; } var stamp = new Date().toISOString().slice(0, 10);
+  if(kind === 'json'){ download('playable-decisions-' + stamp + '.json', 'application/json', JSON.stringify(EXP, null, 1)); return; }
+  var cols = ['run', 'variant', 'decision', 'note', 'revise_request', 'unsure', 'module', 'ts'];
+  function cell(v){ v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  var head = cols.concat(['warnings_shown']).join(','), lines = (EXP.rows || []).map(function(r){ return cols.map(function(c){ return cell(r[c]); }).concat([cell(r.warnings_shown ? JSON.stringify(r.warnings_shown) : '')]).join(','); });
+  download('playable-decisions-' + stamp + '.csv', 'text/csv', '\ufeff' + head + '\n' + lines.join('\n'));
+}
+function applyRev(){
+  var id = RUN.id, btn = document.getElementById('revgo'), lg = document.getElementById('revlog'), ld = document.getElementById('revload'), bar = document.getElementById('revbar'), msg = document.getElementById('revmsg'), t0 = Date.now(), tm;
+  btn.disabled = true; lg.style.display = 'block'; lg.textContent = ''; ld.style.display = 'flex'; ld.className = 'rvload'; bar.style.display = 'block';
+  function tick(){ var el = Math.round((Date.now() - t0) / 1000); msg.textContent = t('rev_run') + ' · ' + Math.floor(el / 60) + ':' + ('0' + el % 60).slice(-2); }
+  tick(); tm = setInterval(tick, 1000);
+  function stop(ok, text){ clearInterval(tm); ld.className = 'rvload ' + (ok ? 'ok' : 'fail'); msg.textContent = text; }
+  api('/api/run/' + id + '/revise', {method: 'POST'}).then(function(r){
+    if(r.error){ stop(false, t('rev_fail') + r.error); btn.disabled = false; return; }
+    var off = 0, txt = '';
+    (function poll(){
+      api('/api/job/' + r.id + '?offset=' + off).then(function(j){
+        off = j.offset; if(j.log){ txt += j.log; } lg.textContent = txt; lg.scrollTop = lg.scrollHeight;
+        if(j.status === 'done'){ stop(true, '✓ ' + t('rev_done')); setTimeout(function(){ api('/api/runs').then(function(rs){ RUNS = rs; fillRuns(); document.getElementById('runs').value = id; load(id); }); }, 1200); return; }
+        if(['failed', 'cancelled', 'interrupted'].indexOf(j.status) >= 0){ stop(false, t('rev_fail') + (j.error || j.status)); btn.disabled = false; return; }
+        setTimeout(poll, 1200);
+      }).catch(function(){ setTimeout(poll, 2000); });
+    })();
+  });
+}
+function load(id){ api('/api/run/' + id).then(function(r){ RUN = r; render(); }); }
+function progress(){
+  var n = RUN.variants.filter(function(v){return v.decision}).length;
+  document.getElementById('count').textContent = t('decisions', n, RUN.variants.length);
+  document.getElementById('prog').style.width = (100 * n / Math.max(1, RUN.variants.length)) + '%';
+}
+function warnings(v){
+  var rv = v.review, h = '', prep = '<code>python -m studio.review_prep runs/' + esc(RUN.id) + '</code>';
+  if(!rv){ return '<div class="warnbox"><small class="m">' + t('notprep1') + prep + '</small></div>'; }
+  (rv.brand_hits || []).forEach(function(b){ h += '<div class="warnbox bad">' + t('brandhit', esc(b.rule), esc(b.field)) + '</div>'; });
+  if(rv.stale){ h += '<div class="warnbox">' + t('stale') + '<code>python -m studio.review_prep runs/' + esc(RUN.id) + ' --rerender</code></div>'; }
+  var j = rv.judge;
+  if(j && j.hook_match && j.hook_match !== 'yes'){ h += '<div class="warnbox">' + t('hookwarn', t(j.hook_match === 'no' ? 'no' : 'partly'), esc(j.reason)) + '</div>'; }
+  else if(j && j.error){ h += '<div class="warnbox"><small class="m">' + t('judgeerr', esc(j.error)) + '</small></div>'; }
+  return h || '<div class="chip ok">' + t('nowarn') + '</div>';
+}
+function card(v){
+  var d = v.decision || {}, tx = v.texts || {}, revBox = '';
+  if(v.parent){ revBox += '<div class="warnbox info">' + t('revision', esc(v.parent), v.round || 1, esc(v.request)) + (v.explanation ? '<br><small class="m">' + t('model', esc(v.explanation)) + '</small>' : '') + '</div>'; }
+  (v.revisions || []).forEach(function(r){
+    var m = I['rv_' + r.status] ? t('rv_' + r.status, esc(r.new_variant)) : esc(r.status);
+    revBox += '<div class="warnbox ' + (r.status === 'ok' ? '' : 'bad') + '">' + t('revtried', m, esc(r.request) + (r.explanation ? ' · ' + esc(r.explanation) : '')) + '</div>';
+  });
+  var diff = Object.keys(v.diff || {}).map(function(k){ return '<span class="chip">' + esc(k) + ': ' + esc(JSON.stringify(v.diff[k][0])) + ' → ' + esc(JSON.stringify(v.diff[k][1])) + '</span>'; }).join('');
+  return '<div class="card" id="c-' + v.id + '"><div class="row"><b>' + v.id + '</b>' + (v.axes || []).map(function(a){return '<span class="chip">' + esc(a) + '</span>'}).join('') +
+    '<span class="chip ' + (v.ok ? 'ok' : 'bad') + '">' + (v.ok ? t('gates_ok') : t('gates_bad', esc((v.failed || []).join(',')))) + '</span></div>' +
+    '<div class="phone" id="ph-' + v.id + '"><div class="skel"></div></div>' +
+    '<div class="row" style="justify-content:center"><button onclick="play(\'' + v.id + '\')" id="pb-' + v.id + '">' + t('replay') + '</button></div>' +
+    '<div style="margin:8px 0"><b>' + esc(tx.title) + '</b> · <small class="m">hook:</small> ' + esc(tx.hook) + '<br><small class="m">win:</small> ' + esc(tx.win) + ' · <small class="m">CTA:</small> ' + esc(tx.cta) + '</div>' +
+    (diff ? '<div class="row">' + diff + '</div>' : '') + revBox + warnings(v) +
+    '<div class="opts" style="margin-top:8px">' + [['kabul', 'accept'], ['revize', 'revise'], ['ret', 'reject']].map(function(o){
+      return '<label><input type="radio" name="d-' + v.id + '" value="' + o[0] + '"' + (d.decision === o[0] ? ' checked' : '') + ' onchange="onDec(\'' + v.id + '\')"><span>' + t(o[1]) + '</span></label>'; }).join('') + '</div>' +
+    '<textarea id="n-' + v.id + '" placeholder="' + t('note_ph') + '">' + esc(d.note) + '</textarea>' +
+    '<div id="rw-' + v.id + '" class="revreq" style="display:' + (d.decision === 'revize' ? 'block' : 'none') + '"><label for="r-' + v.id + '">' + t('req_l') + '</label><textarea id="r-' + v.id + '" placeholder="' + t('req_ph') + '">' + esc(d.revise_request) + '</textarea><div class="rerr" id="re-' + v.id + '"></div></div>' +
+    '<div class="row"><button class="primary" onclick="save(\'' + v.id + '\')" id="sb-' + v.id + '">' + t('save') + '</button><span class="saved" id="sv-' + v.id + '">' + (d.ts ? t('saved_at', esc(d.ts.slice(11, 16))) : '') + '</span></div></div>';
+}
+function render(){
+  var b = RUN.brief || {};
+  document.getElementById('app').innerHTML =
+   '<div class="card brief"><div><small>' + t('g') + '</small>' + esc(b.game_name) + '</div><div><small>' + t('gg') + '</small>' + esc(b.genre) + ' · ' + esc(b.audience) + '</div><div><small>' + t('tone') + '</small>' + esc(b.tone) + '</div>' +
+   '<div><small>' + t('mech') + '</small>' + esc(b.core_mechanic) + '</div><div><small>' + t('rules') + '</small>' + esc((b.brand_rules || []).join(', ') || '—') + '</div>' +
+   '<div><small>' + t('mod') + '</small>' + esc(RUN.module) + ' <span class="chip">' + esc(t('attempts', RUN.model, RUN.attempts)) + '</span></div></div>' +
+   '<div id="revwrap">' + revBoxHtml() + '</div>' +
+   (RUN.prepared ? '' : '<div class="warnbox" style="margin-bottom:12px">' + t('notprep2') + '<code>python -m studio.review_prep runs/' + esc(RUN.id) + '</code></div>') +
+   '<div class="grid">' + RUN.variants.map(card).join('') + '</div>';
+  RUN.variants.forEach(function(v){ T0[v.id] = T0[v.id] || Date.now(); });
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ mount(e.target.id.slice(3)); io.unobserve(e.target); } }); }, {rootMargin: '300px'});
+  RUN.variants.forEach(function(v){ io.observe(document.getElementById('ph-' + v.id)); });
+  document.querySelectorAll('.phone').forEach(fit);
+  progress();
+}
+var DEVS = { pp: [390, 844, 240, 520], pl: [844, 390, 288, 300], tp: [768, 1024, 240, 520], tl: [1024, 768, 288, 300] }, DEV = 'pp';
+try { DEV = localStorage.getItem('pas_dev') || 'pp'; if(!DEVS[DEV]){ DEV = 'pp'; } } catch(e){}
+function fit(ph){
+  var d = DEVS[DEV], s = Math.min(d[2] / d[0], d[3] / d[1]), f = ph.querySelector('iframe');
+  ph.style.width = Math.round(d[0] * s) + 'px'; ph.style.height = Math.round(d[1] * s) + 'px';
+  if(f){ f.style.width = d[0] + 'px'; f.style.height = d[1] + 'px'; f.style.transform = 'scale(' + s + ')'; }
+}
+function setDev(k){ DEV = k; try { localStorage.setItem('pas_dev', k); } catch(e){} document.querySelectorAll('.phone').forEach(fit); }
+function devOptions(){ var s = document.getElementById('dev'); s.innerHTML = ['pp', 'pl', 'tp', 'tl'].map(function(k){ return '<option value="' + k + '">' + t('dev_' + k) + '</option>'; }).join(''); s.value = DEV; }
+function mount(id){
+  var ph = document.getElementById('ph-' + id);
+  ph.innerHTML = '<iframe sandbox="allow-scripts allow-same-origin" src="/run/' + RUN.id + '/variants/' + id + '.html?t=' + Date.now() + '"></iframe>'; fit(ph);
+}
+function play(id){ mount(id); }
+function revBoxHtml(){ return RUN.pending_revisions ? '<div class="warnbox info" style="margin-bottom:12px" id="revbox">' + t('pending', RUN.pending_revisions) + '<button class="primary" id="revgo" style="margin-left:8px" onclick="applyRev()">' + t('apply_rev') + '</button><div id="revload" class="rvload" style="display:none"><span class="sp"></span><span id="revmsg"></span></div><div class="rvbar" id="revbar" style="display:none"><i></i></div><pre id="revlog" style="display:none;margin:8px 0 0;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:160px;overflow:auto"></pre></div>' : ''; }
+function onDec(id){
+  var c = document.querySelector('input[name="d-' + id + '"]:checked');
+  var on = c && c.value === 'revize'; document.getElementById('rw-' + id).style.display = on ? 'block' : 'none'; if(on){ document.getElementById('r-' + id).focus(); }
+}
+function save(id){
+  var c = document.querySelector('input[name="d-' + id + '"]:checked');
+  if(!c){ alert(t('pick')); return; }
+  var rq = document.getElementById('r-' + id), nt = document.getElementById('n-' + id), req = '';
+  if(c.value === 'revize'){
+    req = rq.value.trim() || nt.value.trim();                     // istek kutusu boşsa ama Not doluysa not istek sayılır (yanlış kutuya yazılmış olabilir)
+    if(!req){ document.getElementById('re-' + id).textContent = t('err_req'); rq.focus(); return; }
+    rq.value = req; document.getElementById('re-' + id).textContent = '';
+  }
+  document.getElementById('sb-' + id).disabled = true;
+  api('/api/decide', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({run: RUN.id, variant: id, decision: c.value,
+    note: nt.value, revise_request: req, ms: Date.now() - T0[id]})}).then(function(r){
+    document.getElementById('sb-' + id).disabled = false;
+    if(!r.ok){ alert(t('failsave') + JSON.stringify(r)); return; }
+    var v = RUN.variants.find(function(x){return x.id === id}); v.decision = {decision: c.value, ts: new Date().toISOString()};
+    document.getElementById('sv-' + id).textContent = t('saved'); progress();
+    var go = document.getElementById('revgo');
+    if(!go || !go.disabled){ api('/api/run/' + RUN.id).then(function(x){ RUN.pending_revisions = x.pending_revisions; document.getElementById('revwrap').innerHTML = revBoxHtml(); }); }     // "Revizyonları uygula" kutusu hemen güncellenir
+  });
+}
+init();
+</script></body></html>

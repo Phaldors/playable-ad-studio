@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+__CREDIT__
+<!-- Fonts embedded: Fredoka, Lilita One, Cinzel, Orbitron, Bangers (SIL OFL 1.1; subset, renamed; see studio/assets/fonts/NOTICE.md) -->
+<title>__TITLE__</title>
+__SDK__
+<style>
+__FONT_FACE__
+:root{--bg:__BG__;--fg:__FG__;--accent:__ACCENT__;--cta-bg:__CTA_BG__;--cta-fg:__CTA_FG__;__DERIVED__}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,Helvetica,Arial,sans-serif;
+ overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#hud{position:absolute;left:4%;right:4%;top:1.5%;text-align:center;box-sizing:border-box;padding:1.6vmin 3vmin;
+ background:var(--bg);border:max(2px,.6vmin) solid var(--accent);border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
+#title{font-size:min(6.2vmin,32px);font-weight:800;line-height:1.15}
+#hook{font-size:min(4.4vmin,22px);opacity:1;margin-top:.6vmin;line-height:1.2}
+#score{position:absolute;right:0;top:100%;margin-top:1vmin;padding:.6vmin 2.4vmin;background:var(--bg);border:max(1.5px,.4vmin) solid var(--accent);border-radius:99px;font-size:min(4vmin,20px);font-weight:800}
+#field{position:absolute;left:0;right:0;top:22%;bottom:24%}
+#field{touch-action:none}
+#cta{position:fixed;left:50%;bottom:3%;transform:translateX(-50%);width:70%;height:14%;max-height:20vmin;border:0;border-radius:18px;
+ background:var(--cta-bg);color:var(--cta-fg);font-size:min(6vmin,32px);font-weight:700}
+/* emoji okunurluğu: içte açık, dışta koyu halka; açık ve koyu zeminde de görünür (2026-11-04) */
+.item,#basket,#rplayer,.robs{
+ text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+#cta.pulse{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
+#dim{position:fixed;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;transition:opacity .5s;pointer-events:none;z-index:5}
+#cta{z-index:10}
+body.ended #dim{opacity:.55}
+body.ended #cta{bottom:auto;top:50%;width:84%;height:20%;max-height:30vmin;font-size:min(9vmin,44px);
+ transform:translate(-50%,-50%) scale(1);transition:top .5s,width .5s,height .5s,font-size .5s;animation:ctashake .9s .5s infinite}
+@keyframes ctashake{0%,100%{transform:translate(-50%,-50%) scale(1.08) rotate(0)}15%{transform:translate(-50%,-50%) scale(1.08) rotate(-3deg)}
+ 30%{transform:translate(-50%,-50%) scale(1.08) rotate(3deg)}45%{transform:translate(-50%,-50%) scale(1.08) rotate(-2deg)}60%{transform:translate(-50%,-50%) scale(1.08) rotate(2deg)}75%{transform:translate(-50%,-50%) scale(1.08) rotate(0)}}
+__ART_CSS__
+__MODULE_CSS__
+</style></head><body class="st-__STYLE__">
+<div id="bg"></div>
+<div id="hud"><div id="title"></div><div id="hook"></div><div id="score"></div></div>
+<div id="dim"></div>
+<canvas id="fx"></canvas>
+<div id="field"></div>
+<button id="cta"></button>
+<script type="application/json" id="ad-config">__CONFIG__</script>
+__ASSETS__
+<script>
+(function(){var c=document.getElementById("cta");
+ new MutationObserver(function(){var e=c.classList.contains("pulse"),was=document.body.classList.contains("ended");document.body.classList.toggle("ended",e);if(e&&!was){var L=document.body.classList.contains("lost");if(window.Art&&!L){Art.confetti();}if(window.Sound){Sound.play(L?"lose":"win");setTimeout(function(){Sound.play("cta");},L?900:700);}}}).observe(c,{attributes:true,attributeFilter:["class"]});})();
+</script>
+<script>
+__ART_JS__
+</script>
+<script>
+__MODULE__
+</script>
+</body></html>

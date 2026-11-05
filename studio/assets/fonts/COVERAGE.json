@@ -1,0 +1,50 @@
+{
+ "rounded": {
+  "kaynak": "Fredoka.ttf",
+  "boyut_bayt": 15288,
+  "turkce_eksik": [
+   "ğ",
+   "Ğ",
+   "İ",
+   "ş",
+   "Ş"
+  ],
+  "glif_sayisi": 210
+ },
+ "chunky": {
+  "kaynak": "LilitaOne.ttf",
+  "boyut_bayt": 10152,
+  "turkce_eksik": [
+   "ğ",
+   "Ğ",
+   "İ",
+   "ş",
+   "Ş"
+  ],
+  "glif_sayisi": 209
+ },
+ "fantasy": {
+  "kaynak": "Cinzel.ttf",
+  "boyut_bayt": 16676,
+  "turkce_eksik": [],
+  "glif_sayisi": 304
+ },
+ "scifi": {
+  "kaynak": "Orbitron.ttf",
+  "boyut_bayt": 6320,
+  "turkce_eksik": [
+   "ğ",
+   "Ğ",
+   "İ",
+   "ş",
+   "Ş"
+  ],
+  "glif_sayisi": 180
+ },
+ "comic": {
+  "kaynak": "Bangers.ttf",
+  "boyut_bayt": 24000,
+  "turkce_eksik": [],
+  "glif_sayisi": 327
+ }
+}

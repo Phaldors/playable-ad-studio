@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Bubble Burst</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #e6f7ff, #ffffff);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #game-container {
+      width: 100%;
+      height: calc(100vh - 8vh - 40px); /* Reserve space for CTA and padding */
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 0;
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: transform 0.1s ease-out;
+      z-index: 1;
+    }
+
+    .bubble.pop {
+      transform: scale(1.5);
+      opacity: 0;
+      transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+    }
+
+    .bubble.red { background-color: #ff6b6b; }
+    .bubble.orange { background-color: #ffa502; }
+    .bubble.yellow { background-color: #ffe66d; }
+    .bubble.green { background-color: #6dd5ae; }
+    .bubble.blue { background-color: #6699cc; }
+    .bubble.purple { background-color: #c084fc; }
+
+    #score {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #333;
+      z-index: 2;
+    }
+
+    #cta {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 8vh;
+      background-color: #4CAF50;
+      color: white;
+      font-size: 1.4em;
+      font-weight: bold;
+      text-align: center;
+      line-height: 8vh;
+      border: none;
+      cursor: pointer;
+      z-index: 3;
+      transition: background-color 0.2s;
+    }
+
+    #cta:hover, #cta:active {
+      background-color: #388e3c;
+    }
+
+    @media (orientation: landscape) {
+      body {
+        flex-direction: row;
+        height: 100vw;
+        width: 100vh;
+      }
+      #game-container {
+        height: calc(100vw - 8vh - 40px);
+        width: calc(100vh - 8vh - 40px);
+        margin: 0 auto;
+      }
+      #score {
+        top: 20px;
+        left: 20px;
+      }
+      #cta {
+        width: 80%;
+        height: 8vh;
+        left: 10%;
+        right: 10%;
+      }
+    }
+
+    @media (orientation: portrait) {
+      #cta {
+        width: 80%;
+        height: 8vh;
+        left: 10%;
+        right: 10%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <div id="score">Score: 0</div>
+  </div>
+  <button id="cta">GET IT FREE</button>
+
+  <script>
+    // MRAID fallback if not available
+    if (typeof window.mraid === 'undefined') {
+      window.mraid = {
+        getState: () => 'loaded',
+        addEventListener: (event, callback) => callback(),
+        open: (url) => window.open(url, '_blank')
+      };
+    }
+
+    // Initialize game
+    function init() {
+      const gameContainer = document.getElementById('game-container');
+      const scoreElement = document.getElementById('score');
+      let score = 0;
+      let bubbles = [];
+      let gameActive = true;
+
+      // Bubble colors
+      const colors = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
+
+      // Create a bubble
+      function createBubble() {
+        if (!gameActive) return;
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble ' + colors[Math.floor(Math.random() * colors.length)];
+        bubble.style.width = '40px';
+        bubble.style.height = '40px';
+        bubble.style.left = Math.random() * (gameContainer.clientWidth - 40) + 'px';
+        bubble.style.bottom = '10px';
+        bubble.style.zIndex = 1;
+
+        gameContainer.appendChild(bubble);
+
+        // Add to bubbles array
+        bubbles.push({
+          element: bubble,
+          y: 10,
+          speed: 0.5 + Math.random() * 1.5,
+          popped: false
+        });
+
+        // Animate bubble upward
+        function animateBubble() {
+          if (!gameActive || bubble.classList.contains('pop')) return;
+
+          const bubbleObj = bubbles.find(b => b.element === bubble);
+          if (!bubbleObj) return;
+
+          bubbleObj.y += bubbleObj.speed;
+          bubble.style.bottom = bubbleObj.y + 'px';
+
+          // Check if bubble reached top
+          if (bubbleObj.y > gameContainer.clientHeight - 40) {
+            bubbleObj.popped = true;
+            bubble.classList.add('pop');
+            setTimeout(() => {
+              bubble.remove();
+              bubbles = bubbles.filter(b => b.element !== bubble);
+            }, 300);
+          }
+
+          requestAnimationFrame(animateBubble);
+        }
+
+        animateBubble();
+      }
+
+      // Handle tap on bubble
+      gameContainer.addEventListener('click', (e) => {
+        if (!gameActive) return;
+
+        const rect = gameContainer.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        // Check if click is on any bubble
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const bubble = bubbles[i];
+          if (bubble.popped) continue;
+
+          const bubbleRect = bubble.element.getBoundingClientRect();
+          const bubbleX = bubbleRect.left + bubbleRect.width / 2;
+          const bubbleY = bubbleRect.top + bubbleRect.height / 2;
+
+          const distance = Math.sqrt((x - bubbleX) ** 2 + (y - bubbleY) ** 2);
+          if (distance < 20) { // radius 20
+            bubble.element.classList.add('pop');
+            bubble.popped = true;
+            score++;
+            scoreElement.textContent = `Score: ${score}`;
+            setTimeout(() => {
+              bubble.element.remove();
+              bubbles.splice(i, 1);
+            }, 300);
+            break;
+          }
+        }
+      });
+
+      // Start game loop
+      function startGame() {
+        if (!gameActive) return;
+        createBubble();
+        setTimeout(startGame, 1000 + Math.random() * 2000);
+      }
+
+      startGame();
+
+      // CTA button click handler
+      document.getElementById('cta').addEventListener('click', () => {
+        if (mraid.getState() === 'loading') {
+          mraid.addEventListener('ready', () => {
+            mraid.open('https://example.com/store');
+          });
+        } else {
+          mraid.open('https://example.com/store');
+        }
+      });
+
+      // First tap anywhere (except CTA) should not open store
+      gameContainer.addEventListener('click', (e) => {
+        if (e.target !== document.getElementById('cta')) {
+          // First tap: do nothing, just start game if not already active
+          if (!gameActive) {
+            gameActive = true;
+          }
+        }
+      }, { once: true });
+    }
+
+    // Wait for MRAID or start immediately
+    if (mraid.getState() === 'loading') {
+      mraid.addEventListener('ready', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>

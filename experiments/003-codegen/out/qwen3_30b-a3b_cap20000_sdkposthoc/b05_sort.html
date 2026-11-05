@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif; 
+      height: 100vh; 
+      width: 100vw; 
+      overflow: hidden; 
+      background: #f5f7fa; 
+      position: relative; 
+    }
+    #game-container { 
+      position: absolute; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: calc(100vh - 8vh); 
+      display: flex; 
+      justify-content: space-around; 
+      align-items: flex-end; 
+      padding: 0 5vw;
+      gap: 4vw;
+    }
+    .tube { 
+      width: 25vw; 
+      min-width: 25vw; 
+      height: 60vh; 
+      background: #fff; 
+      border-radius: 16px; 
+      border: 2px solid #e0e6ed; 
+      padding: 3vw; 
+      display: flex; 
+      flex-direction: column; 
+      justify-content: flex-end; 
+      align-items: center; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .ball { 
+      width: 80%; 
+      height: 12%; 
+      margin: 2%; 
+      border-radius: 50%; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      font-size: 2.2vw; 
+      color: #1a1a1a; 
+      background: #e3f2fd; 
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+    .selected { 
+      border: 3px solid #4a90e2 !important; 
+      box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.3);
+    }
+    .dropped { 
+      animation: drop 0.5s ease;
+    }
+    @keyframes drop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    #cta { 
+      position: fixed; 
+      bottom: 0; 
+      left: 50%; 
+      transform: translateX(-50%); 
+      width: 40vw; 
+      min-width: 40vw; 
+      height: 8vh; 
+      min-height: 8vh; 
+      background: #4a90e2; 
+      color: white; 
+      text-align: center; 
+      line-height: 8vh; 
+      font-size: 1.8vw; 
+      font-weight: bold; 
+      cursor: pointer; 
+      z-index: 100; 
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .instructions { 
+      position: absolute; 
+      top: 10px; 
+      left: 0; 
+      right: 0; 
+      text-align: center; 
+      color: #555; 
+      font-size: 1.4vw; 
+      padding: 2px; 
+      background: rgba(255,255,255,0.7);
+      border-radius: 8px;
+      margin: 0 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="instructions">Tap a tube to pick up a ball, then tap another tube to drop it</div>
+  <div id="game-container">
+    <div class="tube" id="tube1"></div>
+    <div class="tube" id="tube2"></div>
+    <div class="tube" id="tube3"></div>
+  </div>
+  <div id="cta">PLAY NOW</div>
+  
+  <script>
+    const colors = ['🟥', '🟩', '🟦'];
+    let state = [[], [], []];
+    let selectedTube = null;
+    let ballBeingCarried = null;
+    
+    function initGame() {
+      const allBalls = [];
+      for (let i = 0; i < 3; i++) {
+        allBalls.push(...colors);
+      }
+      allBalls.sort(() => Math.random() - 0.5);
+      
+      for (let i = 0; i < 3; i++) {
+        state[i] = allBalls.slice(i * 3, (i + 1) * 3);
+      }
+      
+      renderTubes();
+    }
+    
+    function renderTubes() {
+      ['tube1', 'tube2', 'tube3'].forEach((tubeId, idx) => {
+        const tube = document.getElementById(tubeId);
+        tube.innerHTML = '';
+        state[idx].forEach(ball => {
+          const ballEl = document.createElement('div');
+          ballEl.className = 'ball';
+          ballEl.textContent = ball;
+          tube.appendChild(ballEl);
+        });
+      });
+    }
+    
+    function handleTubeTap(tubeId) {
+      if (selectedTube === null) {
+        if (state[tubeId].length > 0) {
+          ballBeingCarried = state[tubeId].pop();
+          document.getElementById(tubeId).classList.add('selected');
+          selectedTube = tubeId;
+        }
+      } else {
+        if (selectedTube === tubeId) {
+          state[selectedTube].push(ballBeingCarried);
+          ballBeingCarried = null;
+          selectedTube = null;
+          document.getElementById(selectedTube).classList.remove('selected');
+          renderTubes();
+        } else {
+          state[tubeId].push(ballBeingCarried);
+          ballBeingCarried = null;
+          selectedTube = null;
+          document.getElementById(tubeId).classList.add('dropped');
+          setTimeout(() => {
+            document.getElementById(tubeId).classList.remove('dropped');
+          }, 500);
+          renderTubes();
+        }
+      }
+    }
+    
+    function handleCTA() {
+      if (window.mraid && mraid.getState() === 'ready') {
+        mraid.open('https://example.com/store');
+      } else if (window.mraid) {
+        mraid.addEventListener('ready', () => mraid.open('https://example.com/store'));
+      } else {
+        window.open('https://example.com/store', '_blank');
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      initGame();
+      ['tube1', 'tube2', 'tube3'].forEach(tubeId => {
+        document.getElementById(tubeId).addEventListener('click', () => handleTubeTap(tubeId));
+      });
+      document.getElementById('cta').addEventListener('click', handleCTA);
+    });
+  </script>
+</body>
+</html>

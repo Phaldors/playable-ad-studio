@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Coin Catcher</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            overflow: hidden; 
+            height: 100vh; 
+            background: linear-gradient(to bottom, #1a2a6c, #2c3e50);
+            color: white; 
+            font-family: Arial, sans-serif;
+            touch-action: none;
+        }
+        #ad-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            flex: 1;
+        }
+        #cta {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40vw;
+            height: 8vh;
+            background: linear-gradient(to bottom, #ff6b6b, #ff5252);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            letter-spacing: 1px;
+            padding: 0;
+        }
+        #cta:active {
+            transform: translateX(-50%) scale(0.95);
+            background: #e74c3c;
+        }
+        #score {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+            background: rgba(0,0,0,0.5);
+            padding: 5px 12px;
+            border-radius: 20px;
+            z-index: 10;
+        }
+        #game-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="ad-container">
+        <div id="game-area">
+            <canvas id="gameCanvas"></canvas>
+            <div id="score">Score: 0</div>
+        </div>
+        <button id="cta">PLAY FREE</button>
+    </div>
+
+    <script>
+        // MRAID fallback
+        if (typeof window.mraid === 'undefined') {
+            window.mraid = {
+                getState: () => 'ready',
+                open: (url) => window.open(url, '_blank')
+            };
+        }
+
+        // Game variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('score');
+        let score = 0;
+        let basket = { x: 0, width: 0, height: 0 };
+        let objects = [];
+        let gameActive = true;
+        let lastObjectTime = 0;
+        const OBJECT_INTERVAL = 1000; // ms
+
+        // Set canvas size
+        function resizeCanvas() {
+            const container = document.getElementById('gameCanvas').parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            
+            // Basket size (20% of canvas width, 5% of height)
+            basket.width = canvas.width * 0.2;
+            basket.height = canvas.height * 0.05;
+            basket.x = (canvas.width - basket.width) / 2;
+        }
+
+        // Initialize game
+        function initGame() {
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            document.getElementById('gameCanvas').addEventListener('touchstart', handleTap);
+            document.getElementById('cta').addEventListener('click', handleCTAClick);
+            
+            // Start game loop
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Handle tap events
+        function handleTap(e) {
+            if (!gameActive) return;
+            
+            const rect = e.target.getBoundingClientRect();
+            const x = e.touches[0].clientX - rect.left;
+            const halfWidth = canvas.width / 2;
+            
+            if (x < halfWidth) {
+                basket.x = (canvas.width * 0.25) - (basket.width / 2);
+            } else {
+                basket.x = (canvas.width * 0.75) - (basket.width / 2);
+            }
+            
+            // Reset basket if out of bounds
+            if (basket.x < 0) basket.x = 0;
+            if (basket.x + basket.width > canvas.width) basket.x = canvas.width - basket.width;
+            
+            // Update score display
+            scoreDisplay.textContent = `Score: ${score}`;
+        }
+
+        // Handle CTA click
+        function handleCTAClick() {
+            if (mraid.getState() === 'ready') {
+                mraid.open('https://example.com/store');
+            } else if (mraid.getState() === 'loading') {
+                mraid.addEventListener('ready', () => mraid.open('https://example.com/store'));
+            } else {
+                window.open('https://example.com/store', '_blank');
+            }
+        }
+
+        // Generate new object
+        function generateObject() {
+            const type = Math.random() > 0.3 ? 'coin' : 'bomb';
+            const x = Math.random() * (canvas.width - 20) + 10;
+            const y = 0;
+            const speed = 2 + Math.random() * 3;
+            
+            objects.push({
+                x,
+                y,
+                type,
+                speed,
+                radius: 10
+            });
+        }
+
+        // Update game state
+        function updateGame() {
+            // Generate new objects
+            if (Date.now() - lastObjectTime > OBJECT_INTERVAL) {
+                generateObject();
+                lastObjectTime = Date.now();
+            }
+
+            // Update objects
+            for (let i = objects.length - 1; i >= 0; i--) {
+                const obj = objects[i];
+                obj.y += obj.speed;
+                
+                // Check if object is caught
+                if (obj.y > canvas.height - basket.height - obj.radius) {
+                    if (obj.x > basket.x && obj.x < basket.x + basket.width) {
+                        if (obj.type === 'coin') {
+                            score++;
+                            scoreDisplay.textContent = `Score: ${score}`;
+                        } else {
+                            // Reset basket on bomb catch
+                            basket.x = (canvas.width - basket.width) / 2;
+                        }
+                        objects.splice(i, 1);
+                    }
+                }
+                
+                // Remove objects that went off screen
+                if (obj.y > canvas.height + 50) {
+                    objects.splice(i, 1);
+                }
+            }
+        }
+
+        // Draw game
+        function drawGame() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw coins
+            ctx.fillStyle = 'gold';
+            objects.forEach(obj => {
+                if (obj.type === 'coin') {
+                    ctx.beginPath();
+                    ctx.arc(obj.x, obj.y, obj.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Draw sparkle
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                    ctx.beginPath();
+                    ctx.arc(obj.x, obj.y, obj.radius * 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+            
+            // Draw bombs
+            ctx.fillStyle = 'red';
+            objects.forEach(obj => {
+                if (obj.type === 'bomb') {
+                    ctx.beginPath();
+                    ctx.arc(obj.x, obj.y, obj.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Draw explosion
+                    ctx.fillStyle = 'rgba(255, 100, 0, 0.5)';
+                    ctx.beginPath();
+                    ctx.arc(obj.x, obj.y, obj.radius * 0.7, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+            
+            // Draw basket
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(basket.x, canvas.height - basket.height, basket.width, basket.height);
+            ctx.strokeStyle = '#5D2E09';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(basket.x, canvas.height - basket.height, basket.width, basket.height);
+        }
+
+        // Game loop
+        function gameLoop() {
+            if (!gameActive) return;
+            
+            updateGame();
+            drawGame();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            // Wait for MRAID to be ready (if available)
+            if (typeof mraid !== 'undefined' && mraid.getState() === 'loading') {
+                mraid.addEventListener('ready', initGame);
+            } else {
+                initGame();
+            }
+        });
+    </script>
+</body>
+</html>

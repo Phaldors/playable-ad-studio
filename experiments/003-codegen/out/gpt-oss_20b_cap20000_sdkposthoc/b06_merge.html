@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+<meta charset="utf-8">
+<title>Merge Fruits</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:sans-serif;background:#fafafa;}
+  #container{display:flex;flex-direction:column;height:100%;box-sizing:border-box;}
+  #best{padding:8px;text-align:center;font-size:1.2em;background:#333;color:#fff;}
+  #board-wrapper{position:relative;width:100%;flex:1 0 auto;display:flex;align-items:center;justify-content:center;}
+  #board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:2px;width:100%;height:100%;}
+  .cell{display:flex;align-items:center;justify-content:center;font-size:2em;background:#e0e0e0;border-radius:4px;cursor:pointer;}
+  .cell.empty{background:#f9f9f9;}
+  #cta{width:40vw;height:8vh;min-width:120px;min-height:40px;background:#ff5722;color:#fff;font-size:1.2em;border:none;border-radius:8px;margin:8px auto;display:block;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="container">
+  <div id="best">Best: 1</div>
+  <div id="board-wrapper">
+    <div id="board"></div>
+  </div>
+  <button id="cta">TAP TO PLAY</button>
+</div>
+<script>
+  const fruits=['🍎','🍌','🍇','🍓','🍍'];
+  let boardState=Array.from({length:4},()=>Array(4).fill(null));
+  let bestLevel=1;
+  const board=document.getElementById('board');
+  const best=document.getElementById('best');
+  function renderBoard(){
+    let html='';
+    for(let r=0;r<4;r++){
+      for(let c=0;c<4;c++){
+        const val=boardState[r][c];
+        const cls=val===null?'cell empty':'cell';
+        const emoji=val===null?'':''+fruits[(val-1)%fruits.length];
+        html+=`<div class="${cls}" data-row="${r}" data-col="${c}">${emoji}</div>`;
+      }
+    }
+    board.innerHTML=html;
+  }
+  renderBoard();
+  board.addEventListener('click',function(e){
+    const cell=e.target.closest('.cell');
+    if(!cell)return;
+    const r=parseInt(cell.dataset.row);
+    const c=parseInt(cell.dataset.col);
+    const level=boardState[r][c];
+    if(level===null){
+      boardState[r][c]=1;
+      if(bestLevel<1)bestLevel=1;
+    }else{
+      const dirs=[[-1,0],[0,1],[1,0],[0,-1]];
+      let merged=false;
+      for(const [dr,dc] of dirs){
+        const nr=r+dr,nc=c+dc;
+        if(nr>=0&&nr<4&&nc>=0&&nc<4&&boardState[nr][nc]===level){
+          boardState[r][c]=level+1;
+          boardState[nr][nc]=null;
+          if(bestLevel<level+1)bestLevel=level+1;
+          merged=true;
+          break;
+        }
+      }
+    }
+    renderBoard();
+    best.textContent='Best: '+bestLevel;
+  });
+  function adjustBoardSize(){
+    const container=document.getElementById('container');
+    const bestEl=document.getElementById('best');
+    const ctaEl=document.getElementById('cta');
+    const boardWrapper=document.getElementById('board-wrapper');
+    const containerHeight=container.clientHeight;
+    const containerWidth=container.clientWidth;
+    const bestHeight=bestEl.offsetHeight;
+    const ctaHeight=ctaEl.offsetHeight;
+    const availableHeight=containerHeight-bestHeight-ctaHeight;
+    const size=Math.min(containerWidth,availableHeight);
+    boardWrapper.style.width=size+'px';
+    boardWrapper.style.height=size+'px';
+  }
+  window.addEventListener('resize',adjustBoardSize);
+  window.addEventListener('load',adjustBoardSize);
+  function initMRAID(){
+    const cta=document.getElementById('cta');
+    cta.addEventListener('click',function(){
+      if(window.mraid && typeof mraid.open==='function'){
+        mraid.open('https://example.com/store');
+      }else{
+        console.log('MRAID not available');
+      }
+    });
+  }
+  if(window.mraid){
+    if(mraid.getState && mraid.getState()==='loading'){
+      mraid.addEventListener('ready',initMRAID);
+    }else{
+      initMRAID();
+    }
+  }else{
+    initMRAID();
+  }
+</script>
+</body>
+</html>

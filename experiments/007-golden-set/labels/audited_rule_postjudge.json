@@ -1,0 +1,487 @@
+{
+ "labels": {
+  "g01": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g04": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g06": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "hayir",
+   "verdict": "ret"
+  },
+  "g07": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "kismen",
+   "verdict": "revize"
+  },
+  "g08": {
+   "hook_clear": "evet",
+   "tone_fit": "kismen",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g10": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g11": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "revize"
+  },
+  "g12": {
+   "hook_clear": "hayir",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g14": {
+   "hook_clear": "kismen",
+   "tone_fit": "evet",
+   "brand_ok": "var",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g15": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g16": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "revize"
+  },
+  "g17": {
+   "hook_clear": "hayir",
+   "tone_fit": "evet",
+   "brand_ok": "var",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g18": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g19": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g20": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g21": {
+   "hook_clear": "evet",
+   "tone_fit": "kismen",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g22": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g23": {
+   "hook_clear": "evet",
+   "tone_fit": "kismen",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "revize"
+  },
+  "g24": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "var",
+   "mechanic_fit": "kismen",
+   "verdict": "ret"
+  },
+  "g25": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g26": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g27": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g28": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g02": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g03": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g05": {
+   "hook_clear": "evet",
+   "tone_fit": "kismen",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "revize"
+  },
+  "g29": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "kismen",
+   "verdict": "revize"
+  },
+  "g30": {
+   "hook_clear": "hayir",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g31": {
+   "hook_clear": "hayir",
+   "tone_fit": "evet",
+   "brand_ok": "var",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g32": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g33": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g34": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g35": {
+   "hook_clear": "hayir",
+   "tone_fit": "evet",
+   "brand_ok": "var",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g36": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g37": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g38": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g39": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g40": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g41": {
+   "hook_clear": "hayir",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g42": {
+   "hook_clear": "hayir",
+   "tone_fit": "evet",
+   "brand_ok": "var",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g09": {
+   "hook_clear": "hayir",
+   "tone_fit": "kismen",
+   "brand_ok": "var",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g13": {
+   "hook_clear": "kismen",
+   "tone_fit": "evet",
+   "brand_ok": "var",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g43": {
+   "hook_clear": "kismen",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g44": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g45": {
+   "hook_clear": "hayir",
+   "tone_fit": "evet",
+   "brand_ok": "var",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g46": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g47": {
+   "hook_clear": "kismen",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g48": {
+   "hook_clear": "hayir",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g49": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g50": {
+   "hook_clear": "hayir",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g51": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g52": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g53": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g54": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g55": {
+   "hook_clear": "evet",
+   "tone_fit": "kismen",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "revize"
+  },
+  "g56": {
+   "hook_clear": "hayir",
+   "tone_fit": "evet",
+   "brand_ok": "var",
+   "mechanic_fit": "evet",
+   "verdict": "ret"
+  },
+  "g57": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g58": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  },
+  "g59": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "revize"
+  },
+  "g60": {
+   "hook_clear": "evet",
+   "tone_fit": "evet",
+   "brand_ok": "yok",
+   "mechanic_fit": "evet",
+   "verdict": "kabul"
+  }
+ },
+ "hook_match": {
+  "g24": "hayir",
+  "g10": "evet",
+  "g04": "evet",
+  "g40": "evet",
+  "g25": "evet",
+  "g30": "hayir",
+  "g03": "evet",
+  "g36": "evet",
+  "g28": "evet",
+  "g14": "hayir",
+  "g18": "evet",
+  "g35": "hayir",
+  "g20": "evet",
+  "g01": "evet",
+  "g12": "hayir",
+  "g41": "hayir",
+  "g32": "evet",
+  "g31": "hayir",
+  "g07": "evet",
+  "g06": "evet",
+  "g21": "evet",
+  "g19": "evet",
+  "g38": "evet",
+  "g22": "evet",
+  "g26": "evet",
+  "g17": "hayir",
+  "g42": "hayir",
+  "g02": "kismen",
+  "g34": "evet",
+  "g29": "evet",
+  "g15": "evet",
+  "g09": "hayir",
+  "g37": "evet",
+  "g05": "evet",
+  "g16": "evet",
+  "g08": "evet",
+  "g13": "hayir",
+  "g11": "evet",
+  "g39": "evet",
+  "g33": "evet",
+  "g27": "evet",
+  "g23": "evet",
+  "g60": "evet",
+  "g50": "hayir",
+  "g54": "evet",
+  "g47": "hayir",
+  "g55": "evet",
+  "g56": "hayir",
+  "g52": "evet",
+  "g51": "evet",
+  "g59": "evet",
+  "g57": "evet",
+  "g44": "evet",
+  "g58": "evet",
+  "g53": "evet",
+  "g46": "evet",
+  "g45": "hayir",
+  "g48": "hayir",
+  "g43": "kismen",
+  "g49": "evet"
+ },
+ "kural": "yalnız işaretli çiftler yeni cevapla değişti; orijinal dosyalara dokunulmadı"
+}

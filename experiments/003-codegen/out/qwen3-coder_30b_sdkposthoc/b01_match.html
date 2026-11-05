@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Berry Pop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+        
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 80vmin;
+            height: 80vmin;
+            max-width: 400px;
+            max-height: 400px;
+            margin: 10px auto;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 2px;
+            padding: 4px;
+        }
+        
+        .tile {
+            background: #ff6b6b;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%);
+            border-radius: 8px;
+        }
+        
+        .tile.popping {
+            animation: pop 0.3s forwards;
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        
+        .tile.falling {
+            animation: fall 0.4s ease-out;
+        }
+        
+        @keyframes fall {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(0); }
+        }
+        
+        #score-display {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 8px 20px;
+            border-radius: 30px;
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        #cta {
+            width: 80vmin;
+            max-width: 400px;
+            height: 10vmin;
+            max-height: 60px;
+            background: linear-gradient(to bottom, #ff9a9e, #ff6b6b);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            box-shadow: 0 6px 15px rgba(255, 107, 107, 0.4);
+            margin: 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #cta:active {
+            transform: scale(0.95);
+            box-shadow: 0 3px 10px rgba(255, 107, 107, 0.4);
+        }
+        
+        #cta::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(30deg);
+        }
+        
+        #cta:hover::after {
+            animation: shine 1s ease;
+        }
+        
+        @keyframes shine {
+            0% { transform: rotate(30deg) translateX(-100%); }
+            100% { transform: rotate(30deg) translateX(100%); }
+        }
+        
+        #title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .tile.red { background: linear-gradient(135deg, #ff6b6b, #ff8e8e); }
+        .tile.blue { background: linear-gradient(135deg, #4d94ff, #7db8ff); }
+        .tile.green { background: linear-gradient(135deg, #6bff6b, #8cff8c); }
+        .tile.yellow { background: linear-gradient(135deg, #ffff6b, #ffff8e); }
+        .tile.purple { background: linear-gradient(135deg, #cc6bff, #e09bff); }
+        
+        .tile.red::before { background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%); }
+        .tile.blue::before { background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%); }
+        .tile.green::before { background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%); }
+        .tile.yellow::before { background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%); }
+        .tile.purple::before { background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%); }
+    </style>
+</head>
+<body>
+    <div id="title">Berry Pop</div>
+    <div id="score-display">Score: 0</div>
+    <div id="game-container"></div>
+    <button id="cta">PLAY FREE</button>
+
+    <script>
+        // MRAID fallback
+        const mraid = window.mraid || {
+            getState: () => 'loading',
+            addEventListener: () => {},
+            open: (url) => window.open(url, '_blank')
+        };
+
+        // Game state
+        let board = [];
+        let score = 0;
+        let isAnimating = false;
+        const colors = ['red', 'blue', 'green', 'yellow', 'purple'];
+        const gridSize = 5;
+
+        // Initialize game
+        function init() {
+            createBoard();
+            renderBoard();
+            setupEventListeners();
+        }
+
+        // Create initial board
+        function createBoard() {
+            board = [];
+            for (let row = 0; row < gridSize; row++) {
+                board[row] = [];
+                for (let col = 0; col < gridSize; col++) {
+                    board[row][col] = getRandomColor();
+                }
+            }
+        }
+
+        // Get random color
+        function getRandomColor() {
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // Render board
+        function renderBoard() {
+            const container = document.getElementById('game-container');
+            container.innerHTML = '';
+            
+            for (let row = 0; row < gridSize; row++) {
+                for (let col = 0; col < gridSize; col++) {
+                    const tile = document.createElement('div');
+                    tile.className = `tile ${board[row][col]}`;
+                    tile.dataset.row = row;
+                    tile.dataset.col = col;
+                    container.appendChild(tile);
+                }
+            }
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            document.getElementById('game-container').addEventListener('click', handleTileClick);
+            document.getElementById('cta').addEventListener('click', openStore);
+        }
+
+        // Handle tile click
+        function handleTileClick(event) {
+            if (isAnimating) return;
+            
+            const tile = event.target.closest('.tile');
+            if (!tile) return;
+            
+            const row = parseInt(tile.dataset.row);
+            const col = parseInt(tile.dataset.col);
+            
+            // Find connected tiles of same color
+            const connectedTiles = findConnectedTiles(row, col);
+            
+            if (connectedTiles.length >= 2) {
+                popTiles(connectedTiles);
+            }
+        }
+
+        // Find connected tiles of same color
+        function findConnectedTiles(startRow, startCol) {
+            const visited = Array(gridSize).fill().map(() => Array(gridSize).fill(false));
+            const color = board[startRow][startCol];
+            const connected = [];
+            
+            function dfs(row, col) {
+                if (row < 0 || row >= gridSize || col < 0 || col >= gridSize) return;
+                if (visited[row][col]) return;
+                if (board[row][col] !== color) return;
+                
+                visited[row][col] = true;
+                connected.push({row, col});
+                
+                // Check adjacent tiles
+                dfs(row + 1, col);
+                dfs(row - 1, col);
+                dfs(row, col + 1);
+                dfs(row, col - 1);
+            }
+            
+            dfs(startRow, startCol);
+            return connected;
+        }
+
+        // Pop tiles and update board
+        function popTiles(tiles) {
+            isAnimating = true;
+            
+            // Update score
+            score += tiles.length * 10;
+            document.getElementById('score-display').textContent = `Score: ${score}`;
+            
+            // Animate popping
+            tiles.forEach(tile => {
+                const tileElement = document.querySelector(`.tile[data-row="${tile.row}"][data-col="${tile.col}"]`);
+                if (tileElement) {
+                    tileElement.classList.add('popping');
+                }
+            });
+            
+            setTimeout(() => {
+                // Remove popped tiles
+                tiles.forEach(tile => {
+                    board[tile.row][tile.col] = null;
+                });
+                
+                // Drop tiles down
+                dropTiles();
+                
+                // Fill empty spaces
+                fillEmptySpaces();
+                
+                // Re-render
+                renderBoard();
+                
+                isAnimating = false;
+            }, 300);
+        }
+
+        // Drop tiles down
+        function dropTiles() {
+            for (let col = 0; col < gridSize; col++) {
+                let writeIndex = gridSize - 1;
+                for (let row = gridSize - 1; row >= 0; row--) {
+                    if (board[row][col] !== null) {
+                        board[writeIndex][col] = board[row][col];
+                        if (writeIndex !== row) {
+                            const tileElement = document.querySelector(`.tile[data-row="${row}"][data-col="${col}"]`);
+                            if (tileElement) {
+                                tileElement.classList.add('falling');
+                            }
+                        }
+                        writeIndex--;
+                    }
+                }
+                // Fill empty spaces at top
+                for (let row = writeIndex; row >= 0; row--) {
+                    board[row][col] = null;
+                }
+            }
+        }
+
+        // Fill empty spaces with new tiles
+        function fillEmptySpaces() {
+            for (let row = 0; row < gridSize; row++) {
+                for (let col = 0; col < gridSize; col++) {
+                    if (board[row][col] === null) {
+                        board[row][col] = getRandomColor();
+                    }
+                }
+            }
+        }
+
+        // Open store
+        function openStore() {
+            if (mraid.getState() === 'loading') {
+                mraid.addEventListener('ready', () => {
+                    mraid.open('https://example.com/store');
+                });
+            } else {
+                mraid.open('https://example.com/store');
+            }
+        }
+
+        // Initialize on load
+        if (mraid.getState() === 'loading') {
+            mraid.addEventListener('ready', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>

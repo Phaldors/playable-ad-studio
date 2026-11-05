@@ -1,0 +1,596 @@
+[
+ {
+  "id": "o01",
+  "module": "tap_score",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.94 < 4.5"
+  ],
+  "first_sec": 40.9,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.00 < 3.0"
+    ],
+    "sec": 30.9,
+    "tokens": 407
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.94 < 4.5"
+    ],
+    "sec": 31.2,
+    "tokens": 406
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 31.3,
+    "tokens": 411
+   }
+  ]
+ },
+ {
+  "id": "o02",
+  "module": "tap_score",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+  ],
+  "first_sec": 30.6,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.00 < 3.0"
+    ],
+    "sec": 30.8,
+    "tokens": 405
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 31.1,
+    "tokens": 405
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 31.1,
+    "tokens": 409
+   }
+  ]
+ },
+ {
+  "id": "o03",
+  "module": "tap_score",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.65 < 4.5"
+  ],
+  "first_sec": 30.8,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 31.0,
+    "tokens": 408
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.90 < 4.5"
+    ],
+    "sec": 31.5,
+    "tokens": 412
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 32.6,
+    "tokens": 412
+   }
+  ]
+ },
+ {
+  "id": "o04",
+  "module": "memory",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 4.11 < 4.5"
+  ],
+  "first_sec": 17.5,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 14.0,
+    "tokens": 177
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 14.2,
+    "tokens": 182
+   }
+  ]
+ },
+ {
+  "id": "o05",
+  "module": "memory",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.21 < 4.5"
+  ],
+  "first_sec": 14.1,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 14.2,
+    "tokens": 181
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.38 < 4.5"
+    ],
+    "sec": 14.2,
+    "tokens": 180
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 14.6,
+    "tokens": 185
+   }
+  ]
+ },
+ {
+  "id": "o06",
+  "module": "memory",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 3.29 < 4.5"
+  ],
+  "first_sec": 14.1,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 15.4,
+    "tokens": 180
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 15.2,
+    "tokens": 185
+   }
+  ]
+ },
+ {
+  "id": "o07",
+  "module": "catch",
+  "first_ok": true,
+  "first_errors": [],
+  "first_sec": 38.3,
+  "first_contrast_error": false
+ },
+ {
+  "id": "o08",
+  "module": "catch",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.65 < 4.5"
+  ],
+  "first_sec": 34.3,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 34.5,
+    "tokens": 436
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.90 < 4.5"
+    ],
+    "sec": 34.9,
+    "tokens": 440
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 35.3,
+    "tokens": 440
+   }
+  ]
+ },
+ {
+  "id": "o09",
+  "module": "catch",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.94 < 4.5"
+  ],
+  "first_sec": 33.2,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.00 < 3.0"
+    ],
+    "sec": 33.6,
+    "tokens": 435
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 34.7,
+    "tokens": 435
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 34.4,
+    "tokens": 439
+   }
+  ]
+ },
+ {
+  "id": "o10",
+  "module": "sort",
+  "first_ok": true,
+  "first_errors": [],
+  "first_sec": 18.1,
+  "first_contrast_error": false
+ },
+ {
+  "id": "o11",
+  "module": "sort",
+  "first_ok": true,
+  "first_errors": [],
+  "first_sec": 14.0,
+  "first_contrast_error": false
+ },
+ {
+  "id": "o12",
+  "module": "sort",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+  ],
+  "first_sec": 14.2,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 14.2,
+    "tokens": 188
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 4.13 < 4.5"
+    ],
+    "sec": 14.8,
+    "tokens": 193
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 15.5,
+    "tokens": 193
+   }
+  ]
+ },
+ {
+  "id": "o13",
+  "module": "runner",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.94 < 4.5"
+  ],
+  "first_sec": 37.4,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.00 < 3.0"
+    ],
+    "sec": 33.4,
+    "tokens": 421
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.94 < 4.5"
+    ],
+    "sec": 33.5,
+    "tokens": 420
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 33.6,
+    "tokens": 425
+   }
+  ]
+ },
+ {
+  "id": "o14",
+  "module": "runner",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+  ],
+  "first_sec": 33.4,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 33.7,
+    "tokens": 427
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 4.13 < 4.5"
+    ],
+    "sec": 34.3,
+    "tokens": 432
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 34.6,
+    "tokens": 432
+   }
+  ]
+ },
+ {
+  "id": "o15",
+  "module": "runner",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+  ],
+  "first_sec": 33.4,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.21 < 3.0"
+    ],
+    "sec": 33.7,
+    "tokens": 426
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 33.9,
+    "tokens": 426
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 34.0,
+    "tokens": 430
+   }
+  ]
+ },
+ {
+  "id": "o16",
+  "module": "drag_drop",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+  ],
+  "first_sec": 14.4,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 11.3,
+    "tokens": 142
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.73 < 4.5"
+    ],
+    "sec": 11.8,
+    "tokens": 147
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 11.9,
+    "tokens": 147
+   }
+  ]
+ },
+ {
+  "id": "o17",
+  "module": "drag_drop",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.65 < 4.5"
+  ],
+  "first_sec": 11.0,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 11.1,
+    "tokens": 139
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.90 < 4.5"
+    ],
+    "sec": 11.5,
+    "tokens": 143
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 11.5,
+    "tokens": 143
+   }
+  ]
+ },
+ {
+  "id": "o18",
+  "module": "drag_drop",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.28 < 4.5"
+  ],
+  "first_sec": 11.6,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 11.8,
+    "tokens": 147
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.97 < 4.5"
+    ],
+    "sec": 12.2,
+    "tokens": 151
+   },
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 12.1,
+    "tokens": 151
+   }
+  ]
+ },
+ {
+  "id": "o19",
+  "module": "match3",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+  ],
+  "first_sec": 15.2,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.23 < 3.0"
+    ],
+    "sec": 11.9,
+    "tokens": 149
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+    ],
+    "sec": 11.9,
+    "tokens": 148
+   }
+  ],
+  "B": [
+   {
+    "ok": false,
+    "errors": [
+     "params.: Value error, kinds tekrar içermemeli"
+    ],
+    "sec": 12.2,
+    "tokens": 153
+   },
+   {
+    "ok": false,
+    "errors": [
+     "params.: Value error, kinds tekrar içermemeli"
+    ],
+    "sec": 12.3,
+    "tokens": 153
+   }
+  ]
+ },
+ {
+  "id": "o20",
+  "module": "match3",
+  "first_ok": false,
+  "first_errors": [
+   "theme: CTA yazı/zemin kontrastı 3.64 < 4.5"
+  ],
+  "first_sec": 12.4,
+  "first_contrast_error": true,
+  "A": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 12.5,
+    "tokens": 157
+   }
+  ],
+  "B": [
+   {
+    "ok": true,
+    "errors": [],
+    "sec": 12.9,
+    "tokens": 161
+   }
+  ]
+ }
+]

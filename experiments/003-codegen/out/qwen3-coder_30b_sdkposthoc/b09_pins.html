@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Pin Pull</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .game-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .title {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .game-area {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            height: 400px;
+            background: #2c3e50;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            background: #34495e;
+            border: 4px solid #ecf0f1;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .ball {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle at 30% 30%, #f1c40f, #e67e22);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(241, 196, 15, 0.7);
+            z-index: 10;
+        }
+        
+        .pin {
+            position: absolute;
+            width: 20px;
+            height: 60px;
+            background: #e74c3c;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            transition: all 0.2s ease;
+        }
+        
+        .pin:hover {
+            transform: scale(1.1);
+        }
+        
+        .pin.active {
+            background: #2ecc71;
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.7);
+        }
+        
+        .pin:nth-child(1) { top: -30px; left: 50%; transform: translateX(-50%); }
+        .pin:nth-child(2) { top: 50%; right: -30px; transform: translateY(-50%); }
+        .pin:nth-child(3) { top: 50%; left: -30px; transform: translateY(-50%); }
+        
+        .goal {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: #3498db;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .goal::before {
+            content: "🏆";
+            font-size: 30px;
+        }
+        
+        .instructions {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 16px;
+            max-width: 350px;
+            line-height: 1.4;
+        }
+        
+        #cta {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 8%;
+            background: linear-gradient(to bottom, #f1c40f, #e67e22);
+            color: white;
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.3);
+            z-index: 100;
+            transition: all 0.2s ease;
+        }
+        
+        #cta:active {
+            transform: scale(0.98);
+            background: linear-gradient(to bottom, #e67e22, #f1c40f);
+        }
+        
+        .success-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 24px;
+            display: none;
+        }
+        
+        .order-display {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 18px;
+            background: rgba(0,0,0,0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        .ball-falling {
+            animation: fall 1s ease-in-out forwards;
+        }
+        
+        @keyframes fall {
+            0% { transform: translate(-50%, -50%) translateY(0); }
+            100% { transform: translate(-50%, -50%) translateY(200px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="title">Pin Pull</h1>
+        
+        <div class="instructions">
+            Tap the pins in order to release the ball!
+        </div>
+        
+        <div class="game-area">
+            <div class="order-display">Order: 1 → 2 → 3</div>
+            
+            <div class="box">
+                <div class="ball" id="ball"></div>
+                
+                <div class="pin" data-order="1">1</div>
+                <div class="pin" data-order="2">2</div>
+                <div class="pin" data-order="3">3</div>
+            </div>
+            
+            <div class="goal"></div>
+            
+            <div class="success-message" id="success">Success! 🎉</div>
+        </div>
+    </div>
+    
+    <button id="cta">GET IT</button>
+
+    <script>
+        // MRAID fallback
+        const mraid = window.mraid || {
+            getState: () => 'loading',
+            addEventListener: () => {},
+            open: (url) => window.open(url, '_blank')
+        };
+        
+        // Game state
+        let gameState = {
+            pins: [1, 2, 3],
+            tappedPins: [],
+            ballPosition: 'box',
+            gameStarted: false
+        };
+        
+        // DOM elements
+        const ball = document.getElementById('ball');
+        const pins = document.querySelectorAll('.pin');
+        const ctaButton = document.getElementById('cta');
+        const successMessage = document.getElementById('success');
+        const orderDisplay = document.querySelector('.order-display');
+        
+        // Initialize game
+        function init() {
+            if (mraid.getState() === 'loading') {
+                mraid.addEventListener('ready', init);
+                return;
+            }
+            
+            // Set up pin interactions
+            pins.forEach(pin => {
+                pin.addEventListener('click', handlePinClick);
+            });
+            
+            // Set up CTA button
+            ctaButton.addEventListener('click', () => {
+                mraid.open('https://example.com/store');
+            });
+            
+            // Start game on first tap anywhere
+            document.body.addEventListener('click', startGame, { once: true });
+        }
+        
+        function startGame() {
+            gameState.gameStarted = true;
+            ball.style.transition = 'none';
+            ball.style.transform = 'translate(-50%, -50%)';
+            setTimeout(() => {
+                ball.style.transition = 'transform 1s ease-in-out';
+            }, 10);
+        }
+        
+        function handlePinClick(e) {
+            if (!gameState.gameStarted || gameState.ballPosition !== 'box') return;
+            
+            const pin = e.target;
+            const order = parseInt(pin.getAttribute('data-order'));
+            
+            // Check if this is the correct pin to tap
+            if (order === gameState.tappedPins.length + 1) {
+                // Mark pin as active
+                pin.classList.add('active');
+                
+                // Add to tapped pins
+                gameState.tappedPins.push(order);
+                
+                // Check if all pins are tapped
+                if (gameState.tappedPins.length === 3) {
+                    // Release the ball
+                    releaseBall();
+                } else {
+                    // Update order display
+                    updateOrderDisplay();
+                }
+            }
+        }
+        
+        function updateOrderDisplay() {
+            const remaining = [1, 2, 3].filter(n => !gameState.tappedPins.includes(n));
+            if (remaining.length > 0) {
+                orderDisplay.textContent = `Order: ${gameState.tappedPins.length + 1} → ${remaining[0]}`;
+            }
+        }
+        
+        function releaseBall() {
+            gameState.ballPosition = 'falling';
+            
+            // Animate ball falling
+            ball.classList.add('ball-falling');
+            
+            // Show success message after animation
+            setTimeout(() => {
+                ball.style.display = 'none';
+                successMessage.style.display = 'block';
+                
+                // Add celebration effect
+                document.querySelector('.game-area').style.animation = 'pulse 0.5s infinite';
+            }, 1000);
+        }
+        
+        // Initialize when ready
+        if (mraid.getState() === 'loading') {
+            mraid.addEventListener('ready', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Pair Up</title>
+    <style>
+        :root {
+            --bg: #fdf5e6;
+            --card-back: #ffb7b2;
+            --card-front: #ffffff;
+            --accent: #ff6b6b;
+            --text: #4a4a4a;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            overflow: hidden; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg); color: var(--text);
+        }
+        #ad-container {
+            display: flex; flex-direction: column;
+            width: 100%; height: 100%;
+            align-items: center; justify-content: space-between;
+            padding: 10px;
+        }
+        #header {
+            text-align: center; margin-top: 10px;
+        }
+        h1 { margin: 0; font-size: 24px; color: var(--accent); }
+        #score-container { font-size: 18px; font-weight: bold; }
+
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 8px;
+            width: 95%;
+            max-width: 400px;
+            aspect-ratio: 4 / 3;
+            margin: auto;
+        }
+
+        .card {
+            background-color: var(--card-back);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+            background-color: var(--card-front);
+        }
+
+        .card-content {
+            position: absolute;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .card-front-face {
+            transform: rotateY(180deg);
+        }
+
+        .card-back-face {
+            font-size: 24px;
+            color: white;
+        }
+
+        #cta-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding-bottom: 20px;
+            z-index: 100;
+        }
+
+        #cta {
+            width: 60%;
+            max-width: 300px;
+            height: 50px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+            cursor: pointer;
+        }
+
+        #win-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(253, 245, 230, 0.9);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            text-align: center;
+        }
+
+        @media (orientation: landscape) {
+            #game-board {
+                grid-template-columns: repeat(6, 1fr);
+                grid-template-rows: repeat(2, 1fr);
+                max-width: 500px;
+            }
+            #header { margin-top: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="ad-container">
+    <div id="header">
+        <h1>Pair Up!</h1>
+        <div id="score-container">Pairs: <span id="score">0</span>/6</div>
+    </div>
+
+    <div id="game-board"></div>
+
+    <div id="cta-container">
+        <button id="cta">DOWNLOAD</button>
+    </div>
+</div>
+
+<div id="win-overlay">
+    <h1 style="font-size: 40px;">Perfect! ✨</h1>
+    <p>You matched them all!</p>
+    <button id="cta" onclick="location.reload()" style="width: 200px; margin-top: 20px;">PLAY AGAIN</button>
+</div>
+
+<script>
+    // MRAID Fallback
+    const mraid = window.mraid || {
+        getState: () => 'loading',
+        addEventListener: () => {},
+        open: (url) => { console.log('Redirecting to: ' + url); window.open(url, '_blank'); }
+    };
+
+    const emojis = ['🌸', '🧸', '🐱', '🍓', '🍦', '☁️'];
+    let cards = [...emojis, ...emojis];
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let canFlip = true;
+
+    const board = document.getElementById('game-board');
+    const scoreEl = document.getElementById('score');
+    const winOverlay = document.getElementById('win-overlay');
+    const ctaBtn = document.getElementById('cta');
+
+    function initGame() {
+        // Shuffle
+        cards.sort(() => Math.random() - 0.5);
+        
+        board.innerHTML = '';
+        cards.forEach((emoji, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.dataset.emoji = emoji;
+            card.dataset.index = index;
+            
+            card.innerHTML = `
+                <div class="card-content card-back-face">?</div>
+                <div class="card-content card-front-face">${emoji}</div>
+            `;
+            
+            card.addEventListener('click', () => flipCard(card));
+            board.appendChild(card);
+        });
+    }
+
+    function flipCard(card) {
+        if (!canFlip || card.classList.contains('flipped') || flippedCards.includes(card)) return;
+
+        card.classList.add('flipped');
+        flippedCards.push(card);
+
+        if (flippedCards.length === 2) {
+            checkMatch();
+        }
+    }
+
+    function checkMatch() {
+        canFlip = false;
+        const [card1, card2] = flippedCards;
+
+        if (card1.dataset.emoji === card2.dataset.emoji) {
+            matchedPairs++;
+            scoreEl.textContent = matchedPairs;
+            flippedCards = [];
+            canFlip = true;
+            
+            if (matchedPairs === 6) {
+                setTimeout(() => {
+                    winOverlay.style.display = 'flex';
+                }, 600);
+            }
+        } else {
+            setTimeout(() => {
+                card1.classList.remove('flipped');
+                card2.classList.remove('flipped');
+                flippedCards = [];
+                canFlip = true;
+            }, 1000);
+        }
+    }
+
+    // CTA Logic
+    function handleCTA() {
+        if (mraid.getState() === 'loading') {
+            mraid.addEventListener('ready', () => mraid.open('https://example.com/store'));
+        } else {
+            mraid.open('https://example.com/store');
+        }
+    }
+
+    ctaBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleCTA();
+    });
+
+    // Initialize
+    initGame();
+
+</script>
+</body>
+</html>

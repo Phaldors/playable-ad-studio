@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Color Sort</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .game-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            max-width: 300px;
+            line-height: 1.5;
+        }
+        
+        .tubes-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .tube {
+            width: 80px;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            position: relative;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 2px solid rgba(230, 230, 230, 0.8);
+        }
+        
+        .tube-top {
+            height: 20px;
+            background: #ecf0f1;
+            border-bottom: 2px solid #bdc3c7;
+        }
+        
+        .tube-content {
+            height: calc(100% - 20px);
+            display: flex;
+            flex-direction: column-reverse;
+            padding: 5px;
+            gap: 5px;
+        }
+        
+        .ball {
+            width: 60px;
+            height: 20px;
+            border-radius: 50%;
+            margin: 0 auto;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        .ball:hover {
+            transform: scale(1.05);
+        }
+        
+        .instructions {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1rem;
+            margin-top: 20px;
+            max-width: 300px;
+            line-height: 1.5;
+        }
+        
+        #cta {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 12%;
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            font-size: 1.4rem;
+            font-weight: 600;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 -3px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+        
+        #cta:hover {
+            background: linear-gradient(to right, #2980b9, #1a2530);
+            transform: translateY(-2px);
+        }
+        
+        .pickup-effect {
+            animation: pickup 0.4s ease;
+        }
+        
+        @keyframes pickup {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .move-effect {
+            animation: move 0.6s ease;
+        }
+        
+        @keyframes move {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>Color Sort</h1>
+            <p>Sort the balls by color. Tap to pick up, tap again to drop.</p>
+        </div>
+        
+        <div class="tubes-container">
+            <div class="tube" id="tube1">
+                <div class="tube-top"></div>
+                <div class="tube-content" id="content1">
+                    <div class="ball" style="background: linear-gradient(135deg, #e74c3c, #c0392b);"></div>
+                    <div class="ball" style="background: linear-gradient(135deg, #3498db, #2980b9);"></div>
+                    <div class="ball" style="background: linear-gradient(135deg, #2ecc71, #27ae60);"></div>
+                </div>
+            </div>
+            
+            <div class="tube" id="tube2">
+                <div class="tube-top"></div>
+                <div class="tube-content" id="content2">
+                    <div class="ball" style="background: linear-gradient(135deg, #f1c40f, #f39c12);"></div>
+                    <div class="ball" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);"></div>
+                    <div class="ball" style="background: linear-gradient(135deg, #e67e22, #d35400);"></div>
+                </div>
+            </div>
+            
+            <div class="tube" id="tube3">
+                <div class="tube-top"></div>
+                <div class="tube-content" id="content3">
+                    <div class="ball" style="background: linear-gradient(135deg, #1abc9c, #16a085);"></div>
+                    <div class="ball" style="background: linear-gradient(135deg, #34495e, #2c3e50);"></div>
+                    <div class="ball" style="background: linear-gradient(135deg, #d35400, #e67e22);"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <p>Move balls to sort by color. One color per tube!</p>
+        </div>
+    </div>
+    
+    <button id="cta">PLAY NOW</button>
+
+    <script>
+        // MRAID fallback
+        const mraid = window.mraid || {
+            getState: () => 'loading',
+            addEventListener: () => {},
+            open: (url) => window.open(url, '_blank')
+        };
+        
+        let selectedBall = null;
+        let selectedTube = null;
+        let gameStarted = false;
+        
+        // Initialize MRAID
+        function init() {
+            if (mraid.getState() === 'loading') {
+                mraid.addEventListener('ready', init);
+            } else {
+                // MRAID ready, but we don't need to do anything special for this ad
+            }
+        }
+        
+        // Start the game on first tap
+        document.body.addEventListener('click', function(e) {
+            if (!gameStarted) {
+                gameStarted = true;
+                // Remove any initial instructions or effects
+                document.querySelector('.instructions').style.display = 'none';
+            }
+        });
+        
+        // Tube click handler
+        document.querySelectorAll('.tube').forEach(tube => {
+            tube.addEventListener('click', function(e) {
+                if (!gameStarted) return;
+                
+                const tubeId = this.id;
+                const content = this.querySelector('.tube-content');
+                const balls = content.querySelectorAll('.ball');
+                
+                // If no ball is selected, pick up the top ball
+                if (!selectedBall) {
+                    if (balls.length > 0) {
+                        selectedBall = balls[balls.length - 1];
+                        selectedTube = tubeId;
+                        
+                        // Add pickup effect
+                        selectedBall.classList.add('pickup-effect');
+                        
+                        // Remove from current tube
+                        content.removeChild(selectedBall);
+                        
+                        // Highlight the tube
+                        this.style.boxShadow = '0 0 20px rgba(52, 152, 219, 0.6)';
+                    }
+                } else {
+                    // If clicking on the same tube, drop the ball back
+                    if (selectedTube === tubeId) {
+                        content.appendChild(selectedBall);
+                        selectedBall.classList.remove('pickup-effect');
+                        this.style.boxShadow = '0 6px 15px rgba(0, 0, 0, 0.08)';
+                        selectedBall = null;
+                        selectedTube = null;
+                        return;
+                    }
+                    
+                    // Drop the ball in another tube
+                    const targetContent = document.getElementById(`content${tubeId.slice(-1)}`);
+                    if (targetContent && selectedBall) {
+                        targetContent.appendChild(selectedBall);
+                        selectedBall.classList.remove('pickup-effect');
+                        selectedBall.classList.add('move-effect');
+                        
+                        // Reset highlight
+                        document.getElementById(selectedTube).style.boxShadow = '0 6px 15px rgba(0, 0, 0, 0.08)';
+                        
+                        // Reset selection
+                        selectedBall = null;
+                        selectedTube = null;
+                    }
+                }
+            });
+        });
+        
+        // CTA button handler
+        document.getElementById('cta').addEventListener('click', function(e) {
+            e.stopPropagation();
+            mraid.open('https://example.com/store');
+        });
+        
+        // Initialize MRAID
+        init();
+    </script>
+</body>
+</html>

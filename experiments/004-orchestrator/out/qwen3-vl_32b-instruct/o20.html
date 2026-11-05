@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Sweet Swap</title>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+<style>
+:root{--bg:#fff0f5;--fg:#330033;--accent:#ff69b4;--cta-bg:#000080;--cta-fg:#ffffff}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,Helvetica,Arial,sans-serif;
+ overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#hud{position:absolute;left:0;right:0;top:1.5%;text-align:center}
+#title{font-size:min(5vmin,28px);font-weight:700}
+#hook{font-size:min(3.6vmin,20px);opacity:.9;margin-top:2px}
+#score{position:absolute;top:1.5%;right:4%;font-size:min(4vmin,22px);font-weight:700}
+#field{position:absolute;left:0;right:0;top:16%;bottom:24%}
+.target{position:absolute;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;
+ transform:scale(1);transition:transform .12s,opacity .2s;cursor:pointer}
+.target.pop{transform:scale(1.4);opacity:0}
+#field{touch-action:none}
+.card{position:absolute;border-radius:14px;background:var(--accent);color:var(--bg);display:flex;align-items:center;justify-content:center;
+ font-weight:700;transition:transform .15s;cursor:pointer}
+.card.up{background:var(--fg);transform:scale(1.03)}
+.card.done{opacity:.55}
+#basket{position:absolute;bottom:0;text-align:center;transition:left .05s}
+.item{position:absolute;top:0;text-align:center}
+#cta{position:fixed;left:50%;bottom:3%;transform:translateX(-50%);width:70%;height:14%;max-height:20vmin;border:0;border-radius:18px;
+ background:var(--cta-bg);color:var(--cta-fg);font-size:min(6vmin,32px);font-weight:700}
+#cta.pulse{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
+.tile{position:absolute;border-radius:12px;background:var(--fg);text-align:center;cursor:pointer;box-sizing:border-box;
+ transition:left .22s,top .22s,transform .2s,opacity .2s}
+.tile.sel{transform:scale(1.12);box-shadow:0 0 0 4px var(--accent)}
+.tile.pop{transform:scale(1.4);opacity:0}
+
+</style></head><body>
+<div id="hud"><div id="title"></div><div id="hook"></div></div>
+<div id="score"></div>
+<div id="field"></div>
+<button id="cta"></button>
+<script type="application/json" id="ad-config">{"module": "match3", "seed": 1, "theme": {"bg": "#fff0f5", "fg": "#330033", "accent": "#ff69b4", "cta_bg": "#000080", "cta_fg": "#ffffff"}, "texts": {"title": "Sweet Swap", "hook": "Swap candies to make matches and score points!", "win": "Yay! You won!", "cta": "SWAP NOW"}, "params": {"kinds": ["🍬", "🍭", "🍫", "🍪", "🍩"], "moves": 15, "goal": 450}, "difficulty": []}</script>
+<script>
+(function(){
+  var cfg = JSON.parse(document.getElementById("ad-config").textContent);
+  var P = cfg.params, N = 5, KN = P.kinds.length;
+  var field = document.getElementById("field"), scoreEl = document.getElementById("score"), hookEl = document.getElementById("hook");
+  document.getElementById("title").textContent = cfg.texts.title;
+  hookEl.textContent = cfg.texts.hook;
+  var cta = document.getElementById("cta"); cta.textContent = cfg.texts.cta;
+  var seed = cfg.seed >>> 0;
+  function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  var fw = field.clientWidth, fh = field.clientHeight, s = Math.floor(Math.min(fw / N, fh / N)), ox = (fw - s * N) / 2, oy = (fh - s * N) / 2;
+  var grid = [], sel = null, busy = false, score = 0, moves = P.moves, over = false;
+
+  function mk(k){
+    var el = document.createElement("div"); el.className = "tile"; el.style.width = el.style.height = (s - 4) + "px";
+    el.style.fontSize = s * 0.6 + "px"; el.style.lineHeight = (s - 4) + "px"; el.textContent = P.kinds[k];
+    var c = { k: k, el: el, r: 0, c: 0 };
+    el.addEventListener("click", function(){ tap(c); });
+    field.appendChild(el); return c;
+  }
+  function place(c, r, col, animate){
+    c.r = r; c.c = col;
+    if(!animate){ c.el.style.transition = "none"; }
+    c.el.style.left = (ox + col * s + 2) + "px"; c.el.style.top = (oy + r * s + 2) + "px";
+    if(!animate){ void c.el.offsetWidth; c.el.style.transition = ""; }
+  }
+  function kindAt(r, c){ return grid[r] && grid[r][c] ? grid[r][c].k : -1; }
+  function fillInitial(){
+    for(var r = 0; r < N; r++){ grid[r] = []; for(var c = 0; c < N; c++){
+      var k, tries = 0;
+      do { k = Math.floor(rnd() * KN); tries++; }
+      while(tries < 30 && ((c >= 2 && kindAt(r, c - 1) === k && kindAt(r, c - 2) === k) || (r >= 2 && kindAt(r - 1, c) === k && kindAt(r - 2, c) === k)));
+      var cell = mk(k); grid[r][c] = cell; place(cell, r, c, false);
+    } }
+  }
+  function matches(){
+    var set = [], seen = {};
+    function add(cell){ if(!seen[cell.r + "," + cell.c]){ seen[cell.r + "," + cell.c] = 1; set.push(cell); } }
+    for(var r = 0; r < N; r++){ var run = 1; for(var c = 1; c <= N; c++){
+      if(c < N && grid[r][c].k === grid[r][c - 1].k){ run++; } else { if(run >= 3){ for(var q = c - run; q < c; q++){ add(grid[r][q]); } } run = 1; } } }
+    for(var c2 = 0; c2 < N; c2++){ var run2 = 1; for(var r2 = 1; r2 <= N; r2++){
+      if(r2 < N && grid[r2][c2].k === grid[r2 - 1][c2].k){ run2++; } else { if(run2 >= 3){ for(var q2 = r2 - run2; q2 < r2; q2++){ add(grid[q2][c2]); } } run2 = 1; } } }
+    return set;
+  }
+  function swapCells(a, b){
+    var ar = a.r, ac = a.c, br = b.r, bc = b.c;
+    grid[ar][ac] = b; grid[br][bc] = a; place(a, br, bc, true); place(b, ar, ac, true);
+  }
+  function hasMove(){
+    for(var r = 0; r < N; r++){ for(var c = 0; c < N; c++){
+      var dirs = [[0, 1], [1, 0]];
+      for(var d = 0; d < 2; d++){
+        var r2 = r + dirs[d][0], c2 = c + dirs[d][1]; if(r2 >= N || c2 >= N){ continue; }
+        var t = grid[r][c].k; grid[r][c].k = grid[r2][c2].k; grid[r2][c2].k = t;
+        var ok = matches().length > 0;
+        t = grid[r][c].k; grid[r][c].k = grid[r2][c2].k; grid[r2][c2].k = t;
+        if(ok){ return true; }
+      }
+    } }
+    return false;
+  }
+  function recolor(){  // hamle kalmadıysa tahtayı karıştır (eşleşme olmadan)
+    for(var guard = 0; guard < 50; guard++){
+      for(var r = 0; r < N; r++){ for(var c = 0; c < N; c++){ grid[r][c].k = Math.floor(rnd() * KN); } }
+      if(matches().length === 0 && hasMove()){ break; }
+    }
+    for(var r3 = 0; r3 < N; r3++){ for(var c3 = 0; c3 < N; c3++){ grid[r3][c3].el.textContent = P.kinds[grid[r3][c3].k]; } }
+  }
+  function hud(){ scoreEl.textContent = score + " / " + P.goal + "  ·  " + moves + " ⟲"; }
+  function finish(){
+    if(score >= P.goal){ over = true; hookEl.textContent = cfg.texts.win; cta.classList.add("pulse"); }
+    else if(moves <= 0){ over = true; hookEl.textContent = "Out of moves!"; cta.classList.add("pulse"); }
+  }
+  function resolve(){
+    var m = matches();
+    if(!m.length){ busy = false; if(!hasMove() && !over){ recolor(); } finish(); return; }
+    score += m.length * 10; hud();
+    m.forEach(function(cell){ cell.el.classList.add("pop"); });
+    setTimeout(function(){
+      m.forEach(function(cell){ if(cell.el.parentNode){ cell.el.parentNode.removeChild(cell.el); } grid[cell.r][cell.c] = null; });
+      for(var c = 0; c < N; c++){
+        var stack = []; for(var r = N - 1; r >= 0; r--){ if(grid[r][c]){ stack.push(grid[r][c]); } }
+        var missing = N - stack.length, rr = N - 1;
+        stack.forEach(function(cell){ grid[rr][c] = cell; place(cell, rr, c, true); rr--; });
+        for(var q = 0; q < missing; q++){
+          var nc = mk(Math.floor(rnd() * KN)); place(nc, -1 - q, c, false); void nc.el.offsetWidth;
+          grid[rr][c] = nc; place(nc, rr, c, true); rr--;
+        }
+      }
+      setTimeout(resolve, 320);
+    }, 230);
+  }
+  function tap(cell){
+    if(busy || over){ return; }
+    if(!sel){ sel = cell; cell.el.classList.add("sel"); return; }
+    if(sel === cell){ cell.el.classList.remove("sel"); sel = null; return; }
+    var adj = Math.abs(sel.r - cell.r) + Math.abs(sel.c - cell.c) === 1;
+    if(!adj){ sel.el.classList.remove("sel"); sel = cell; cell.el.classList.add("sel"); return; }
+    var a = sel, b = cell; sel = null; a.el.classList.remove("sel"); busy = true;
+    swapCells(a, b);
+    setTimeout(function(){
+      if(matches().length){ moves--; hud(); resolve(); }
+      else { swapCells(a, b); setTimeout(function(){ busy = false; }, 230); }  // geçersiz hamle: geri al, hamle harcanmaz
+    }, 230);
+  }
+  fillInitial();
+  for(var g = 0; g < 50 && !hasMove(); g++){ recolor(); }
+  hud();
+  window.__ad = {
+    kinds: function(){ return grid.map(function(row){ return row.map(function(c){ return c.k; }); }); },
+    score: function(){ return score; }, moves: function(){ return moves; }, busy: function(){ return busy; },
+    rect: function(r, c){ var b = grid[r][c].el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }
+  };
+})();
+
+</script>
+</body></html>

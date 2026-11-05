@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Whack-a-Mole Lite</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+  body,html{margin:0;padding:0;height:100%;font-family:Arial,sans-serif;background:#f0f8ff;}
+  #container{display:flex;flex-direction:column;height:100%;}
+  #game{flex:1;display:flex;align-items:center;justify-content:center;background:#e0e0e0;position:relative;}
+  #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:90%;max-width:400px;margin:0 auto;}
+  .hole{position:relative;width:100%;padding-top:100%;background:#8b4513;border-radius:50%;overflow:hidden;}
+  .mole{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:2em;cursor:pointer;}
+  #score{position:absolute;top:10px;left:10px;font-size:1.5em;background:rgba(255,255,255,0.8);padding:5px;border-radius:5px;}
+  #timer{position:absolute;top:10px;right:10px;font-size:1.5em;background:rgba(255,255,255,0.8);padding:5px;border-radius:5px;}
+  #cta{width:40%;height:8%;min-width:120px;min-height:40px;background:#ff4500;color:white;font-size:1.2em;font-weight:bold;border:none;border-radius:5px;margin:10px auto;display:block;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="container">
+  <div id="game">
+    <div id="score">Score: 0</div>
+    <div id="timer">15</div>
+    <div id="grid"></div>
+  </div>
+  <button id="cta">START</button>
+</div>
+<script>
+  /* MRAID fallback */
+  var mraid = window.mraid || {
+    getState: function(){return 'ready';},
+    addEventListener: function(){},
+    open: function(url){console.log('Open',url);}
+  };
+  function initMraid(){
+    var cta=document.getElementById('cta');
+    cta.addEventListener('click',function(){
+      mraid.open('https://example.com/store');
+    });
+  }
+  if (mraid.getState && mraid.getState() === 'loading'){
+    mraid.addEventListener('ready', initMraid);
+  } else {
+    initMraid();
+  }
+
+  /* Game logic */
+  var grid=document.getElementById('grid');
+  var scoreEl=document.getElementById('score');
+  var timerEl=document.getElementById('timer');
+  var score=0;
+  var timer=15;
+  var moleInterval;
+  var moleTimeout;
+  var activeMole=null;
+  function createGrid(){
+    for(var i=0;i<9;i++){
+      var hole=document.createElement('div');
+      hole.className='hole';
+      grid.appendChild(hole);
+    }
+  }
+  function spawnMole(){
+    if(activeMole) return;
+    var holes=grid.children;
+    var idx=Math.floor(Math.random()*holes.length);
+    var hole=holes[idx];
+    var mole=document.createElement('div');
+    mole.className='mole';
+    mole.textContent='🐹';
+    mole.addEventListener('click',function(e){
+      e.stopPropagation();
+      score++;
+      scoreEl.textContent='Score: '+score;
+      hole.removeChild(mole);
+      activeMole=null;
+    });
+    hole.appendChild(mole);
+    activeMole=mole;
+    moleTimeout=setTimeout(function(){
+      if(hole.contains(mole)){
+        hole.removeChild(mole);
+        activeMole=null;
+      }
+    },800);
+  }
+  function startGame(){
+    score=0;
+    scoreEl.textContent='Score: 0';
+    timer=15;
+    timerEl.textContent=timer;
+    clearInterval(moleInterval);
+    moleInterval=setInterval(spawnMole,1000);
+    var timerTick=setInterval(function(){
+      timer--;
+      timerEl.textContent=timer;
+      if(timer<=0){
+        clearInterval(moleInterval);
+        clearInterval(timerTick);
+        if(activeMole){
+          var hole=activeMole.parentNode;
+          hole.removeChild(activeMole);
+          activeMole=null;
+        }
+      }
+    },1000);
+  }
+  createGrid();
+  startGame();
+</script>
+</body>
+</html>

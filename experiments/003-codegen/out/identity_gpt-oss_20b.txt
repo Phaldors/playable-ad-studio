@@ -1,0 +1,27 @@
+# gpt-oss:20b  Wed Nov  4 00:25:50 +03 2026
+NAME                     ID              SIZE      MODIFIED          
+gpt-oss:20b              f38aa0c53da5    13 GB     About an hour ago    
+  Model
+    architecture        gpt-oss    
+    parameters          20.9B      
+    context length      131072     
+    embedding length    2880       
+    quantization        MXFP4      
+    requires            0.30.0     
+    template source     harmony    
+
+  Capabilities
+    completion     
+    tools          
+    thinking       
+        levels     low, medium, high    
+        default    medium               
+
+  Parameters
+    temperature    1    
+
+  License
+    Apache License               
+    Version 2.0, January 2004    
+    ...                          
+

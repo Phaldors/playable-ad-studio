@@ -1,0 +1,40 @@
+[qwen3:30b-a3b] o01
+  pred=tap_score gold=tap_score deneme=[False, False, False] 14 sn
+[qwen3:30b-a3b] o02
+  pred=tap_score gold=tap_score deneme=[False, False, False] 14 sn
+[qwen3:30b-a3b] o03
+  pred=tap_score gold=tap_score deneme=[False, False, False] 13 sn
+[qwen3:30b-a3b] o04
+  pred=memory gold=memory deneme=[False, False, False] 6 sn
+[qwen3:30b-a3b] o05
+  pred=memory gold=memory deneme=[False, False, False] 6 sn
+[qwen3:30b-a3b] o06
+  pred=memory gold=memory deneme=[False, False, False] 6 sn
+[qwen3:30b-a3b] o07
+  pred=catch gold=catch deneme=[False, False, False] 14 sn
+[qwen3:30b-a3b] o08
+  pred=catch gold=catch deneme=[False, False, False] 13 sn
+[qwen3:30b-a3b] o09
+  pred=catch gold=catch deneme=[False, False, False] 13 sn
+[qwen3:30b-a3b] o10
+  pred=sort gold=sort deneme=[False, False, False] 7 sn
+[qwen3:30b-a3b] o11
+  pred=sort gold=sort deneme=[False, False, False] 7 sn
+[qwen3:30b-a3b] o12
+  pred=sort gold=sort deneme=[False, False, False] 7 sn
+[qwen3:30b-a3b] o13
+  pred=runner gold=runner deneme=[False, False, False] 11 sn
+[qwen3:30b-a3b] o14
+  pred=runner gold=runner deneme=[False, False, False] 15 sn
+[qwen3:30b-a3b] o15
+  pred=runner gold=runner deneme=[False, False, False] 14 sn
+[qwen3:30b-a3b] o16
+  pred=drag_drop gold=drag_drop deneme=[False, False, False] 6 sn
+[qwen3:30b-a3b] o17
+  pred=drag_drop gold=drag_drop deneme=[False, False, False] 5 sn
+[qwen3:30b-a3b] o18
+  pred=drag_drop gold=drag_drop deneme=[False, False, False] 5 sn
+[qwen3:30b-a3b] o19
+  pred=match3 gold=match3 deneme=[False, False, False] 6 sn
+[qwen3:30b-a3b] o20
+  pred=match3 gold=match3 deneme=[False, False, False] 6 sn

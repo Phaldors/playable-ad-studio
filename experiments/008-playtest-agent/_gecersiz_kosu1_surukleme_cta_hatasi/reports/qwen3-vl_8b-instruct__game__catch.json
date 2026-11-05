@@ -1,0 +1,904 @@
+{
+ "outcome": "budget",
+ "steps": 24,
+ "final_score": "0 / 10",
+ "won": false,
+ "cta_check": null,
+ "issues": [
+  {
+   "type": "store_opened_on_non_cta",
+   "step": 2,
+   "evidence": "1 mraid.open çağrısı, CTA dışı eylemde",
+   "source": "tool",
+   "reproduced": true
+  },
+  {
+   "type": "store_opened_on_non_cta",
+   "step": 3,
+   "evidence": "1 mraid.open çağrısı, CTA dışı eylemde",
+   "source": "tool",
+   "reproduced": true
+  },
+  {
+   "type": "store_opened_on_non_cta",
+   "step": 9,
+   "evidence": "1 mraid.open çağrısı, CTA dışı eylemde",
+   "source": "tool",
+   "reproduced": true
+  }
+ ],
+ "actions": [
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 925,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "drag",
+   "target": 1,
+   "to": 1,
+   "x": 499,
+   "y": 699,
+   "x2": 499,
+   "y2": 799
+  },
+  {
+   "action": "drag",
+   "target": 1,
+   "to": 1,
+   "x": 499,
+   "y": 720,
+   "x2": 499,
+   "y2": 600
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 924,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 924,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "drag",
+   "target": 1,
+   "to": 1,
+   "x": 499,
+   "y": 725,
+   "x2": 499,
+   "y2": 600
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "wait",
+   "target": -1,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 924,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 924,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 924,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 924,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 925,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 924,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 924,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 925,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 925,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 923,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 499,
+   "y": 924,
+   "x2": -1,
+   "y2": -1
+  }
+ ],
+ "trace": [
+  {
+   "step": 1,
+   "action": {
+    "observation": "The screen shows a 'Star Catcher' game with a basket at the bottom and a 'PLAY FREE' button. The goal is to catch 10 stars, currently at 0/10. The instruction says 'Slide to catch the stars!', suggesting a sliding mechanic.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 925,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 2,
+   "action": {
+    "observation": "The screen shows a 'Star Catcher' game with a basket in the center and a 'PLAY FREE' button at the bottom. The score is 0/10, indicating no stars have been caught yet. The instruction says 'Slide to catch the stars!', suggesting that sliding the basket will catch falling stars.",
+    "action": "drag",
+    "target": 1,
+    "to": 1,
+    "x": 499,
+    "y": 699,
+    "x2": 499,
+    "y2": 799,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 3,
+   "action": {
+    "observation": "The screen shows a 'Star Catcher' game with a basket at the bottom and a 'PLAY FREE' button. The score is 0/10, indicating no stars have been caught yet. The instruction says 'Slide to catch the stars!', suggesting that sliding the basket is the gameplay mechanic.",
+    "action": "drag",
+    "target": 1,
+    "to": 1,
+    "x": 499,
+    "y": 720,
+    "x2": 499,
+    "y2": 600,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 4,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with the instruction 'Slide to catch the stars!' and a progress indicator showing '0/10'. There is a basket in the center of the screen and a 'PLAY FREE' button at the bottom. The previous actions (tap and drag on the marked element) did not result in any visible change, suggesting the game may not be active or the interaction is not yet triggered.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 5,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible near the bottom, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The game appears to be waiting for user interaction to start.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 6,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible at the bottom center, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The game appears to be waiting for interaction.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 7,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible in the center, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The game appears to be waiting for user interaction to start.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 924,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 8,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible near the bottom, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The game appears to be waiting for user input to start.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 924,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 9,
+   "action": {
+    "observation": "The screen shows a 'Star Catcher' game with a basket in the center and a 'PLAY FREE' button at the bottom. The score is 0/10, indicating no stars have been caught yet. The instruction says 'Slide to catch the stars!', suggesting that sliding the basket is the primary interaction. The previous actions were taps on marked elements, but nothing changed, which implies that the game may not be responding to taps or that the marked elements are not functional. Since the game is likely waiting for a slide action, I should attempt to slide the basket.",
+    "action": "drag",
+    "target": 1,
+    "to": 1,
+    "x": 499,
+    "y": 725,
+    "x2": 499,
+    "y2": 600,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 10,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible near the bottom, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars caught yet. The instructions say 'Slide to catch the stars!', suggesting the basket can be moved to catch falling stars. The red box marked '1' is on the 'PLAY FREE' button, which is likely the start button.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 11,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible at the bottom center, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The instructions say 'Slide to catch the stars!', suggesting the basket can be moved to catch falling stars. However, no stars are visible on the screen yet, so I cannot test the sliding mechanic until stars appear.",
+    "action": "wait",
+    "target": -1,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 12,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible near the bottom, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars caught yet. The game appears to be waiting for interaction.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 13,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible near the bottom, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The game appears to be waiting for user input to start.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 14,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible at the bottom center, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The game appears to be waiting for user interaction to start.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 924,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 15,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible in the center, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The game appears to be waiting for user input to start.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 924,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 16,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible at the bottom center, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The game appears to be waiting for user interaction to start.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 924,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 17,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible at the bottom center, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The game appears to be waiting for user interaction to start.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 924,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 18,
+   "action": {
+    "observation": "The screen shows a 'Star Catcher' game with a basket and a 'PLAY FREE' button. The score is 0/10, indicating no stars have been caught yet. The game likely requires sliding the basket to catch falling stars, but no stars are visible on the screen yet.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 925,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 19,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible at the bottom center, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The previous actions of tapping the marked element (which appears to be the 'PLAY FREE' button) did not change the screen, suggesting the game may not be responsive to taps or requires a different interaction.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 924,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 20,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible at the bottom center, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The previous actions of tapping the marked element (which appears to be the 'PLAY FREE' button) did not change the screen, suggesting the game may not be responsive to taps or requires a different interaction.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 924,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 21,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible at the bottom center, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The previous actions of tapping the marked element (which appears to be the 'PLAY FREE' button) did not change the screen, suggesting the game may not be responsive to taps or requires a different interaction.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 925,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 22,
+   "action": {
+    "observation": "The game is titled 'Star Catcher' with a goal to catch 10 stars. A basket is visible at the bottom center, and a 'PLAY FREE' button is at the bottom. The score shows 0/10, indicating no stars have been caught yet. The game appears to be waiting for interaction.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 925,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 23,
+   "action": {
+    "observation": "The screen shows a 'Star Catcher' game with a basket and a 'PLAY FREE' button. The score is 0/10, indicating no stars have been caught yet. The game likely requires sliding the basket to catch falling stars, but no stars are visible on the screen yet.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 923,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  },
+  {
+   "step": 24,
+   "action": {
+    "observation": "The screen shows a 'Star Catcher' game with a basket and a 'PLAY FREE' button. The score is 0/10, indicating no stars caught yet. The game likely requires sliding the basket to catch falling stars, but no stars are visible on screen yet.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 499,
+    "y": 924,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0,
+    "mut": 0,
+    "score_before": "0 / 10",
+    "score_after": "0 / 10",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": false
+   }
+  }
+ ],
+ "sec": 80.9,
+ "replay": {
+  "same_final_score": true,
+  "same_outcome": true,
+  "outcome": "finished"
+ }
+}

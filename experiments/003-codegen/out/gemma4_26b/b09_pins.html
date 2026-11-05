@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Pin Pull</title>
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --accent: #e94560;
+            --gold: #f9d371;
+            --pin: #4ecca3;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            overflow: hidden; background: var(--bg); 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        #ad-container {
+            position: relative; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        #game-area {
+            flex: 1; width: 100%; position: relative;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+        canvas { background: #16213e; border-radius: 8px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        
+        #ui-layer {
+            position: absolute; top: 20px; width: 100%;
+            text-align: center; pointer-events: none;
+            color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        #title { font-size: 24px; font-weight: bold; margin: 0; }
+        #msg { font-size: 18px; color: var(--gold); margin-top: 5px; height: 24px; }
+
+        #cta-container {
+            width: 100%; height: 80px;
+            display: flex; justify-content: center; align-items: center;
+            background: #0f3460; padding-bottom: env(safe-area-inset-bottom);
+        }
+        #cta {
+            width: 60%; height: 50px;
+            background: var(--accent); color: white;
+            border: none; border-radius: 25px;
+            font-size: 22px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 4px 0 #a02a3a;
+            transition: transform 0.1s;
+        }
+        #cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #a02a3a; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="ad-container">
+    <div id="ui-layer">
+        <h1 id="title">PIN PULL</h1>
+        <div id="msg">Tap pins in order: 1, 2, 3!</div>
+    </div>
+
+    <div id="game-area">
+        <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <div id="cta-container">
+        <button id="cta">GET IT</button>
+    </div>
+</div>
+
+<script>
+    // MRAID Mock/Wrapper
+    const mraid = window.mraid || {
+        getState: () => 'loading',
+        addEventListener: (type, cb) => { if(type === 'ready') window.mraidReady = cb; }
+    };
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const msgEl = document.getElementById('msg');
+    const cta = document.getElementById('cta');
+
+    let width, height, scale;
+    let pins = [];
+    let ball = { x: 0, y: 0, r: 15, vx: 0, vy: 0, active: true };
+    let goal = { x: 0, y: 0, w: 60, h: 40 };
+    let sequence = [1, 2, 3];
+    let currentStep = 0;
+    let gameState = 'playing'; // playing, won, lost
+    let particles = [];
+
+    function initDimensions() {
+        const container = document.getElementById('game-area');
+        const rect = container.getBoundingClientRect();
+        width = Math.min(rect.width, 350);
+        height = Math.min(rect.height, 500);
+        
+        // Scale canvas to fit
+        canvas.width = width;
+        canvas.height = height;
+        scale = width / 300;
+
+        // Reset positions
+        ball.x = width / 2;
+        ball.y = 80;
+        ball.vx = 0;
+        ball.vy = 0;
+        ball.active = true;
+
+        goal.x = width / 2 - goal.w / 2;
+        goal.y = height - 60;
+
+        pins = [
+            { id: 1, x: width / 2 + 40, y: 150, r: 25, pulled: false, color: '#4ecca3' },
+            { id: 2, x: width / 2 - 40, y: 220, r: 25, pulled: false, color: '#4ecca3' },
+            { id: 3, x: width / 2, y: 290, r: 25, pulled: false, color: '#4ecca3' }
+        ];
+
+        currentStep = 0;
+        gameState = 'playing';
+        msgEl.innerText = "Tap pins in order: 1, 2, 3!";
+        msgEl.style.color = "var(--gold)";
+    }
+
+    function spawnParticles(x, y, color) {
+        for(let i=0; i<10; i++) {
+            particles.push({
+                x, y, 
+                vx: (Math.random() - 0.5) * 5,
+                vy: (Math.random() - 0.5) * 5,
+                life: 1.0,
+                color
+            });
+        }
+    }
+
+    function update() {
+        if (gameState !== 'playing') return;
+
+        // Ball Physics
+        if (ball.active) {
+            ball.vy += 0.25; // gravity
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+
+            // Wall collisions
+            if (ball.x - ball.r < 0 || ball.x + ball.r > width) ball.vx *= -0.6;
+            if (ball.y - ball.r < 0) ball.vy *= -0.6;
+
+            // Pin collisions
+            pins.forEach(pin => {
+                if (!pin.pulled) {
+                    const dx = ball.x - pin.x;
+                    const dy = ball.y - pin.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < ball.r + pin.r) {
+                        // Collision response
+                        const angle = Math.atan2(dy, dx);
+                        ball.x = pin.x + Math.cos(angle) * (ball.r + pin.r);
+                        ball.y = pin.y + Math.sin(angle) * (ball.r + pin.r);
+                        ball.vx = Math.cos(angle) * 3;
+                        ball.vy = Math.sin(angle) * 3;
+                    }
+                }
+            });
+
+            // Goal check
+            if (ball.y + ball.r > goal.y && ball.y < goal.y + goal.h && 
+                ball.x > goal.x && ball.x < goal.x + goal.w) {
+                gameState = 'won';
+                msgEl.innerText = "PERFECT!";
+                msgEl.style.color = "#4ecca3";
+                spawnParticles(ball.x, ball.y, "#f9d371");
+            }
+
+            // Out of bounds
+            if (ball.y > height) {
+                gameState = 'lost';
+                msgEl.innerText = "TRY AGAIN!";
+                msgEl.style.color = "#e94560";
+            }
+        }
+
+        // Particles
+        particles.forEach((p, i) => {
+            p.x += p.vx; p.y += p.vy; p.life -= 0.02;
+            if (p.life <= 0) particles.splice(i, 1);
+        });
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Draw Goal
+        ctx.fillStyle = '#394a6d';
+        ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
+        ctx.strokeStyle = '#f9d371';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(goal.x, goal.y, goal.w, goal.h);
+
+        // Draw Pins
+        pins.forEach(pin => {
+            if (!pin.pulled) {
+                ctx.beginPath();
+                ctx.arc(pin.x, pin.y, pin.r, 0, Math.PI * 2);
+                ctx.fillStyle = pin.color;
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(pin.id, pin.x, pin.y + 6);
+            }
+        });
+
+        // Draw Ball
+        if (ball.active || gameState === 'won') {
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+            ctx.fillStyle = '#e94560';
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // Draw Particles
+        particles.forEach(p => {
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, 4, 4);
+        });
+        ctx.globalAlpha = 1.0;
+
+        requestAnimationFrame(() => {
+            update();
+            draw();
+        });
+    }
+
+    function handleTap(e) {
+        if (gameState !== 'playing') {
+            if (gameState === 'lost' || gameState === 'won') initDimensions();
+            return;
+        }
+
+        const rect = canvas.getBoundingClientRect();
+        const touchX = (e.clientX || e.touches[0].clientX) - rect.left;
+        const touchY = (e.clientY || e.touches[0].clientY) - rect.top;
+
+        pins.forEach(pin => {
+            if (!pin.pulled) {
+                const dx = touchX - pin.x;
+                const dy = touchY - pin.y;
+                if (Math.sqrt(dx*dx + dy*dy) < pin.r + 10) {
+                    if (pin.id === sequence[currentStep]) {
+                        pin.pulled = true;
+                        currentStep++;
+                        spawnParticles(pin.x, pin.y, '#4ecca3');
+                        if (currentStep === sequence.length) {
+                            msgEl.innerText = "GO!";
+                        } else {
+                            msgEl.innerText = `Next: ${sequence[currentStep]}`;
+                        }
+                    } else {
+                        // Wrong order
+                        msgEl.innerText = "WRONG ORDER!";
+                        msgEl.style.color = "#e94560";
+                        // Visual feedback for mistake
+                        pin.color = '#e94560';
+                        setTimeout(() => { pin.color = '#4ecca3'; msgEl.innerText = "Try again!"; }, 500);
+                    }
+                }
+            }
+        });
+    }
+
+    // MRAID Logic
+    function openStore() {
+        if (typeof mraid !== 'undefined' && mraid.getState() === 'loading') {
+            mraid.addEventListener('ready', () => mraid.open('https://example.com/store'));
+        } else if (typeof mraid !== 'undefined') {
+            mraid.open('https://example.com/store');
+        } else {
+            console.log("Fallback: Opening store");
+            window.open('https://example.com/store', '_blank');
+        }
+    }
+
+    cta.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openStore();
+    });
+
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); handleTap(e); }, {passive: false});
+    canvas.addEventListener('mousedown', handleTap);
+    window.addEventListener('resize', initDimensions);
+
+    // Start
+    initDimensions();
+    draw();
+
+</script>
+</body>
+</html>

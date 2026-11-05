@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+<meta charset="utf-8">
+<title>Bubble Burst</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+  body,html{margin:0;padding:0;height:100%;overflow:hidden;font-family:sans-serif;background:#f0f8ff;}
+  #game{position:relative;width:100%;height:calc(100vh - 8vh);overflow:hidden;background:#e0f7fa;}
+  #score{position:absolute;top:10px;left:10px;font-size:1.5rem;color:#00695c;font-weight:bold;}
+  #cta{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:80%;min-width:40vw;height:8vh;background:#ff5722;color:#fff;font-size:1.5rem;border:none;border-radius:8px;cursor:pointer;z-index:10;}
+  #cta:hover{background:#e64a19;}
+  .bubble{position:absolute;bottom:0;border-radius:50%;cursor:pointer;animation:rising linear forwards;}
+  @keyframes rising{0%{transform:translateY(0);}100%{transform:translateY(-100vh);}}
+</style>
+</head>
+<body>
+<div id="game"><div id="score">Popped: 0</div></div>
+<button id="cta">GET IT FREE</button>
+<script>
+(function(){
+  var score=0;
+  var game=document.getElementById('game');
+  var scoreEl=document.getElementById('score');
+  var cta=document.getElementById('cta');
+  var colors=['#ff8a80','#ff80ab','#ea80fc','#b388ff','#8c9eff','#82b1ff','#80d8ff','#84ffff','#a7ffeb','#b9f6ca','#ccff90','#ffff8d','#ffd180','#ff9e80'];
+  function spawn(){
+    var b=document.createElement('div');
+    b.className='bubble';
+    var size=30+Math.random()*20;
+    b.style.width=size+'px';
+    b.style.height=size+'px';
+    var left=Math.random()*(game.clientWidth-size);
+    b.style.left=left+'px';
+    b.style.background=colors[Math.floor(Math.random()*colors.length)];
+    var dur=4+Math.random()*4;
+    b.style.animationDuration=dur+'s';
+    b.addEventListener('click',function(e){e.stopPropagation();pop(b);});
+    b.addEventListener('animationend',function(){b.remove();});
+    game.appendChild(b);
+  }
+  function pop(b){b.remove();score++;scoreEl.textContent='Popped: '+score;}
+  setInterval(spawn,800);
+  var mraid=window.mraid||{
+    getState:function(){return 'ready';},
+    open:function(url){console.log('open',url);},
+    addEventListener:function(e,cb){if(e==='ready')cb();}
+  };
+  function init(){cta.addEventListener('click',function(){mraid.open('https://example.com/store');});}
+  if(mraid.getState()=== 'loading'){mraid.addEventListener('ready',init);}else{init();}
+})();
+</script>
+</body>
+</html>

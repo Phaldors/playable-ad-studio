@@ -1,0 +1,150 @@
+(function(){
+  var cfg = JSON.parse(document.getElementById('ad-config').textContent);
+  var P = cfg.params;
+  var field = document.getElementById('field'), scoreEl = document.getElementById('score'), hookEl = document.getElementById('hook');
+  document.getElementById('title').textContent = cfg.texts.title;
+  hookEl.textContent = cfg.texts.hook;
+  var cta = document.getElementById('cta'); cta.textContent = cfg.texts.cta;
+  var seed = cfg.seed >>> 0;
+  function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+
+  // Renk paletleri (config.py: scheme 0-3 ile aynı sıra). Katmanlar koyu iç çizgiyle ve ayırt edici sembolle çizilir: her zeminde ve renk körlüğünde okunur.
+  var SCHEMES = [
+    ['#e63946', '#2ecc71', '#3a86ff', '#ffbe0b', '#9b5de5'],
+    ['#ff5d8f', '#00bbf9', '#fee440', '#00f5d4', '#b388eb'],
+    ['#d62828', '#f77f00', '#588157', '#1d7874', '#6d597a'],
+    ['#ff006e', '#8338ec', '#3a86ff', '#06d6a0', '#ffbe0b']
+  ];
+  var GLYPHS = ['●', '▲', '■', '◆', '★'];
+  var COLORS = SCHEMES[P.scheme], N = P.colors, CAP = P.capacity, TUBES = N + P.empty;
+
+  // ---- kurallar: döküm = üstteki aynı renkli bloğu, hedefte yer oldukça taşır
+  function top(t){ return t.length ? t[t.length - 1] : -1; }
+  function run(t){ var c = top(t), n = 0; for(var i = t.length - 1; i >= 0 && t[i] === c; i--){ n++; } return n; }
+  function canPour(ts, i, j){ return i !== j && ts[i].length > 0 && ts[j].length < CAP && (ts[j].length === 0 || top(ts[j]) === top(ts[i])); }
+  function amount(ts, i, j){ return Math.min(run(ts[i]), CAP - ts[j].length); }
+  function doPour(ts, i, j){ var a = amount(ts, i, j), c = top(ts[i]); for(var k = 0; k < a; k++){ ts[i].pop(); ts[j].push(c); } return a; }
+  function complete(t){ return t.length === CAP && run(t) === CAP; }
+  function solved(ts){ var n = 0; for(var i = 0; i < ts.length; i++){ if(complete(ts[i])){ n++; } else if(ts[i].length){ return false; } } return n === N; }
+  function clone(ts){ return ts.map(function(t){ return t.slice(); }); }
+  function key(ts){ return ts.map(function(t){ return t.join(''); }).sort().join('|'); }
+
+  // ---- çözücü: derinlik öncelikli, ziyaret kümesi + düğüm bütçesi. Üreticiyle ve testlerle kullanılır.
+  function solve(start, budget){
+    var seen = {}, nodes = 0, path = [];
+    function moves(ts){
+      var out = [];
+      for(var i = 0; i < ts.length; i++){
+        if(!ts[i].length || (complete(ts[i]))){ continue; }
+        var uniform = run(ts[i]) === ts[i].length;
+        for(var j = 0; j < ts.length; j++){
+          if(!canPour(ts, i, j)){ continue; }
+          if(uniform && ts[j].length === 0){ continue; }          // tek renkli tüpü boş tüpe taşımak anlamsız
+          out.push([i, j, ts[j].length ? 0 : 1]);
+        }
+      }
+      out.sort(function(a, b){ return a[2] - b[2]; });           // önce aynı renge dök, sonra boş tüpe
+      return out;
+    }
+    function dfs(ts){
+      if(solved(ts)){ return true; }
+      if(++nodes > budget){ return false; }
+      var k = key(ts); if(seen[k]){ return false; } seen[k] = 1;
+      var ms = moves(ts);
+      for(var m = 0; m < ms.length; m++){
+        var nx = clone(ts); doPour(nx, ms[m][0], ms[m][1]); path.push([ms[m][0], ms[m][1]]);
+        if(dfs(nx)){ return true; }
+        path.pop();
+      }
+      return false;
+    }
+    var found = dfs(clone(start));
+    solve.exhausted = !found && nodes <= budget;                  // bütçe dolmadan bittiyse: kanıtlanmış çözümsüz
+    return found ? path.slice() : null;
+  }
+  function deadlocked(ts){ if(solved(ts)){ return false; } var p = solve(ts, 60000); return p === null && solve.exhausted === true; }
+
+  // ---- üretim: tohumdan karıştır, çözülebilir (bütçe içinde çözücü çözer) ve başlangıçta bitmemiş/kolay olmayan bir durum seç
+  function generate(){
+    var best = null;
+    for(var attempt = 0; attempt < 60; attempt++){
+      var units = [], i, j;
+      for(i = 0; i < N; i++){ for(j = 0; j < CAP; j++){ units.push(i); } }
+      for(i = units.length - 1; i > 0; i--){ j = Math.floor(rnd() * (i + 1)); var tmp = units[i]; units[i] = units[j]; units[j] = tmp; }
+      var ts = [];
+      for(i = 0; i < N; i++){ ts.push(units.slice(i * CAP, (i + 1) * CAP)); }
+      for(i = 0; i < P.empty; i++){ ts.push([]); }
+      if(ts.some(complete)){ continue; }                            // hazır tamamlanmış tüp: fazla kolay
+      best = best || ts;
+      if(solve(ts, 40000)){ return ts; }
+    }
+    return best;
+  }
+
+  var tubes = generate(), sel = -1, moves = 0, won = false, els = [], ls = 0, hist = [], busy = false;
+  // ---- yerleşim: 1 veya 2 sıra, en büyük katman boyutunu veren
+  var fw = field.clientWidth, fh = field.clientHeight, rows = 1, bestLs = 0;
+  for(var r = 1; r <= 2; r++){
+    var cols = Math.ceil(TUBES / r), l = Math.min(fw / cols * 0.62, fh / r * 0.84 / CAP);
+    if(l > bestLs){ bestLs = l; rows = r; }
+  }
+  ls = Math.floor(bestLs);
+  var cols = Math.ceil(TUBES / rows), tw = Math.floor(ls * 1.25), th = ls * CAP + 10;
+  for(var t = 0; t < TUBES; t++){
+    var rr = Math.floor(t / cols), cc = t % cols, inRow = rr === rows - 1 ? TUBES - cols * (rows - 1) : cols;
+    var el = document.createElement('div'); el.className = 'btube';
+    el.style.width = tw + 'px'; el.style.height = th + 'px'; el.style.borderRadius = '6px 6px ' + Math.round(tw * 0.5) + 'px ' + Math.round(tw * 0.5) + 'px';
+    el.style.left = (fw / inRow * cc + (fw / inRow - tw) / 2) + 'px';
+    el.style.top = (fh / rows * rr + (fh / rows - th) / 2) + 'px';
+    (function(idx){ el.addEventListener('click', function(){ tap(idx); }); })(t);
+    field.appendChild(el); els.push(el);
+  }
+  function draw(){
+    for(var i = 0; i < TUBES; i++){
+      var h = '';
+      for(var k = 0; k < tubes[i].length; k++){
+        var c = tubes[i][k];
+        var col = COLORS[c];
+        h += '<div class="blayer" style="height:' + ls + 'px;background:linear-gradient(180deg,' + Art.shade(col, 0.2, -0.05) + ' 0%,' + col + ' 38%,' + Art.shade(col, -0.14) + ' 100%);font-size:' + Math.round(ls * 0.48) + 'px;line-height:' + ls + 'px">' + GLYPHS[c] + '</div>';
+      }
+      els[i].innerHTML = h;
+      els[i].className = 'btube' + (sel === i ? ' sel' : '') + (complete(tubes[i]) ? ' done' : '');
+    }
+    var d = tubes.filter(complete).length;
+    scoreEl.textContent = d + ' / ' + N;
+  }
+  /* geri al + çıkmaz tespiti: çözücü çözümsüzlüğü kanıtlarsa oyun kaybedilir (üzgün maskot + CTA) */
+  function undo(){ if(won || busy || !hist.length){ return; } tubes = hist.pop(); moves = Math.max(0, moves - 1); sel = -1; draw(); Sound.play('tap'); }
+  var ub = document.createElement('button'); ub.id = 'undo'; ub.setAttribute('aria-label', 'undo');
+  ub.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M9 7L4 12l5 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h9a5 5 0 0 1 0 10h-3" transform="translate(0 -5)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  ['pointerdown', 'click', 'touchstart'].forEach(function(ev){ ub.addEventListener(ev, function(e){ e.stopPropagation(); }); });
+  ub.addEventListener('click', undo); document.getElementById('hud').appendChild(ub);
+  function checkStuck(){
+    if(won || !deadlocked(tubes)){ return; }
+    busy = true; sel = -1; draw(); Art.lose('No moves left!');      // çözümsüz: üzgün maskot + doğrudan CTA (geri al düğmesi çıkmazdan ÖNCE kullanılır)
+  }
+  function tap(i){
+    if(won || busy){ return; }
+    if(sel < 0){ if(tubes[i].length){ sel = i; Sound.play('tap'); } draw(); return; }
+    if(sel === i){ sel = -1; draw(); return; }
+    if(canPour(tubes, sel, i)){
+      var from = sel, pc = top(tubes[sel]); Sound.play('pour');
+      hist.push(clone(tubes)); doPour(tubes, sel, i); moves++; sel = -1; draw();
+      var A = Art.at(els[from]), B = Art.at(els[i]), st = document.createElement('div');
+      st.style.cssText = 'position:fixed;z-index:7;pointer-events:none;border-radius:6px;opacity:.95;transition:opacity .35s;background:' + COLORS[pc] + ';left:' + (B.x - 3) + 'px;top:' + (Math.min(A.y, B.y) - B.h * 0.45) + 'px;width:6px;height:' + (Math.abs(B.y - A.y) + B.h * 0.5) + 'px';
+      document.body.appendChild(st); setTimeout(function(){ st.style.opacity = 0; }, 40); setTimeout(function(){ if(st.parentNode){ st.parentNode.removeChild(st); } }, 450);
+      Art.burst(B.x, B.y - B.h * 0.2, { colors: [COLORS[pc], Art.shade(COLORS[pc], 0.25), '#ffffff'], count: 8, size: 3, speed: 110, ring: ls * 0.6 });
+      if(complete(tubes[i])){ setTimeout(function(){ Sound.play('match'); }, 250); Art.burst(B.x, B.y, { colors: [COLORS[pc], '#ffffff', Art.shade(COLORS[pc], 0.25)], count: 18, size: 5, ring: ls * 1.2 }); Art.text(B.x, B.y - B.h * 0.55, 'Sorted!', '#ffffff', 22); }
+      if(solved(tubes)){ won = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); } else { checkStuck(); }
+    } else {
+      Sound.play('error'); var bad = els[i]; bad.classList.add('nope'); setTimeout(function(){ bad.classList.remove('nope'); }, 300);
+      sel = tubes[i].length ? i : -1; draw();
+    }
+  }
+  draw();
+  window.__ad = {
+    n: TUBES, tubes: function(){ return clone(tubes); }, solved: function(){ return solved(tubes); }, moves: function(){ return moves; },
+    solve: function(){ return solve(tubes, 200000); }, deadlocked: function(){ return deadlocked(tubes); }, undo: undo, load: function(ts){ tubes = clone(ts); hist = []; sel = -1; busy = false; draw(); }, rect: function(i){ var r = els[i].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  };
+  if(window.Juice){ Juice.hint(function(){ if(won || busy){ return null; } var sol = solve(tubes, 20000); return (sol && sol.length) ? { from: els[sol[0][0]], then: els[sol[0][1]] } : null; }); }
+})();

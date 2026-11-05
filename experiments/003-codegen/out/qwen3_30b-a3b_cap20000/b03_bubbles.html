@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Bubble Burst</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      width: 100vw; 
+      height: 100vh; 
+      overflow: hidden; 
+      background: linear-gradient(135deg, #e6f7ff, #f0f9ff);
+      font-family: 'Arial', sans-serif;
+      touch-action: none;
+    }
+    #game-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    #score {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(4px);
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-weight: bold;
+      color: #2c3e50;
+      font-size: 1.2em;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      z-index: 10;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+    #game-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: calc(100% - 8vh - 30px);
+      background: transparent;
+      z-index: 1;
+    }
+    #cta {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40vw;
+      height: 8vh;
+      background: linear-gradient(135deg, #4CAF50, #388E3C);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.4em;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      transition: all 0.2s ease;
+    }
+    #cta:active {
+      transform: translateX(-50%) scale(0.97);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .bubble::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      animation: float 8s linear infinite;
+    }
+    @keyframes float {
+      0% { transform: translate(-50%, -50%) translateY(0); opacity: 1; }
+      100% { transform: translate(-50%, -50%) translateY(-100vh); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <div id="score">Score: 0</div>
+    <canvas id="game-canvas"></canvas>
+    <button id="cta">GET IT FREE</button>
+  </div>
+
+  <script>
+    const bubbles = [];
+    let score = 0;
+    let firstTapTarget = null;
+    let hasUserInteracted = false;
+    const colors = ['#4FC3F7', '#81C784', '#FFB74D', '#E57373', '#BA68C8'];
+    
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreElement = document.getElementById('score');
+    const ctaButton = document.getElementById('cta');
+    
+    function resizeCanvas() {
+      const container = document.getElementById('game-container');
+      canvas.width = container.clientWidth;
+      canvas.height = container.clientHeight - 30 - 80; // Account for score and CTA
+    }
+    
+    function createBubble() {
+      const size = 25 + Math.random() * 25;
+      const x = Math.random() * canvas.width;
+      const y = canvas.height + size;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      
+      const bubble = {
+        x, y, size, color,
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        },
+        update() {
+          this.y -= 1.5;
+          return this.y > -this.size;
+        }
+      };
+      
+      bubbles.push(bubble);
+      return bubble;
+    }
+    
+    function handleTouch(e) {
+      if (firstTapTarget === null) {
+        firstTapTarget = e.target;
+      }
+      
+      if (!hasUserInteracted) {
+        hasUserInteracted = true;
+        document.body.style.cursor = 'pointer';
+      }
+      
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const dx = x - bubbles[i].x;
+        const dy = y - bubbles[i].y;
+        if (dx * dx + dy * dy <= bubbles[i].size * bubbles[i].size) {
+          bubbles.splice(i, 1);
+          score++;
+          scoreElement.textContent = `Score: ${score}`;
+          break;
+        }
+      }
+    }
+    
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      for (let i = 0; i < bubbles.length; i++) {
+        if (!bubbles[i].update()) {
+          bubbles.splice(i, 1);
+          i--;
+        } else {
+          bubbles[i].draw();
+        }
+      }
+      
+      if (Math.random() < 0.03) {
+        createBubble();
+      }
+      
+      requestAnimationFrame(gameLoop);
+    }
+    
+    function openStore() {
+      if (window.mraid) {
+        if (mraid.getState() === 'loading') {
+          mraid.addEventListener('ready', () => mraid.open('https://example.com/store'));
+        } else {
+          mraid.open('https://example.com/store');
+        }
+      }
+    }
+    
+    function init() {
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      
+      document.body.addEventListener('touchstart', (e) => {
+        if (firstTapTarget === null) {
+          firstTapTarget = e.target;
+        }
+      }, { once: true });
+      
+      ctaButton.addEventListener('click', () => {
+        if (firstTapTarget !== ctaButton) {
+          openStore();
+        }
+      });
+      
+      canvas.addEventListener('touchstart', handleTouch, { passive: false });
+      canvas.addEventListener('mousedown', handleTouch);
+      
+      gameLoop();
+    }
+    
+    // MRAID fallback
+    if (typeof window.mraid === 'undefined') {
+      window.mraid = {
+        getState: () => 'ready',
+        open: () => {}
+      };
+    }
+    
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+(function(){
+  var cfg = JSON.parse(document.getElementById('ad-config').textContent), P = cfg.params;
+  var field = document.getElementById('field'), scoreEl = document.getElementById('score'), hookEl = document.getElementById('hook'), cta = document.getElementById('cta');
+  document.getElementById('title').textContent = cfg.texts.title; hookEl.textContent = cfg.texts.hook; cta.textContent = cfg.texts.cta;
+  var seed = cfg.seed >>> 0;
+  function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  var N = P.size, COLS = ['#ff5d8f', '#3a86ff', '#ffbe0b', '#2ecc71', '#9b5de5', '#ff8a3d', '#06d6a0'];
+  var SHAPES = [[[0, 0]], [[0, 0], [1, 0]], [[0, 0], [0, 1]], [[0, 0], [1, 0], [2, 0]], [[0, 0], [0, 1], [0, 2]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [1, 1]],
+    [[0, 0], [1, 0], [2, 0], [0, 1]], [[0, 0], [1, 0], [2, 0], [2, 1]], [[0, 0], [1, 0], [2, 0], [3, 0]], [[0, 0], [0, 1], [0, 2], [0, 3]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]]];
+  var grid = [], r, c; for(r = 0; r < N; r++){ grid.push([]); for(c = 0; c < N; c++){ grid[r].push(0); } }
+  function dims(s){ var w = 0, h = 0; s.forEach(function(p){ if(p[0] + 1 > w){ w = p[0] + 1; } if(p[1] + 1 > h){ h = p[1] + 1; } }); return [w, h]; }
+  function fitsG(g, sh, x, y){ for(var i = 0; i < sh.length; i++){ var cx = x + sh[i][0], cy = y + sh[i][1]; if(cx < 0 || cy < 0 || cx >= N || cy >= N || g[cy][cx]){ return false; } } return true; }
+  function fits(sh, x, y){ return fitsG(grid, sh, x, y); }
+  function anyFitG(g, sh){ for(var y = 0; y < N; y++){ for(var x = 0; x < N; x++){ if(fitsG(g, sh, x, y)){ return [x, y]; } } } return null; }
+  function anyFit(sh){ return anyFitG(grid, sh); }
+  function fullLines(g){ var rows = [], cols = [], i, j; for(i = 0; i < N; i++){ var rf = true, cf = true; for(j = 0; j < N; j++){ if(!g[i][j]){ rf = false; } if(!g[j][i]){ cf = false; } } if(rf){ rows.push(i); } if(cf){ cols.push(i); } } return { rows: rows, cols: cols }; }
+  // ---- başlangıç: rastgele dolgu (dolu çizgi yok) + bir satır tek parçayla tamamlanabilir (ilk hamlede ödül garantisi)
+  var gapRow = Math.floor(rnd() * N), gapLen = 2 + Math.floor(rnd() * 2), gapAt = Math.floor(rnd() * (N - gapLen + 1)), first = [];
+  for(r = 0; r < N; r++){ for(c = 0; c < N; c++){ if(r === gapRow){ grid[r][c] = (c >= gapAt && c < gapAt + gapLen) ? 0 : 1 + Math.floor(rnd() * COLS.length); } else if(rnd() < P.prefill){ grid[r][c] = 1 + Math.floor(rnd() * COLS.length); } } }
+  for(r = 0; r < N; r++){ if(r !== gapRow){ var cnt = grid[r].filter(Boolean).length; if(cnt === N){ grid[r][Math.floor(rnd() * N)] = 0; } } }
+  for(c = 0; c < N; c++){ var cc = 0; for(r = 0; r < N; r++){ if(grid[r][c]){ cc++; } } if(cc === N){ grid[(gapRow + 2) % N][c] = 0; } }
+  for(var k = 0; k < gapLen; k++){ first.push([k, 0]); }
+  function trayRoll(){ var t = []; for(var a = 0; a < 30; a++){ t = []; for(var i = 0; i < 3; i++){ t.push({ sh: SHAPES[Math.floor(rnd() * SHAPES.length)], col: 1 + Math.floor(rnd() * COLS.length), used: false }); } if(t.some(function(p){ return anyFit(p.sh); })){ break; } } return t; }
+  var tray = trayRoll(); tray[0] = { sh: first, col: tray[0].col, used: false };
+  // ---- zorluk: parça (yerleştirme) bütçesi = akıllı botun hedefe yetiştiği parça sayısı + slack. Rastgele oynayan çoğunlukla yetişemez.
+  function cloneG(g){ return g.map(function(row){ return row.slice(); }); }
+  function simGame(policy){
+    var save = seed, g = cloneG(grid), tr = tray.map(function(p){ return { sh: p.sh, used: false }; }), cl = 0, placed = 0, out = Infinity;
+    function roll(){ var t = []; for(var a = 0; a < 30; a++){ t = []; for(var i = 0; i < 3; i++){ t.push({ sh: SHAPES[Math.floor(rnd() * SHAPES.length)], used: false }); } if(t.some(function(p){ return anyFitG(g, p.sh); })){ break; } } return t; }
+    while(placed < 80){
+      var cands = [];
+      tr.forEach(function(p, pi){ if(p.used){ return; } for(var y = 0; y < N; y++){ for(var x = 0; x < N; x++){ if(fitsG(g, p.sh, x, y)){
+        var h = cloneG(g); p.sh.forEach(function(q){ h[y + q[1]][x + q[0]] = 1; }); var fl = fullLines(h), n = fl.rows.length + fl.cols.length, adj = 0;
+        p.sh.forEach(function(q){ [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(d){ var ax = x + q[0] + d[0], ay = y + q[1] + d[1]; if(ax < 0 || ay < 0 || ax >= N || ay >= N || g[ay][ax]){ adj++; } }); });
+        cands.push({ pi: pi, x: x, y: y, n: n, score: n * 100 + adj - p.sh.length * 0.01, h: h, fl: fl }); } } } });
+      if(!cands.length){ break; }
+      var c = policy === 'smart' ? cands.reduce(function(a, b){ return b.score > a.score ? b : a; }) : cands[Math.floor(rnd() * cands.length)];
+      g = c.h; c.fl.rows.forEach(function(r){ for(var k = 0; k < N; k++){ g[r][k] = 0; } }); c.fl.cols.forEach(function(k){ for(var r = 0; r < N; r++){ g[r][k] = 0; } });
+      tr[c.pi].used = true; placed++; cl += c.n; if(cl >= P.goal_lines){ out = placed; break; } if(tr.every(function(p){ return p.used; })){ tr = roll(); if(!tr.some(function(p){ return anyFitG(g, p.sh); })){ break; } }
+    }
+    seed = save; return out;
+  }
+  var smart = simGame('smart');
+  for(var fix = 0; fix < 4 && !isFinite(smart); fix++){ for(r = 0; r < N; r++){ for(c = 0; c < N; c++){ if(r !== gapRow && grid[r][c] && rnd() < 0.4){ grid[r][c] = 0; } } } smart = simGame('smart'); }    // akıllı bot bile yetişemiyorsa dolgu azaltılır
+  var need = isFinite(smart) ? smart : 12, slack = P.slack, rw = 0;
+  function randWin(limit){ var w = 0; for(var t = 0; t < 40; t++){ if(simGame('random') <= limit){ w++; } } return w / 40; }
+  rw = randWin(need + slack); while(rw > 0.3 && slack > 1){ slack--; rw = randWin(need + slack); }       // rastgele oynayan çoğunlukla kazanıyorsa bütçeyi kıs
+  var piecesLeft = need + slack;
+  var cleared = 0, won = false, over = false, busy = false;
+
+  var fw = field.clientWidth, fh = field.clientHeight, side = fw > fh * 1.25, gap = 3;      // yatay ekranda parça tepsisi tahtanın yanında (dikey yığın)
+  var trayH = side ? fh : Math.min(fh * 0.24, 110), trayW = side ? Math.min(fw * 0.3, 190) : fw;
+  var cell = Math.floor(side ? Math.min((fh - 8 - gap * (N + 1)) / N, (fw - trayW - 40 - gap * (N + 1)) / N) : Math.min((fw - 14 - gap * (N + 1)) / N, (fh - trayH - 16 - gap * (N + 1)) / N)), bw = N * cell + (N + 1) * gap;
+  var bLeft = side ? Math.max(6, (fw - bw - trayW - 24) / 2) : (fw - bw) / 2, trayLeft = side ? bLeft + bw + 24 : 0;
+  var bd = document.createElement('div'); bd.className = 'bb-board'; bd.style.cssText = 'left:' + bLeft + 'px;top:' + (side ? Math.max(2, (fh - bw) / 2) : 4) + 'px;width:' + bw + 'px;height:' + bw + 'px'; field.appendChild(bd);
+  var cells = []; for(r = 0; r < N; r++){ cells.push([]); for(c = 0; c < N; c++){ var d = document.createElement('div'); d.className = 'bb-c'; d.style.cssText = 'width:' + cell + 'px;height:' + cell + 'px;left:' + (gap + c * (cell + gap)) + 'px;top:' + (gap + r * (cell + gap)) + 'px'; bd.appendChild(d); cells[r].push(d); } }
+  var infoEl = document.createElement('div'); infoEl.className = 'bb-info'; infoEl.style.cssText = 'left:' + bLeft + 'px;top:' + (side ? Math.max(-6, (fh - bw) / 2 - 14) : -2) + 'px'; field.appendChild(infoEl);
+  var trayEl = document.createElement('div'); trayEl.className = 'bb-tray'; trayEl.style.cssText = side ? ('left:' + trayLeft + 'px;top:0;width:' + trayW + 'px;height:' + fh + 'px') : ('left:0;right:0;top:' + (bw + 14) + 'px;height:' + trayH + 'px'); field.appendChild(trayEl);
+  var mini = side ? Math.max(12, Math.floor(Math.min((fh / 3 - 10) / 4, (trayW - 12) / 4))) : Math.max(14, Math.floor(Math.min(trayH / 4.2, (fw / 3 - 16) / 4)));
+  function paint(){ for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ var v = grid[r2][c2], el = cells[r2][c2]; el.className = 'bb-c' + (v ? ' on' : ''); if(v){ Art.jelly(el, COLS[(v - 1) % COLS.length]); } else { el.style.removeProperty('--c'); el.style.background = ''; el.style.boxShadow = ''; } } }
+    scoreEl.textContent = cleared + ' / ' + P.goal_lines; if(infoEl){ infoEl.textContent = '▣ ' + piecesLeft; } }
+  function pieceHtml(p, sz){ var dm = dims(p.sh), h = '<div class="bb-pc" style="width:' + (dm[0] * sz) + 'px;height:' + (dm[1] * sz) + 'px">'; p.sh.forEach(function(q){ h += '<i style="left:' + (q[0] * sz) + 'px;top:' + (q[1] * sz) + 'px;width:' + (sz - 2) + 'px;height:' + (sz - 2) + 'px;background:linear-gradient(180deg,' + Art.shade(COLS[(p.col - 1) % COLS.length], 0.18) + ',' + COLS[(p.col - 1) % COLS.length] + ' 60%,' + Art.shade(COLS[(p.col - 1) % COLS.length], -0.16) + ')"></i>'; }); return h + '</div>'; }
+  var slots = [];
+  function drawTray(){ trayEl.innerHTML = ''; slots = []; tray.forEach(function(p, i){
+    var s = document.createElement('div'); s.className = 'bb-slot' + (p.used ? ' used' : ''); s.style.cssText = side ? ('left:0;width:' + trayW + 'px;top:' + (i * fh / 3) + 'px;height:' + (fh / 3 - 4) + 'px') : ('left:' + (fw / 6 * (1 + 2 * i) - fw / 6 + 4) + 'px;width:' + (fw / 3 - 8) + 'px;height:' + trayH + 'px'); if(!p.used){ var dm = dims(p.sh), sw = side ? trayW : (fw / 3 - 8), sh2 = side ? (fh / 3 - 4) : trayH, sz = Math.max(mini, Math.floor(Math.min((sw - 12) / dm[0], (sh2 - 10) / dm[1], cell))); s.innerHTML = pieceHtml(p, sz); (function(ix){ s.addEventListener('pointerdown', function(e){ startDrag(ix, e); }); })(i); } trayEl.appendChild(s); slots.push(s); }); }
+  var drag = null;
+  function startDrag(i, e){
+    if(busy || over || won || tray[i].used){ return; } e.preventDefault(); Sound.play('tap');
+    var p = tray[i], el = document.createElement('div'); el.className = 'bb-drag'; el.innerHTML = pieceHtml(p, cell); document.body.appendChild(el);
+    drag = { i: i, el: el, dm: dims(p.sh) }; slots[i].classList.add('lift'); move(e);
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', drop, { once: true }); window.addEventListener('pointercancel', drop, { once: true });
+  }
+  function target(e){ var br = bd.getBoundingClientRect(), p = tray[drag.i], px = e.clientX - (drag.dm[0] * cell) / 2, py = e.clientY - drag.dm[1] * cell - (side ? 14 : 28);
+    return { x: Math.round((px - br.left - gap) / (cell + gap)), y: Math.round((py - br.top - gap) / (cell + gap)), px: px, py: py, p: p }; }
+  function ghost(t){ for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ cells[r2][c2].classList.remove('pre'); } } if(fits(t.p.sh, t.x, t.y)){ t.p.sh.forEach(function(q){ cells[t.y + q[1]][t.x + q[0]].classList.add('pre'); }); } }
+  function move(e){ if(!drag){ return; } var t = target(e); drag.el.style.left = t.px + 'px'; drag.el.style.top = t.py + 'px'; ghost(t); }
+  function drop(e){
+    window.removeEventListener('pointermove', move); if(!drag){ return; } var t = target(e), d = drag; drag = null; document.body.removeChild(d.el); ghost({ p: { sh: [] }, x: 0, y: 0 });
+    for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ cells[r2][c2].classList.remove('pre'); } }
+    if(fits(t.p.sh, t.x, t.y)){ place(d.i, t.x, t.y); } else { slots[d.i].classList.remove('lift'); Sound.play('error'); Art.shake(slots[d.i]); }
+  }
+  function place(i, x, y){
+    busy = true; piecesLeft--; var p = tray[i]; p.used = true; p.sh.forEach(function(q){ grid[y + q[1]][x + q[0]] = p.col; }); Sound.play('snap'); paint(); drawTray();
+    p.sh.forEach(function(q){ Art.pop(cells[y + q[1]][x + q[0]]); });
+    var fl = fullLines(grid), n = fl.rows.length + fl.cols.length;
+    if(n){ var tot = 0; fl.rows.forEach(function(rr){ for(var cc2 = 0; cc2 < N; cc2++){ grid[rr][cc2] = 0; } }); fl.cols.forEach(function(cc2){ for(var rr = 0; rr < N; rr++){ grid[rr][cc2] = 0; } });
+      var q0 = Art.at(cells[Math.min(N - 1, y)][Math.min(N - 1, x)]); Art.burst(q0.x, q0.y, { colors: ['#ffffff', '#ffd23f', '#ff5d8f'], count: 22, size: 6, ring: cell * 2 }); Sound.play('match'); Art.text(q0.x, q0.y - 12, n > 1 ? 'Combo x' + n + '!' : 'Clear!', '#ffffff', 26);
+      cleared += n; setTimeout(paint, 120); }
+    setTimeout(function(){
+      busy = false;
+      if(cleared >= P.goal_lines && !won){ won = true; over = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); return; }
+      if(tray.every(function(t){ return t.used; })){ tray = trayRoll(); drawTray(); }
+      if(!tray.some(function(t){ return !t.used && anyFit(t.sh); })){ over = true; Art.lose('No room left!'); }
+      else if(piecesLeft <= 0){ over = true; Art.lose('Out of pieces!'); }
+      paint();
+    }, n ? 380 : 120);
+  }
+  paint(); drawTray();
+  if(window.Juice){ Juice.hint(function(){ if(over || busy || won){ return null; } for(var i = 0; i < 3; i++){ if(!tray[i].used){ var at = anyFit(tray[i].sh); if(at){ if(i === 0 && cleared === 0){ at = [gapAt, gapRow]; } return { kind: 'drag', from: slots[i], to: cells[at[1]][at[0]] }; } } } return null; }); }
+  window.__ad = { stats: function(){ return { smart: smart, slack: slack, randomWin: rw, piecesLeft: piecesLeft }; }, size: N, cell: cell, pitch: cell + gap, setBoard: function(g, shapes){ grid = g.map(function(row){ return row.slice(); }); if(shapes){ tray = shapes.map(function(sh){ return { sh: sh, col: 1, used: false }; }); drawTray(); } paint(); }, grid: function(){ return grid.map(function(row){ return row.slice(); }); }, tray: function(){ return tray.map(function(p){ return { sh: p.sh, used: p.used }; }); }, place: function(i, x, y){ if(tray[i] && !tray[i].used && fits(tray[i].sh, x, y)){ place(i, x, y); return true; } return false; },
+    firstMove: function(){ return [gapAt, gapRow]; }, cleared: function(){ return cleared; }, solved: function(){ return won; }, over: function(){ return over; }, slotRect: function(i){ var q = Art.at(slots[i]); return { x: q.x, y: q.y }; }, cellRect: function(x, y){ var q = Art.at(cells[y][x]); return { x: q.x, y: q.y }; } };
+})();

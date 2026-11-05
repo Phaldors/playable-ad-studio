@@ -1,0 +1,260 @@
+"""LangGraph orkestratörü: brief -> modül -> config (doğrulama geri bildirimli onarım) -> render -> kapılar -> varyantlar -> çıktı.
+
+Tek orkestratör + deterministik araçlar. LLM yalnızca iki şey yapar (modül seçimi, config yazımı); doğrulama, kontrast önerisi, render,
+kapılar ve varyant türetme koddur. Çıkış: runs/<oyun>-<özet>/ altında index.html, config.json, variants/, manifest.json.
+
+Kullanım:  python -m studio.orchestrator examples/gem_crush.json [--model gemma4:26b] [--variants 6] [--no-variant-checks]
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import time
+from pathlib import Path
+from typing import Callable, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from .brief import Brief, locked_axes, pack_locked_axes
+from .config import validate_config
+from .render import render_html
+from .tools import auto_fix_theme, contrast_feedback
+from .variants import make_variants
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class State(TypedDict, total=False):
+    module: str
+    reason: str
+    history: list  # [(önceki yanıt, geri bildirim)]
+    attempts: list  # [{ok, errors, sec, tokens}]
+    cfg: dict | None
+    errors: list
+    gates: dict
+    variants: list
+    status: str  # ok | module_failed | config_failed | gates_failed
+
+
+def _slug(brief: Brief) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", brief.game_name.lower()).strip("-") or "ad"
+    return f"{base}-{hashlib.sha256(brief.model_dump_json().encode()).hexdigest()[:6]}"
+
+
+def validate_draft(brief: Brief, module: str, raw: dict):
+    """Taslak config'i doğrular: şema + render öncesi kurallar + orkestratör kuralları (CTA ve oyun adı brief'tekiyle aynı).
+    (cfg | None, hatalar). Kontrast aracı önerileri burada DEĞİL, çağıran tarafta eklenir (spike 005 iki koşulu ayırabilsin diye)."""
+    raw = dict(raw)
+    raw["seed"], raw["module"] = 1, module
+    for k, pref in (("style", brief.preferred_style), ("scene", brief.preferred_scene), ("font", brief.preferred_font), ("character", brief.preferred_character)):
+        if pref:
+            raw[k] = pref           # müşteri tercihi LLM seçimini ezer
+    raw["sound"] = brief.sound
+    if brief.asset_pack:                               # sanatçı paketi: config'e bağlanır; karakter görseli varsa karakter 'pack' olur
+        from . import assets as _assets
+        raw["asset_pack"], raw["asset_sha"] = brief.asset_pack, _assets.pack_sha(brief.asset_pack)
+        if _assets.summary(brief.asset_pack)["images"].get("character"):
+            raw["character"] = "pack"
+    raw.setdefault("difficulty", [])
+    cfg, errors = validate_config(raw, brief.brand_rules)
+    if cfg is not None:
+        if cfg.texts.cta != brief.cta_text:
+            errors.append(f"texts.cta must be exactly {brief.cta_text!r}")
+        if cfg.texts.title != brief.game_name:
+            errors.append(f"texts.title must be exactly {brief.game_name!r}")
+        if errors:
+            cfg = None
+    return cfg, errors
+
+
+def apply_autofix(brief: Brief, raw: dict) -> list[str]:
+    """Deterministik düzeltmeler (LLM'e geri döngü yerine): başlık/CTA metni brief'ten birebir, tema kontrastı. Yapılanları döndürür."""
+    fixes = []
+    texts = raw.get("texts")
+    if isinstance(texts, dict):
+        if texts.get("title") != brief.game_name:
+            texts["title"] = brief.game_name; fixes.append("texts.title set from brief")
+        if texts.get("cta") != brief.cta_text:
+            texts["cta"] = brief.cta_text; fixes.append("texts.cta set from brief")
+    if isinstance(raw.get("theme"), dict):
+        raw["theme"], tf = auto_fix_theme(raw["theme"])
+        fixes += ["theme." + f for f in tf]
+    return fixes
+
+
+def retry_cta_colors(cfg: dict, brand, html_path, checker, log):
+    """G6 (CTA/çevre kontrastı) başarısızsa CTA zemin tonunu koyulaştırıp/açıp/siyah-beyaza çekip yeniden denetler. İlk geçeni (config dict) döndürür, yoksa None."""
+    from .tools import _mix
+    th = cfg.get("theme") or {}
+    base = th.get("cta_bg")
+    if not isinstance(base, str):
+        return None
+    cands = [_mix(base, "#000000", 0.38), _mix(base, "#ffffff", 0.5), "#111111", "#ffffff", th.get("accent") or "#222222"]
+    tried = {base.lower()}
+    for cand in cands:
+        if not isinstance(cand, str) or cand.lower() in tried:
+            continue
+        tried.add(cand.lower())
+        t2, _ = auto_fix_theme({**th, "cta_bg": cand})
+        c2 = {**cfg, "theme": t2}
+        v, errs = validate_config({**c2, "seed": 1}, brand)
+        if v is None:
+            continue
+        html_path.write_text(render_html(v))
+        r = checker(html_path, v.module, brand)
+        if r["ok"]:
+            log(f"[gates] auto-fix CTA colors: cta_bg {base} -> {t2['cta_bg']}, cta_fg -> {t2['cta_fg']}")
+            return c2
+    return None
+
+
+def build_graph(brief: Brief, llm, out: Path, checker: Callable, *, max_repairs: int = 2, check_variants: bool = True, log=print):
+    brand = brief.brand_rules
+
+    def pick_module(state: State) -> State:
+        if brief.preferred_module:
+            log(f"[modül] {brief.preferred_module} (müşteri tercihi)")
+            return {"module": brief.preferred_module, "reason": "client choice", "history": [], "attempts": []}
+        r = llm.pick_module(brief)
+        log(f"[modül] {r['module']} ({r['sec']} sn): {r.get('reason', '')}")
+        if not r["module"]:
+            return {"status": "module_failed", "errors": ["module could not be chosen"]}
+        return {"module": r["module"], "reason": r.get("reason", ""), "history": [], "attempts": []}
+
+    def draft(state: State) -> State:
+        r = llm.draft_config(brief, state["module"], state["history"])
+        raw = r.get("raw")
+        if raw is None:
+            cfg, errors = None, [f"could not parse JSON: {r.get('parse_error', '')}"]
+        else:
+            fixes = apply_autofix(brief, raw)
+            if fixes:
+                log("[config] auto-fix: " + "; ".join(fixes))
+            cfg, errors = validate_draft(brief, state["module"], raw)
+            if cfg is None:
+                errors = errors + contrast_feedback(raw.get("theme"))  # araç: ölçülmüş kontrast + düzeltme önerisi
+        attempts = state["attempts"] + [{"ok": cfg is not None, "errors": errors, "sec": r["sec"], "tokens": r["tokens"]}]
+        log(f"[config] deneme {len(attempts)}: {'geçerli' if cfg else 'reddedildi: ' + '; '.join(errors[:3])}")
+        history = state["history"]
+        if cfg is None:
+            feedback = "The JSON was rejected:\n- " + "\n- ".join(errors[:8]) + "\nReturn the corrected complete JSON object only."
+            history = history + [(r["text"], feedback)]
+        return {"attempts": attempts, "history": history, "errors": errors, "cfg": cfg.model_dump() if cfg else None}
+
+    def after_draft(state: State) -> str:
+        if state["cfg"]:
+            return "render_check"
+        return "draft" if len(state["attempts"]) <= max_repairs else "give_up"
+
+    def give_up(state: State) -> State:
+        return {"status": "config_failed"}
+
+    def render_check(state: State) -> State:
+        cfg, _ = validate_config({**state["cfg"], "seed": 1}, brand)
+        out.mkdir(parents=True, exist_ok=True)
+        html_path = out / "index.html"
+        html_path.write_text(render_html(cfg))
+        (out / "config.json").write_text(json.dumps(state["cfg"], ensure_ascii=False, indent=1))
+        c = checker(html_path, cfg.module, brand)
+        if not c["ok"] and c["failed"] and all(k.startswith("G6_kontrast") for k in c["failed"]):
+            # CTA düğmesi sahne/zeminle yeterince ayrışmıyor (ölçülen kontrast): ton değişimleri dene (LLM'e geri döngü yok, deterministik)
+            fixed = retry_cta_colors(state["cfg"], brand, html_path, checker, log)
+            if fixed is not None:
+                state = {**state, "cfg": fixed}
+                cfg, _ = validate_config({**fixed, "seed": 1}, brand)
+                html_path.write_text(render_html(cfg))
+                (out / "config.json").write_text(json.dumps(fixed, ensure_ascii=False, indent=1))
+                c = {"ok": True, "failed": []}
+        log(f"[kapılar] {'G1-G17 tamam' if c['ok'] else 'kalan: ' + ', '.join(c['failed'][:5])}")
+        return {"gates": {"ok": c["ok"], "failed": c["failed"]}, "status": "ok" if c["ok"] else "gates_failed", **({"cfg": state["cfg"]} if c["ok"] else {})}
+
+    def after_render(state: State) -> str:
+        return "variants" if state["status"] == "ok" else "end"
+
+    def variants(state: State) -> State:
+        vs = make_variants(state["cfg"], brief.max_variants, seed=1, brand_rules=brand, lock=locked_axes(brief) | pack_locked_axes(brief))
+        (out / "variants").mkdir(exist_ok=True)
+        rows = []
+        for v in vs:
+            cfg, _ = validate_config(v["config"], brand)
+            path = out / "variants" / f"{v['id']}.html"
+            path.write_text(render_html(cfg))
+            (out / "variants" / f"{v['id']}.config.json").write_text(json.dumps(v["config"], ensure_ascii=False, indent=1))
+            ok, failed = None, []
+            if check_variants:
+                c = checker(path, cfg.module, brand)
+                ok, failed = c["ok"], c["failed"]
+            rows.append({"id": v["id"], "axes": v["axes"], "diff": v["diff"], "ok": ok, "failed": failed})
+            log(f"[varyant] {v['id']} {v['axes']} {'✓' if ok else ('✗ ' + ', '.join(failed[:3]) if ok is False else 'denetlenmedi')}")
+        return {"variants": rows}
+
+    g = StateGraph(State)
+    for name, fn in [("pick_module", pick_module), ("draft", draft), ("give_up", give_up), ("render_check", render_check), ("variants", variants)]:
+        g.add_node(name, fn)
+    g.add_edge(START, "pick_module")
+    g.add_conditional_edges("pick_module", lambda s: "end" if s.get("status") == "module_failed" else "draft", {"draft": "draft", "end": END})
+    g.add_conditional_edges("draft", after_draft, {"render_check": "render_check", "draft": "draft", "give_up": "give_up"})
+    g.add_edge("give_up", END)
+    g.add_conditional_edges("render_check", after_render, {"variants": "variants", "end": END})
+    g.add_edge("variants", END)
+    return g.compile()
+
+
+def run(brief: Brief, llm, out_root: Path | str = ROOT / "runs", *, checker: Callable | None = None, max_repairs: int = 2,
+        check_variants: bool = True, model_name: str = "?", log=print) -> dict:
+    out = Path(out_root) / _slug(brief)
+    t0 = time.time()
+
+    def go(chk):
+        graph = build_graph(brief, llm, out, chk, max_repairs=max_repairs, check_variants=check_variants, log=log)
+        return graph.invoke({})
+
+    if checker is None:
+        from playwright.sync_api import sync_playwright
+
+        from .checks import check_playable
+        with sync_playwright() as p:
+            browser = p.chromium.launch(channel="chrome", headless=True)
+            try:
+                final = go(lambda path, module, brand: check_playable(browser, path, module, brand))
+            finally:
+                browser.close()
+    else:
+        final = go(checker)
+    out.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "status": final.get("status"), "brief": brief.model_dump(), "model": model_name, "module": final.get("module"),
+        "module_reason": final.get("reason"), "config": final.get("cfg"), "attempts": final.get("attempts", []),
+        "gates": final.get("gates"), "variants": final.get("variants", []), "seed": 1, "sec": round(time.time() - t0, 1),
+        "errors": final.get("errors") if final.get("status") != "ok" else [],
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+    (out / "brief.json").write_text(brief.model_dump_json(indent=1))
+    manifest["out"] = str(out)
+    return manifest
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("brief", help="brief JSON dosyası (studio/brief.py şeması)")
+    ap.add_argument("--model", default="gemma4:26b")
+    ap.add_argument("--variants", type=int, help="brief'teki max_variants değerini geçersiz kılar (1-15)")
+    ap.add_argument("--repairs", type=int, default=2)
+    ap.add_argument("--no-variant-checks", action="store_true", help="varyantları kapılardan geçirme (daha hızlı)")
+    ap.add_argument("--out", default=str(ROOT / "runs"))
+    a = ap.parse_args()
+    data = json.loads(Path(a.brief).read_text())
+    if a.variants:
+        data["max_variants"] = a.variants
+    from .llm import OllamaLLM
+    m = run(Brief.model_validate(data), OllamaLLM(a.model), a.out, max_repairs=a.repairs, check_variants=not a.no_variant_checks, model_name=a.model)
+    ok = sum(1 for v in m["variants"] if v["ok"])
+    print(f"\nDurum: {m['status']}  modül: {m['module']}  süre: {m['sec']} sn  çıktı: {m['out']}")
+    if m["variants"]:
+        print(f"Varyant: {len(m['variants'])} üretildi, {ok} kapılardan geçti")
+
+
+if __name__ == "__main__":
+    main()

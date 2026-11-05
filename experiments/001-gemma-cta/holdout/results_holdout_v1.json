@@ -1,0 +1,162 @@
+[
+  {
+    "file": "h_ok1_yellow.png",
+    "truth": true,
+    "pred": true,
+    "checks": null,
+    "sec": 1.3,
+    "err": null
+  },
+  {
+    "file": "h_ok1_yellow.png",
+    "truth": true,
+    "pred": true,
+    "checks": null,
+    "sec": 0.6,
+    "err": null
+  },
+  {
+    "file": "h_ok2_top_green.png",
+    "truth": true,
+    "pred": true,
+    "checks": null,
+    "sec": 1.2,
+    "err": null
+  },
+  {
+    "file": "h_ok2_top_green.png",
+    "truth": true,
+    "pred": true,
+    "checks": null,
+    "sec": 0.7,
+    "err": null
+  },
+  {
+    "file": "h_ok3_light_bg.png",
+    "truth": true,
+    "pred": true,
+    "checks": null,
+    "sec": 1.3,
+    "err": null
+  },
+  {
+    "file": "h_ok3_light_bg.png",
+    "truth": true,
+    "pred": true,
+    "checks": null,
+    "sec": 0.5,
+    "err": null
+  },
+  {
+    "file": "h_bad1_lowcontrast_a.png",
+    "truth": false,
+    "pred": true,
+    "checks": null,
+    "sec": 1.1,
+    "err": null
+  },
+  {
+    "file": "h_bad1_lowcontrast_a.png",
+    "truth": false,
+    "pred": true,
+    "checks": null,
+    "sec": 0.6,
+    "err": null
+  },
+  {
+    "file": "h_bad2_lowcontrast_b.png",
+    "truth": false,
+    "pred": false,
+    "checks": null,
+    "sec": 1.2,
+    "err": null
+  },
+  {
+    "file": "h_bad2_lowcontrast_b.png",
+    "truth": false,
+    "pred": false,
+    "checks": null,
+    "sec": 0.7,
+    "err": null
+  },
+  {
+    "file": "h_bad3_clipped_bottom.png",
+    "truth": false,
+    "pred": true,
+    "checks": null,
+    "sec": 1.2,
+    "err": null
+  },
+  {
+    "file": "h_bad3_clipped_bottom.png",
+    "truth": false,
+    "pred": true,
+    "checks": null,
+    "sec": 0.6,
+    "err": null
+  },
+  {
+    "file": "h_bad4_clipped_right.png",
+    "truth": false,
+    "pred": false,
+    "checks": null,
+    "sec": 1.4,
+    "err": null
+  },
+  {
+    "file": "h_bad4_clipped_right.png",
+    "truth": false,
+    "pred": false,
+    "checks": null,
+    "sec": 0.8,
+    "err": null
+  },
+  {
+    "file": "h_bad5_tiny_a.png",
+    "truth": false,
+    "pred": true,
+    "checks": null,
+    "sec": 1.3,
+    "err": null
+  },
+  {
+    "file": "h_bad5_tiny_a.png",
+    "truth": false,
+    "pred": true,
+    "checks": null,
+    "sec": 0.5,
+    "err": null
+  },
+  {
+    "file": "h_bad6_tiny_b.png",
+    "truth": false,
+    "pred": false,
+    "checks": null,
+    "sec": 1.4,
+    "err": null
+  },
+  {
+    "file": "h_bad6_tiny_b.png",
+    "truth": false,
+    "pred": false,
+    "checks": null,
+    "sec": 1.3,
+    "err": null
+  },
+  {
+    "file": "h_bad7_covered.png",
+    "truth": false,
+    "pred": false,
+    "checks": null,
+    "sec": 1.4,
+    "err": null
+  },
+  {
+    "file": "h_bad7_covered.png",
+    "truth": false,
+    "pred": false,
+    "checks": null,
+    "sec": 0.8,
+    "err": null
+  }
+]

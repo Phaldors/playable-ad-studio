@@ -1,0 +1,295 @@
+"""Sanatçı varlık paketleri: firmalardaki sanatçıların kendi çizimlerini ve seslerini yükleyip ETİKETLEDİĞİ paketler; üretim bunları kullanır.
+
+Paket = assets/<paket-kimliği>/ (pack.json + işlenmiş dosyalar). Görsel roller: character (+ ifade etiketi idle/happy/sad/wow), item, hazard, obstacle, tile,
+background, logo. Ses olayları: tap, pop, coin, match, flip, error, win, jump, land, whoosh, pour, snap, bomb, music.
+Güvenlik: yükleme güvenilmez girdidir: görseller Pillow ile gerçekten çözülür, metadata atılır, WebP'ye yeniden kodlanır (SVG ve diğer biçimler reddedilir: betik taşıyabilir);
+ses dosyaları sihirli baytla doğrulanır; boyut ve adet sınırları; dosya adları yola ASLA girmez (üretilen kimlikler kullanılır); paket, hakların onaylandığı beyanı olmadan açılmaz.
+Çıktı tek dosya HTML'e gömülür: toplam bütçe sınırlıdır (load_for_render).
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import time
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS_DIR = Path(os.environ.get("STUDIO_ASSETS_DIR") or ROOT / "assets")
+PACK_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,48}$")
+AID_RE = re.compile(r"^[a-f0-9]{10}$")
+TAG_RE = re.compile(r"^[a-z0-9][a-z0-9:_ -]{0,29}$")
+IMAGE_ROLES = {"character": 384, "item": 256, "hazard": 256, "obstacle": 256, "tile": 256, "background": 1080, "logo": 384}
+AUDIO_EVENTS = ["tap", "pop", "coin", "match", "flip", "error", "win", "jump", "land", "whoosh", "pour", "snap", "bomb", "cta", "lose", "combo", "music"]
+MOODS = ["idle", "happy", "sad", "wow"]
+LIMITS = {"image_bytes": 8_000_000, "audio_bytes": 300_000, "pack_bytes": 3_000_000, "render_bytes": 2_600_000, "max_assets": 60, "max_pixels": 24_000_000}
+ROLE_HELP = {"character": "Maskot/oyuncu. Etiket: idle, happy, sad, wow (ifade)", "item": "Toplanan/vurulan nesne (altın, yıldız…)", "hazard": "Kaçınılan nesne (bomba…)",
+             "obstacle": "Runner engeli", "tile": "Kart/taş/parça yüzü (memory, match-3, sürükle-bırak, ayıklama)", "background": "Arka plan resmi", "logo": "Firma logosu (kutlama ekranında)"}
+
+
+class AssetError(ValueError):
+    """Kullanıcıya gösterilebilir doğrulama hatası."""
+
+
+def _dir(pack_id: str) -> Path:
+    if not PACK_RE.match(pack_id or ""):
+        raise AssetError("geçersiz paket kimliği")
+    return ASSETS_DIR / pack_id
+
+
+def _read(pack_id: str) -> dict:
+    p = _dir(pack_id) / "pack.json"
+    if not p.exists():
+        raise AssetError("paket bulunamadı")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def _write(pack_id: str, data: dict) -> None:
+    p = _dir(pack_id) / "pack.json"
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def _clean_tags(tags) -> list:
+    out = []
+    for t in (tags or []):
+        t = str(t).strip().lower()
+        if not t:
+            continue
+        if not TAG_RE.match(t):
+            raise AssetError(f"geçersiz etiket '{t[:30]}' (küçük harf, rakam, boşluk, - _ : ; en çok 30 karakter)")
+        if t not in out:
+            out.append(t)
+    if len(out) > 8:
+        raise AssetError("en çok 8 etiket")
+    return out
+
+
+def _clean_label(label) -> str:
+    label = str(label or "").strip()[:30]
+    return re.sub(r"[\x00-\x1f<>\"']", "", label)
+
+
+# ---------------------------------------------------------------- paket yönetimi
+def create_pack(name: str, owner: str, rights_confirmed: bool, note: str = "") -> dict:
+    name, owner = str(name or "").strip()[:60], str(owner or "").strip()[:60]
+    if not name or not owner:
+        raise AssetError("paket adı ve firma/sanatçı adı gerekli")
+    if rights_confirmed is not True:
+        raise AssetError("bu varlıkları kullanma hakkına sahip olduğunu onaylamalısın")
+    base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:30] or "pack"
+    pid = f"{base}-{uuid.uuid4().hex[:4]}"
+    _dir(pid).mkdir(parents=True)
+    data = {"id": pid, "name": name, "owner": owner, "rights_confirmed": True, "note": str(note or "")[:300], "created": time.time(), "assets": []}
+    _write(pid, data)
+    return data
+
+
+def list_packs() -> list:
+    out = []
+    for d in sorted(ASSETS_DIR.iterdir()) if ASSETS_DIR.exists() else []:
+        if d.is_dir() and (d / "pack.json").exists() and PACK_RE.match(d.name):
+            try:
+                p = _read(d.name)
+            except Exception:  # noqa: BLE001
+                continue
+            out.append({"id": p["id"], "name": p["name"], "owner": p["owner"], "created": p["created"], "images": sum(1 for a in p["assets"] if a["kind"] == "image"),
+                        "audio": sum(1 for a in p["assets"] if a["kind"] == "audio"), "bytes": sum(a["bytes"] for a in p["assets"])})
+    return sorted(out, key=lambda x: x["created"], reverse=True)
+
+
+def get_pack(pack_id: str) -> dict:
+    return _read(pack_id)
+
+
+def delete_pack(pack_id: str) -> None:
+    d = _dir(pack_id)
+    _read(pack_id)
+    shutil.rmtree(d)
+
+
+def _check_budget(p: dict, add_bytes: int) -> None:
+    if len(p["assets"]) >= LIMITS["max_assets"]:
+        raise AssetError(f"pakette en çok {LIMITS['max_assets']} varlık olabilir")
+    if sum(a["bytes"] for a in p["assets"]) + add_bytes > LIMITS["pack_bytes"]:
+        raise AssetError(f"paket boyut sınırı aşılır ({LIMITS['pack_bytes'] // 1000} KB; reklam tek dosya HTML'dir)")
+
+
+def add_image(pack_id: str, data: bytes, role: str, tags=None, label: str = "") -> dict:
+    from PIL import Image, ImageOps
+    p = _read(pack_id)
+    if role not in IMAGE_ROLES:
+        raise AssetError(f"geçersiz görsel rolü '{role}' (geçerli: {', '.join(IMAGE_ROLES)})")
+    if not data or len(data) > LIMITS["image_bytes"]:
+        raise AssetError(f"görsel boş ya da {LIMITS['image_bytes'] // 1_000_000} MB'tan büyük")
+    tags = _clean_tags(tags)
+    if b"<svg" in data[:2048].lower() or data.lstrip()[:5].lower() == b"<?xml":
+        raise AssetError("SVG kabul edilmez (betik taşıyabilir); PNG ya da WebP olarak dışa aktarıp yükle")
+    Image.MAX_IMAGE_PIXELS = LIMITS["max_pixels"]
+    try:
+        im = Image.open(io.BytesIO(data))
+        fmt = im.format
+        if fmt not in ("PNG", "JPEG", "WEBP", "GIF"):
+            raise AssetError("yalnız PNG, JPEG, WebP ve GIF kabul edilir (SVG betik taşıyabileceği için reddedilir; PNG olarak dışa aktar)")
+        im.load()
+    except AssetError:
+        raise
+    except Exception as e:  # noqa: BLE001
+        raise AssetError(f"görsel okunamadı ({type(e).__name__})") from None
+    im = ImageOps.exif_transpose(im)
+    has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+    im = im.convert("RGBA" if has_alpha else "RGB")
+    mx = IMAGE_ROLES[role]
+    im.thumbnail((mx, mx), Image.LANCZOS)
+    out = io.BytesIO()
+    im.save(out, "WEBP", quality=88, method=4)                          # yeniden kodlama: metadata ve gömülü içerik atılır
+    raw = out.getvalue()
+    _check_budget(p, len(raw))
+    aid = uuid.uuid4().hex[:10]
+    (_dir(pack_id) / f"{aid}.webp").write_bytes(raw)
+    a = {"id": aid, "kind": "image", "file": f"{aid}.webp", "mime": "image/webp", "role": role, "tags": tags, "label": _clean_label(label), "w": im.width, "h": im.height,
+         "bytes": len(raw), "sha": hashlib.sha256(raw).hexdigest()[:16], "alpha": has_alpha}
+    p["assets"].append(a)
+    _write(pack_id, p)
+    return a
+
+
+def _audio_mime(b: bytes) -> str | None:
+    if b[:3] == b"ID3" or (len(b) > 2 and b[0] == 0xFF and (b[1] & 0xE0) == 0xE0):
+        return "audio/mpeg"
+    if b[:4] == b"OggS":
+        return "audio/ogg"
+    if b[:4] == b"RIFF" and b[8:12] == b"WAVE":
+        return "audio/wav"
+    if b[4:8] == b"ftyp":
+        return "audio/mp4"
+    return None
+
+
+def add_audio(pack_id: str, data: bytes, event: str, tags=None, label: str = "") -> dict:
+    p = _read(pack_id)
+    if event not in AUDIO_EVENTS:
+        raise AssetError(f"geçersiz ses olayı '{event}' (geçerli: {', '.join(AUDIO_EVENTS)})")
+    if not data or len(data) > LIMITS["audio_bytes"]:
+        raise AssetError(f"ses boş ya da {LIMITS['audio_bytes'] // 1000} KB'tan büyük (kısa efekt kullan; müzik için sıkıştırılmış kısa döngü)")
+    mime = _audio_mime(data)
+    if not mime:
+        raise AssetError("yalnız MP3, OGG, WAV ve M4A ses dosyaları kabul edilir")
+    tags = _clean_tags(tags)
+    _check_budget(p, len(data))
+    ext = {"audio/mpeg": "mp3", "audio/ogg": "ogg", "audio/wav": "wav", "audio/mp4": "m4a"}[mime]
+    aid = uuid.uuid4().hex[:10]
+    (_dir(pack_id) / f"{aid}.{ext}").write_bytes(data)
+    a = {"id": aid, "kind": "audio", "file": f"{aid}.{ext}", "mime": mime, "role": event, "tags": tags, "label": _clean_label(label), "bytes": len(data), "sha": hashlib.sha256(data).hexdigest()[:16]}
+    p["assets"].append(a)
+    _write(pack_id, p)
+    return a
+
+
+def update_asset(pack_id: str, aid: str, role: str | None = None, tags=None, label: str | None = None) -> dict:
+    if not AID_RE.match(aid or ""):
+        raise AssetError("geçersiz varlık kimliği")
+    p = _read(pack_id)
+    a = next((x for x in p["assets"] if x["id"] == aid), None)
+    if not a:
+        raise AssetError("varlık bulunamadı")
+    if role is not None:
+        if a["kind"] == "image" and role not in IMAGE_ROLES:
+            raise AssetError(f"geçersiz görsel rolü '{role}'")
+        if a["kind"] == "audio" and role not in AUDIO_EVENTS:
+            raise AssetError(f"geçersiz ses olayı '{role}'")
+        a["role"] = role
+    if tags is not None:
+        a["tags"] = _clean_tags(tags)
+    if label is not None:
+        a["label"] = _clean_label(label)
+    _write(pack_id, p)
+    return a
+
+
+def delete_asset(pack_id: str, aid: str) -> None:
+    if not AID_RE.match(aid or ""):
+        raise AssetError("geçersiz varlık kimliği")
+    p = _read(pack_id)
+    a = next((x for x in p["assets"] if x["id"] == aid), None)
+    if not a:
+        raise AssetError("varlık bulunamadı")
+    (_dir(pack_id) / a["file"]).unlink(missing_ok=True)
+    p["assets"] = [x for x in p["assets"] if x["id"] != aid]
+    _write(pack_id, p)
+
+
+def asset_path(pack_id: str, aid: str) -> tuple[Path, str]:
+    if not AID_RE.match(aid or ""):
+        raise AssetError("geçersiz varlık kimliği")
+    p = _read(pack_id)
+    a = next((x for x in p["assets"] if x["id"] == aid), None)
+    if not a:
+        raise AssetError("varlık bulunamadı")
+    return _dir(pack_id) / a["file"], a["mime"]
+
+
+# ---------------------------------------------------------------- üretimde kullanım
+def pack_sha(pack_id: str) -> str:
+    """Paket içeriği + etiketlerinin özeti: üretim sonrası değişirse G17 (config'ten birebir yeniden üretim) bunu yakalar."""
+    p = _read(pack_id)
+    items = sorted((a["id"], a["sha"], a["role"], tuple(a["tags"]), a["label"]) for a in p["assets"])
+    return hashlib.sha256(json.dumps(items).encode()).hexdigest()[:12]
+
+
+def load_for_render(pack_id: str) -> dict:
+    """Playable'a gömülecek veri: {"images": {rol: [{label, tags, src}]}, "audio": {olay: [src]}, "meta": {...}}. Bütçeyi aşarsa AssetError."""
+    p = _read(pack_id)
+    images: dict = {}
+    audio: dict = {}
+    total = 0
+    for a in sorted(p["assets"], key=lambda x: x["id"]):
+        raw = (_dir(pack_id) / a["file"]).read_bytes()
+        total += len(raw)
+        src = f"data:{a['mime']};base64," + base64.b64encode(raw).decode()
+        if a["kind"] == "image":
+            images.setdefault(a["role"], []).append({"label": a["label"], "tags": a["tags"], "src": src})
+        else:
+            audio.setdefault(a["role"], []).append(src)
+    if total > LIMITS["render_bytes"]:
+        raise AssetError(f"pakette gömülecek varlıklar {total // 1000} KB; sınır {LIMITS['render_bytes'] // 1000} KB (tek dosya HTML)")
+    return {"images": images, "audio": audio, "meta": {"id": p["id"], "name": p["name"], "owner": p["owner"]}}
+
+
+def summary(pack_id: str) -> dict:
+    """Paketin rol başına sayıları ve LLM için kısa metin."""
+    p = _read(pack_id)
+    imgs: dict = {}
+    auds: dict = {}
+    for a in p["assets"]:
+        (imgs if a["kind"] == "image" else auds).setdefault(a["role"], []).append(a)
+    text = f"Client art pack '{p['name']}' ({p['owner']}): "
+    parts = [f"{r}: {len(v)}" for r, v in imgs.items()] + [f"sound {e}: {len(v)}" for e, v in auds.items()]
+    return {"images": {r: len(v) for r, v in imgs.items()}, "audio": {e: len(v) for e, v in auds.items()},
+            "characters": sorted({a["label"] for a in imgs.get("character", []) if a["label"]}), "text": text + (", ".join(parts) or "empty") +
+            ". The pack art and sounds replace the built-in symbols automatically; keep emoji fields valid as fallbacks."}
+
+
+# modülün paketten beklediği roller: modül -> fonksiyon(params) -> {rol: gereken en az sayı}
+NEEDS = {
+    "tap_score": lambda p: {"item": 1}, "memory": lambda p: {"tile": p.get("pairs", 6)}, "catch": lambda p: {"item": 1, "hazard": 1}, "sort": lambda p: {"tile": 2},
+    "runner": lambda p: {"obstacle": 1}, "drag_drop": lambda p: {"tile": p.get("count", 4)}, "match3": lambda p: {"tile": len(p.get("kinds", [1, 2, 3, 4]))}, "bottle_sort": lambda p: {},
+}
+
+
+def coverage(pack_id: str, module: str, params: dict) -> dict:
+    """Paket bu modülü ne kadar karşılıyor? {"used": [rol…], "missing": [(rol, gereken, var)…]}: eksik roller yerleşik emoji/çizimle doldurulur."""
+    sm = summary(pack_id)
+    need = NEEDS.get(module, lambda p: {})(params)
+    used = [r for r, n in need.items() if sm["images"].get(r, 0) >= n]
+    missing = [(r, n, sm["images"].get(r, 0)) for r, n in need.items() if sm["images"].get(r, 0) < n]
+    for r in ("character", "background", "logo"):
+        if sm["images"].get(r):
+            used.append(r)
+    return {"used": used, "missing": missing, "audio": sorted(sm["audio"]), "summary": sm}

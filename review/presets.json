@@ -1,0 +1,186 @@
+[
+ {
+  "name": "Magic Sort (tüp ayıklama)",
+  "brief": {
+   "game_name": "Magic Sort",
+   "genre": "puzzle",
+   "audience": "adults",
+   "tone": "relaxing, satisfying",
+   "core_mechanic": "Colorful liquids are mixed in glass tubes. Tap a tube and then another tube to pour the top color, until every tube contains a single color.",
+   "cta_text": "PLAY FREE",
+   "brand_rules": [
+    "gambling"
+   ],
+   "visual_style": "glossy glass tubes, calm and satisfying",
+   "max_variants": 6
+  }
+ },
+ {
+  "name": "Gem Rush (match-3)",
+  "brief": {
+   "game_name": "Gem Rush",
+   "genre": "match-3 puzzle",
+   "audience": "adults",
+   "tone": "sparkly, exciting",
+   "core_mechanic": "Swap neighbouring gems to line up three or more of the same color and clear them for combos within limited moves.",
+   "cta_text": "PLAY FREE",
+   "brand_rules": [
+    "gambling"
+   ],
+   "visual_style": "rich glossy jewels, royal feel, gold trim",
+   "max_variants": 6
+  }
+ },
+ {
+  "name": "Dash Dino (runner)",
+  "brief": {
+   "game_name": "Dash Dino",
+   "genre": "endless runner",
+   "audience": "teens",
+   "tone": "energetic, funny",
+   "core_mechanic": "A character runs automatically and the player taps to jump over cacti and rocks coming from the right.",
+   "cta_text": "RUN FREE",
+   "brand_rules": [
+    "violence"
+   ],
+   "visual_style": "bold outlined hyper-casual, bright desert",
+   "max_variants": 6
+  }
+ },
+ {
+  "name": "Pet Pairs (hafıza)",
+  "brief": {
+   "game_name": "Pet Pairs",
+   "genre": "memory puzzle",
+   "audience": "kids and families",
+   "tone": "cute, cozy",
+   "core_mechanic": "Flip two cards at a time to find matching pairs of cute pets and clear the board.",
+   "cta_text": "PLAY NOW",
+   "brand_rules": [],
+   "visual_style": "cute soft candy colors",
+   "max_variants": 6
+  }
+ },
+ {
+  "name": "Star Catcher (yakalama)",
+  "brief": {
+   "game_name": "Star Catcher",
+   "genre": "casual arcade",
+   "audience": "all ages",
+   "tone": "dreamy, calm",
+   "core_mechanic": "Slide a little catcher left and right to catch falling stars and avoid the bombs.",
+   "cta_text": "PLAY FREE",
+   "brand_rules": [],
+   "visual_style": "space, sci-fi, glowing",
+   "max_variants": 6
+  }
+ },
+ {
+  "name": "Sweet Sorter (ayıklama)",
+  "brief": {
+   "game_name": "Sweet Sorter",
+   "genre": "casual sorting",
+   "audience": "kids",
+   "tone": "playful, bright",
+   "core_mechanic": "Tap an item and then tap the box it belongs to, sorting everything into two categories.",
+   "cta_text": "PLAY NOW",
+   "brand_rules": [
+    "sugar addiction"
+   ],
+   "visual_style": "candy land, bright and sweet",
+   "max_variants": 6
+  }
+ },
+ {
+  "name": "Pop Party (dokun)",
+  "brief": {
+   "game_name": "Pop Party",
+   "genre": "hyper-casual tapper",
+   "audience": "casual players",
+   "tone": "fast, fun",
+   "core_mechanic": "Tap the glowing bubbles before they vanish and pop as many as you can.",
+   "cta_text": "PLAY FREE",
+   "brand_rules": [
+    "gambling"
+   ],
+   "visual_style": "bold outlined hyper-casual, ocean",
+   "max_variants": 6
+  }
+ },
+ {
+  "name": "Shape Fit (sürükle-bırak)",
+  "brief": {
+   "game_name": "Shape Fit",
+   "genre": "casual puzzle",
+   "audience": "kids and adults",
+   "tone": "calm, clean",
+   "core_mechanic": "Drag each piece with your finger and drop it onto its matching slot.",
+   "cta_text": "PLAY FREE",
+   "brand_rules": [],
+   "visual_style": "clean modern, soft shadows",
+   "max_variants": 6
+  }
+ },
+ {
+  "name": "Pin Rescue (pim çek)",
+  "brief": {
+   "game_name": "Pin Rescue",
+   "genre": "puzzle",
+   "audience": "all ages",
+   "tone": "tense, clever",
+   "core_mechanic": "Chambers are stacked above a hero. Each chamber holds up to two items (gold, fire or ice) behind a pin. Pull a pin and its contents fall through every open floor below and pile onto the first closed floor; the item that fell last reaches the hero first. Collect all the gold: fire kills the hero unless an ice reaches the hero first to put it out. Pull the pins in the right order.",
+   "cta_text": "PLAY FREE",
+   "brand_rules": [
+    "gambling"
+   ],
+   "visual_style": "castle adventure, glowing gold and lava",
+   "preferred_module": "pin_pull",
+   "max_variants": 6
+  }
+ },
+ {
+  "name": "Parking Jam (dokun ve çıkar)",
+  "brief": {
+   "game_name": "Parking Jam",
+   "genre": "puzzle",
+   "audience": "all ages",
+   "tone": "clean, satisfying",
+   "core_mechanic": "Blocks fill a board and each one points up, down, left or right. Tap a block whose way out is clear and it slides off the board. Tapping a blocked block costs a life. Clear every block before you run out of lives.",
+   "cta_text": "PLAY FREE",
+   "brand_rules": [],
+   "visual_style": "clean modern city, bright and friendly",
+   "preferred_module": "tap_away",
+   "max_variants": 6
+  }
+ },
+ {
+  "name": "Merge Garden (birleştir)",
+  "brief": {
+   "game_name": "Merge Garden",
+   "genre": "merge puzzle",
+   "audience": "casual players",
+   "tone": "cozy, rewarding",
+   "core_mechanic": "Items of different levels sit on a board. Tap an item and then another item of the same level to merge them into one item of the next level, and a new level-1 item appears. Create the target-level item within the move limit.",
+   "cta_text": "PLAY FREE",
+   "brand_rules": [],
+   "visual_style": "soft candy fruit garden",
+   "preferred_module": "merge_up",
+   "max_variants": 6
+  }
+ },
+ {
+  "name": "Block Blast (blok yerleştir)",
+  "brief": {
+   "game_name": "Block Blast",
+   "genre": "block puzzle",
+   "audience": "adults",
+   "tone": "focused, explosive",
+   "core_mechanic": "Three block pieces wait under a grid. Drag a piece onto the grid; every full row or column clears. Clear the goal number of lines before none of your pieces fits any more.",
+   "cta_text": "PLAY FREE",
+   "brand_rules": [],
+   "visual_style": "neon space, glossy blocks",
+   "preferred_module": "block_blast",
+   "max_variants": 6
+  }
+ }
+]

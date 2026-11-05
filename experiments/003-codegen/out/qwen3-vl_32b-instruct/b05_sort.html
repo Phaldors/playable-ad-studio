@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Color Sort</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f8ff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 844px;
+      height: 70vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .tube {
+      width: 80px;
+      height: 200px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 2px solid #ccc;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .ball {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      margin: 5px 0;
+      transition: all 0.1s ease;
+    }
+
+    .ball.red { background: #ff4d4d; }
+    .ball.blue { background: #4d4dff; }
+    .ball.green { background: #4dff4d; }
+    .ball.yellow { background: #ffdd4d; }
+
+    .ball.held {
+      position: absolute;
+      z-index: 10;
+      transform: scale(1.2);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .ball.hidden {
+      display: none;
+    }
+
+    .cta {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 8vh;
+      background: #4d4dff;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 8vh;
+      border: none;
+      cursor: pointer;
+      z-index: 20;
+      transition: background 0.2s;
+    }
+
+    .cta:hover, .cta:active {
+      background: #3a3aee;
+    }
+
+    .score {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px;
+      color: #333;
+      font-weight: bold;
+    }
+
+    .game-over {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 32px;
+      color: #4d4dff;
+      font-weight: bold;
+      z-index: 15;
+      display: none;
+    }
+
+    .game-over.win {
+      color: #4dff4d;
+    }
+
+    .game-over.lose {
+      color: #ff4d4d;
+    }
+  </style>
+</head>
+<body>
+  <div class="score">Moves: 0</div>
+  <div class="game-container" id="gameContainer">
+    <div class="tube" data-index="0"></div>
+    <div class="tube" data-index="1"></div>
+    <div class="tube" data-index="2"></div>
+  </div>
+  <div class="game-over" id="gameOver">Win! 🎉</div>
+  <button class="cta" id="cta">PLAY NOW</button>
+
+  <script>
+    // MRAID fallback
+    if (typeof window.mraid === 'undefined') {
+      window.mraid = {
+        getState: () => 'loaded',
+        addEventListener: (event, callback) => callback(),
+        open: (url) => window.open(url, '_blank')
+      };
+    }
+
+    // Initialize game
+    function init() {
+      const tubes = document.querySelectorAll('.tube');
+      const cta = document.getElementById('cta');
+      const scoreEl = document.querySelector('.score');
+      const gameOverEl = document.getElementById('gameOver');
+      let heldBall = null;
+      let heldTubeIndex = null;
+      let moves = 0;
+      let isGameActive = false;
+      let initialConfig = null;
+
+      // Create balls
+      function createBalls() {
+        const colors = ['red', 'blue', 'green', 'yellow'];
+        const tubes = document.querySelectorAll('.tube');
+        tubes.forEach((tube, i) => {
+          tube.innerHTML = '';
+          const ballCount = Math.floor(Math.random() * 4) + 3;
+          for (let j = 0; j < ballCount; j++) {
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const ball = document.createElement('div');
+            ball.classList.add('ball', color);
+            ball.textContent = color.charAt(0).toUpperCase();
+            tube.appendChild(ball);
+          }
+        });
+        initialConfig = [...tubes].map(tube => {
+          return [...tube.querySelectorAll('.ball')].map(ball => ball.classList[1]);
+        });
+      }
+
+      // Check if game is won
+      function checkWin() {
+        const tubes = document.querySelectorAll('.tube');
+        for (let i = 0; i < tubes.length; i++) {
+          const balls = tubes[i].querySelectorAll('.ball');
+          if (balls.length === 0) continue;
+          const firstColor = balls[0].classList[1];
+          for (let j = 1; j < balls.length; j++) {
+            if (balls[j].classList[1] !== firstColor) return false;
+          }
+        }
+        return true;
+      }
+
+      // Reset game
+      function resetGame() {
+        gameOverEl.style.display = 'none';
+        heldBall = null;
+        heldTubeIndex = null;
+        moves = 0;
+        scoreEl.textContent = `Moves: ${moves}`;
+        createBalls();
+        isGameActive = true;
+      }
+
+      // Start game on first tap
+      function startGame() {
+        if (!isGameActive) {
+          resetGame();
+          isGameActive = true;
+        }
+      }
+
+      // Tap handler for tubes
+      function handleTap(e) {
+        if (!isGameActive) return startGame();
+
+        const target = e.target.closest('.tube');
+        if (!target) return;
+
+        const tubeIndex = parseInt(target.dataset.index);
+        const balls = target.querySelectorAll('.ball');
+        const topBall = balls[balls.length - 1];
+
+        if (!topBall) return;
+
+        if (heldBall) {
+          // Drop ball
+          if (heldTubeIndex === tubeIndex) {
+            // Drop back to same tube
+            heldBall.classList.remove('held');
+            heldBall.style.position = '';
+            heldBall.style.transform = '';
+            heldBall.style.zIndex = '';
+            heldBall.style.boxShadow = '';
+            heldBall.style.transition = '';
+            heldBall.style.opacity = '';
+            target.appendChild(heldBall);
+            heldBall = null;
+            heldTubeIndex = null;
+          } else {
+            // Drop to other tube
+            target.appendChild(heldBall);
+            heldBall.classList.remove('held');
+            heldBall.style.position = '';
+            heldBall.style.transform = '';
+            heldBall.style.zIndex = '';
+            heldBall.style.boxShadow = '';
+            heldBall.style.transition = '';
+            heldBall.style.opacity = '';
+            heldBall = null;
+            heldTubeIndex = null;
+            moves++;
+            scoreEl.textContent = `Moves: ${moves}`;
+            if (checkWin()) {
+              gameOverEl.textContent = 'Win! 🎉';
+              gameOverEl.style.display = 'block';
+              isGameActive = false;
+            }
+          }
+        } else {
+          // Pick up ball
+          heldBall = topBall;
+          heldTubeIndex = tubeIndex;
+          heldBall.classList.add('held');
+          heldBall.style.position = 'absolute';
+          heldBall.style.zIndex = '10';
+          heldBall.style.transform = 'scale(1.2)';
+          heldBall.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+          heldBall.style.transition = 'all 0.1s ease';
+          heldBall.style.opacity = '1';
+          topBall.parentNode.removeChild(topBall);
+        }
+      }
+
+      // Event listeners
+      document.addEventListener('click', handleTap);
+      cta.addEventListener('click', () => {
+        if (mraid.getState() === 'loading') {
+          mraid.addEventListener('ready', () => {
+            mraid.open('https://example.com/store');
+          });
+        } else {
+          mraid.open('https://example.com/store');
+        }
+      });
+
+      // Initial setup
+      resetGame();
+    }
+
+    // Wait for MRAID if needed
+    if (mraid.getState() === 'loading') {
+      mraid.addEventListener('ready', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>

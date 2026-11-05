@@ -1,0 +1,561 @@
+{
+ "outcome": "won",
+ "steps": 15,
+ "final_score": "12 / 12",
+ "won": true,
+ "cta_check": {
+  "store_calls": 1,
+  "ok": true
+ },
+ "issues": [],
+ "actions": [
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 95,
+   "y": 287,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 2,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 4,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 3,
+   "to": -1,
+   "x": 687,
+   "y": 500,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 5,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 4,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 200,
+   "y": 380,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 2,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 2,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 777,
+   "y": 277,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 375,
+   "y": 456,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": -1,
+   "y": -1,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 1,
+   "to": -1,
+   "x": 437,
+   "y": 475,
+   "x2": -1,
+   "y2": -1
+  },
+  {
+   "action": "tap",
+   "target": 3,
+   "to": -1,
+   "x": 850,
+   "y": 400,
+   "x2": -1,
+   "y2": -1
+  }
+ ],
+ "trace": [
+  {
+   "step": 1,
+   "action": {
+    "observation": "The game is titled 'Pop Party' and instructs to 'Tap the stars fast!'. There are four star icons visible on the screen, each within a circular frame. A counter at the top right shows '0/12', indicating that 0 out of 12 stars have been tapped. A green 'PLAY FREE' button is at the bottom.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 95,
+    "y": 287,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0313,
+    "mut": 4,
+    "score_before": "0 / 12",
+    "score_after": "1 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 2,
+   "action": {
+    "observation": "The game is titled 'Pop Party' and instructs to 'Tap the stars fast!'. The screen shows three star icons, each with a red number overlay (1, 2, 3, 4). The bottom has a 'PLAY FREE' button. The progress indicator shows '1 / 12', suggesting there are 12 total stars to tap. The previous action tapped '1', which resulted in the score updating to '1 / 12'. The stars appear to be interactive targets.",
+    "action": "tap",
+    "target": 2,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0239,
+    "mut": 4,
+    "score_before": "1 / 12",
+    "score_after": "2 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 3,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars. I've tapped two stars so far (score 2/12). There are three stars visible: one at position 1 (bottom left of the bottom star), one at position 2 (top right), and one at position 4 (top left). The bottom star is partially obscured, but I can see the star inside it. I should tap the remaining visible stars to progress.",
+    "action": "tap",
+    "target": 4,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.032,
+    "mut": 4,
+    "score_before": "2 / 12",
+    "score_after": "3 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 4,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars. The score is 3/12, meaning 3 stars have been tapped out of 12 total. There are three stars visible on screen: one at the top, one in the middle (split into two parts by the red box), and one at the bottom. The 'PLAY FREE' button is at the bottom.",
+    "action": "tap",
+    "target": 3,
+    "to": -1,
+    "x": 687,
+    "y": 500,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0317,
+    "mut": 6,
+    "score_before": "3 / 12",
+    "score_after": "4 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 5,
+   "action": {
+    "observation": "The game is currently at 4/12 stars tapped. There are four stars visible on screen: one at the bottom (marked 3), one in the middle (marked 1), and two at the top (marked 2 and 4). The 'PLAY FREE' button is at the bottom (marked 5).",
+    "action": "tap",
+    "target": 5,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0152,
+    "mut": 1,
+    "score_before": "4 / 12",
+    "score_after": "4 / 12",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 6,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars to progress. The score is 4/12, meaning 4 stars have been tapped out of 12. The stars are floating and likely move or appear in different positions. The 'PLAY FREE' button at the bottom is probably the main call to action to start or continue the game. The red numbered boxes indicate interactive elements, but since the game is paused, I need to determine the next logical action.",
+    "action": "tap",
+    "target": 4,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": true,
+    "diff": 0.0177,
+    "mut": 1,
+    "score_before": "4 / 12",
+    "score_after": "4 / 12",
+    "ended": false,
+    "store_calls": 1,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 7,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars quickly. The score is 4/12, meaning 4 stars have been tapped out of 12 total. Two stars are visible on screen, marked as 1 and 2. A 'PLAY FREE' button is at the bottom, marked as 3. The game appears to be in progress and requires fast tapping to advance. The stars are likely moving or will appear in different positions soon.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0186,
+    "mut": 1,
+    "score_before": "4 / 12",
+    "score_after": "4 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 8,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars quickly. The score shows 4/12, meaning 4 stars have been tapped out of 12 total. Two stars are currently visible on screen, marked as 1 and 2. The green 'PLAY FREE' button at the bottom (marked as 3) is likely the main call-to-action to start or continue the game. Since the game is currently paused for me to think, I need to choose an action to proceed. The most logical next step is to tap one of the visible stars to continue the game and progress toward the goal of tapping all 12 stars. I will tap on star 1, which is located at approximately (200, 380) relative to the top-left corner of the screen.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 200,
+    "y": 380,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0295,
+    "mut": 4,
+    "score_before": "4 / 12",
+    "score_after": "5 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 9,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars. The score is 5/12, meaning 5 stars have been tapped out of 12 total. There are three glowing star icons visible on screen: one at the top (marked 1) and two lower ones (marked 2 and 3). The 'PLAY FREE' button (marked 4) is at the bottom. The game appears to be in progress and requires fast tapping to advance. Since the score is 5/12, I should continue tapping stars to reach 12 and win or progress.",
+    "action": "tap",
+    "target": 2,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0262,
+    "mut": 4,
+    "score_before": "5 / 12",
+    "score_after": "6 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 10,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars. The score is 6/12, meaning 6 stars have been tapped out of 12. There are two visible stars: one at the top (marked 1, 3) and one at the bottom (marked 2). The 'PLAY FREE' button (4) is at the bottom. The game seems to be progressing correctly as the score increases with taps. The stars are clearly visible and interactive. No obvious bugs or issues are present.",
+    "action": "tap",
+    "target": 2,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0275,
+    "mut": 4,
+    "score_before": "6 / 12",
+    "score_after": "7 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 11,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars fast. The score is 7/12, meaning 7 stars have been tapped out of 12 total. Two stars are visible on screen, one near the top and one in the middle. The 'PLAY FREE' button is at the bottom. Since the goal is to tap stars, I should tap one of the visible stars to continue progressing.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 777,
+    "y": 277,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0269,
+    "mut": 4,
+    "score_before": "7 / 12",
+    "score_after": "8 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 12,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars quickly. The score is 8/12, meaning 8 stars have been tapped out of 12 total. Two stars are currently visible on screen, marked as 1 and 2. The 'PLAY FREE' button at the bottom is likely the main call-to-action to start or continue the game. Since the score is not yet complete (8/12), I need to tap the visible stars to continue progressing.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 375,
+    "y": 456,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0179,
+    "mut": 4,
+    "score_before": "8 / 12",
+    "score_after": "9 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 13,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars. The score is 9/12, meaning 9 stars have been tapped out of 12. There are two stars visible on screen: one at the bottom left (marked 1) and one higher up (marked 2). The 'PLAY FREE' button at the bottom (marked 3) is likely the entry point to start or continue the game. Since the score is not yet 12, I need to tap the remaining stars to progress. The star at position 1 is lower and closer to the bottom, while the star at position 2 is higher. I should tap the lower star first to continue the game.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": -1,
+    "y": -1,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0262,
+    "mut": 4,
+    "score_before": "9 / 12",
+    "score_after": "10 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 14,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars to progress. The score is 10/12, meaning 2 stars remain to be tapped. There are two stars visible on screen, marked as 1 and 2. The game likely requires tapping stars in sequence or as they appear. The 'PLAY FREE' button at the bottom is probably the entry point to start the game, but since we are already in the game, we should focus on tapping the stars to complete the level.",
+    "action": "tap",
+    "target": 1,
+    "to": -1,
+    "x": 437,
+    "y": 475,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.0255,
+    "mut": 4,
+    "score_before": "10 / 12",
+    "score_after": "11 / 12",
+    "ended": false,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": false,
+    "reacted": true
+   }
+  },
+  {
+   "step": 15,
+   "action": {
+    "observation": "The game is 'Pop Party' where you tap stars. The score is 11/12, meaning only one star remains to be tapped to complete the level. There are three stars visible on screen, each with a number (1, 2, 3) indicating their order or priority. The bottom button says 'PLAY FREE', suggesting this is an ad or entry point to the game. Since the score is 11/12, I should tap the remaining star to complete the level.",
+    "action": "tap",
+    "target": 3,
+    "to": -1,
+    "x": 850,
+    "y": 400,
+    "x2": -1,
+    "y2": -1,
+    "issue": ""
+   },
+   "effect": {
+    "valid": true,
+    "cta_tap": false,
+    "diff": 0.1962,
+    "mut": 8,
+    "score_before": "11 / 12",
+    "score_after": "12 / 12",
+    "ended": true,
+    "store_calls": 0,
+    "new_errors": [],
+    "won": true,
+    "reacted": true
+   }
+  }
+ ],
+ "sec": 90.7,
+ "replay": {
+  "same_final_score": true,
+  "same_outcome": true,
+  "outcome": "won"
+ }
+}

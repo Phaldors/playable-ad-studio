@@ -1,0 +1,45 @@
+/* Ortak "his" katmanı (tüm modüller): öğretici el, combo/övgü yazıları, yükselen ses perdesi, ilk başarıda ödül.
+   Modüller yalnız Juice.hint(fn) çağırır: fn() -> { from: element, then?: element, to?: element, kind?: 'tap'|'drag' } | null (şu an doğru hamle). Skor rozeti (#score) otomatik izlenir.
+   Boşta animasyon kuralı: el yalnız ilk dokunuştan ÖNCE (gecikmeden sonra) ve uzun beklemede görünür; dokunuşta kaybolur. cfg.juice ile kapatılır/ayarlanır. */
+var Juice = (function(){
+  var cfg = JSON.parse(document.getElementById('ad-config').textContent), J = cfg.juice || {};
+  var handOn = J.hand !== false, delay = J.hand_delay_ms || 1400, comboOn = J.combo !== false, win = J.combo_window_ms || 2200, praiseOn = J.praise !== false;
+  var hintFn = null, hand = null, timer = 0, cycle = 0, touched = false, ended = false, combo = 0, comboT = 0, last = null, firstDone = false;
+  var PRAISE = [[2, 'Nice!'], [3, 'Great!'], [4, 'Awesome!'], [6, 'Amazing!'], [8, 'Unstoppable!']];
+  function centre(el){ if(!el){ return null; } if(typeof el.x === 'number'){ return el; } var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  function makeHand(){
+    if(hand){ return hand; } hand = document.createElement('div'); hand.id = 'hand';
+    hand.innerHTML = '<span class="hd-ring"></span><svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M22 6c3 0 5 2 5 5v18l3-1c3-1 6 1 6 4l3-1c3-1 6 1 6 4l2-1c3-1 6 1 6 4v12c0 9-7 16-16 16h-8c-6 0-10-3-13-8L8 38c-1-3 1-6 4-6 2 0 3 1 4 2l2 3V11c0-3 2-5 5-5z" fill="#fff" stroke="#1b1b2a" stroke-width="3" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(hand); return hand;
+  }
+  function hide(){ clearTimeout(timer); cycle++; if(hand){ hand.classList.remove('show', 'tap', 'drag'); hand.style.opacity = 0; } }
+  function stop(){ hide(); ended = true; }
+  function put(p, tx){ var h = makeHand(); h.style.left = (p.x - 10) + 'px'; h.style.top = (p.y - 4) + 'px'; h.style.transform = tx || ''; }
+  function play(){
+    var my = ++cycle; if(!handOn || !hintFn || ended){ return; }
+    var t = null; try{ t = hintFn(); }catch(e){}
+    if(!t || !t.from){ timer = setTimeout(play, 1500); return; }
+    var a = centre(t.from), b = t.to ? centre(t.to) : (t.then ? centre(t.then) : null), h = makeHand(); h.className = ''; h.style.opacity = 1; put(a); void h.offsetWidth; h.classList.add('show');
+    if(t.kind === 'drag' && b){ h.classList.add('drag'); setTimeout(function(){ if(my !== cycle){ return; } h.style.transition = 'left .9s ease-in-out, top .9s ease-in-out'; h.style.left = (b.x - 10) + 'px'; h.style.top = (b.y - 4) + 'px'; }, 450);
+      setTimeout(function(){ if(my !== cycle){ return; } h.style.transition = ''; h.classList.remove('drag'); }, 1500); }
+    else { h.classList.add('tap'); if(b){ setTimeout(function(){ if(my !== cycle){ return; } h.classList.remove('tap'); put(b); void h.offsetWidth; h.classList.add('tap'); }, 1000); } }
+    timer = setTimeout(function(){ if(my !== cycle){ return; } h.style.opacity = 0; h.style.transition = ''; timer = setTimeout(play, 500); }, b ? 2300 : 1500);
+  }
+  function arm(ms){ clearTimeout(timer); if(!handOn || ended){ return; } timer = setTimeout(play, ms); }
+  function say(txt, size){ if(!praiseOn || !window.Art){ return; } var f = document.getElementById('field'), r = f ? f.getBoundingClientRect() : { left: 0, top: innerHeight * 0.3, width: innerWidth }; Art.text(r.left + r.width / 2, r.top + 24, txt, '#ffe066', size || 30); }
+  function onScore(n){
+    if(last == null){ last = n; return; }
+    if(n > last){
+      if(!firstDone){ firstDone = true; say('Nice!', 28); }
+      if(comboOn){ combo++; clearTimeout(comboT); comboT = setTimeout(function(){ combo = 0; }, win);
+        var p = null; PRAISE.forEach(function(q){ if(combo === q[0]){ p = q[1]; } }); if(p && firstDone && combo > 1){ say(p + (combo > 2 ? '  x' + combo : ''), 30 + Math.min(10, combo)); }
+        if(window.Sound){ Sound.play('combo', { step: Math.min(12, (combo - 1) * 2) }); } }
+    } else if(n < last){ combo = 0; }
+    last = n;
+  }
+  function num(t){ var m = /\d+/.exec(t || ''); return m ? parseInt(m[0], 10) : 0; }
+  (function(){ var sc = document.getElementById('score'); if(!sc || !window.MutationObserver){ return; } var cur = num(sc.textContent); last = cur; new MutationObserver(function(){ var n = num(sc.textContent); if(n !== last){ onScore(n); } }).observe(sc, { childList: true, characterData: true, subtree: true }); })();
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ touched = true; hide(); arm(5200); }, { passive: true, capture: true }); });
+  new MutationObserver(function(){ if(document.body.classList.contains('ended')){ stop(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  return { hint: function(fn){ hintFn = fn; if(!touched){ arm(delay); } }, stop: stop, combo: function(){ return combo; }, say: say };
+})();

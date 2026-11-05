@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, maximum-scale=1, minimum-scale=1">
+    <title>Whack-a-Mole Lite</title>
+    <style>
+        :root {
+            --bg-color: #87CEEB;
+            --grass-color: #4CAF50;
+            --hole-color: #4e342e;
+            --mole-color: #795548;
+            --accent: #FFEB3B;
+        }
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            overflow: hidden; font-family: 'Arial Black', sans-serif;
+            background-color: var(--bg-color);
+        }
+        #ad-container {
+            display: flex; flex-direction: column;
+            width: 100%; height: 100%;
+            align-items: center; justify-content: flex-start;
+        }
+        #game-header {
+            width: 100%; height: 15%;
+            display: flex; justify-content: space-around; align-items: center;
+            background: rgba(0,0,0,0.2); color: white; font-size: 1.2rem;
+        }
+        #game-area {
+            flex: 1; width: 100%; max-width: 500px;
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr); gap: 10px;
+            padding: 20px; background: var(--grass-color);
+            border-radius: 20px; margin: 10px;
+        }
+        .hole {
+            background: var(--hole-color);
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 10px 0 rgba(0,0,0,0.5);
+        }
+        .mole {
+            width: 80%; height: 80%;
+            background: var(--mole-color);
+            border-radius: 50% 50% 20% 20%;
+            position: absolute; bottom: -100%; left: 10%;
+            transition: bottom 0.1s ease-out;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .mole::before { content: '👀'; font-size: 1.5rem; }
+        .mole.up { bottom: 10%; }
+        .mole.hit { transform: scale(0.8); background: #e57373; }
+
+        #cta-container {
+            width: 100%; height: 15%;
+            display: flex; align-items: center; justify-content: center;
+            background: white;
+        }
+        #cta {
+            width: 60%; height: 70%;
+            background: #FF5722; color: white;
+            border: none; border-radius: 12px;
+            font-size: 1.8rem; font-weight: bold;
+            cursor: pointer; box-shadow: 0 6px 0 #bf360c;
+            text-transform: uppercase;
+        }
+        #cta:active { transform: translateY(4px); box-shadow: 0 2px 0 #bf360c; }
+
+        #overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); display: flex;
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 10; color: white; text-align: center;
+        }
+        .hidden { display: none !important; }
+        .score-pop {
+            position: absolute; color: yellow; font-weight: bold;
+            animation: floatUp 0.5s ease-out forwards; pointer-events: none;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="ad-container">
+    <div id="game-header">
+        <div>SCORE: <span id="score">0</span></div>
+        <div>TIME: <span id="timer">15</span>s</div>
+    </div>
+
+    <div id="game-area">
+        <div class="hole"><div class="mole" id="m0"></div></div>
+        <div class="hole"><div class="mole" id="m1"></div></div>
+        <div class="hole"><div class="mole" id="m2"></div></div>
+        <div class="hole"><div class="mole" id="m3"></div></div>
+        <div class="hole"><div class="mole" id="m4"></div></div>
+        <div class="hole"><div class="mole" id="m5"></div></div>
+        <div class="hole"><div class="mole" id="m6"></div></div>
+        <div class="hole"><div class="mole" id="m7"></div></div>
+        <div class="hole"><div class="mole" id="m8"></div></div>
+    </div>
+
+    <div id="cta-container">
+        <button id="cta">START</button>
+    </div>
+
+    <div id="overlay">
+        <h1 id="overlay-title">WHACK-A-MOLE!</h1>
+        <p id="overlay-msg">Tap the moles to score!</p>
+    </div>
+</div>
+
+<script>
+    // MRAID Fallback
+    const mraid = window.mraid || {
+        getState: () => 'loading',
+        addEventListener: () => {},
+        open: (url) => { console.log('Redirecting to: ' + url); window.open(url, '_blank'); }
+    };
+
+    const state = {
+        score: 0,
+        timeLeft: 15,
+        isPlaying: false,
+        timerInterval: null,
+        moleInterval: null,
+        activeMole: null
+    };
+
+    const scoreEl = document.getElementById('score');
+    const timerEl = document.getElementById('timer');
+    const cta = document.getElementById('cta');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlay-title');
+    const overlayMsg = document.getElementById('overlay-msg');
+    const moles = document.querySelectorAll('.mole');
+
+    function initMraid() {
+        if (mraid.getState() === 'loading') {
+            mraid.addEventListener('ready', () => { /* Ready */ });
+        }
+    }
+    initMraid();
+
+    cta.addEventListener('click', (e) => {
+        e.stopPropagation();
+        mraid.open('https://example.com/store');
+    });
+
+    // Game Logic
+    function startGame() {
+        state.score = 0;
+        state.timeLeft = 15;
+        state.isPlaying = true;
+        scoreEl.textContent = '0';
+        timerEl.textContent = '15';
+        overlay.classList.add('hidden');
+
+        state.timerInterval = setInterval(() => {
+            state.timeLeft--;
+            timerEl.textContent = state.timeLeft;
+            if (state.timeLeft <= 0) endGame();
+        }, 1000);
+
+        state.moleInterval = setInterval(popMole, 800);
+    }
+
+    function popMole() {
+        // Remove previous mole if still up
+        moles.forEach(m => m.classList.remove('up', 'hit'));
+        
+        const idx = Math.floor(Math.random() * moles.length);
+        const mole = moles[idx];
+        mole.classList.remove('hit');
+        mole.classList.add('up');
+        state.activeMole = mole;
+
+        // Mole stays up for a random short duration
+        setTimeout(() => {
+            mole.classList.remove('up');
+        }, 700);
+    }
+
+    function endGame() {
+        state.isPlaying = false;
+        clearInterval(state.timerInterval);
+        clearInterval(state.moleInterval);
+        moles.forEach(m => m.classList.remove('up'));
+        
+        overlayTitle.textContent = "TIME'S UP!";
+        overlayMsg.textContent = `Final Score: ${state.score}`;
+        overlay.classList.remove('hidden');
+        cta.textContent = "REPLAY";
+    }
+
+    // Handle Mole Taps
+    moles.forEach(mole => {
+        mole.addEventListener('pointerdown', (e) => {
+            if (!state.isPlaying) return;
+            if (mole.classList.contains('up') && !mole.classList.contains('hit')) {
+                mole.classList.add('hit');
+                state.score++;
+                scoreEl.textContent = state.score;
+                
+                // Visual feedback
+                const pop = document.createElement('div');
+                pop.className = 'score-pop';
+                pop.textContent = '+1';
+                pop.style.left = e.clientX + 'px';
+                pop.style.top = e.clientY + 'px';
+                document.body.appendChild(pop);
+                setTimeout(() => pop.remove(), 500);
+            }
+        });
+    });
+
+    // Overlay click starts game
+    overlay.addEventListener('click', () => {
+        if (!state.isPlaying) {
+            if (state.timeLeft <= 0 || overlayTitle.textContent === "WHACK-A-MOLE!") {
+                startGame();
+            }
+        }
+    });
+
+    // CTA logic for replay
+    cta.addEventListener('click', () => {
+        if (state.timeLeft <= 0) {
+            startGame();
+        }
+    });
+
+    // Handle initial click to prevent auto-redirect
+    document.body.addEventListener('click', () => {}, { once: true });
+
+</script>
+</body>
+</html>

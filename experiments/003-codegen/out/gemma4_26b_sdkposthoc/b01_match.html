@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Berry Pop</title>
+    <style>
+        :root {
+            --bg: #ffefba;
+            --accent: #ff4757;
+            --cta: #2ed573;
+            --text: #2f3542;
+        }
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            overflow: hidden; background: var(--bg); 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        #ad-container {
+            display: flex; flex-direction: column;
+            width: 100%; height: 100%;
+            align-items: center; justify-content: space-between;
+            padding: 10px;
+        }
+        #header {
+            text-align: center; margin-top: 10px;
+        }
+        h1 { margin: 0; color: var(--accent); font-size: 28px; text-shadow: 1px 1px 0 #fff; }
+        #score-container { font-size: 20px; font-weight: bold; color: var(--text); }
+
+        #game-area {
+            position: relative;
+            width: 320px; height: 320px;
+            background: rgba(255,255,255,0.3);
+            border: 6px solid #fff;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 4px;
+            padding: 4px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .tile {
+            width: 100%; height: 100%;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+        .tile:active { transform: scale(0.85); }
+        .tile.popping { transform: scale(0); opacity: 0; }
+
+        #cta-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding-bottom: 15px;
+        }
+        #cta {
+            width: 60%;
+            height: 50px;
+            background: var(--cta);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #26af5f;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        #cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #26af5f; }
+
+        /* Responsive adjustments */
+        @media (orientation: landscape) {
+            #ad-container { flex-direction: row; justify-content: space-around; padding: 0; }
+            #game-area { width: 280px; height: 280px; }
+            #header { margin-top: 0; }
+            #cta-container { width: auto; }
+            #cta { width: 180px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="ad-container">
+    <div id="header">
+        <h1>Berry Pop!</h1>
+        <div id="score-container">Score: <span id="score">0</span></div>
+    </div>
+
+    <div id="game-area"></div>
+
+    <div id="cta-container">
+        <button id="cta">PLAY FREE</button>
+    </div>
+</div>
+
+<script>
+    // MRAID Mock/Wrapper
+    const mraid = window.mraid || {
+        getState: () => 'loading',
+        addEventListener: (event, cb) => { if(event === 'ready') setTimeout(cb, 100); }
+    };
+
+    const COLORS = ['🍓', '🫐', '🍇', '🍒', '🍊'];
+    const GRID_SIZE = 5;
+    let score = 0;
+    let grid = [];
+    const gameArea = document.getElementById('game-area');
+    const scoreEl = document.getElementById('score');
+    const cta = document.getElementById('cta');
+
+    function initGame() {
+        grid = [];
+        gameArea.innerHTML = '';
+        for (let r = 0; r < GRID_SIZE; r++) {
+            grid[r] = [];
+            for (let c = 0; c < GRID_SIZE; c++) {
+                const colorIdx = Math.floor(Math.random() * COLORS.length);
+                grid[r][c] = colorIdx;
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.id = `tile-${r}-${c}`;
+                tile.textContent = COLORS[colorIdx];
+                tile.onclick = (e) => handleTap(r, c);
+                gameArea.appendChild(tile);
+            }
+        }
+    }
+
+    function handleTap(r, c) {
+        const targetColor = grid[r][c];
+        if (targetColor === null) return;
+
+        const matches = findMatches(r, c, targetColor);
+        if (matches.length < 2) return;
+
+        // Pop animation
+        matches.forEach(([mr, mc]) => {
+            const el = document.getElementById(`tile-${mr}-${mc}`);
+            if (el) el.classList.add('popping');
+        });
+
+        setTimeout(() => {
+            score += matches.length * 10;
+            scoreEl.textContent = score;
+            
+            // Remove popped
+            matches.forEach(([mr, mc]) => {
+                grid[mr][mc] = null;
+            });
+
+            applyGravity();
+            renderGrid();
+        }, 200);
+    }
+
+    function findMatches(r, c, color, visited = new Set()) {
+        const key = `${r},${c}`;
+        if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE || 
+            visited.has(key) || grid[r][c] !== color) {
+            return [];
+        }
+
+        visited.add(key);
+        let matches = [[r, c]];
+
+        matches = matches.concat(findMatches(r + 1, c, color, visited));
+        matches = matches.concat(findMatches(r - 1, c, color, visited));
+        matches = matches.concat(findMatches(r, c + 1, color, visited));
+        matches = matches.concat(findMatches(r, c - 1, color, visited));
+
+        return matches;
+    }
+
+    function applyGravity() {
+        for (let c = 0; c < GRID_SIZE; c++) {
+            let emptyRow = GRID_SIZE - 1;
+            for (let r = GRID_SIZE - 1; r >= 0; r--) {
+                if (grid[r][c] !== null) {
+                    const val = grid[r][c];
+                    grid[r][c] = null;
+                    grid[emptyRow][c] = val;
+                    emptyRow--;
+                }
+            }
+            // Refill top
+            for (let r = emptyRow; r >= 0; r--) {
+                grid[r][c] = Math.floor(Math.random() * COLORS.length);
+            }
+        }
+    }
+
+    function renderGrid() {
+        for (let r = 0; r < GRID_SIZE; r++) {
+            for (let c = 0; c < GRID_SIZE; c++) {
+                const el = document.getElementById(`tile-${r}-${c}`);
+                el.classList.remove('popping');
+                el.textContent = COLORS[grid[r][c]];
+                // Small animation reset
+                el.style.animation = 'none';
+                el.offsetHeight; /* trigger reflow */
+                el.style.animation = null;
+            }
+        }
+    }
+
+    function openStore() {
+        if (typeof mraid !== 'undefined' && mraid.open) {
+            mraid.open('https://example.com/store');
+        } else {
+            window.open('https://example.com/store', '_blank');
+        }
+    }
+
+    // MRAID Ready Logic
+    function start() {
+        initGame();
+    }
+
+    if (typeof mraid !== 'undefined' && mraid.getState() === 'loading') {
+        mraid.addEventListener('ready', start);
+    } else {
+        start();
+    }
+
+    cta.addEventListener('click', (e) => {
+        e.preventDefault();
+        openStore();
+    });
+
+</script>
+</body>
+</html>

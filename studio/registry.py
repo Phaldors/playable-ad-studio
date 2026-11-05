@@ -1,0 +1,97 @@
+"""Oyun modülü kaydı: yerleşik modül bilgileri (menü etiketi, varsayılan mekanik tarifi) + harici modül eklentileri.
+
+Yeni modül eklemek: `python -m studio.newmodule <ad> "Etiket"` ile iskelet üret, studio/ext_modules/<ad>/ altında doldur (bkz. docs/ADDING_A_MODULE.md).
+Bir eklenti klasörü şunları içerir: module.py (SPEC = ModuleSpec(...)), <ad>.js, isteğe bağlı <ad>.css ve README.md.
+Keşfedilen modüller config.MODULES'e, LLM modül kataloğuna, varyant tablolarına, örnek config'lere (EXAMPLES) ve kapı testlerine otomatik eklenir.
+"""
+from __future__ import annotations
+
+import importlib.util
+import os
+import re
+import traceback
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+EXT_DIR = Path(os.environ.get("STUDIO_EXT_DIR") or Path(__file__).parent / "ext_modules")   # testler geçici klasör kullanır
+NAME_RE = re.compile(r"^[a-z][a-z0-9_]{2,24}$")
+
+# yerleşik modüller: (menü etiketi, varsayılan mekanik tarifi: kullanıcı modülü kilitleyince brief'e yazılır)
+BUILTIN_INFO = {
+    "tap_score": ("Dokun ve patlat", "Targets appear on screen and the player taps them to score before they vanish."),
+    "memory": ("Hafıza eşleştirme", "Face-down cards; the player flips two at a time to find matching pairs and clear the board."),
+    "catch": ("Yakala", "Objects fall from the top; the player slides a catcher left and right to catch the good ones and avoid the bad ones."),
+    "sort": ("Ayıkla (iki kutu)", "The player taps an item and then taps the box it belongs to, sorting everything into two categories."),
+    "runner": ("Koşu (zıpla)", "A character runs automatically and the player taps to jump over obstacles coming from the right."),
+    "drag_drop": ("Sürükle ve bırak", "The player drags each piece with a finger and drops it onto its matching slot."),
+    "match3": ("Match-3", "Swap neighbouring gems to line up three or more of the same kind and clear them within limited moves."),
+    "bottle_sort": ("Tüp ayıklama", "Colorful liquids are mixed in glass tubes. Tap a tube and then another tube to pour the top color, until every tube contains a single color."),
+}
+
+# Menü için oyuna uygun emoji ve İngilizce etiket (yerleşik modüller)
+BUILTIN_EMOJI = {"tap_score": "👆", "memory": "🃏", "catch": "🧺", "sort": "🗂️", "runner": "🏃", "drag_drop": "🧩", "match3": "💎", "bottle_sort": "🧪"}
+BUILTIN_LABEL_EN = {"tap_score": "Tap & pop", "memory": "Memory match", "catch": "Catch", "sort": "Sort (two bins)", "runner": "Runner (jump)",
+                    "drag_drop": "Drag & drop", "match3": "Match-3", "bottle_sort": "Tube sort"}
+
+
+@dataclass
+class ModuleSpec:
+    name: str                                   # snake_case, klasör adıyla aynı
+    label: str                                  # menüde görünen Türkçe ad
+    doc: str                                    # LLM'e modülü anlatan tek cümle (İngilizce): hangi oyun, oyuncu ne yapar
+    default_mechanic: str                       # modül kilitlenince brief'e yazılan mekanik tarifi (İngilizce)
+    params: type                                # pydantic BaseModel: modüle özel parametreler
+    keyframe: type | None = None                # zorluk anahtar karesi modeli (yoksa None, difficulty boş olmalı)
+    example: dict | None = None                 # geçerli, tam AdConfig ham sözlüğü (kapı testleri bunu kullanır)
+    hooks: list = field(default_factory=list)   # varyantlar için kısa hook metinleri
+    rules: str = ""                             # LLM'e verilecek modül kuralları (İngilizce, tek paragraf)
+    variation: Callable | None = None           # (cfg: dict, axis: str, rng) -> bool ; True = ekseni sen uyguladın
+    validate: Callable | None = None            # (params: dict, difficulty: list) -> None ; geçersizse ValueError
+    dir: Path | None = None
+    emoji: str = "🎮"                              # menüde modülün simgesi
+    label_en: str = ""                             # İngilizce menü etiketi (boşsa label)
+    shipped: bool = False                         # projeyle gelen modül (menüde "eklenti" yazmaz)
+
+
+LOAD_ERRORS: dict = {}
+
+
+def load_external(taken: set) -> dict:
+    """studio/ext_modules/*/module.py dosyalarını yükler. Hatalı eklenti sistemi bozmaz: LOAD_ERRORS'a yazılır ve atlanır."""
+    specs: dict = {}
+    if not EXT_DIR.exists():
+        return specs
+    for d in sorted(EXT_DIR.iterdir()):
+        if not d.is_dir() or d.name.startswith(("_", ".")):
+            continue
+        try:
+            if not NAME_RE.match(d.name):
+                raise ValueError(f"geçersiz modül adı '{d.name}' (küçük harf, rakam, alt çizgi; 3-25 karakter)")
+            spec_ = importlib.util.spec_from_file_location(f"studio_ext_{d.name}", d / "module.py")
+            mod = importlib.util.module_from_spec(spec_)
+            spec_.loader.exec_module(mod)
+            s: ModuleSpec = mod.SPEC
+            if s.name != d.name:
+                raise ValueError(f"SPEC.name ('{s.name}') klasör adıyla ('{d.name}') aynı olmalı")
+            if s.name in taken or s.name in specs:
+                raise ValueError(f"'{s.name}' adı zaten kullanılıyor")
+            if not (d / f"{s.name}.js").exists():
+                raise ValueError(f"{s.name}.js bulunamadı")
+            s.dir = d
+            specs[s.name] = s
+        except Exception:  # noqa: BLE001
+            LOAD_ERRORS[d.name] = traceback.format_exc(limit=3).strip().splitlines()[-1]
+    return specs
+
+
+def menu(modules: dict, external: dict) -> list:
+    """Menü için modül listesi: [{id, label, mechanic, builtin}]. Sıra: yerleşikler, sonra eklentiler."""
+    out = []
+    for name in modules:
+        if name in BUILTIN_INFO:
+            out.append({"id": name, "label": BUILTIN_INFO[name][0], "label_en": BUILTIN_LABEL_EN.get(name, name), "emoji": BUILTIN_EMOJI.get(name, "🎮"), "mechanic": BUILTIN_INFO[name][1], "builtin": True})
+        elif name in external:
+            s = external[name]
+            out.append({"id": name, "label": s.label, "label_en": s.label_en or s.label, "emoji": s.emoji or "🎮", "mechanic": s.default_mechanic, "builtin": bool(s.shipped)})
+    return out

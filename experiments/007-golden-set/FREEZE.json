@@ -1,0 +1,130 @@
+{
+ "frozen": "2026-11-04T23:29",
+ "model": "qwen3-vl:32b-instruct (digest c9a60b1a1a13)",
+ "run_judge_sha": "37f6c5d764d29c59",
+ "labels_sha": "a6bdde2a974ed13d",
+ "n_labels": 42,
+ "label_ids": [
+  "g01",
+  "g02",
+  "g03",
+  "g04",
+  "g05",
+  "g06",
+  "g07",
+  "g08",
+  "g09",
+  "g10",
+  "g11",
+  "g12",
+  "g13",
+  "g14",
+  "g15",
+  "g16",
+  "g17",
+  "g18",
+  "g19",
+  "g20",
+  "g21",
+  "g22",
+  "g23",
+  "g24",
+  "g25",
+  "g26",
+  "g27",
+  "g28",
+  "g29",
+  "g30",
+  "g31",
+  "g32",
+  "g33",
+  "g34",
+  "g35",
+  "g36",
+  "g37",
+  "g38",
+  "g39",
+  "g40",
+  "g41",
+  "g42"
+ ],
+ "notes": [
+  "Tek frozen koşu: prompt/model sonuçlara göre ayarlanmaz; ikinci prompt denenirse ayrı deney olarak raporlanır.",
+  "Yargıç kaynak türünü, modülü ve insan etiketlerini görmez; insanla aynı girdiyi görür (kare+brief+metinler).",
+  "İnsan etiketleyici tek kişi (Arda); marka etiketlerinin 8 ihlalin 8'ini yakaladığı doğrulandı (yeniden etiketleme sonrası).",
+  "hook_clear insan etiketinde 42/42 'evet': varyans yok, kappa tanımsız; yalnız uyum % raporlanır.",
+  "hook-mekanik uyumsuzluğunu ölçen ayrı bir soru YOK (bilinen sınır, Arda kararıyla)."
+ ],
+ "hook_match_deneyi": {
+  "frozen": "2026-11-04T23:50",
+  "run_judge_hook_sha": "7a854b2e5d67110f",
+  "hook_match_sha": "df5eb3bce7138bb1",
+  "notes": [
+   "Tek frozen koşu. Yargıç yalnız kare+oyun adı+başlık+hook görür (insanla aynı).",
+   "İnsan etiketi 37/42 öğede 4 sn altında verildi (medyan 2 sn): çoğu öğede oynamadan karara bakıldı.",
+   "Kontaminasyon: g41 ve g01 etiketleyiciye hook uyumsuzluğu örneği olarak söylenmişti; soru açıklamasındaki örnek de g41'e benziyor.",
+   "Enjekte 'hook_mismatch' türü temiz gerçek değil (ör. g23, g28 insana göre uyuyor); ana ölçüt insan etiketidir."
+  ]
+ },
+ "hook_match_cok_kareli": {
+  "frozen": "2026-11-05T00:07",
+  "capture_frames_sha": "3b90f68868e156d7",
+  "run_judge_hookmulti_sha": "c73e5482f783514e",
+  "hipotez": "Çok karelide statik-kare kaynaklı fazla işaretler (runner/catch/drag_drop hook'ları) azalır; recall korunur.",
+  "notes": [
+   "Prompt tek değişiklikle aynı soru: 4 kare tarif edildi, 'oyun için makul eylem sayılır' cümlesi eklendi (statik-kare tuzağını hedefler; iki değişiklik birlikte test edilir, ayrıştırılamaz).",
+   "Protokol sonuçlara göre ayarlanmaz. Bilinen sınır: runner'da zıplama anı karelerde yok.",
+   "Aynı 42 öğe, aynı insan etiketi; karşılaştırma tek-kareli koşuyla eşleştirilmiş."
+  ]
+ },
+ "hook_match_ablasyon_cumlesiz": {
+  "frozen": "2026-11-05T00:31",
+  "run_sha": "9626dce5124af40e",
+  "frames": "aynı kareler (capture_frames.py, değişmedi)",
+  "hipotez": "Cümle olmadan yakalama ~10/11'e döner, fazla işaret çok kareli koşudaki gibi düşük (≈4-6/31) kalır. Yakalama düşük kalırsa cümle suçlu değil, kareler/yargıç suçlu.",
+  "notes": [
+   "Tek fark: 'plausible action counts' parantezi çıkarıldı. Başka değişiklik yok."
+  ]
+ },
+ "dogrulama_g43_g60": {
+  "frozen": "2026-11-05T01:31",
+  "amac": "Aşırı uyum riskini sınamak: 42 öğede (g01-g42) üç prompt denendi; g43-g60 hakemin ve prompt tasarımının hiç görmediği veri.",
+  "prompt": "run_judge_hookmulti_noclause.py, DEĞİŞTİRİLMEZ (sha 9626dce5124af40e)",
+  "kare_protokolu": "capture_frames.py, değiştirilmez (sha 3b90f68868e156d7)",
+  "sira": "1) Arda g43-g60'ı ana 5 soruyla etiketler, 2) /hook ile hook uyumunu etiketler, 3) ANCAK ondan sonra yargıç tek kez çalışır; sonuca göre prompt/protokol ayarlanmaz.",
+  "onceden_yazilan_olcutler": [
+   "Birincil: insanın 'evet dışı' dediği öğelerin en az %70'ini yakalama (recall).",
+   "Birincil: temiz ('evet') öğelerde fazla işaret oranı en çok %25.",
+   "İkincil: ikili kappa >= 0.40.",
+   "Tutmazsa dev sonuçlar (g01-g42) aşırı uyumlu sayılır ve README'de öyle yazılır; prompt düzeltilirse yeni, görülmemiş veri gerekir."
+  ],
+  "uyari": "Tahmini ~4-6 sorunlu öğe: güven aralıkları çok geniş olacak; sonuç 'tutarlı / tutarsız' diye okunur, kesin iddia olmaz.",
+  "kontaminasyon": "Etiketleyici artık hakem sonuçlarını ve hook uyumsuzluğu örneklerini biliyor; bunu sonuç notuna yaz.",
+  "kosu_baslangici": {
+   "ts": "2026-11-05T01:36",
+   "etiketler_sha": {
+    "labels": "6e1de8fe79312eed",
+    "hook_match": "686f2b655c799b73"
+   },
+   "betikler": {
+    "capture_frames_holdout": "cc77a8a664e52232",
+    "run_judge_holdout": "b95c2df1925c26dd"
+   },
+   "not": "Betik kopyaları dondurulmuş sürümden yalnızca id seçimi (g43-g60) ve çıktı dosya adı bakımından farklı; prompt birebir aynı (doğrulandı)."
+  }
+ },
+ "etiket_denetimi": {
+  "frozen": "2026-11-05T04:37",
+  "kume": "23 öğe: 11 kural tabanlı çelişki (hakem çıktısına bakılmadan bulundu), 3 hakem-işaretli (post_judge), 9 rastgele kontrol (tohum 5). Sıra karışık (tohum 11). labels/audit_set.json özel (arayüze yalnız sıra verilir).",
+  "yontem": "Kör yeniden etiketleme: 6 soru (5 ana + hook_match) baştan; önceki cevaplar gösterilmez; neden listelendiği ve hakem çıktısı gösterilmez.",
+  "onceden_yazilan_kural": [
+   "labels_audited = orijinal etiketler; yalnız işaretli (öğe, soru) çiftlerinde yeni cevap orijinalin yerine geçer.",
+   "Diğer yeniden etiketlenen cevaplar yalnız etiketleme gürültüsünü ölçmek içindir (kontrol öğeleri: orijinal ile yeni cevap farkı oranı), kendiliğinden kabul edilmez.",
+   "post_judge çiftleri (g01, g24, g40 hook_match; hook_match(post_judge) olan öğeler) ayrı işaretlenir; sonuçlar üç sürümde raporlanır: orijinal, denetlenmiş (yalnız kural tabanlı), denetlenmiş (kural + post_judge).",
+   "Orijinal etiket dosyalarına (labels.jsonl, hook_match.jsonl) dokunulmaz.",
+   "Doğrulama seti (g43-g60) hakem çıktısı görülmeden etiketlendi; post_judge düzeltmeleri onu etkilemez."
+  ],
+  "build_audit_sha": "ee53ca84fff6c904",
+  "audit_set_sha": "9111959d8bd04465"
+ }
+}

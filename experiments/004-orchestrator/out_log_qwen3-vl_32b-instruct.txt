@@ -1,0 +1,40 @@
+[qwen3-vl:32b-instruct] o01
+  pred=tap_score gold=tap_score deneme=[False, False, False] 104 sn
+[qwen3-vl:32b-instruct] o02
+  pred=tap_score gold=tap_score deneme=[False, False, True] 94 sn
+[qwen3-vl:32b-instruct] o03
+  pred=tap_score gold=tap_score deneme=[False, True] 64 sn
+[qwen3-vl:32b-instruct] o04
+  pred=memory gold=memory deneme=[False, True] 33 sn
+[qwen3-vl:32b-instruct] o05
+  pred=memory gold=memory deneme=[False, True] 30 sn
+[qwen3-vl:32b-instruct] o06
+  pred=memory gold=memory deneme=[False, True] 30 sn
+[qwen3-vl:32b-instruct] o07
+  pred=catch gold=catch deneme=[True] 39 sn
+[qwen3-vl:32b-instruct] o08
+  pred=catch gold=catch deneme=[False, True] 68 sn
+[qwen3-vl:32b-instruct] o09
+  pred=catch gold=catch deneme=[False, False, True] 101 sn
+[qwen3-vl:32b-instruct] o10
+  pred=sort gold=sort deneme=[True] 21 sn
+[qwen3-vl:32b-instruct] o11
+  pred=sort gold=sort deneme=[True] 17 sn
+[qwen3-vl:32b-instruct] o12
+  pred=sort gold=sort deneme=[False, True] 32 sn
+[qwen3-vl:32b-instruct] o13
+  pred=runner gold=runner deneme=[False, False, False] 101 sn
+[qwen3-vl:32b-instruct] o14
+  pred=runner gold=runner deneme=[False, True] 67 sn
+[qwen3-vl:32b-instruct] o15
+  pred=runner gold=runner deneme=[False, False, True] 99 sn
+[qwen3-vl:32b-instruct] o16
+  pred=drag_drop gold=drag_drop deneme=[False, True] 28 sn
+[qwen3-vl:32b-instruct] o17
+  pred=drag_drop gold=drag_drop deneme=[False, True] 24 sn
+[qwen3-vl:32b-instruct] o18
+  pred=drag_drop gold=drag_drop deneme=[False, True] 25 sn
+[qwen3-vl:32b-instruct] o19
+  pred=match3 gold=match3 deneme=[False, False, False] 40 sn
+[qwen3-vl:32b-instruct] o20
+  pred=match3 gold=match3 deneme=[False, True] 26 sn

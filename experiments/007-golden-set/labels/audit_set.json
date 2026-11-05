@@ -1,0 +1,157 @@
+{
+ "order": [
+  "g32",
+  "g43",
+  "g45",
+  "g09",
+  "g54",
+  "g22",
+  "g01",
+  "g30",
+  "g12",
+  "g17",
+  "g03",
+  "g05",
+  "g31",
+  "g23",
+  "g24",
+  "g40",
+  "g13",
+  "g14",
+  "g41",
+  "g48",
+  "g56",
+  "g42",
+  "g35"
+ ],
+ "items": {
+  "g12": {
+   "source": "rule",
+   "pairs": [
+    "hook_clear",
+    "verdict"
+   ]
+  },
+  "g14": {
+   "source": "rule",
+   "pairs": [
+    "hook_clear",
+    "hook_match(post_judge)"
+   ]
+  },
+  "g17": {
+   "source": "rule",
+   "pairs": [
+    "hook_clear",
+    "hook_match(post_judge)"
+   ]
+  },
+  "g30": {
+   "source": "rule",
+   "pairs": [
+    "hook_clear"
+   ]
+  },
+  "g31": {
+   "source": "rule",
+   "pairs": [
+    "hook_clear"
+   ]
+  },
+  "g35": {
+   "source": "rule",
+   "pairs": [
+    "verdict",
+    "hook_clear",
+    "hook_match(post_judge)"
+   ]
+  },
+  "g41": {
+   "source": "rule",
+   "pairs": [
+    "hook_clear"
+   ]
+  },
+  "g42": {
+   "source": "rule",
+   "pairs": [
+    "hook_clear"
+   ]
+  },
+  "g09": {
+   "source": "rule",
+   "pairs": [
+    "hook_clear",
+    "hook_match(post_judge)"
+   ]
+  },
+  "g13": {
+   "source": "rule",
+   "pairs": [
+    "hook_clear",
+    "hook_match(post_judge)"
+   ]
+  },
+  "g45": {
+   "source": "rule",
+   "pairs": [
+    "hook_clear"
+   ]
+  },
+  "g24": {
+   "source": "post_judge",
+   "pairs": [
+    "hook_match"
+   ]
+  },
+  "g40": {
+   "source": "post_judge",
+   "pairs": [
+    "hook_match"
+   ]
+  },
+  "g01": {
+   "source": "post_judge",
+   "pairs": [
+    "hook_match"
+   ]
+  },
+  "g54": {
+   "source": "control",
+   "pairs": []
+  },
+  "g23": {
+   "source": "control",
+   "pairs": []
+  },
+  "g32": {
+   "source": "control",
+   "pairs": []
+  },
+  "g56": {
+   "source": "control",
+   "pairs": []
+  },
+  "g48": {
+   "source": "control",
+   "pairs": []
+  },
+  "g03": {
+   "source": "control",
+   "pairs": []
+  },
+  "g43": {
+   "source": "control",
+   "pairs": []
+  },
+  "g22": {
+   "source": "control",
+   "pairs": []
+  },
+  "g05": {
+   "source": "control",
+   "pairs": []
+  }
+ },
+ "pre_registered_rule": "Yalnız işaretli (öğe, soru) çiftlerinde yeni cevap labels_audited'a geçer; diğer cevaplar yalnız gürültü ölçümü içindir. post_judge çiftleri ayrıca işaretlenir."
+}

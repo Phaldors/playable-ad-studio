@@ -1,0 +1,14 @@
+{
+ "frozen": "2026-11-04T17:16",
+ "model": "qwen3-vl:32b-instruct (digest c9a60b1a1a13)",
+ "prompt": "v2 (spike 002 ile birebir)",
+ "truth_sha": "1de52221b67ca90d",
+ "run_judge_sha": "b5c9e092c2d2d38e",
+ "dataset": "84 iyi + 5 kusur × 42 = 294 kare; seed 6; varyant dizinleri [0,2,5,8,11,14]; modül başına 6 örnek/kusur",
+ "notes": [
+  "Tek frozen koşu: prompt/model sonuçlara göre ayarlanmayacak.",
+  "Etiketler yapıdan gelir (enjekte edilen kusur); iyi kareler G1-G17'den geçen playable'ların ilk karesi.",
+  "'covered' kusuru yarı saydam banner: altındaki CTA soluk seçilebilir.",
+  "Yargıç tek tekrar (spike 002'de tekrarlar neredeyse aynı çıktı)."
+ ]
+}

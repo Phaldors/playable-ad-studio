@@ -1,0 +1,228 @@
+"""Üretim işleri: kuyruk + arka plan süreci. Aynı anda tek iş çalışır (GPU/bellek tek hatta ayrılır), diğerleri sırada bekler.
+Her iş runs/_jobs/<id>/ altında: job.json (durum), brief.json, log.txt. Komut STUDIO_PIPELINE_CMD ile değiştirilebilir (testler sahte hat kullanır).
+Yalnız standart kütüphane."""
+import json
+import os
+import re
+import shlex
+import signal
+import subprocess
+import threading
+import time
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MODEL_RE = re.compile(r"^[A-Za-z0-9_.:/-]{1,80}$")
+RUN_LINE = re.compile(r"Rapor:\s*(.+)/report\.md")      # run kimliği = rapor klasörünün adı (üst klasör adı serbest)
+JOB_RE = re.compile(r"^[a-f0-9]{10}$")
+
+
+def revise_cmd():
+    env = os.environ.get("STUDIO_REVISE_CMD")
+    if env:
+        return shlex.split(env)
+    py = ROOT / ".venv" / "bin" / "python"
+    return [str(py if py.exists() else "python3"), "-m", "studio.revise"]
+
+
+def default_cmd():
+    env = os.environ.get("STUDIO_PIPELINE_CMD")
+    if env:
+        return shlex.split(env)
+    py = ROOT / ".venv" / "bin" / "python"
+    return [str(py if py.exists() else "python3"), "-m", "studio.pipeline"]
+
+
+class JobManager:
+    def __init__(self, runs: Path, cmd: list | None = None):
+        self.runs, self.cmd = Path(runs), cmd or default_cmd()
+        self.dir = self.runs / "_jobs"
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.cv = threading.Condition()
+        self.wlock = threading.RLock()            # job.json okuma-değiştirme-yazma tek kilit altında
+        self.queue: list[str] = []
+        self.current: str | None = None
+        self.proc: subprocess.Popen | None = None
+        for j in self.list():                      # sunucu yeniden başladıysa yarım kalanlar: kesildi
+            if j["status"] in ("queued", "running"):
+                self._update(j["id"], status="interrupted", finished=time.time(), error="sunucu yeniden başlatıldı")
+        threading.Thread(target=self._worker, daemon=True).start()
+
+    # ---- depolama
+    def _path(self, jid):
+        return self.dir / jid / "job.json"
+
+    def _read(self, jid):
+        for _ in range(3):
+            try:
+                return json.loads(self._path(jid).read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                time.sleep(0.02)
+        return None
+
+    def _write(self, jid, data):
+        """Atomik yazım: yarım dosya hiç görünmez."""
+        p = self._path(jid)
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(tmp, p)
+
+    def _update(self, jid, **kw):
+        with self.wlock:
+            j = self._read(jid)
+            if j is None:                         # var olmayan işi yarım kayıtla yaratma
+                return {}
+            j.update(kw)
+            self._write(jid, j)
+            return j
+
+    # ---- API
+    def submit(self, brief: dict, options: dict | None = None) -> dict:
+        o = options or {}
+        for k in ("model", "judge_model"):
+            if o.get(k) and not MODEL_RE.match(o[k]):
+                raise ValueError(f"geçersiz model adı: {k}")
+        jid = uuid.uuid4().hex[:10]
+        (self.dir / jid).mkdir(parents=True)
+        (self.dir / jid / "brief.json").write_text(json.dumps(brief, ensure_ascii=False, indent=1), encoding="utf-8")
+        job = {"id": jid, "status": "queued", "created": time.time(), "brief": brief, "options": {k: o.get(k) for k in ("model", "judge_model", "no_judge", "lang")}, "run_id": None, "error": None}
+        with self.wlock:
+            self._write(jid, job)
+        with self.cv:
+            self.queue.append(jid)
+            self.cv.notify()
+        return job
+
+    def submit_revise(self, run_id: str, model: str | None = None) -> dict:
+        """Bekleyen revizyon isteklerini uygulayan iş (python -m studio.revise runs/<run>); aynı kuyrukta sırayla çalışır."""
+        if model and not MODEL_RE.match(model):
+            raise ValueError("geçersiz model adı")
+        jid = uuid.uuid4().hex[:10]
+        (self.dir / jid).mkdir(parents=True)
+        job = {"id": jid, "kind": "revise", "status": "queued", "created": time.time(), "brief": {"game_name": f"Revisions · {run_id}", "genre": "revise", "max_variants": 0},
+               "options": {"model": model}, "run_id": run_id, "error": None}
+        with self.wlock:
+            self._write(jid, job)
+        with self.cv:
+            self.queue.append(jid)
+            self.cv.notify()
+        return job
+
+    def list(self) -> list:
+        out = []
+        for d in self.dir.iterdir() if self.dir.exists() else []:
+            j = self._read(d.name) if JOB_RE.match(d.name) else None
+            if j:
+                out.append(j)
+        return sorted(out, key=lambda j: j.get("created", 0), reverse=True)
+
+    def get(self, jid: str, offset: int = 0) -> dict | None:
+        if not JOB_RE.match(jid or ""):
+            return None
+        j = self._read(jid)
+        if not j:
+            return None
+        log = self.dir / jid / "log.txt"
+        text = log.read_bytes()[offset:].decode(errors="replace") if log.exists() else ""
+        j["log"], j["offset"] = text, offset + len(text.encode())
+        j["position"] = (self.queue.index(jid) + 1) if jid in self.queue else 0
+        return j
+
+    def cancel(self, jid: str) -> bool:
+        j = self._read(jid) if JOB_RE.match(jid or "") else None
+        if not j:
+            return False
+        with self.cv:
+            if jid in self.queue:
+                self.queue.remove(jid)
+                self._update(jid, status="cancelled", finished=time.time())
+                return True
+            if self.current == jid and self.proc and self.proc.poll() is None:
+                self._update(jid, status="cancelled")
+                try:
+                    os.killpg(self.proc.pid, signal.SIGTERM)
+                except Exception:  # noqa: BLE001
+                    self.proc.terminate()
+                return True
+        return False
+
+    def busy(self) -> dict:
+        return {"running": self.current, "queued": len(self.queue)}
+
+    # ---- işçi
+    def _worker(self):
+        while True:
+            with self.cv:
+                while not self.queue:
+                    self.cv.wait()
+                jid = self.queue.pop(0)
+                self.current = jid
+            try:
+                self._run(jid)
+            except Exception as e:  # noqa: BLE001
+                self._update(jid, status="failed", error=repr(e)[:300], finished=time.time())
+            finally:
+                with self.cv:
+                    self.current, self.proc = None, None
+
+    def _run(self, jid):
+        j = self._read(jid)
+        if j["status"] == "cancelled":
+            return
+        o = j["options"]
+        if j.get("kind") == "revise":
+            return self._run_revise(jid, j)
+        cmd = self.cmd + [str(self.dir / jid / "brief.json"), "--out", str(self.runs)]
+        if o.get("model"):
+            cmd += ["--model", o["model"]]
+        if o.get("lang") in ("tr", "en"):
+            cmd += ["--lang", o["lang"]]
+        if o.get("no_judge"):
+            cmd += ["--no-judge"]
+        elif o.get("judge_model"):
+            cmd += ["--judge-model", o["judge_model"]]
+        self._update(jid, status="running", started=time.time(), cmd=" ".join(shlex.quote(c) for c in cmd))
+        logf = open(self.dir / jid / "log.txt", "wb")
+        env = {**os.environ, "PYTHONUNBUFFERED": "1"}
+        self.proc = subprocess.Popen(cmd, cwd=ROOT, stdout=logf, stderr=subprocess.STDOUT, env=env, start_new_session=True)
+        code = self.proc.wait()
+        logf.close()
+        text = (self.dir / jid / "log.txt").read_text(encoding="utf-8", errors="replace")
+        m = RUN_LINE.findall(text)
+        cur = self._read(jid)
+        if cur["status"] == "cancelled":
+            self._update(jid, finished=time.time(), exit_code=code)
+        elif code == 0 and m:
+            rid = Path(m[-1].strip()).name
+            man = self.runs / rid / "manifest.json"
+            try:
+                st = json.loads(man.read_text(encoding="utf-8")).get("status") if man.exists() else "ok"
+                errs = (json.loads(man.read_text(encoding="utf-8")).get("errors") or []) if man.exists() else []
+            except Exception:  # noqa: BLE001
+                st, errs = "ok", []
+            if st != "ok":          # hat hata koduyla çıkmasa da üretim başarısızsa iş 'done' sayılmaz (arayüz hata gösterir)
+                self._update(jid, status="failed", run_id=rid, finished=time.time(), exit_code=code, error=f"{st}: " + ("; ".join(errs)[:240] or "no playable was produced; see the log"))
+            else:
+                self._update(jid, status="done", run_id=rid, finished=time.time(), exit_code=code)
+        else:
+            tail = [ln for ln in text.strip().splitlines() if ln.strip()][-1:] or [""]
+            self._update(jid, status="failed", run_id=Path(m[-1].strip()).name if m else None, finished=time.time(), exit_code=code, error=tail[0][:300])
+
+    def _run_revise(self, jid, j):
+        cmd = revise_cmd() + [str(self.runs / j["run_id"])]
+        if (j.get("options") or {}).get("model"):
+            cmd += ["--model", j["options"]["model"]]
+        self._update(jid, status="running", started=time.time(), cmd=" ".join(shlex.quote(c) for c in cmd))
+        logf = open(self.dir / jid / "log.txt", "wb")
+        self.proc = subprocess.Popen(cmd, cwd=ROOT, stdout=logf, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONUNBUFFERED": "1"}, start_new_session=True)
+        code = self.proc.wait()
+        logf.close()
+        text = (self.dir / jid / "log.txt").read_text(encoding="utf-8", errors="replace")
+        if self._read(jid)["status"] == "cancelled":
+            self._update(jid, finished=time.time(), exit_code=code)
+        elif code == 0:
+            self._update(jid, status="done", finished=time.time(), exit_code=code)
+        else:
+            tail = [ln for ln in text.strip().splitlines() if ln.strip()][-1:] or [""]
+            self._update(jid, status="failed", finished=time.time(), exit_code=code, error=tail[0][:300])

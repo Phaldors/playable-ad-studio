@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Stack Tower</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+    .game-container {
+      width: 100%;
+      height: calc(100vh - 8vh);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+    }
+    .block {
+      width: 40px;
+      height: 40px;
+      background: #ff0000;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      transition: top 0.1s ease;
+    }
+    .tower {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0;
+      background: linear-gradient(to bottom, #ff0000, #ff4444);
+      border-radius: 0 0 10px 10px;
+      overflow: hidden;
+    }
+    .score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 0 0 5px #000;
+    }
+    .cta {
+      position: absolute;
+      bottom: 0;
+      width: 80%;
+      height: 8vh;
+      background: #00ff00;
+      border: none;
+      border-radius: 8px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #000;
+      text-align: center;
+      line-height: 8vh;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      z-index: 10;
+    }
+    .cta:hover {
+      background: #00cc00;
+    }
+    .block-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 20px;
+    }
+    .block-slider {
+      width: 100%;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.2);
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .block-slider::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to right, rgba(255,255,255,0.1), rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+      pointer-events: none;
+    }
+    .block-slider .block {
+      width: 40px;
+      height: 40px;
+      background: #ff0000;
+      border-radius: 4px;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+    .block-slider .block:active,
+    .block-slider .block:focus {
+      box-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+    }
+    .block-slider .block.drop {
+      top: 100%;
+      transition: top 0.3s ease;
+    }
+    .block-slider .block.drop:hover {
+      box-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+    }
+    .game-over {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      font-size: 32px;
+      font-weight: bold;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    .game-over.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="score">Height: 0</div>
+    <div class="block-container">
+      <div class="block-slider">
+        <div class="block" id="block"></div>
+      </div>
+    </div>
+    <div class="tower" id="tower"></div>
+    <div class="game-over" id="gameOver">GAME OVER</div>
+  </div>
+  <button class="cta" id="cta">INSTALL</button>
+
+  <script>
+    // MRAID fallback
+    if (typeof window.mraid === 'undefined') {
+      window.mraid = {
+        getState: () => 'loaded',
+        addEventListener: () => {},
+        open: (url) => {
+          window.open(url, '_blank');
+        }
+      };
+    }
+
+    // Initialize game
+    function init() {
+      const block = document.getElementById('block');
+      const tower = document.getElementById('tower');
+      const scoreEl = document.querySelector('.score');
+      const gameOver = document.getElementById('gameOver');
+      const cta = document.getElementById('cta');
+
+      let blockX = 0;
+      let blockMoving = false;
+      let towerHeight = 0;
+      let gameActive = true;
+      let lastDropTime = 0;
+      const dropCooldown = 300; // ms
+
+      // Initialize block position
+      function resetBlock() {
+        block.style.top = '0px';
+        block.style.left = '50%';
+        block.style.transform = 'translateX(-50%)';
+        block.classList.remove('drop');
+        blockMoving = false;
+      }
+
+      // Handle block movement
+      function moveBlock(e) {
+        if (!gameActive) return;
+
+        const rect = block.parentElement.getBoundingClientRect();
+        const blockWidth = block.offsetWidth;
+        const centerX = rect.width / 2;
+        const leftBound = 0;
+        const rightBound = rect.width - blockWidth;
+
+        let x = e.clientX - rect.left - centerX;
+        x = Math.max(leftBound, Math.min(x, rightBound));
+
+        block.style.left = x + 'px';
+        blockX = x;
+      }
+
+      // Handle drop
+      function dropBlock() {
+        if (!gameActive || Date.now() - lastDropTime < dropCooldown) return;
+
+        lastDropTime = Date.now();
+
+        block.classList.add('drop');
+        block.style.transition = 'top 0.3s ease';
+
+        setTimeout(() => {
+          const blockRect = block.getBoundingClientRect();
+          const towerRect = tower.getBoundingClientRect();
+
+          // Calculate where block lands
+          const blockLeft = blockRect.left - blockRect.width / 2;
+          const blockRight = blockRect.right + blockRect.width / 2;
+
+          // Normalize to tower width
+          const towerWidth = towerRect.width;
+          const leftOffset = blockLeft - towerRect.left;
+          const rightOffset = blockRight - towerRect.left;
+
+          // Calculate overhang
+          const overhangLeft = Math.max(0, leftOffset);
+          const overhangRight = Math.max(0, towerWidth - rightOffset);
+
+          // Update tower height
+          const newHeight = towerHeight + 40;
+          tower.style.height = newHeight + 'px';
+          towerHeight = newHeight;
+
+          // Update score
+          scoreEl.textContent = `Height: ${Math.round(towerHeight / 40)}`;
+
+          // Check for game over (if block overhangs too much)
+          if (overhangLeft > 20 || overhangRight > 20) {
+            gameActive = false;
+            gameOver.classList.add('show');
+            setTimeout(() => {
+              resetBlock();
+              tower.style.height = '0px';
+              towerHeight = 0;
+              scoreEl.textContent = 'Height: 0';
+              gameOver.classList.remove('show');
+              gameActive = true;
+            }, 2000);
+          } else {
+            resetBlock();
+          }
+        }, 300);
+      }
+
+      // Event listeners
+      block.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        blockMoving = true;
+      });
+
+      block.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (blockMoving) {
+          moveBlock(e.touches[0]);
+        }
+      });
+
+      block.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        if (blockMoving) {
+          blockMoving = false;
+          dropBlock();
+        }
+      });
+
+      block.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        blockMoving = true;
+      });
+
+      block.addEventListener('mousemove', (e) => {
+        if (blockMoving) {
+          moveBlock(e);
+        }
+      });
+
+      block.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+        if (blockMoving) {
+          blockMoving = false;
+          dropBlock();
+        }
+      });
+
+      // CTA click handler
+      cta.addEventListener('click', () => {
+        if (mraid.getState() === 'loading') {
+          mraid.addEventListener('ready', () => {
+            mraid.open('https://example.com/store');
+          });
+        } else {
+          mraid.open('https://example.com/store');
+        }
+      });
+
+      // Initial setup
+      resetBlock();
+    }
+
+    // Check MRAID state and init
+    if (mraid.getState() === 'loading') {
+      mraid.addEventListener('ready', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>

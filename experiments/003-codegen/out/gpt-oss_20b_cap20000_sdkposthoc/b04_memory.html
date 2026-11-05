@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+<meta charset="utf-8">
+<title>Pair Up</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;font-family:Arial,Helvetica,sans-serif;background:#f0f0f0;display:flex;flex-direction:column;overflow:hidden;}
+#adContainer{flex:1;display:flex;flex-direction:column;}
+#gameArea{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;}
+#score{font-size:1.2em;margin-bottom:10px;}
+#grid{width:min(90vw,calc(92vh*4/3));height:0;padding-bottom:75%;display:grid;grid-template-columns:repeat(4,1fr);grid-gap:10px;}
+.card{width:100%;height:100%;cursor:pointer;}
+.card-inner{position:relative;width:100%;height:100%;transition:transform 0.6s;transform-style:preserve-3d;}
+.card.flipped .card-inner{transform:rotateY(180deg);}
+.card-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;display:flex;justify-content:center;align-items:center;border-radius:8px;font-size:2em;}
+.card-front{background:#888;color:white;}
+.card-back{background:#fff;color:#000;transform:rotateY(180deg);}
+#cta{position:fixed;bottom:0;left:0;width:100%;height:8vh;min-height:48px;background:#ff6600;color:white;font-weight:bold;font-size:1.2em;text-align:center;line-height:8vh;cursor:pointer;z-index:9999;}
+</style>
+</head>
+<body>
+<div id="adContainer">
+  <div id="gameArea">
+    <div id="score">Pairs: 0/6</div>
+    <div id="grid"></div>
+  </div>
+  <div id="cta">DOWNLOAD</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  function initMraid() {
+    if (!window.mraid) {
+      window.mraid = {
+        getState: () => 'ready',
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        open: (url) => { console.log('MRAID open called with', url); }
+      };
+    }
+    if (window.mraid.getState() === 'loading') {
+      window.mraid.addEventListener('ready', init);
+    } else {
+      init();
+    }
+  }
+  function init() {
+    var cta = document.getElementById('cta');
+    cta.addEventListener('click', function() {
+      window.mraid.open('https://example.com/store');
+    });
+    initGame();
+  }
+  function initGame() {
+    var emojis = ['😀','🐶','🍎','🚗','🌟','🎵'];
+    var pairs = emojis.concat(emojis);
+    shuffle(pairs);
+    var grid = document.getElementById('grid');
+    pairs.forEach(function(val) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.value = val;
+      card.innerHTML = '<div class="card-inner"><div class="card-face card-front">🂠</div><div class="card-face card-back">' + val + '</div></div>';
+      card.addEventListener('click', handleCardClick);
+      grid.appendChild(card);
+    });
+    var firstCard = null;
+    var secondCard = null;
+    var busy = false;
+    var matchedCount = 0;
+    var totalPairs = emojis.length;
+    function handleCardClick(e) {
+      var card = e.currentTarget;
+      if (busy || card.classList.contains('matched') || card.classList.contains('flipped')) return;
+      card.classList.add('flipped');
+      if (!firstCard) {
+        firstCard = card;
+      } else {
+        secondCard = card;
+        busy = true;
+        if (firstCard.dataset.value === secondCard.dataset.value) {
+          firstCard.classList.add('matched');
+          secondCard.classList.add('matched');
+          matchedCount++;
+          updateScore();
+          firstCard = null;
+          secondCard = null;
+          busy = false;
+        } else {
+          setTimeout(function() {
+            firstCard.classList.remove('flipped');
+            secondCard.classList.remove('flipped');
+            firstCard = null;
+            secondCard = null;
+            busy = false;
+          }, 800);
+        }
+      }
+    }
+    function updateScore() {
+      document.getElementById('score').textContent = 'Pairs: ' + matchedCount + '/' + totalPairs;
+    }
+    function shuffle(array) {
+      for (var i = array.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+      }
+    }
+  }
+  initMraid();
+});
+</script>
+</body>
+</html>

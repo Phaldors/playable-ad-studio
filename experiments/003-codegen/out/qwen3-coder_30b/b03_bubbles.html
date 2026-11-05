@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Bubble Burst</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        #game-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #score-display {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            box-shadow: inset 0 -8px 16px rgba(255,255,255,0.3), 
+                        inset 0 8px 16px rgba(0,0,0,0.1),
+                        0 2px 4px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transform: scale(1);
+            transition: transform 0.1s ease;
+        }
+        
+        .bubble:hover {
+            transform: scale(1.05);
+        }
+        
+        #cta {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 8vh;
+            background: linear-gradient(to bottom, #ff9a9e, #fad0c4);
+            color: #8b0000;
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
+            z-index: 20;
+            width: 100%;
+        }
+        
+        #cta:active {
+            background: linear-gradient(to bottom, #ff7b8a, #f8b6a0);
+        }
+        
+        .bubble-popping {
+            animation: pop 0.3s forwards;
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+        
+        #instructions {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            font-size: 20px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            max-width: 80%;
+            backdrop-filter: blur(5px);
+        }
+        
+        #instructions p {
+            margin-bottom: 15px;
+        }
+        
+        #start-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        #start-button:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="score-display">Bubbles Popped: 0</div>
+        <div id="instructions">
+            <p>Pop the bubbles before they reach the top!</p>
+            <button id="start-button">Start Game</button>
+        </div>
+    </div>
+    
+    <button id="cta">GET IT FREE</button>
+
+    <script>
+        // MRAID fallback
+        if (typeof mraid === 'undefined') {
+            window.mraid = {
+                getState: () => 'loading',
+                addEventListener: () => {},
+                open: (url) => window.open(url, '_blank')
+            };
+        }
+        
+        const gameContainer = document.getElementById('game-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const ctaButton = document.getElementById('cta');
+        const instructions = document.getElementById('instructions');
+        const startButton = document.getElementById('start-button');
+        
+        let score = 0;
+        let bubbles = [];
+        let gameActive = false;
+        let animationId;
+        
+        // Bubble colors
+        const bubbleColors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', 
+            '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F'
+        ];
+        
+        // Initialize game
+        function init() {
+            if (mraid.getState() === 'loading') {
+                mraid.addEventListener('ready', init);
+                return;
+            }
+            
+            startButton.addEventListener('click', startGame);
+            ctaButton.addEventListener('click', () => {
+                mraid.open('https://example.com/store');
+            });
+            
+            // Add touch/click handlers to game container
+            gameContainer.addEventListener('click', handleTap);
+        }
+        
+        function startGame() {
+            score = 0;
+            scoreDisplay.textContent = `Bubbles Popped: ${score}`;
+            instructions.style.display = 'none';
+            gameActive = true;
+            
+            // Clear existing bubbles
+            bubbles.forEach(bubble => {
+                if (bubble.element) bubble.element.remove();
+            });
+            bubbles = [];
+            
+            // Start spawning bubbles
+            spawnBubble();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+        
+        function spawnBubble() {
+            if (!gameActive) return;
+            
+            const size = Math.random() * 30 + 20;
+            const left = Math.random() * (window.innerWidth - size);
+            const color = bubbleColors[Math.floor(Math.random() * bubbleColors.length)];
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.style.width = `${size}px`;
+            bubble.style.height = `${size}px`;
+            bubble.style.left = `${left}px`;
+            bubble.style.bottom = `-50px`;
+            bubble.style.background = `radial-gradient(circle at 30% 30%, ${color}, ${darkenColor(color, 40)})`;
+            
+            gameContainer.appendChild(bubble);
+            
+            const bubbleObj = {
+                element: bubble,
+                x: left,
+                y: -50,
+                size: size,
+                speed: Math.random() * 2 + 1,
+                color: color
+            };
+            
+            bubbles.push(bubbleObj);
+            
+            // Schedule next bubble
+            setTimeout(spawnBubble, Math.random() * 1000 + 500);
+        }
+        
+        function gameLoop() {
+            if (!gameActive) return;
+            
+            // Update bubble positions
+            for (let i = bubbles.length - 1; i >= 0; i--) {
+                const bubble = bubbles[i];
+                bubble.y += bubble.speed;
+                
+                // Update position
+                bubble.element.style.bottom = `${bubble.y}px`;
+                
+                // Remove if out of view
+                if (bubble.y > window.innerHeight) {
+                    bubble.element.remove();
+                    bubbles.splice(i, 1);
+                }
+            }
+            
+            animationId = requestAnimationFrame(gameLoop);
+        }
+        
+        function handleTap(event) {
+            if (!gameActive) return;
+            
+            // If tap is on CTA button or instructions, ignore
+            if (event.target === ctaButton || event.target === instructions || 
+                event.target === startButton || instructions.contains(event.target)) {
+                return;
+            }
+            
+            const rect = gameContainer.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            // Check if tap hit any bubble
+            for (let i = bubbles.length - 1; i >= 0; i--) {
+                const bubble = bubbles[i];
+                const distance = Math.sqrt(
+                    Math.pow(x - (bubble.x + bubble.size/2), 2) + 
+                    Math.pow(y - (bubble.y + bubble.size/2), 2)
+                );
+                
+                if (distance < bubble.size/2) {
+                    // Pop the bubble
+                    popBubble(bubble);
+                    bubbles.splice(i, 1);
+                    score++;
+                    scoreDisplay.textContent = `Bubbles Popped: ${score}`;
+                    break;
+                }
+            }
+        }
+        
+        function popBubble(bubble) {
+            // Add popping animation
+            bubble.element.classList.add('bubble-popping');
+            
+            // Remove after animation
+            setTimeout(() => {
+                if (bubble.element.parentNode) {
+                    bubble.element.remove();
+                }
+            }, 300);
+        }
+        
+        // Helper to darken a color
+        function darkenColor(color, percent) {
+            const num = parseInt(color.replace("#", ""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) - amt;
+            const G = (num >> 8 & 0x00FF) - amt;
+            const B = (num & 0x0000FF) - amt;
+            
+            return `#${(
+                (R < 255 ? (R < 1 ? 0 : R) : 255) << 16 |
+                (G < 255 ? (G < 1 ? 0 : G) : 255) << 8 |
+                (B < 255 ? (B < 1 ? 0 : B) : 255)
+            ).toString(16).padStart(6, "0")}`;
+        }
+        
+        // Initialize when ready
+        if (mraid.getState() === 'loading') {
+            mraid.addEventListener('ready', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>

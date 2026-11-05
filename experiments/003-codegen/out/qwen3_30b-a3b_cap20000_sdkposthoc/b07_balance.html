@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+body{margin:0;padding:0;height:100vh;overflow:hidden}#gameArea{position:fixed;top:0;left:0;width:100%;height:92vh}#gameCanvas{width:100%;height:100%;display:block}#cta{position:fixed;bottom:0;left:0;width:100%;height:8vh;background:#ff0000;color:white;text-align:center;line-height:8vh;font-size:20px;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="gameArea"><canvas id="gameCanvas"></canvas></div>
+<div id="cta">INSTALL</div>
+<script>
+var c=document.getElementById('gameCanvas'),ctx=c.getContext('2d'),tL=0,tR=100,b=[],cbX=50,bs=2,bD=1;function r(){c.width=document.getElementById('gameArea').clientWidth,c.height=document.getElementById('gameArea').clientHeight}function d(){ctx.clearRect(0,0,c.width,c.height);var bh=50,bw=100,tW=tR-tL,oX=(c.width-tW)/2;for(var i=0;i<b.length;i++){var bl=b[i],x1=oX+bl.left,x2=oX+bl.right,y=c.height-(i+1)*bh;ctx.fillStyle='#3366cc',ctx.fillRect(x1,y,x2-x1,bh)}var cbl=cbX-50,cbr=cbX+50,cby=c.height-(b.length+1)*bh;ctx.fillStyle='#ff0000',ctx.fillRect(oX+cbl,cby,100,bh);ctx.fillStyle='white',ctx.font='16px Arial',ctx.textAlign='center',ctx.fillText('HEIGHT: '+b.length,c.width/2,20)}function u(){cbX+=bs*bD;if(cbX>90||cbX<10)bD*=-1}function g(){u();d();requestAnimationFrame(g)}function init(){r();window.addEventListener('resize',r);g();document.getElementById('cta').addEventListener('click',function(){if(window.mraid&&mraid.getState()=='ready')mraid.open('https://example.com/store');else if(window.mraid&&mraid.getState()=='loading')mraid.addEventListener('ready',function(){mraid.open('https://example.com/store')});else{}});if(!window.mraid)window.mraid={getState:function(){return'not available'},open:function(url){}};}window.addEventListener('load',init);
+</script>
+</body>
+</html>

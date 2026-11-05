@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Stack Tower</title>
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --accent: #e94560;
+            --text: #ffffff;
+            --cta-bg: #00ff88;
+            --cta-text: #000000;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: var(--bg);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        #game-container {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        canvas {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+        }
+        #ui {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            text-align: center;
+            pointer-events: none;
+            color: var(--text);
+        }
+        #score { font-size: 48px; font-weight: 900; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        #msg { font-size: 18px; opacity: 0.8; margin-top: 5px; }
+        
+        #cta-container {
+            height: 80px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #16213e;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        #cta {
+            width: 70%;
+            height: 50px;
+            background-color: var(--cta-bg);
+            color: var(--cta-text);
+            border: none;
+            border-radius: 12px;
+            font-size: 24px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #00b35f;
+            transition: transform 0.1s;
+        }
+        #cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #00b35f; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="ui">
+        <div id="score">0</div>
+        <div id="msg">TAP TO STACK</div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+</div>
+
+<div id="cta-container">
+    <button id="cta">INSTALL</button>
+</div>
+
+<script>
+    // MRAID Fallback
+    var mraid = mraid || {
+        getState: function() { return 'loading'; },
+        addEventListener: function(type, cb) { if(type === 'ready') setTimeout(cb, 100); }
+    };
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const msgEl = document.getElementById('msg');
+    const cta = document.getElementById('cta');
+
+    let width, height, scale;
+    let gameState = 'START'; // START, PLAYING, GAMEOVER
+    let score = 0;
+    let cameraY = 0;
+    let targetCameraY = 0;
+
+    // Game Constants
+    const BLOCK_HEIGHT = 35;
+    const INITIAL_WIDTH = 150;
+    const SPEED = 3;
+
+    // Game Objects
+    let currentBlock = {};
+    let stack = [];
+    let direction = 1;
+
+    function init() {
+        resize();
+        resetGame();
+        requestAnimationFrame(gameLoop);
+    }
+
+    function resize() {
+        width = window.innerWidth;
+        height = document.getElementById('game-container').clientHeight;
+        canvas.width = width;
+        canvas.height = height;
+        scale = Math.min(width / 400, height / 600);
+    }
+
+    function resetGame() {
+        score = 0;
+        scoreEl.innerText = score;
+        msgEl.innerText = "TAP TO STACK";
+        cameraY = 0;
+        targetCameraY = 0;
+        stack = [{
+            x: (width / 2) - (INITIAL_WIDTH / 2),
+            y: height - BLOCK_HEIGHT - 20,
+            w: INITIAL_WIDTH,
+            color: '#4ecca3'
+        }];
+        newBlock();
+        gameState = 'PLAYING';
+    }
+
+    function newBlock() {
+        const lastBlock = stack[stack.length - 1];
+        currentBlock = {
+            x: 0,
+            y: lastBlock.y - BLOCK_HEIGHT,
+            w: lastBlock.w,
+            color: `hsl(${score * 15 % 360}, 70%, 60%)`
+        };
+        // Random start position
+        currentBlock.x = Math.random() * (width - currentBlock.w);
+        direction = Math.random() > 0.5 ? 1 : -1;
+        if(Math.random() > 0.5) direction *= -1;
+    }
+
+    function gameOver() {
+        gameState = 'GAMEOVER';
+        msgEl.innerText = "GAME OVER! TAP TO RESTART";
+    }
+
+    function handleTap() {
+        if (gameState === 'GAMEOVER') {
+            resetGame();
+            return;
+        }
+        if (gameState === 'PLAYING') {
+            const lastBlock = stack[stack.length - 1];
+            const diff = currentBlock.x - lastBlock.x;
+            const overlap = currentBlock.w - Math.abs(diff);
+
+            if (overlap <= 0) {
+                gameOver();
+            } else {
+                // Calculate new block dimensions
+                const newX = diff > 0 ? currentBlock.x : lastBlock.x;
+                const newW = overlap;
+                
+                // Update current block to be the "cut" block
+                currentBlock.x = newX;
+                currentBlock.w = newW;
+                
+                stack.push({...currentBlock});
+                score++;
+                scoreEl.innerText = score;
+                
+                // Move camera up if stack gets high
+                if (stack.length > 5) {
+                    targetCameraY += BLOCK_HEIGHT;
+                }
+                
+                newBlock();
+            }
+        }
+    }
+
+    function gameLoop() {
+        // Smooth camera
+        cameraY += (targetCameraY - cameraY) * 0.1;
+
+        // Clear
+        ctx.fillStyle = '#1a1a2e';
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.save();
+        ctx.translate(0, cameraY);
+
+        // Draw Stack
+        stack.forEach(b => {
+            ctx.fillStyle = b.color;
+            ctx.fillRect(b.x, b.y, b.w, BLOCK_HEIGHT);
+            // Shine effect
+            ctx.fillStyle = 'rgba(255,255,255,0.1)';
+            ctx.fillRect(b.x, b.y, b.w, 5);
+        });
+
+        // Draw Moving Block
+        if (gameState === 'PLAYING') {
+            currentBlock.x += SPEED * direction;
+            if (currentBlock.x + currentBlock.w > width || currentBlock.x < 0) {
+                direction *= -1;
+            }
+            ctx.fillStyle = currentBlock.color;
+            ctx.fillRect(currentBlock.x, currentBlock.y, currentBlock.w, BLOCK_HEIGHT);
+            ctx.fillStyle = 'rgba(255,255,255,0.1)';
+            ctx.fillRect(currentBlock.x, currentBlock.y, currentBlock.w, 5);
+        }
+
+        ctx.restore();
+        requestAnimationFrame(gameLoop);
+    }
+
+    // MRAID Handling
+    function openStore() {
+        if (mraid && mraid.getState() === 'loading') {
+            mraid.addEventListener('ready', () => {
+                mraid.open('https://example.com/store');
+            });
+        } else if (window.mraid) {
+            mraid.open('https://example.com/store');
+        } else {
+            console.log("Fallback: Opening Store");
+            window.open('https://example.com/store', '_blank');
+        }
+    }
+
+    // Listeners
+    window.addEventListener('resize', resize);
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); handleTap(); }, {passive: false});
+    canvas.addEventListener('mousedown', (e) => { handleTap(); });
+    cta.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openStore();
+    });
+
+    // Start
+    init();
+
+</script>
+</body>
+</html>

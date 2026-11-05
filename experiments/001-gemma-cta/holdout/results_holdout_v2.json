@@ -1,0 +1,302 @@
+[
+  {
+    "file": "h_ok1_yellow.png",
+    "truth": true,
+    "pred": true,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 1.9,
+    "err": null
+  },
+  {
+    "file": "h_ok1_yellow.png",
+    "truth": true,
+    "pred": true,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 1.0,
+    "err": null
+  },
+  {
+    "file": "h_ok2_top_green.png",
+    "truth": true,
+    "pred": true,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 1.6,
+    "err": null
+  },
+  {
+    "file": "h_ok2_top_green.png",
+    "truth": true,
+    "pred": true,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 1.0,
+    "err": null
+  },
+  {
+    "file": "h_ok3_light_bg.png",
+    "truth": true,
+    "pred": true,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 1.8,
+    "err": null
+  },
+  {
+    "file": "h_ok3_light_bg.png",
+    "truth": true,
+    "pred": true,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 1.1,
+    "err": null
+  },
+  {
+    "file": "h_bad1_lowcontrast_a.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": false,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 1.7,
+    "err": null
+  },
+  {
+    "file": "h_bad1_lowcontrast_a.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": false,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 1.4,
+    "err": null
+  },
+  {
+    "file": "h_bad2_lowcontrast_b.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": false,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 1.9,
+    "err": null
+  },
+  {
+    "file": "h_bad2_lowcontrast_b.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": false,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 1.2,
+    "err": null
+  },
+  {
+    "file": "h_bad3_clipped_bottom.png",
+    "truth": false,
+    "pred": true,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 2.0,
+    "err": null
+  },
+  {
+    "file": "h_bad3_clipped_bottom.png",
+    "truth": false,
+    "pred": true,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": true,
+      "text_readable": true
+    },
+    "sec": 1.1,
+    "err": null
+  },
+  {
+    "file": "h_bad4_clipped_right.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": false,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": false,
+      "text_readable": true
+    },
+    "sec": 1.9,
+    "err": null
+  },
+  {
+    "file": "h_bad4_clipped_right.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": false,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": false,
+      "text_readable": true
+    },
+    "sec": 1.1,
+    "err": null
+  },
+  {
+    "file": "h_bad5_tiny_a.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": false,
+      "text_readable": true
+    },
+    "sec": 1.7,
+    "err": null
+  },
+  {
+    "file": "h_bad5_tiny_a.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": false,
+      "text_readable": true
+    },
+    "sec": 0.9,
+    "err": null
+  },
+  {
+    "file": "h_bad6_tiny_b.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": false,
+      "text_readable": true
+    },
+    "sec": 1.6,
+    "err": null
+  },
+  {
+    "file": "h_bad6_tiny_b.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": true,
+      "fully_inside_frame": true,
+      "not_covered": true,
+      "strong_contrast": true,
+      "large_enough": false,
+      "text_readable": true
+    },
+    "sec": 1.1,
+    "err": null
+  },
+  {
+    "file": "h_bad7_covered.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": false,
+      "fully_inside_frame": false,
+      "not_covered": false,
+      "strong_contrast": false,
+      "large_enough": false,
+      "text_readable": false
+    },
+    "sec": 1.8,
+    "err": null
+  },
+  {
+    "file": "h_bad7_covered.png",
+    "truth": false,
+    "pred": false,
+    "checks": {
+      "cta_present": false,
+      "fully_inside_frame": false,
+      "not_covered": false,
+      "strong_contrast": false,
+      "large_enough": false,
+      "text_readable": false
+    },
+    "sec": 1.0,
+    "err": null
+  }
+]

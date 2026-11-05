@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Whack-a-Mole Lite</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 390px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 300px;
+      height: 300px;
+      margin-top: 20px;
+    }
+
+    .hole {
+      width: 90px;
+      height: 90px;
+      background-color: #a0a0a0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #666;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: all 0.1s ease;
+    }
+
+    .hole.active {
+      background-color: #ff3333;
+      border-color: #ff0000;
+      box-shadow: 0 0 10px rgba(255,0,0,0.5);
+    }
+
+    .mole {
+      width: 60px;
+      height: 60px;
+      background-color: #333;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      box-shadow: 0 0 8px rgba(0,0,0,0.5);
+      animation: pop 0.3s ease-out forwards;
+    }
+
+    @keyframes pop {
+      0% { transform: translateY(-100%); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .timer {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .score {
+      font-size: 20px;
+      color: #333;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    #cta {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      width: 80%;
+      height: 8%;
+      background-color: #ff0000;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 3.5;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      z-index: 2;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      transition: all 0.2s ease;
+    }
+
+    #cta:hover {
+      background-color: #cc0000;
+    }
+
+    .game-over {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      z-index: 3;
+    }
+
+    .game-over h2 {
+      margin-bottom: 20px;
+      color: #ff0000;
+    }
+
+    .game-over .final-score {
+      font-size: 32px;
+      margin-bottom: 20px;
+    }
+
+    .game-over #cta {
+      background-color: #ff0000;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      width: 80%;
+      height: 8%;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      transition: all 0.2s ease;
+    }
+
+    .game-over #cta:hover {
+      background-color: #cc0000;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="timer">15</div>
+    <div class="score">Score: 0</div>
+    <div class="grid" id="grid"></div>
+    <button id="cta">START</button>
+  </div>
+
+  <div class="game-over hidden">
+    <h2>GAME OVER!</h2>
+    <div class="final-score">0</div>
+    <button id="cta">PLAY AGAIN</button>
+  </div>
+
+  <script>
+    // MRAID fallback
+    if (typeof window.mraid === 'undefined') {
+      window.mraid = {
+        getState: () => 'loaded',
+        addEventListener: (event, callback) => callback(),
+        open: (url) => {
+          console.log('MRAID open called:', url);
+          // In real ad, this would open the store
+          // For demo, we just log
+        }
+      };
+    }
+
+    // Initialize game
+    let isGameActive = false;
+    let score = 0;
+    let timeLeft = 15;
+    let timerInterval;
+    let holes = [];
+    let moleInterval;
+    let gameOver = false;
+
+    const grid = document.getElementById('grid');
+    const timerDisplay = document.querySelector('.timer');
+    const scoreDisplay = document.querySelector('.score');
+    const ctaButton = document.getElementById('cta');
+    const gameOverScreen = document.querySelector('.game-over');
+    const finalScoreDisplay = gameOverScreen.querySelector('.final-score');
+
+    // Create 3x3 grid of holes
+    for (let i = 0; i < 9; i++) {
+      const hole = document.createElement('div');
+      hole.className = 'hole';
+      hole.dataset.index = i;
+      hole.addEventListener('click', handleMoleClick);
+      grid.appendChild(hole);
+      holes.push(hole);
+    }
+
+    // Start game function
+    function startGame() {
+      if (isGameActive) return;
+      isGameActive = true;
+      score = 0;
+      timeLeft = 15;
+      gameOver = false;
+      timerDisplay.textContent = timeLeft;
+      scoreDisplay.textContent = `Score: ${score}`;
+      gameOverScreen.classList.add('hidden');
+      ctaButton.textContent = 'START';
+      ctaButton.style.display = 'block';
+
+      // Clear previous intervals
+      clearInterval(timerInterval);
+      clearInterval(moleInterval);
+
+      // Start timer
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+
+      // Start moles
+      moleInterval = setInterval(() => {
+        if (gameOver) return;
+        const randomHole = Math.floor(Math.random() * 9);
+        if (holes[randomHole].querySelector('.mole')) return; // Skip if already has mole
+
+        const mole = document.createElement('div');
+        mole.className = 'mole';
+        mole.textContent = 'O';
+        holes[randomHole].appendChild(mole);
+
+        // Remove mole after 1.5 seconds
+        setTimeout(() => {
+          if (mole.parentNode) {
+            mole.parentNode.removeChild(mole);
+          }
+        }, 1500);
+      }, 1000);
+    }
+
+    // Handle mole click
+    function handleMoleClick(e) {
+      if (!isGameActive || gameOver) return;
+
+      const hole = e.currentTarget;
+      const mole = hole.querySelector('.mole');
+      if (mole) {
+        // Remove mole and add score
+        hole.removeChild(mole);
+        score += 10;
+        scoreDisplay.textContent = `Score: ${score}`;
+        // Add visual feedback
+        hole.classList.add('active');
+        setTimeout(() => {
+          hole.classList.remove('active');
+        }, 100);
+      }
+    }
+
+    // End game
+    function endGame() {
+      isGameActive = false;
+      gameOver = true;
+      clearInterval(timerInterval);
+      clearInterval(moleInterval);
+
+      // Clear all moles
+      holes.forEach(hole => {
+        const mole = hole.querySelector('.mole');
+        if (mole) hole.removeChild(mole);
+      });
+
+      // Show game over screen
+      gameOverScreen.classList.remove('hidden');
+      finalScoreDisplay.textContent = score;
+      ctaButton.textContent = 'PLAY AGAIN';
+    }
+
+    // CTA button click handler
+    ctaButton.addEventListener('click', () => {
+      if (mraid.getState() === 'loading') {
+        mraid.addEventListener('ready', initMraid);
+      } else {
+        initMraid();
+      }
+    });
+
+    function initMraid() {
+      if (isGameActive) {
+        endGame();
+      } else {
+        startGame();
+      }
+    }
+
+    // First tap anywhere in ad (except CTA) should not open store
+    // We only allow CTA to open store
+    document.addEventListener('click', (e) => {
+      if (e.target !== ctaButton && !isGameActive) {
+        // First tap: start game
+        startGame();
+      }
+    });
+
+    // Initialize MRAID if ready
+    if (mraid.getState() === 'loaded') {
+      initMraid();
+    } else {
+      mraid.addEventListener('ready', () => {
+        initMraid();
+      });
+    }
+
+    // CTA button should open store when clicked
+    ctaButton.addEventListener('click', () => {
+      if (mraid.getState() === 'loading') {
+        mraid.addEventListener('ready', () => {
+          mraid.open('https://example.com/store');
+        });
+      } else {
+        mraid.open('https://example.com/store');
+      }
+    });
+  </script>
+</body>
+</html>

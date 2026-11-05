@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Bubble Burst</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            overflow: hidden;
+            touch-action: none;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+        #game-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        #score {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            z-index: 10;
+        }
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s;
+            z-index: 5;
+        }
+        .bubble:hover {
+            transform: scale(1.1);
+        }
+        .bubble.popped {
+            opacity: 0;
+            transform: scale(0);
+        }
+        #cta {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 8%;
+            background-color: #ff4d4d;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 8%;
+            cursor: pointer;
+            z-index: 20;
+        }
+        #cta:active {
+            background-color: #e63a3a;
+        }
+        #game-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 92%;
+            overflow: hidden;
+        }
+        #bubble-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .bubble-red { background-color: #ff6b6b; }
+        .bubble-blue { background-color: #4ecdc4; }
+        .bubble-yellow { background-color: #ffeaa7; }
+        .bubble-green { background-color: #a8d8aa; }
+        .bubble-purple { background-color: #a29bfe; }
+        .bubble-pink { background-color: #f9a8d4; }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="score">Score: 0</div>
+        <div id="game-area">
+            <div id="bubble-container"></div>
+        </div>
+        <button id="cta">GET IT FREE</button>
+    </div>
+
+    <script>
+        let score = 0;
+        const scoreElement = document.getElementById('score');
+        const bubbleContainer = document.getElementById('bubble-container');
+        const ctaButton = document.getElementById('cta');
+        let bubbles = [];
+        let isGameRunning = false;
+        let bubbleInterval;
+        let gameWidth, gameHeight;
+        let bubbleSpeed = 2;
+        let bubbleSize = 30;
+        let bubbleColors = ['#ff6b6b', '#4ecdc4', '#ffeaa7', '#a8d8aa', '#a29bfe', '#f9a8d4'];
+
+        function init() {
+            gameWidth = window.innerWidth;
+            gameHeight = window.innerHeight;
+            updateBubbleSize();
+            createBubbles();
+            startGame();
+            ctaButton.addEventListener('click', () => {
+                if (window.mraid && window.mraid.getState) {
+                    if (window.mraid.getState() === 'loading') {
+                        window.mraid.addEventListener('ready', () => {
+                            mraid.open('https://example.com/store');
+                        });
+                    } else {
+                        mraid.open('https://example.com/store');
+                    }
+                } else {
+                    // Fallback if MRAID is not available
+                    window.open('https://example.com/store', '_blank');
+                }
+            });
+        }
+
+        function updateBubbleSize() {
+            bubbleSize = Math.min(30, gameHeight * 0.08);
+            bubbleSpeed = Math.min(3, gameHeight * 0.0005);
+        }
+
+        function createBubbles() {
+            bubbleContainer.innerHTML = '';
+            bubbles = [];
+            for (let i = 0; i < 5; i++) {
+                createBubble();
+            }
+        }
+
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.style.width = bubbleSize + 'px';
+            bubble.style.height = bubbleSize + 'px';
+            bubble.style.backgroundColor = bubbleColors[Math.floor(Math.random() * bubbleColors.length)];
+            bubble.style.left = Math.random() * (gameWidth - bubbleSize) + 'px';
+            bubble.style.top = -bubbleSize + 'px';
+            bubbleContainer.appendChild(bubble);
+            bubbles.push({
+                element: bubble,
+                x: parseFloat(bubble.style.left),
+                y: parseFloat(bubble.style.top),
+                color: bubble.style.backgroundColor,
+                speed: bubbleSpeed
+            });
+        }
+
+        function startGame() {
+            isGameRunning = true;
+            bubbleInterval = setInterval(() => {
+                if (!isGameRunning) return;
+                for (let i = 0; i < bubbles.length; i++) {
+                    const bubble = bubbles[i];
+                    bubble.y += bubble.speed;
+                    bubble.element.style.top = bubble.y + 'px';
+                    if (bubble.y > gameHeight) {
+                        bubble.element.classList.add('popped');
+                        setTimeout(() => {
+                            bubble.element.remove();
+                            bubbles.splice(i, 1);
+                            if (bubbles.length < 5) {
+                                createBubble();
+                            }
+                        }, 500);
+                        continue;
+                    }
+                    if (bubble.y < 0) {
+                        bubble.element.style.top = '0px';
+                        bubble.y = 0;
+                    }
+                }
+            }, 20);
+        }
+
+        function stopGame() {
+            isGameRunning = false;
+            clearInterval(bubbleInterval);
+        }
+
+        function handleBubbleClick(e) {
+            const target = e.target;
+            if (target.classList.contains('bubble')) {
+                const bubbleIndex = bubbles.findIndex(b => b.element === target);
+                if (bubbleIndex !== -1) {
+                    score++;
+                    scoreElement.textContent = 'Score: ' + score;
+                    target.classList.add('popped');
+                    setTimeout(() => {
+                        target.remove();
+                        bubbles.splice(bubbleIndex, 1);
+                        if (bubbles.length < 5) {
+                            createBubble();
+                        }
+                    }, 500);
+                }
+            }
+        }
+
+        function handleTap(e) {
+            if (e.target.id === 'cta') return;
+            const target = e.target;
+            if (target.classList.contains('bubble')) {
+                handleBubbleClick(e);
+            }
+        }
+
+        function setupEventListeners() {
+            bubbleContainer.addEventListener('click', handleBubbleClick);
+            document.addEventListener('touchstart', handleTap);
+            document.addEventListener('mousedown', handleTap);
+        }
+
+        function resizeGame() {
+            gameWidth = window.innerWidth;
+            gameHeight = window.innerHeight;
+            updateBubbleSize();
+            if (isGameRunning) {
+                stopGame();
+                startGame();
+            }
+        }
+
+        // Initialize MRAID or fallback
+        if (window.mraid && window.mraid.getState) {
+            if (window.mraid.getState() === 'loading') {
+                window.mraid.addEventListener('ready', init);
+            } else {
+                init();
+            }
+        } else {
+            init();
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', resizeGame);
+        window.addEventListener('orientationchange', resizeGame);
+    </script>
+</body>
+</html>

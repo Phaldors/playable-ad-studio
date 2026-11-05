@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Sky Hopper</title>
+    <style>
+        :root {
+            --primary: #FFD700;
+            --secondary: #FF4500;
+            --bg: #87CEEB;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body, html { 
+            width: 100%; height: 100%; overflow: hidden; 
+            background-color: #333; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        #ad-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 844px;
+            max-height: 480px;
+            margin: auto;
+            background: var(--bg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        #game-area {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        #canvas { width: 100%; height: 100%; display: block; }
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+        #overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            z-index: 10;
+        }
+        #overlay h1 { font-size: 40px; margin-bottom: 10px; color: var(--primary); }
+        #overlay p { font-size: 18px; }
+        
+        #cta-container {
+            height: 80px;
+            width: 100%;
+            background: #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+        #cta {
+            width: 70%;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b33000;
+            transition: transform 0.1s;
+        }
+        #cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #b33000; }
+    </style>
+</head>
+<body>
+
+<div id="ad-container">
+    <div id="game-area">
+        <canvas id="canvas"></canvas>
+        <div id="ui">Score: 0</div>
+        <div id="overlay">
+            <h1 id="msg-title">SKY HOPPER</h1>
+            <p id="msg-body">Tap to Jump!</p>
+        </div>
+    </div>
+    <div id="cta-container">
+        <button id="cta">INSTALL NOW</button>
+    </div>
+</div>
+
+<script>
+    // MRAID Fallback
+    const mraid = window.mraid || {
+        getState: () => 'loading',
+        addEventListener: () => {},
+        open: (url) => { window.open(url, '_blank'); }
+    };
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const ui = document.getElementById('ui');
+    const overlay = document.getElementById('overlay');
+    const msgTitle = document.getElementById('msg-title');
+    const msgBody = document.getElementById('msg-body');
+    const cta = document.getElementById('cta');
+    const gameArea = document.getElementById('game-area');
+
+    let width, height, scale;
+    let score = 0;
+    let gameActive = false;
+    let frame = 0;
+
+    const player = {
+        x: 50,
+        y: 0,
+        w: 40,
+        h: 40,
+        dy: 0,
+        jumpForce: -15,
+        gravity: 0.8,
+        grounded: false,
+        color: '#FFD700'
+    };
+
+    let obstacles = [];
+    let clouds = [];
+
+    function resize() {
+        const rect = gameArea.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        canvas.width = width;
+        canvas.height = height;
+        player.y = height - 60;
+        player.x = width * 0.15;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Initialize clouds
+    for(let i=0; i<5; i++) {
+        clouds.push({
+            x: Math.random() * width,
+            y: Math.random() * (height/2),
+            s: 0.5 + Math.random(),
+            w: 40 + Math.random() * 40
+        });
+    }
+
+    function spawnObstacle() {
+        const size = 30 + Math.random() * 20;
+        obstacles.push({
+            x: width + 50,
+            y: height - size - 20,
+            w: size,
+            h: size,
+            speed: 5 + (score / 5)
+        });
+    }
+
+    function resetGame() {
+        score = 0;
+        obstacles = [];
+        player.dy = 0;
+        player.y = height - 60;
+        gameActive = true;
+        overlay.style.display = 'none';
+        ui.innerText = `Score: ${score}`;
+    }
+
+    function jump() {
+        if (!gameActive) {
+            resetGame();
+            return;
+        }
+        if (player.grounded) {
+            player.dy = player.jumpForce;
+            player.grounded = false;
+        }
+    }
+
+    gameArea.addEventListener('touchstart', (e) => { e.preventDefault(); jump(); }, {passive: false});
+    gameArea.addEventListener('mousedown', (e) => { jump(); });
+
+    function update() {
+        if (!gameActive) return;
+
+        frame++;
+        // Player Physics
+        player.dy += player.gravity;
+        player.y += player.dy;
+
+        const groundY = height - player.h - 20;
+        if (player.y > groundY) {
+            player.y = groundY;
+            player.dy = 0;
+            player.grounded = true;
+        }
+
+        // Obstacles
+        if (frame % Math.max(30, 100 - Math.floor(score * 2)) === 0) {
+            spawnObstacle();
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+            let o = obstacles[i];
+            o.x -= o.speed;
+
+            // Collision
+            if (player.x < o.x + o.w &&
+                player.x + player.w > o.x &&
+                player.y < o.y + o.h &&
+                player.y + player.h > o.y) {
+                gameOver();
+            }
+
+            if (o.x + o.w < 0) {
+                obstacles.splice(i, 1);
+                score++;
+                ui.innerText = `Score: ${score}`;
+            }
+        }
+
+        // Clouds
+        clouds.forEach(c => {
+            c.x -= c.s;
+            if (c.x + c.w < 0) c.x = width + 50;
+        });
+    }
+
+    function gameOver() {
+        gameActive = false;
+        msgTitle.innerText = "GAME OVER";
+        msgBody.innerText = `Score: ${score} - Tap to retry`;
+        overlay.style.display = 'flex';
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Draw Clouds
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        clouds.forEach(c => {
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, c.w/2, 0, Math.PI*2);
+            ctx.fill();
+        });
+
+        // Draw Ground
+        ctx.fillStyle = '#4CAF50';
+        ctx.fillRect(0, height - 20, width, 20);
+
+        // Draw Player (Emoji style)
+        ctx.font = `${player.h}px serif`;
+        ctx.fillText('🏃', player.x, player.y + player.h);
+
+        // Draw Obstacles
+        obstacles.forEach(o => {
+            ctx.font = `${o.w}px serif`;
+            ctx.fillText('🌵', o.x, o.y + o.h);
+        });
+
+        requestAnimationFrame(() => {
+            update();
+            draw();
+        });
+    }
+
+    // CTA Logic
+    function handleCTA() {
+        const url = 'https://example.com/store';
+        if (mraid && mraid.getState() === 'loading') {
+            mraid.addEventListener('ready', () => mraid.open(url));
+        } else {
+            mraid.open(url);
+        }
+    }
+
+    cta.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleCTA();
+    });
+
+    // Start loop
+    draw();
+
+</script>
+</body>
+</html>

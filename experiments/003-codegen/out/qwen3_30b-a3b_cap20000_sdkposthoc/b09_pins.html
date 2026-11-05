@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: Arial, sans-serif; 
+      height: 100vh; 
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+      color: white;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .game-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+      margin: 0 auto;
+    }
+    .box {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      height: 250px;
+      background: #2c3e50;
+      border-radius: 15px;
+      border: 4px solid #e74c3c;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .goal {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: #e67e22;
+      border-radius: 50% 50% 0 0;
+      z-index: 1;
+    }
+    .ball {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 28px;
+      background: #f1c40f;
+      border-radius: 50%;
+      box-shadow: 0 0 15px #f39c12;
+      transition: all 0.3s ease;
+      z-index: 2;
+    }
+    .pins {
+      position: absolute;
+      top: 60%;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      z-index: 3;
+    }
+    .pin {
+      width: 45px;
+      height: 45px;
+      background: #c0392b;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 1.2em;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    .pin:hover {
+      transform: scale(1.1);
+      background: #e74c3c;
+    }
+    .pin.correct {
+      background: #27ae60;
+    }
+    .pin.wrong {
+      background: #c0392b;
+      animation: shake 0.3s;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .cta-button {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 8vh;
+      width: 80vw;
+      max-width: 100%;
+      margin: 0 auto;
+      background: #e74c3c;
+      color: white;
+      font-size: 1.8em;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.4;
+      padding: 15px 0;
+      cursor: pointer;
+      z-index: 10;
+      border: none;
+      border-radius: 0;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.3);
+    }
+    .instructions {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: #f1c40f;
+      font-size: 0.9em;
+      text-shadow: 0 0 5px rgba(0,0,0,0.5);
+    }
+    .fall {
+      animation: fall 1s ease-out;
+    }
+    @keyframes fall {
+      to { top: 75%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="box">
+      <div class="goal"></div>
+      <div class="ball" id="ball"></div>
+      <div class="instructions">Tap pins in order: 1, 2, 3</div>
+      <div class="pins">
+        <div class="pin" data-num="1">1</div>
+        <div class="pin" data-num="2">2</div>
+        <div class="pin" data-num="3">3</div>
+      </div>
+    </div>
+  </div>
+  <div id="cta" class="cta-button">GET IT</div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const pins = document.querySelectorAll('.pin');
+      const ball = document.getElementById('ball');
+      const correctSequence = [1, 2, 3];
+      let currentStep = 0;
+      let gameActive = true;
+
+      function resetGame() {
+        currentStep = 0;
+        pins.forEach(pin => {
+          pin.style.backgroundColor = '';
+          pin.classList.remove('correct', 'wrong');
+        });
+        ball.classList.remove('fall');
+        gameActive = true;
+      }
+
+      pins.forEach(pin => {
+        pin.addEventListener('click', function() {
+          if (!gameActive) return;
+          
+          const pinNumber = parseInt(this.dataset.num);
+          if (pinNumber === correctSequence[currentStep]) {
+            this.classList.add('correct');
+            currentStep++;
+            if (currentStep === correctSequence.length) {
+              gameActive = false;
+              ball.classList.add('fall');
+              setTimeout(resetGame, 1000);
+            }
+          } else {
+            this.classList.add('wrong');
+            setTimeout(() => {
+              this.classList.remove('wrong');
+            }, 300);
+            resetGame();
+          }
+        });
+      });
+
+      document.getElementById('cta').addEventListener('click', function() {
+        if (window.mraid && mraid.getState() === 'ready') {
+          mraid.open('https://example.com/store');
+        } else if (window.mraid) {
+          mraid.addEventListener('ready', function() {
+            mraid.open('https://example.com/store');
+          });
+        } else {
+          window.open('https://example.com/store', '_blank');
+        }
+      });
+
+      // Initialize MRAID fallback
+      if (typeof window.mraid === 'undefined') {
+        window.mraid = {
+          getState: function() { return 'ready'; },
+          open: function(url) { window.open(url, '_blank'); }
+        };
+      }
+    });
+  </script>
+</body>
+</html>

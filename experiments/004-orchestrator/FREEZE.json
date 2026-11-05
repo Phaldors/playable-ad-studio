@@ -1,0 +1,24 @@
+{
+ "frozen": "2026-11-04T08:29",
+ "briefs_sha": "96fd87fea1f41e89",
+ "orch_py_sha": "869b1e73b3510c90",
+ "models": {
+  "gemma4:26b": "08ae7ec1744b",
+  "qwen3:30b-a3b": "ad815644918f (Thinking-2507; think:false denenir, geri dönüş: parametre reddedilirse çıkarılır)",
+  "qwen3-vl:32b-instruct": "c9a60b1a1a13"
+ },
+ "settings": {
+  "temperature": 0.2,
+  "seed": 1,
+  "num_ctx": 10000,
+  "num_predict": 3000,
+  "repairs": 2
+ },
+ "notes": [
+  "Prompt ve kurallar koşudan önce donduruldu; sonuçlara bakıp ayarlanmadı.",
+  "Altın etiketleri (gold) brief'leri yazan (Claude) belirledi; Arda gözden geçirmedi: yazar yanlılığı riski.",
+  "Düzenek, deney dışı 'Dummy Smoke' brief'iyle bir kez denendi (sonuç kaydedilmedi).",
+  "Kapı aşaması LLM bittikten sonra çalışır (zamanlama ölçümü bozulmasın).",
+  "Koşu 1 geçersiz: harness 'module' alanını config'e eklemiyordu (şemada varsayılanlı olduğu için model yazmadı), tüm ilk denemeler 'module: Field required' ile reddedildi. Yalnızca bu satır düzeltildi (prompt/kural değişmedi); koşu yeniden yapıldı. Eski sonuçlar _gecersiz_kosu1_module_hatasi/ altında."
+ ]
+}

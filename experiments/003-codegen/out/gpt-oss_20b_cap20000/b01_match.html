@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Berry Pop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+body{margin:0;font-family:sans-serif;background:#f0f8ff;display:flex;flex-direction:column;height:100vh;overflow:hidden;padding-bottom:8vh;}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:2px;width:90vmin;height:90vmin;margin:auto;}
+.tile{background:#ddd;border:1px solid #fff;cursor:pointer;transition:background-color .2s;}
+#score{font-size:1.5rem;text-align:center;margin:10px;}
+#cta{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:40vw;height:8vh;background:#ff4500;color:#fff;font-size:1.5rem;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;}
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<div id="score">Score: 0</div>
+<button id="cta">PLAY FREE</button>
+<script>
+(function(){
+  var colors=['#e74c3c','#27ae60','#3498db','#f1c40f','#9b59b6'];
+  var grid=[],score=0;
+  var scoreEl=document.getElementById('score');
+  function initGrid(){
+    for(var r=0;r<5;r++){
+      grid[r]=[];
+      for(var c=0;c<5;c++){
+        grid[r][c]=colors[Math.floor(Math.random()*colors.length)];
+      }
+    }
+  }
+  function renderGrid(){
+    var g=document.getElementById('grid');
+    g.innerHTML='';
+    for(var r=0;r<5;r++){
+      for(var c=0;c<5;c++){
+        var t=document.createElement('div');
+        t.className='tile';
+        t.dataset.row=r;
+        t.dataset.col=c;
+        t.style.backgroundColor=grid[r][c]||'#ddd';
+        t.addEventListener('click',handleTileClick);
+        g.appendChild(t);
+      }
+    }
+  }
+  function handleTileClick(e){
+    var r=parseInt(e.target.dataset.row),c=parseInt(e.target.dataset.col),color=grid[r][c];
+    if(!color)return;
+    var group=getGroup(r,c,color);
+    if(group.length<2)return;
+    popGroup(group);
+    applyGravity();
+    score+=group.length;
+    scoreEl.textContent='Score: '+score;
+    renderGrid();
+  }
+  function getGroup(r,c,color){
+    var stack=[[r,c]],visited=[];
+    while(stack.length){
+      var [x,y]=stack.pop();
+      if(x<0||x>=5||y<0||y>=5)continue;
+      if(grid[x][y]!==color)continue;
+      var key=x*5+y;
+      if(visited.includes(key))continue;
+      visited.push(key);
+      stack.push([x-1,y],[x+1,y],[x,y-1],[x,y+1]);
+    }
+    return visited.map(k=>[Math.floor(k/5),k%5]);
+  }
+  function popGroup(group){
+    group.forEach(pos=>grid[pos[0]][pos[1]]=null);
+  }
+  function applyGravity(){
+    for(var c=0;c<5;c++){
+      var stack=[];
+      for(var r=4;r>=0;r--)if(grid[r][c])stack.push(grid[r][c]);
+      for(var r=4;r>=0;r--)grid[r][c]=stack.length?stack.shift():null;
+    }
+  }
+  initGrid();
+  renderGrid();
+})();
+(function(){
+  var mraid=window.mraid||{
+    getState:function(){return 'ready';},
+    open:function(){},
+    addEventListener:function(){},
+    removeEventListener:function(){}
+  };
+  function init(){
+    document.getElementById('cta').addEventListener('click',function(){
+      mraid.open('https://example.com/store');
+    });
+  }
+  if(mraid.getState&&mraid.getState()==='loading'){
+    mraid.addEventListener('ready',init);
+  }else{
+    init();
+  }
+})();
+</script>
+</body>
+</html>

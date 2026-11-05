@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Sky Hopper</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+        
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #1a2980, #26d0ce);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 844px;
+            max-height: 844px;
+            margin: auto;
+            overflow: hidden;
+        }
+        
+        #game-canvas {
+            background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+            width: 100%;
+            height: 100%;
+        }
+        
+        #score-display {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+        
+        #cta {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 8%;
+            background: linear-gradient(to bottom, #FFD700, #FF8C00);
+            color: #8B0000;
+            border: none;
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 20;
+            margin: 0 auto;
+            max-width: 844px;
+            width: 100%;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
+        }
+        
+        #cta:active {
+            transform: scale(0.98);
+            background: linear-gradient(to bottom, #FF8C00, #FFD700);
+        }
+        
+        #start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 30;
+        }
+        
+        #title {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 3px 3px 0 #FFD700;
+            color: white;
+        }
+        
+        #instructions {
+            font-size: 20px;
+            text-align: center;
+            max-width: 80%;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+        
+        #start-button {
+            background: linear-gradient(to bottom, #FFD700, #FF8C00);
+            color: #8B0000;
+            border: none;
+            padding: 15px 30px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #8B0000;
+        }
+        
+        #start-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #8B0000;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        <div id="score-display">Score: 0</div>
+        <div id="start-screen">
+            <h1 id="title">SKY HOPPER</h1>
+            <p id="instructions">Tap anywhere to jump over obstacles!<br>How high can you go?</p>
+            <button id="start-button">START GAME</button>
+        </div>
+        <button id="cta">INSTALL NOW</button>
+    </div>
+
+    <script>
+        // MRAID fallback
+        const mraid = window.mraid || {
+            getState: () => 'loading',
+            addEventListener: () => {},
+            open: (url) => window.open(url, '_blank')
+        };
+
+        // Game variables
+        let canvas, ctx;
+        let player, obstacles = [];
+        let score = 0;
+        let gameRunning = false;
+        let gameSpeed = 5;
+        let gravity = 0.8;
+        let jumpForce = -15;
+        let groundY;
+        let animationId;
+        let lastObstacleTime = 0;
+        let obstacleInterval = 1500; // milliseconds
+        let touchStarted = false;
+
+        // Initialize game
+        function init() {
+            canvas = document.getElementById('game-canvas');
+            ctx = canvas.getContext('2d');
+            
+            // Set canvas size to match container
+            const container = document.getElementById('game-container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            
+            groundY = canvas.height * 0.8;
+            
+            // Create player
+            player = {
+                x: 100,
+                y: groundY - 50,
+                width: 40,
+                height: 50,
+                velocityY: 0,
+                isJumping: false,
+                color: '#FF6B6B'
+            };
+            
+            // Event listeners
+            document.addEventListener('click', handleTap);
+            document.addEventListener('touchstart', handleTap, { passive: false });
+            document.getElementById('start-button').addEventListener('click', startGame);
+            document.getElementById('cta').addEventListener('click', openStore);
+            
+            // Start game loop
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Handle taps/clicks
+        function handleTap(e) {
+            e.preventDefault();
+            
+            if (!gameRunning) return;
+            
+            // Prevent multiple jumps
+            if (!player.isJumping) {
+                player.velocityY = jumpForce;
+                player.isJumping = true;
+            }
+        }
+
+        // Start the game
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            gameRunning = true;
+            score = 0;
+            obstacles = [];
+            updateScore();
+            player.y = groundY - 50;
+            player.velocityY = 0;
+            player.isJumping = false;
+        }
+
+        // Update score display
+        function updateScore() {
+            document.getElementById('score-display').textContent = `Score: ${Math.floor(score)}`;
+        }
+
+        // Open store using MRAID or fallback
+        function openStore() {
+            if (mraid.getState() === 'loading') {
+                mraid.addEventListener('ready', () => {
+                    mraid.open('https://example.com/store');
+                });
+            } else {
+                mraid.open('https://example.com/store');
+            }
+        }
+
+        // Game loop
+        function gameLoop(timestamp) {
+            if (!gameRunning) {
+                animationId = requestAnimationFrame(gameLoop);
+                return;
+            }
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw sky background
+            drawBackground();
+            
+            // Update and draw player
+            updatePlayer();
+            drawPlayer();
+            
+            // Generate obstacles
+            generateObstacles(timestamp);
+            
+            // Update and draw obstacles
+            updateObstacles();
+            drawObstacles();
+            
+            // Update score
+            score += 0.1;
+            updateScore();
+            
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        // Draw background
+        function drawBackground() {
+            // Sky gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(1, '#E0F7FA');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw clouds
+            drawClouds();
+        }
+
+        // Draw clouds
+        function drawClouds() {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            for (let i = 0; i < 5; i++) {
+                const x = (i * 200 + (Date.now() / 50)) % (canvas.width + 200) - 100;
+                const y = 50 + i * 30;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 20, 0, Math.PI * 2);
+                ctx.arc(x + 15, y - 10, 15, 0, Math.PI * 2);
+                ctx.arc(x + 30, y, 20, 0, Math.PI * 2);
+                ctx.arc(x + 15, y + 10, 15, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Update player position
+        function updatePlayer() {
+            // Apply gravity
+            player.velocityY += gravity;
+            player.y += player.velocityY;
+            
+            // Ground collision
+            if (player.y > groundY - player.height) {
+                player.y = groundY - player.height;
+                player.velocityY = 0;
+                player.isJumping = false;
+            }
+        }
+
+        // Draw player character
+        function drawPlayer() {
+            ctx.fillStyle = player.color;
+            
+            // Body
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            
+            // Head
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/2, player.y - 10, 15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Eyes
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/2 - 5, player.y - 15, 4, 0, Math.PI * 2);
+            ctx.arc(player.x + player.width/2 + 5, player.y - 15, 4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = 'black';
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/2 - 5, player.y - 15, 2, 0, Math.PI * 2);
+            ctx.arc(player.x + player.width/2 + 5, player.y - 15, 2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Legs (when jumping)
+            if (player.isJumping) {
+                ctx.fillStyle = '#FF6B6B';
+                ctx.fillRect(player.x + 5, player.y + player.height, 8, 15);
+                ctx.fillRect(player.x + player.width - 13, player.y + player.height, 8, 15);
+            }
+        }
+
+        // Generate obstacles
+        function generateObstacles(timestamp) {
+            if (timestamp - lastObstacleTime > obstacleInterval) {
+                const height = Math.random() * 100 + 50;
+                obstacles.push({
+                    x: canvas.width,
+                    y: groundY - height,
+                    width: 30,
+                    height: height
+                });
+                
+                lastObstacleTime = timestamp;
+                
+                // Increase difficulty over time
+                obstacleInterval = Math.max(800, obstacleInterval - 1);
+            }
+        }
+
+        // Update obstacles
+        function updateObstacles() {
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                obstacles[i].x -= gameSpeed;
+                
+                // Remove off-screen obstacles
+                if (obstacles[i].x + obstacles[i].width < 0) {
+                    obstacles.splice(i, 1);
+                    continue;
+                }
+                
+                // Collision detection
+                if (
+                    player.x < obstacles[i].x + obstacles[i].width &&
+                    player.x + player.width > obstacles[i].x &&
+                    player.y < obstacles[i].y + obstacles[i].height &&
+                    player.y + player.height > obstacles[i].y
+                ) {
+                    gameOver();
+                }
+            }
+        }
+
+        // Draw obstacles
+        function drawObstacles() {
+            for (const obstacle of obstacles) {
+                ctx.fillStyle = '#8B4513';
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                
+                // Add some texture to obstacles
+                ctx.fillStyle = '#A0522D';
+                for (let i = 0; i < obstacle.height; i += 10) {
+                    ctx.fillRect(obstacle.x + 2, obstacle.y + i, obstacle.width - 4, 3);
+                }
+            }
+        }
+
+        // Game over
+        function gameOver() {
+            gameRunning = false;
+            obstacles = [];
+            document.getElementById('start-screen').style.display = 'flex';
+            document.getElementById('title').textContent = `GAME OVER!`;
+            document.getElementById('instructions').innerHTML = `Your score: ${Math.floor(score)}<br>Tap START to play again!`;
+        }
+
+        // Initialize when ready
+        if (mraid.getState() === 'loading') {
+            mraid.addEventListener('ready', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>

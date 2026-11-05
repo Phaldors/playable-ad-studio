@@ -1,0 +1,48 @@
+"""Block-blast: parçaları ızgaraya sürükle, dolan satır/sütun temizlenir; hedef kadar çizgi temizle. İlk hamlede bir çizgi tamamlanabilir (garanti); parça yerleşemezse oyun kaybedilir."""
+from pydantic import BaseModel, Field
+
+from studio.registry import ModuleSpec
+
+
+class Params(BaseModel):
+    size: int = Field(ge=6, le=8)                            # ızgara boyutu (size x size)
+    goal_lines: int = Field(ge=2, le=6)                      # temizlenecek çizgi sayısı
+    prefill: float = Field(ge=0.05, le=0.4)                  # başlangıçta dolu hücre oranı (yüksek = daha zor)
+    slack: int = Field(ge=1, le=8)                           # akıllı botun gereken parça sayısının üstüne ek parça (düşük = daha zor)
+
+
+def validate(params: dict, difficulty: list) -> None:
+    if params["goal_lines"] > params["size"]:
+        raise ValueError("params.goal_lines must be at most size")
+
+
+def variation(cfg: dict, axis: str, rng) -> bool:
+    p = cfg["params"]
+    if axis == "difficulty":
+        p["size"] = rng.choice([6, 7, 8])
+        p["goal_lines"] = min(p["size"], rng.choice([2, 3, 4, 5]))
+        p["prefill"] = round(rng.choice([0.15, 0.25, 0.32]), 2)
+        p["slack"] = rng.choice([2, 3, 4, 6])
+        return True
+    return False
+
+SPEC = ModuleSpec(
+    name="block_blast",
+    label="Blok yerleştir",
+    doc="a grid and three block pieces; drag each piece onto the grid, full rows and columns clear; clear the goal number of lines before no piece fits",
+    default_mechanic="Three block pieces wait under a grid. Drag a piece onto the grid; every full row or column clears. Clear the goal number of lines before none of your pieces fits any more.",
+    params=Params,
+    keyframe=None,
+    variation=variation,
+    validate=validate,
+    hooks=["Fill the lines!", "Drag the blocks!", "Blast the rows!", "Don't run out of room!"],
+    rules="size 6-8; goal_lines 2-6 and at most size; prefill 0.05-0.4 (more filled cells = harder); slack 1-8 extra pieces over what a smart player needs (fewer = harder, 3-4 is a fair challenge).",
+    emoji="🧱", label_en="Block blast", shipped=True,
+    example={
+        "module": "block_blast", "seed": 2, "style": "chunky", "font": "chunky", "scene": "space", "character": "none", "sound": True,
+        "theme": {"bg": "#1a1b3a", "fg": "#ffffff", "accent": "#7b5cff", "cta_bg": "#ffd23f", "cta_fg": "#241500"},
+        "texts": {"title": "Block Blast", "hook": "Fill the lines!", "win": "Boom! Cleared!", "cta": "PLAY FREE"},
+        "params": {"size": 7, "goal_lines": 4, "prefill": 0.28, "slack": 3},
+        "difficulty": [],
+    },
+)

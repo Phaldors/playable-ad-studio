@@ -1,0 +1,40 @@
+[gemma4:26b] o01
+  pred=tap_score gold=tap_score deneme=[False, True] 9 sn
+[gemma4:26b] o02
+  pred=tap_score gold=tap_score deneme=[False, True] 9 sn
+[gemma4:26b] o03
+  pred=tap_score gold=tap_score deneme=[False, False, True] 14 sn
+[gemma4:26b] o04
+  pred=memory gold=memory deneme=[False, True] 6 sn
+[gemma4:26b] o05
+  pred=memory gold=memory deneme=[False, True] 5 sn
+[gemma4:26b] o06
+  pred=memory gold=memory deneme=[False, True] 6 sn
+[gemma4:26b] o07
+  pred=catch gold=catch deneme=[False, False, True] 13 sn
+[gemma4:26b] o08
+  pred=catch gold=catch deneme=[False, True] 9 sn
+[gemma4:26b] o09
+  pred=catch gold=catch deneme=[False, False, True] 13 sn
+[gemma4:26b] o10
+  pred=sort gold=sort deneme=[False, True] 6 sn
+[gemma4:26b] o11
+  pred=sort gold=sort deneme=[False, True] 6 sn
+[gemma4:26b] o12
+  pred=sort gold=sort deneme=[False, True] 6 sn
+[gemma4:26b] o13
+  pred=runner gold=runner deneme=[False, False, True] 12 sn
+[gemma4:26b] o14
+  pred=runner gold=runner deneme=[False, False, True] 13 sn
+[gemma4:26b] o15
+  pred=runner gold=runner deneme=[False, False, True] 13 sn
+[gemma4:26b] o16
+  pred=drag_drop gold=drag_drop deneme=[False, True] 5 sn
+[gemma4:26b] o17
+  pred=drag_drop gold=drag_drop deneme=[False, True] 5 sn
+[gemma4:26b] o18
+  pred=drag_drop gold=drag_drop deneme=[False, True] 5 sn
+[gemma4:26b] o19
+  pred=match3 gold=match3 deneme=[False, True] 5 sn
+[gemma4:26b] o20
+  pred=match3 gold=match3 deneme=[False, True] 5 sn

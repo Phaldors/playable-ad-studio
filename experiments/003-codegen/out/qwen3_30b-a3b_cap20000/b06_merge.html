@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Merge Fruits</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: Arial, sans-serif; 
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+    .game-area {
+      flex: 1;
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .board-container {
+      width: 90%;
+      max-width: 800px;
+      padding-top: 100%;
+      position: relative;
+      height: 0;
+      margin: 10px 0;
+    }
+    .board {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 4px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      padding: 4px;
+    }
+    .cell {
+      background: #fff8e1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+      user-select: none;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .cell:active {
+      transform: scale(0.95);
+      background: #ffecb3;
+      border-color: #ff9800;
+    }
+    #level-display {
+      margin-top: 15px;
+      font-size: 1.4em;
+      font-weight: bold;
+      color: #d32f2f;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      background: rgba(255,255,255,0.7);
+      padding: 8px 20px;
+      border-radius: 25px;
+      display: inline-block;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+    #cta {
+      width: 80vw;
+      max-width: 800px;
+      height: 8vh;
+      max-height: 60px;
+      background: linear-gradient(135deg, #4CAF50, #2E7D32);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-family: Arial, sans-serif;
+      font-size: 1.3em;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 20px 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 100;
+    }
+    #cta:active {
+      transform: scale(0.95);
+      background: linear-gradient(135deg, #388E3C, #1B5E20);
+    }
+    .fruit { animation: pulse 1s infinite; }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-area">
+    <div class="board-container">
+      <div class="board" id="board"></div>
+    </div>
+    <div id="level-display">Level: <span id="level">0</span></div>
+  </div>
+  <button id="cta">TAP TO PLAY</button>
+
+  <script>
+    const fruits = ['🍎', '🍊', '🍋', '🍌'];
+    let grid = Array(4).fill().map(() => Array(4).fill(null));
+    let level = 0;
+    const levelDisplay = document.getElementById('level');
+    
+    function renderBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.row = i;
+          cell.dataset.col = j;
+          
+          if (grid[i][j]) {
+            cell.textContent = grid[i][j];
+            cell.classList.add('fruit');
+          }
+          
+          cell.addEventListener('click', () => {
+            const i = parseInt(cell.dataset.row);
+            const j = parseInt(cell.dataset.col);
+            
+            if (grid[i][j] === null) {
+              const fruit = fruits[Math.floor(Math.random() * fruits.length)];
+              grid[i][j] = fruit;
+              cell.textContent = fruit;
+              cell.classList.add('fruit');
+            } else {
+              const directions = [[-1,0], [1,0], [0,-1], [0,1]];
+              for (const [dx, dy] of directions) {
+                const ni = i + dx, nj = j + dy;
+                if (ni >= 0 && ni < 4 && nj >= 0 && nj < 4 && grid[ni][nj] === grid[i][j]) {
+                  grid[ni][nj] = null;
+                  const neighborCell = document.querySelector(`.cell[data-row="${ni}"][data-col="${nj}"]`);
+                  neighborCell.textContent = '';
+                  neighborCell.classList.remove('fruit');
+                  level++;
+                  levelDisplay.textContent = level;
+                  return;
+                }
+              }
+            }
+          });
+          
+          board.appendChild(cell);
+        }
+      }
+    }
+    
+    function initMraid() {
+      if (window.mraid && mraid.getState() === 'ready') {
+        document.getElementById('cta').addEventListener('click', () => {
+          mraid.open('https://example.com/store');
+        });
+      } else if (window.mraid && mraid.getState() === 'loading') {
+        mraid.addEventListener('ready', () => {
+          document.getElementById('cta').addEventListener('click', () => {
+            mraid.open('https://example.com/store');
+          });
+        });
+      } else {
+        document.getElementById('cta').addEventListener('click', () => {
+          console.log('MRAID not available, opening store link');
+          window.open('https://example.com/store', '_blank');
+        });
+      }
+    }
+    
+    // Initialize game
+    renderBoard();
+    
+    // Initialize MRAID after DOM load
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.mraid) {
+        if (mraid.getState() === 'ready') {
+          initMraid();
+        } else {
+          mraid.addEventListener('ready', initMraid);
+        }
+      } else {
+        window.mraid = {
+          getState: () => 'ready',
+          open: (url) => {
+            console.log('MRAID fallback: opening', url);
+            window.open(url, '_blank');
+          }
+        };
+        initMraid();
+      }
+    });
+  </script>
+</body>
+</html>

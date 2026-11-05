@@ -1,0 +1,22 @@
+{
+ "tarih": "2026-11-03T22:15:43",
+ "not": "Test seti bu kayıttan önce hiçbir modele gösterilmedi; prompt'lar (v2, v3) ve veri üreticisi bu noktada donduruldu.",
+ "run_judge.py_sha256_16": "afe92da4d872a20d",
+ "gen_dataset.py_sha256_16": "aee05b8831038bd8",
+ "truth.json_sha256_16": "4850145305f40d77",
+ "modeller": {
+  "gemma4:26b": "08ae7ec1744b",
+  "qwen3-vl:8b-instruct": "70e58e37beb1",
+  "qwen3-vl:32b-instruct": "c9a60b1a1a13"
+ },
+ "plan": {
+  "gemma4:26b": "tekrar=2",
+  "qwen3-vl:8b-instruct": "tekrar=2",
+  "qwen3-vl:32b-instruct": "tekrar=1",
+  "prompt": [
+   "v2",
+   "v3"
+  ]
+ },
+ "ilk_deneme_notu": "22:15'te ilk koşu denemesi, betikteki zsh kelime bölme hatası yüzünden (tekrar sayısı boş) run_judge.py argümanları okurken çöktü: görsel okunmadı, model çağrılmadı, test seti etkilenmedi. Koşu yeniden başlatıldı. Ardından argüman ayrıştırmayı denemek için run_judge.py ~20 sn test setinde çalıştırıldı (sonuç dosyası yazılmadan öldürüldü; çıktılar atıldı, hiçbir prompt/kural değişikliği yapılmadı). Yani test setinin ilk birkaç görseli teknik olarak bir kez bir modele gösterildi; kayıtlı bir sonuç yok."
+}

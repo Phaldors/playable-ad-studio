@@ -1,0 +1,1326 @@
+[
+ {
+  "id": "o01",
+  "gold": "tap_score",
+  "alt": [],
+  "pred": "tap_score",
+  "pick_sec": 9.744830131530762,
+  "pick_thinking": 0,
+  "cfg": null,
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.94 < 4.5"
+    ]
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.00 < 3.0"
+    ]
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.94 < 4.5"
+    ]
+   }
+  ],
+  "sec": 94.5780611038208,
+  "tokens": 1219,
+  "thinking_chars": 0,
+  "truncated": false
+ },
+ {
+  "id": "o02",
+  "gold": "tap_score",
+  "alt": [
+   "catch"
+  ],
+  "pred": "tap_score",
+  "pick_sec": 3.436389923095703,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "tap_score",
+   "seed": 1,
+   "theme": {
+    "bg": "#000000",
+    "fg": "#ffffff",
+    "accent": "#ffd700",
+    "cta_bg": "#ffffff",
+    "cta_fg": "#000000"
+   },
+   "texts": {
+    "title": "Coin Rush",
+    "hook": "Tap coins before they vanish!",
+    "win": "You're rich!",
+    "cta": "GET COINS"
+   },
+   "params": {
+    "goal": 25,
+    "emojis": [
+     "💰",
+     "🪙",
+     "💎",
+     "✨",
+     "⚡",
+     "🔥"
+    ]
+   },
+   "difficulty": [
+    {
+     "t": 0,
+     "spawn_ms": 800,
+     "lifetime_ms": 2000,
+     "size_vmin": 16
+    },
+    {
+     "t": 5,
+     "spawn_ms": 600,
+     "lifetime_ms": 1500,
+     "size_vmin": 14
+    },
+    {
+     "t": 10,
+     "spawn_ms": 500,
+     "lifetime_ms": 1200,
+     "size_vmin": 12
+    },
+    {
+     "t": 15,
+     "spawn_ms": 400,
+     "lifetime_ms": 1000,
+     "size_vmin": 11
+    },
+    {
+     "t": 20,
+     "spawn_ms": 350,
+     "lifetime_ms": 800,
+     "size_vmin": 11
+    },
+    {
+     "t": 25,
+     "spawn_ms": 300,
+     "lifetime_ms": 700,
+     "size_vmin": 11
+    }
+   ]
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+    ]
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.00 < 3.0"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 90.4516088962555,
+  "tokens": 1214,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o03",
+  "gold": "tap_score",
+  "alt": [],
+  "pred": "tap_score",
+  "pick_sec": 3.755511999130249,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "tap_score",
+   "seed": 1,
+   "theme": {
+    "bg": "#ffffff",
+    "fg": "#000000",
+    "accent": "#ff69b4",
+    "cta_bg": "#000000",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Bubble Pop Party",
+    "hook": "Tap bubbles before they float away!",
+    "win": "You popped them all!",
+    "cta": "POP NOW"
+   },
+   "params": {
+    "goal": 20,
+    "emojis": [
+     "🎈",
+     "🌈",
+     "✨",
+     "🎉",
+     "🎈",
+     "🌈"
+    ]
+   },
+   "difficulty": [
+    {
+     "t": 0,
+     "spawn_ms": 800,
+     "lifetime_ms": 3000,
+     "size_vmin": 16
+    },
+    {
+     "t": 5,
+     "spawn_ms": 600,
+     "lifetime_ms": 2500,
+     "size_vmin": 14
+    },
+    {
+     "t": 10,
+     "spawn_ms": 500,
+     "lifetime_ms": 2000,
+     "size_vmin": 12
+    },
+    {
+     "t": 15,
+     "spawn_ms": 400,
+     "lifetime_ms": 1500,
+     "size_vmin": 11
+    },
+    {
+     "t": 20,
+     "spawn_ms": 350,
+     "lifetime_ms": 1200,
+     "size_vmin": 11
+    },
+    {
+     "t": 25,
+     "spawn_ms": 300,
+     "lifetime_ms": 1000,
+     "size_vmin": 11
+    }
+   ]
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.65 < 4.5"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 60.46722912788391,
+  "tokens": 815,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o04",
+  "gold": "memory",
+  "alt": [],
+  "pred": "memory",
+  "pick_sec": 3.5437588691711426,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "memory",
+   "seed": 1,
+   "theme": {
+    "bg": "#f0f8ff",
+    "fg": "#000000",
+    "accent": "#ff6347",
+    "cta_bg": "#2c3e50",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Fruit Match",
+    "hook": "Flip cards to find matching fruit pairs. Calm your mind, one",
+    "win": "Perfect match! You win!",
+    "cta": "PLAY NOW"
+   },
+   "params": {
+    "pairs": 6,
+    "flip_back_ms": 800,
+    "emojis": [
+     "🍎",
+     "🍌",
+     "🍊",
+     "🍇",
+     "🍓",
+     "🥝"
+    ]
+   },
+   "difficulty": []
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 4.11 < 4.5"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 29.714378118515015,
+  "tokens": 355,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o05",
+  "gold": "memory",
+  "alt": [],
+  "pred": "memory",
+  "pick_sec": 3.3380119800567627,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "memory",
+   "seed": 1,
+   "theme": {
+    "bg": "#f9f7f3",
+    "fg": "#3a3a3a",
+    "accent": "#ff8e8e",
+    "cta_bg": "#3a3a3a",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Pet Pairs",
+    "hook": "Flip cards to find matching pets!",
+    "win": "All pets matched! 🎉",
+    "cta": "MATCH PETS"
+   },
+   "params": {
+    "pairs": 6,
+    "flip_back_ms": 800,
+    "emojis": [
+     "🐶",
+     "🐱",
+     "🐰",
+     "🦊",
+     "🦄",
+     "🐷",
+     "🐸",
+     "🦉"
+    ]
+   },
+   "difficulty": []
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.21 < 4.5"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 26.930196285247803,
+  "tokens": 361,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o06",
+  "gold": "memory",
+  "alt": [],
+  "pred": "memory",
+  "pick_sec": 3.5366921424865723,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "memory",
+   "seed": 1,
+   "theme": {
+    "bg": "#ffffff",
+    "fg": "#000000",
+    "accent": "#4a90e2",
+    "cta_bg": "#000000",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Brain Flip",
+    "hook": "Flip two cards at a time to find matching pairs.",
+    "win": "Great job! You cleared the board!",
+    "cta": "TRAIN NOW"
+   },
+   "params": {
+    "pairs": 6,
+    "flip_back_ms": 1000,
+    "emojis": [
+     "🧠",
+     "🍎",
+     "🌼",
+     "🐶",
+     "🌊",
+     "📚",
+     "🌞",
+     "🎶"
+    ]
+   },
+   "difficulty": []
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.29 < 4.5"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 26.861108541488647,
+  "tokens": 360,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o07",
+  "gold": "catch",
+  "alt": [],
+  "pred": "catch",
+  "pick_sec": 2.838542938232422,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "catch",
+   "seed": 1,
+   "theme": {
+    "bg": "#ffffff",
+    "fg": "#000000",
+    "accent": "#ff6b6b",
+    "cta_bg": "#000000",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Sky Basket",
+    "hook": "Slide the basket to catch falling treats and avoid bombs!",
+    "win": "You caught them all!",
+    "cta": "CATCH IT"
+   },
+   "params": {
+    "goal": 20,
+    "good": [
+     "🍎",
+     "🍪",
+     "🍦",
+     "🍭"
+    ],
+    "bad": [
+     "💣",
+     "🔥"
+    ],
+    "basket": "🧺",
+    "basket_vmin": 20
+   },
+   "difficulty": [
+    {
+     "t": 0,
+     "spawn_ms": 800,
+     "fall_ms": 3000,
+     "bad_pct": 10,
+     "size_vmin": 12
+    },
+    {
+     "t": 5,
+     "spawn_ms": 600,
+     "fall_ms": 2500,
+     "bad_pct": 20,
+     "size_vmin": 10
+    },
+    {
+     "t": 10,
+     "spawn_ms": 500,
+     "fall_ms": 2000,
+     "bad_pct": 30,
+     "size_vmin": 9
+    },
+    {
+     "t": 15,
+     "spawn_ms": 450,
+     "fall_ms": 1800,
+     "bad_pct": 35,
+     "size_vmin": 8
+    },
+    {
+     "t": 20,
+     "spawn_ms": 400,
+     "fall_ms": 1500,
+     "bad_pct": 40,
+     "size_vmin": 8
+    }
+   ]
+  },
+  "attempts": [
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 36.005910873413086,
+  "tokens": 432,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o08",
+  "gold": "catch",
+  "alt": [],
+  "pred": "catch",
+  "pick_sec": 2.9133970737457275,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "catch",
+   "seed": 1,
+   "theme": {
+    "bg": "#ffffff",
+    "fg": "#000000",
+    "accent": "#ff69b4",
+    "cta_bg": "#000000",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Candy Rain",
+    "hook": "Slide the bucket to catch sweet candies and avoid the rotten",
+    "win": "Yay! You caught them all!",
+    "cta": "PLAY FREE"
+   },
+   "params": {
+    "goal": 20,
+    "good": [
+     "🍭",
+     "🍬",
+     "🍫",
+     "🍩"
+    ],
+    "bad": [
+     "🤢",
+     "💩"
+    ],
+    "basket": "🧺",
+    "basket_vmin": 20
+   },
+   "difficulty": [
+    {
+     "t": 0,
+     "spawn_ms": 800,
+     "fall_ms": 3000,
+     "bad_pct": 10,
+     "size_vmin": 12
+    },
+    {
+     "t": 5,
+     "spawn_ms": 600,
+     "fall_ms": 2500,
+     "bad_pct": 20,
+     "size_vmin": 10
+    },
+    {
+     "t": 10,
+     "spawn_ms": 500,
+     "fall_ms": 2000,
+     "bad_pct": 30,
+     "size_vmin": 9
+    },
+    {
+     "t": 15,
+     "spawn_ms": 450,
+     "fall_ms": 1800,
+     "bad_pct": 35,
+     "size_vmin": 8
+    },
+    {
+     "t": 20,
+     "spawn_ms": 400,
+     "fall_ms": 1500,
+     "bad_pct": 40,
+     "size_vmin": 8
+    }
+   ]
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.65 < 4.5"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 64.79385471343994,
+  "tokens": 871,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o09",
+  "gold": "catch",
+  "alt": [],
+  "pred": "catch",
+  "pick_sec": 3.7788479328155518,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "catch",
+   "seed": 1,
+   "theme": {
+    "bg": "#000000",
+    "fg": "#ffffff",
+    "accent": "#ffcc00",
+    "cta_bg": "#ffffff",
+    "cta_fg": "#000000"
+   },
+   "texts": {
+    "title": "Treasure Net",
+    "hook": "Slide the net to catch gems and avoid rocks!",
+    "win": "You caught the treasure!",
+    "cta": "GRAB GEMS"
+   },
+   "params": {
+    "goal": 20,
+    "good": [
+     "💎",
+     "💰",
+     "✨",
+     "🌟"
+    ],
+    "bad": [
+     "🪨",
+     "💥"
+    ],
+    "basket": "🪄",
+    "basket_vmin": 20
+   },
+   "difficulty": [
+    {
+     "t": 0,
+     "spawn_ms": 800,
+     "fall_ms": 3000,
+     "bad_pct": 10,
+     "size_vmin": 12
+    },
+    {
+     "t": 5,
+     "spawn_ms": 600,
+     "fall_ms": 2500,
+     "bad_pct": 20,
+     "size_vmin": 10
+    },
+    {
+     "t": 10,
+     "spawn_ms": 500,
+     "fall_ms": 2000,
+     "bad_pct": 30,
+     "size_vmin": 9
+    },
+    {
+     "t": 15,
+     "spawn_ms": 450,
+     "fall_ms": 1800,
+     "bad_pct": 35,
+     "size_vmin": 8
+    },
+    {
+     "t": 20,
+     "spawn_ms": 400,
+     "fall_ms": 1500,
+     "bad_pct": 40,
+     "size_vmin": 8
+    }
+   ]
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.94 < 4.5"
+    ]
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.00 < 3.0"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 97.3634147644043,
+  "tokens": 1304,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o10",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "pred": "sort",
+  "pick_sec": 3.5039830207824707,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "sort",
+   "seed": 1,
+   "theme": {
+    "bg": "#f0f8ff",
+    "fg": "#000000",
+    "accent": "#ff6b6b",
+    "cta_bg": "#000000",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Tidy Up",
+    "hook": "Tap an item, then tap the correct box: fruit or animal.",
+    "win": "Perfectly organized!",
+    "cta": "SORT IT"
+   },
+   "params": {
+    "count": 6,
+    "a_label": "Fruit",
+    "a_emojis": [
+     "🍎",
+     "🍌",
+     "🍊",
+     "🍇"
+    ],
+    "b_label": "Animal",
+    "b_emojis": [
+     "🐶",
+     "🐱",
+     "🐭",
+     "🐰"
+    ]
+   },
+   "difficulty": []
+  },
+  "attempts": [
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 17.16494107246399,
+  "tokens": 186,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o11",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "pred": "sort",
+  "pick_sec": 2.9813039302825928,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "sort",
+   "seed": 1,
+   "theme": {
+    "bg": "#ffffff",
+    "fg": "#000000",
+    "accent": "#ff6b6b",
+    "cta_bg": "#000000",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Sort Chef",
+    "hook": "Tap each ingredient and sort into healthy or junk food bins!",
+    "win": "Perfect sort! 🎉",
+    "cta": "START SORTING"
+   },
+   "params": {
+    "count": 6,
+    "a_label": "Healthy",
+    "a_emojis": [
+     "🥦",
+     "🍎",
+     "🥑",
+     "🥗"
+    ],
+    "b_label": "Junk",
+    "b_emojis": [
+     "🍕",
+     "🍟",
+     "🍩",
+     "🍫"
+    ]
+   },
+   "difficulty": []
+  },
+  "attempts": [
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 13.690542697906494,
+  "tokens": 183,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o12",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "pred": "sort",
+  "pick_sec": 3.889247179031372,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "sort",
+   "seed": 1,
+   "theme": {
+    "bg": "#ffffff",
+    "fg": "#000000",
+    "accent": "#ff6b6b",
+    "cta_bg": "#000000",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Toy Box",
+    "hook": "Tap a toy, then tap the box it belongs to!",
+    "win": "Great job! You sorted all the toys!",
+    "cta": "PLAY NOW"
+   },
+   "params": {
+    "count": 6,
+    "a_label": "Vehicles",
+    "a_emojis": [
+     "🚗",
+     "🚁",
+     "🚎",
+     "🛻"
+    ],
+    "b_label": "Balls",
+    "b_emojis": [
+     "⚽",
+     "🏀",
+     "🎾",
+     "🏈"
+    ]
+   },
+   "difficulty": []
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 27.996661901474,
+  "tokens": 375,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o13",
+  "gold": "runner",
+  "alt": [],
+  "pred": "runner",
+  "pick_sec": 3.2704379558563232,
+  "pick_thinking": 0,
+  "cfg": null,
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.94 < 4.5"
+    ]
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.00 < 3.0"
+    ]
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.94 < 4.5"
+    ]
+   }
+  ],
+  "sec": 98.02781915664673,
+  "tokens": 1261,
+  "thinking_chars": 0,
+  "truncated": false
+ },
+ {
+  "id": "o14",
+  "gold": "runner",
+  "alt": [],
+  "pred": "runner",
+  "pick_sec": 3.1504499912261963,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "runner",
+   "seed": 1,
+   "theme": {
+    "bg": "#ffffff",
+    "fg": "#000000",
+    "accent": "#ff6b6b",
+    "cta_bg": "#000000",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Fox Run",
+    "hook": "Tap to jump over obstacles as your fox sprints!",
+    "win": "You made it!",
+    "cta": "JUMP IN"
+   },
+   "params": {
+    "goal": 15,
+    "player": "🦊",
+    "obstacles": [
+     "🪨",
+     "🌲",
+     "🦡"
+    ],
+    "jump_ms": 600
+   },
+   "difficulty": [
+    {
+     "t": 0,
+     "cross_ms": 2500,
+     "spawn_ms": 1500,
+     "size_vmin": 10
+    },
+    {
+     "t": 5,
+     "cross_ms": 2200,
+     "spawn_ms": 1300,
+     "size_vmin": 10
+    },
+    {
+     "t": 10,
+     "cross_ms": 2000,
+     "spawn_ms": 1200,
+     "size_vmin": 11
+    },
+    {
+     "t": 15,
+     "cross_ms": 1800,
+     "spawn_ms": 1100,
+     "size_vmin": 12
+    },
+    {
+     "t": 20,
+     "cross_ms": 1600,
+     "spawn_ms": 1000,
+     "size_vmin": 13
+    },
+    {
+     "t": 25,
+     "cross_ms": 1400,
+     "spawn_ms": 900,
+     "size_vmin": 14
+    }
+   ]
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 63.427858114242554,
+  "tokens": 853,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o15",
+  "gold": "runner",
+  "alt": [],
+  "pred": "runner",
+  "pick_sec": 3.5397019386291504,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "runner",
+   "seed": 1,
+   "theme": {
+    "bg": "#1a1a1a",
+    "fg": "#ffffff",
+    "accent": "#ff6b6b",
+    "cta_bg": "#ffffff",
+    "cta_fg": "#000000"
+   },
+   "texts": {
+    "title": "Sprint City",
+    "hook": "Tap to jump over obstacles and race through the city!",
+    "win": "You made it!",
+    "cta": "START RUN"
+   },
+   "params": {
+    "goal": 20,
+    "player": "🏃‍♂️",
+    "obstacles": [
+     "🚧",
+     "🛑",
+     "🚧"
+    ],
+    "jump_ms": 600
+   },
+   "difficulty": [
+    {
+     "t": 0,
+     "cross_ms": 2000,
+     "spawn_ms": 1500,
+     "size_vmin": 10
+    },
+    {
+     "t": 5,
+     "cross_ms": 1800,
+     "spawn_ms": 1300,
+     "size_vmin": 10
+    },
+    {
+     "t": 10,
+     "cross_ms": 1600,
+     "spawn_ms": 1100,
+     "size_vmin": 11
+    },
+    {
+     "t": 15,
+     "cross_ms": 1400,
+     "spawn_ms": 950,
+     "size_vmin": 12
+    },
+    {
+     "t": 20,
+     "cross_ms": 1200,
+     "spawn_ms": 850,
+     "size_vmin": 13
+    },
+    {
+     "t": 25,
+     "cross_ms": 1200,
+     "spawn_ms": 800,
+     "size_vmin": 14
+    }
+   ]
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+    ]
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.21 < 3.0"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 95.22652268409729,
+  "tokens": 1277,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o16",
+  "gold": "drag_drop",
+  "alt": [],
+  "pred": "drag_drop",
+  "pick_sec": 3.492126941680908,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "drag_drop",
+   "seed": 1,
+   "theme": {
+    "bg": "#f0f8ff",
+    "fg": "#000000",
+    "accent": "#ff6b6b",
+    "cta_bg": "#000000",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Home Builder",
+    "hook": "Drag pieces to match the outlines!",
+    "win": "Perfect match! 🎉",
+    "cta": "BUILD NOW"
+   },
+   "params": {
+    "count": 3,
+    "emojis": [
+     "🏠",
+     "🪟",
+     "🚪"
+    ]
+   },
+   "difficulty": []
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 24.31534481048584,
+  "tokens": 283,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o17",
+  "gold": "drag_drop",
+  "alt": [],
+  "pred": "drag_drop",
+  "pick_sec": 3.47519588470459,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "drag_drop",
+   "seed": 1,
+   "theme": {
+    "bg": "#ffffff",
+    "fg": "#000000",
+    "accent": "#ff69b4",
+    "cta_bg": "#000000",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Shape Fit",
+    "hook": "Drag each shape to its matching slot!",
+    "win": "Perfect match!",
+    "cta": "PLAY FREE"
+   },
+   "params": {
+    "count": 3,
+    "emojis": [
+     "🔺",
+     "⭕",
+     "🔶"
+    ]
+   },
+   "difficulty": []
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.65 < 4.5"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 20.790396690368652,
+  "tokens": 277,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o18",
+  "gold": "drag_drop",
+  "alt": [],
+  "pred": "drag_drop",
+  "pick_sec": 3.096950054168701,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "drag_drop",
+   "seed": 1,
+   "theme": {
+    "bg": "#f9f5f0",
+    "fg": "#333333",
+    "accent": "#ff8c66",
+    "cta_bg": "#333333",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Pet Home",
+    "hook": "Drag each pet to its matching spot!",
+    "win": "All pets are home!",
+    "cta": "HELP PETS"
+   },
+   "params": {
+    "count": 3,
+    "emojis": [
+     "🐶",
+     "🐱",
+     "🐰"
+    ]
+   },
+   "difficulty": []
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.28 < 4.5"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 21.95404291152954,
+  "tokens": 293,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ },
+ {
+  "id": "o19",
+  "gold": "match3",
+  "alt": [],
+  "pred": "match3",
+  "pick_sec": 3.6837120056152344,
+  "pick_thinking": 0,
+  "cfg": null,
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+    ]
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA zemin/sayfa kontrastı 1.23 < 3.0"
+    ]
+   },
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 2.78 < 4.5"
+    ]
+   }
+  ],
+  "sec": 36.50795102119446,
+  "tokens": 445,
+  "thinking_chars": 0,
+  "truncated": false
+ },
+ {
+  "id": "o20",
+  "gold": "match3",
+  "alt": [],
+  "pred": "match3",
+  "pick_sec": 2.9911129474639893,
+  "pick_thinking": 0,
+  "cfg": {
+   "module": "match3",
+   "seed": 1,
+   "theme": {
+    "bg": "#fff0f5",
+    "fg": "#330033",
+    "accent": "#ff69b4",
+    "cta_bg": "#000080",
+    "cta_fg": "#ffffff"
+   },
+   "texts": {
+    "title": "Sweet Swap",
+    "hook": "Swap candies to make matches and score points!",
+    "win": "Yay! You won!",
+    "cta": "SWAP NOW"
+   },
+   "params": {
+    "kinds": [
+     "🍬",
+     "🍭",
+     "🍫",
+     "🍪",
+     "🍩"
+    ],
+    "moves": 15,
+    "goal": 450
+   },
+   "difficulty": []
+  },
+  "attempts": [
+   {
+    "ok": false,
+    "errors": [
+     "theme: CTA yazı/zemin kontrastı 3.64 < 4.5"
+    ]
+   },
+   {
+    "ok": true,
+    "errors": []
+   }
+  ],
+  "sec": 23.496935844421387,
+  "tokens": 313,
+  "thinking_chars": 0,
+  "truncated": false,
+  "cta_fidelity": true,
+  "title_fidelity": true
+ }
+]

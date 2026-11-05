@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Merge Fruits</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .game-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+        
+        .score-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 15px;
+        }
+        
+        .score-box {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #ff6b6b;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: min(80vw, 320px);
+            aspect-ratio: 1/1;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            padding: 10px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .cell {
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .cell:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .fruit {
+            font-size: 2rem;
+            animation: pop 0.3s ease-out;
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .cta-button {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 12%;
+            background: linear-gradient(to right, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+            z-index: 100;
+        }
+        
+        .cta-button:hover {
+            background: linear-gradient(to right, #ff5252, #ff7b7b);
+        }
+        
+        .fruit-emoji {
+            font-size: 2rem;
+            margin: 0 5px;
+        }
+        
+        .fruit-apple { color: #ff6b6b; }
+        .fruit-banana { color: #ffd166; }
+        .fruit-orange { color: #ff9f40; }
+        .fruit-grape { color: #9b5de5; }
+        .fruit-watermelon { color: #00bbf9; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">Merge Fruits</h1>
+            <div class="score-container">
+                <div class="score-box">Best: <span id="best-level">0</span></div>
+                <div class="score-box">Current: <span id="current-level">0</span></div>
+            </div>
+        </div>
+        
+        <div class="board" id="game-board"></div>
+    </div>
+    
+    <button id="cta" class="cta-button">TAP TO PLAY</button>
+
+    <script>
+        // MRAID fallback
+        const mraid = window.mraid || {
+            getState: () => 'loading',
+            addEventListener: () => {},
+            open: (url) => window.open(url, '_blank')
+        };
+
+        // Game state
+        let gameState = {
+            board: Array(4).fill().map(() => Array(4).fill(null)),
+            score: 0,
+            bestLevel: 0,
+            currentLevel: 0,
+            fruits: ['🍎', '🍌', '🍊', '🍇', '🍉'],
+            initialized: false
+        };
+
+        // DOM elements
+        const gameBoard = document.getElementById('game-board');
+        const bestLevelElement = document.getElementById('best-level');
+        const currentLevelElement = document.getElementById('current-level');
+        const ctaButton = document.getElementById('cta');
+
+        // Initialize game board
+        function initBoard() {
+            gameBoard.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.index = i;
+                cell.addEventListener('click', handleCellClick);
+                gameBoard.appendChild(cell);
+            }
+        }
+
+        // Handle cell click
+        function handleCellClick(event) {
+            if (!gameState.initialized) {
+                gameState.initialized = true;
+                // First tap initializes the game
+                spawnFruit();
+                return;
+            }
+
+            const cell = event.target;
+            const index = parseInt(cell.dataset.index);
+            const row = Math.floor(index / 4);
+            const col = index % 4;
+
+            // If cell is empty, spawn a fruit
+            if (!gameState.board[row][col]) {
+                spawnFruitAt(row, col);
+                return;
+            }
+
+            // If cell has a fruit, try to merge with neighbors
+            mergeFruits(row, col);
+        }
+
+        // Spawn a random fruit at a random empty cell
+        function spawnFruit() {
+            const emptyCells = [];
+            for (let row = 0; row < 4; row++) {
+                for (let col = 0; col < 4; col++) {
+                    if (!gameState.board[row][col]) {
+                        emptyCells.push({row, col});
+                    }
+                }
+            }
+
+            if (emptyCells.length > 0) {
+                const randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                spawnFruitAt(randomCell.row, randomCell.col);
+            }
+        }
+
+        // Spawn a fruit at specific position
+        function spawnFruitAt(row, col) {
+            const fruit = gameState.fruits[Math.floor(Math.random() * gameState.fruits.length)];
+            gameState.board[row][col] = fruit;
+            
+            updateBoard();
+        }
+
+        // Try to merge fruits with neighbors
+        function mergeFruits(row, col) {
+            const fruit = gameState.board[row][col];
+            const neighbors = [];
+            
+            // Check adjacent cells (up, down, left, right)
+            if (row > 0 && gameState.board[row - 1][col] === fruit) neighbors.push({r: row - 1, c: col});
+            if (row < 3 && gameState.board[row + 1][col] === fruit) neighbors.push({r: row + 1, c: col});
+            if (col > 0 && gameState.board[row][col - 1] === fruit) neighbors.push({r: row, c: col - 1});
+            if (col < 3 && gameState.board[row][col + 1] === fruit) neighbors.push({r: row, c: col + 1});
+            
+            if (neighbors.length > 0) {
+                // Merge with first neighbor
+                const neighbor = neighbors[0];
+                gameState.board[row][col] = null;
+                gameState.board[neighbor.r][neighbor.c] = fruit;
+                
+                // Increase score and level
+                gameState.score += 10;
+                gameState.currentLevel = Math.max(gameState.currentLevel, gameState.score);
+                bestLevelElement.textContent = gameState.bestLevel;
+                currentLevelElement.textContent = gameState.currentLevel;
+                
+                updateBoard();
+            }
+        }
+
+        // Update board display
+        function updateBoard() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach((cell, index) => {
+                const row = Math.floor(index / 4);
+                const col = index % 4;
+                const fruit = gameState.board[row][col];
+                
+                if (fruit) {
+                    cell.innerHTML = `<span class="fruit fruit-${getFruitClass(fruit)}">${fruit}</span>`;
+                } else {
+                    cell.innerHTML = '';
+                }
+            });
+        }
+
+        // Get CSS class for fruit
+        function getFruitClass(fruit) {
+            const classes = {
+                '🍎': 'apple',
+                '🍌': 'banana', 
+                '🍊': 'orange',
+                '🍇': 'grape',
+                '🍉': 'watermelon'
+            };
+            return classes[fruit] || 'apple';
+        }
+
+        // CTA button click handler
+        ctaButton.addEventListener('click', function() {
+            if (mraid.getState() === 'loading') {
+                mraid.addEventListener('ready', () => {
+                    mraid.open('https://example.com/store');
+                });
+            } else {
+                mraid.open('https://example.com/store');
+            }
+        });
+
+        // Initialize game
+        initBoard();
+        
+        // Add some initial fruits for demo
+        setTimeout(() => {
+            if (!gameState.initialized) {
+                spawnFruit();
+                spawnFruit();
+            }
+        }, 500);
+    </script>
+</body>
+</html>

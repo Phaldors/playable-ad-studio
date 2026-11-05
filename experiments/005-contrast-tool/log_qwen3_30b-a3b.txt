@@ -1,0 +1,40 @@
+[qwen3:30b-a3b] o01
+  ilk: False A: [False, False] B: [True]
+[qwen3:30b-a3b] o02
+  ilk: False A: [False, False] B: [True]
+[qwen3:30b-a3b] o03
+  ilk: False A: [False, False] B: [False, True]
+[qwen3:30b-a3b] o04
+  ilk: False A: [False, False] B: [False, True]
+[qwen3:30b-a3b] o05
+  ilk: False A: [False, False] B: [True]
+[qwen3:30b-a3b] o06
+  ilk: False A: [False, False] B: [True]
+[qwen3:30b-a3b] o07
+  ilk: False A: [False, False] B: [True]
+[qwen3:30b-a3b] o08
+  ilk: False A: [False, False] B: [False, False]
+[qwen3:30b-a3b] o09
+  ilk: False A: [False, False] B: [True]
+[qwen3:30b-a3b] o10
+  ilk: False A: [False, False] B: [False, True]
+[qwen3:30b-a3b] o11
+  ilk: False A: [False, False] B: [False, True]
+[qwen3:30b-a3b] o12
+  ilk: False A: [False, False] B: [False, True]
+[qwen3:30b-a3b] o13
+  ilk: False A: [False, False] B: [False, False]
+[qwen3:30b-a3b] o14
+  ilk: False A: [False, False] B: [False, False]
+[qwen3:30b-a3b] o15
+  ilk: False A: [True] B: [True]
+[qwen3:30b-a3b] o16
+  ilk: False A: [False, False] B: [False, True]
+[qwen3:30b-a3b] o17
+  ilk: False A: [False, False] B: [False, True]
+[qwen3:30b-a3b] o18
+  ilk: False A: [False, False] B: [False, True]
+[qwen3:30b-a3b] o19
+  ilk: False A: [False, False] B: [False, False]
+[qwen3:30b-a3b] o20
+  ilk: False A: [False, False] B: [False, True]

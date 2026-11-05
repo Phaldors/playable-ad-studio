@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script id="ad-sdk">
+(function(){
+  var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
+  var ready = false, queue = [];
+  window.AD = {
+    onReady: function(f){ if(ready){ f(); } else { queue.push(f); } },
+    openStore: function(){ if(ready){ m.open('https://example.com/store'); } }
+  };
+  function init(){
+    if(ready){ return; }
+    ready = true;
+    queue.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+  }
+  if(m.getState() === 'loading'){ m.addEventListener('ready', init); } else { init(); }
+  function bind(){
+    var c = document.getElementById('cta');
+    if(c){ c.addEventListener('click', function(e){ e.stopPropagation(); window.AD.openStore(); }); }
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bind); } else { bind(); }
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Sky Hopper</title>
+<style>
+body {margin:0;padding:0;height:100vh;overflow:hidden;background:#87CEFA;font-family:Arial,sans-serif;}
+#game-area {position:absolute;top:0;left:0;width:100%;height:92vh;z-index:1;}
+#game-canvas {position:absolute;top:0;left:0;width:100%;height:100%;}
+#score-display {position:absolute;top:10px;left:10px;color:white;font-size:1.5em;background:rgba(0,0,0,0.5);padding:5px 10px;border-radius:5px;}
+#cta {position:fixed;bottom:0;left:30vw;width:40vw;height:8vh;font-size:1.2em;padding:0;margin:0;background:#ff0000;color:white;border:none;border-radius:4px;cursor:pointer;z-index:100;font-weight:bold;text-align:center;line-height:8vh;}
+</style>
+</head>
+<body>
+<div id="game-area">
+<canvas id="game-canvas"></canvas>
+<div id="score-display">Score: 0</div>
+</div>
+<button id="cta">INSTALL NOW</button>
+<script>
+if(typeof window.mraid==='undefined'){window.mraid={getState:function(){return'not available';},open:function(){}};}
+const canvas=document.getElementById('game-canvas'),ctx=canvas.getContext('2d');
+function resize(){canvas.width=gameArea.clientWidth;canvas.height=gameArea.clientHeight;}
+const gameArea=document.getElementById('game-area');
+window.addEventListener('load',resize);
+window.addEventListener('resize',resize);
+let score=0,isJumping=false,lastJump=0,jumpStart=0,jumpDur=500,obs=[],nextObs=Date.now()+1e3;
+const char={x:canvas.width/2,y:canvas.height-50,w:20,h:20,jump:30,baseY:canvas.height-50};
+function gameLoop(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle='#87CEFA';ctx.fillRect(0,0,canvas.width,canvas.height);
+let y=char.baseY;
+if(isJumping){
+const t=Date.now()-jumpStart;
+if(t<jumpDur/2)y=char.baseY-(t/(jumpDur/2))*char.jump;
+else y=char.baseY-char.jump+((t-jumpDur/2)/(jumpDur/2))*char.jump;
+if(t>jumpDur)isJumping=false;
+}
+ctx.fillStyle='green';ctx.beginPath();ctx.arc(char.x,y,char.w/2,0,Math.PI*2);ctx.fill();
+for(let i=obs.length-1;i>=0;i--){
+const o=obs[i];o.x-=2;ctx.fillStyle='red';ctx.fillRect(o.x,o.y,o.w,o.h);
+if(o.x+o.w<0)obs.splice(i,1);
+}
+if(Date.now()>nextObs){
+obs.push({x:canvas.width,y:canvas.height-40,w:30,h:30});
+nextObs=Date.now()+1e3+Math.random()*1e3;
+}
+document.getElementById('score-display').textContent='Score: '+score;
+requestAnimationFrame(gameLoop);
+}
+document.getElementById('game-area').addEventListener('click',()=>{
+if(Date.now()-lastJump>500){
+isJumping=true;jumpStart=Date.now();lastJump=Date.now();score++;
+}
+});
+document.getElementById('cta').addEventListener('click',()=>{
+if(window.mraid&&window.mraid.getState()==='ready')window.mraid.open('https://example.com/store');
+else if(window.mraid&&window.mraid.getState()==='loading')window.mraid.addEventListener('ready',()=>window.mraid.open('https://example.com/store'));
+});
+window.mraid={getState:()=>{return'not available'},open:()=>{}};
+gameLoop();
+</script>
+</body>
+</html>

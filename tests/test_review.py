@@ -1,0 +1,137 @@
+"""M4: inceleme arayüzü sunucusu + hazırlık (kural uyarıları, dondurulmuş hakem prompt'u)."""
+import importlib.util
+import json
+import re
+import threading
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+
+from studio import review_prep
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_server():
+    spec = importlib.util.spec_from_file_location("review_server", ROOT / "review" / "server.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_judge_prompt_is_identical_to_frozen_experiment():
+    src = (ROOT / "experiments/007-golden-set/run_judge_hookmulti_noclause.py").read_text()
+    frozen = re.search(r'PROMPT = """(.*?)"""', src, re.S).group(1)
+    assert review_prep.PROMPT == frozen
+
+
+def test_brand_hits_word_boundary_and_case():
+    t = {"title": "Dino Dash", "hook": "Extinction made fun!", "win": "You love GAMBLING!", "cta": "PLAY"}
+    hits = review_prep.brand_hits(t, ["extinction", "gambling", "drugs"])
+    assert {(h["rule"], h["field"]) for h in hits} == {("extinction", "hook"), ("gambling", "win")}
+    assert review_prep.brand_hits({"title": "Scarycat", "hook": "", "win": "", "cta": ""}, ["scary"]) == []  # kelime sınırı
+
+
+@pytest.fixture
+def served(tmp_path):
+    runs = tmp_path / "runs"
+    d = runs / "demo-abc123"
+    (d / "variants").mkdir(parents=True)
+    (d / "review" / "frames").mkdir(parents=True)
+    cfg = {"module": "memory", "texts": {"title": "T", "hook": "Extinction made fun!", "win": "W", "cta": "GO"}, "theme": {}}
+    (d / "manifest.json").write_text(json.dumps({"status": "ok", "brief": {"game_name": "G", "brand_rules": ["extinction"]}, "module": "memory", "model": "m",
+                                                  "attempts": [{}], "gates": {"ok": True, "failed": []},
+                                                  "variants": [{"id": "v00", "axes": [], "diff": {}, "ok": True, "failed": []},
+                                                               {"id": "v01", "axes": [], "diff": {}, "ok": True, "failed": []}]}))
+    for v in ("v00", "v01"):
+        (d / "variants" / f"{v}.config.json").write_text(json.dumps(cfg))
+        (d / "variants" / f"{v}.html").write_text("<html>ok</html>")
+    (d / "review" / "review.json").write_text(json.dumps({"judge_model": "x", "variants": [
+        {"id": "v00", "brand_hits": [{"rule": "extinction", "field": "hook"}], "judge": {"hook_match": "no", "reason": "r", "model": "x"}, "frames": ["frames/v00_0.png"]},
+        {"id": "v01", "brand_hits": [], "judge": {"hook_match": "yes", "reason": "ok", "model": "x"}, "frames": []}]}))
+    mod = _load_server()
+    mod.RUNS = runs
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), mod.H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_address[1]}", d, mod
+    srv.shutdown()
+
+
+def _get(u):
+    return json.load(urllib.request.urlopen(u))
+
+
+def _post(u, body):
+    req = urllib.request.Request(u, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    try:
+        return json.load(urllib.request.urlopen(req))
+    except urllib.error.HTTPError as e:
+        return {"http": e.code, **json.load(e)}
+
+
+def test_run_listing_and_view(served):
+    base, d, _ = served
+    assert _get(base + "/api/runs")[0]["variants"] == 2
+    v = _get(base + "/api/run/demo-abc123")
+    assert v["prepared"] and v["variants"][0]["review"]["brand_hits"][0]["rule"] == "extinction"
+
+
+def test_decision_is_appended_with_warnings_shown(served):
+    base, d, _ = served
+    r = _post(base + "/api/decide", {"run": "demo-abc123", "variant": "v00", "decision": "ret", "note": "yasaklı kelime"})
+    assert r["ok"]
+    _post(base + "/api/decide", {"run": "demo-abc123", "variant": "v00", "decision": "revize", "revise_request": "hook'u değiştir"})  # son kayıt geçerli, geçmiş korunur
+    rows = [json.loads(x) for x in (d / "decisions.jsonl").read_text().splitlines()]
+    assert len(rows) == 2 and rows[0]["warnings_shown"]["brand_hits"] and rows[0]["warnings_shown"]["hook_match"] == "no"
+    assert _get(base + "/api/run/demo-abc123")["variants"][0]["decision"]["decision"] == "revize"
+
+
+def test_invalid_input_rejected_and_no_path_traversal(served):
+    base, d, _ = served
+    assert _post(base + "/api/decide", {"run": "demo-abc123", "variant": "v00", "decision": "belki"}).get("http") == 400
+    assert _post(base + "/api/decide", {"run": "../x", "variant": "v00", "decision": "ret"}).get("http") == 400
+    assert _post(base + "/api/decide", {"run": "demo-abc123", "variant": "../v00", "decision": "ret"}).get("http") == 400
+    for bad in ("/run/..%2f..%2fetc/variants/v00.html", "/run/demo-abc123/variants/..%2fmanifest.json", "/run/demo-abc123/frames/..%2f..%2fmanifest.json"):
+        with pytest.raises(urllib.error.HTTPError):
+            urllib.request.urlopen(served[0] + bad)
+    assert not (d / "decisions.jsonl").exists()
+
+
+def test_export_agreement(served):
+    base, d, _ = served
+    _post(base + "/api/decide", {"run": "demo-abc123", "variant": "v00", "decision": "ret"})
+    _post(base + "/api/decide", {"run": "demo-abc123", "variant": "v01", "decision": "kabul"})
+    a = _get(base + "/api/export")["uyari_uyumu"]
+    assert a == {"n": 2, "uyarili": 1, "uyarili_ve_insan_kabul_etmedi": 1, "uyarisiz": 1, "uyarisiz_ve_insan_kabul_etmedi": 0}
+
+
+def test_export_dialog_downloads_json_and_csv(tmp_path):
+    """Dışa aktar yalnız özet göstermesin: JSON ve CSV dosyası indirilebilsin."""
+    import importlib.util, json, threading
+    from http.server import ThreadingHTTPServer
+    from pathlib import Path
+    from playwright.sync_api import sync_playwright
+    root = Path(__file__).resolve().parent.parent
+    spec = importlib.util.spec_from_file_location("studio_server_x", root / "review" / "server.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    mod.RUNS = tmp_path / "runs"; mod.RUNS.mkdir(); mod._MANAGER = None
+    d = mod.RUNS / "demo-abc123"; d.mkdir()
+    (d / "manifest.json").write_text(json.dumps({"brief": {"game_name": "D"}, "variants": [{"id": "v00", "ok": True, "axes": [], "failed": []}], "config": {}, "status": "ok", "module": "memory", "attempts": []}))
+    (d / "decisions.jsonl").write_text(json.dumps({"variant": "v00", "decision": "kabul", "note": "güzel, \"iyi\"", "ts": "2026-11-05T10:00:00", "warnings_shown": None}) + "\n")
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), mod.H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome", headless=True); pg = b.new_page(accept_downloads=True)
+        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/review"); pg.wait_for_selector("#exp")
+        pg.click("#exp"); pg.wait_for_selector("#xbody button")
+        with pg.expect_download() as dj:
+            pg.click('#xbody button:has-text("Download JSON")')
+        data = json.loads(Path(dj.value.path()).read_text())
+        assert data["rows"][0]["decision"] == "kabul" and data["uyari_uyumu"]["n"] == 1
+        with pg.expect_download() as dc:
+            pg.click('#xbody button:has-text("Download CSV")')
+        txt = Path(dc.value.path()).read_text(encoding="utf-8-sig")
+        assert txt.splitlines()[0].startswith("run,variant,decision") and '"güzel, ""iyi"""' in txt
+        b.close()
+    srv.shutdown()

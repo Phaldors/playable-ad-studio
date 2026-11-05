@@ -1,0 +1,23 @@
+{
+ "frozen": "2026-11-04T16:25",
+ "run_sha": "7912630d5ae64089",
+ "tools_sha": "6b38246fcce27712",
+ "briefs_sha": "96fd87fea1f41e89",
+ "models": {
+  "gemma4:26b": "08ae7ec1744b",
+  "qwen3:30b-a3b": "ad815644918f",
+  "qwen3-vl:32b-instruct": "c9a60b1a1a13"
+ },
+ "design": "Eşleştirilmiş: tek ilk taslak, geçersizse A (yalnız hatalar) ve B (hatalar + kontrast aracı) dallanır; ≤2 onarım turu.",
+ "settings": {
+  "temperature": 0.2,
+  "seed": 1,
+  "num_ctx": 10000,
+  "num_predict": 3000
+ },
+ "notes": [
+  "Modül altın etikettir (seçim aşaması bu deneyde yok).",
+  "Prompt/kural dondurulmuştur; sonuçlara göre ayarlanmayacak.",
+  "Orkestratör doğrulama kuralları studio/orchestrator.py::validate_draft (CTA ve oyun adı birebir, şema, kontrast, yasaklı ifade)."
+ ]
+}

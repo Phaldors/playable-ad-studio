@@ -1,0 +1,40 @@
+[qwen3-vl:32b-instruct] o01
+  ilk: False A: [False, False] B: [True]
+[qwen3-vl:32b-instruct] o02
+  ilk: False A: [False, True] B: [True]
+[qwen3-vl:32b-instruct] o03
+  ilk: False A: [True] B: [False, True]
+[qwen3-vl:32b-instruct] o04
+  ilk: False A: [True] B: [True]
+[qwen3-vl:32b-instruct] o05
+  ilk: False A: [True] B: [False, True]
+[qwen3-vl:32b-instruct] o06
+  ilk: False A: [True] B: [True]
+[qwen3-vl:32b-instruct] o07
+  ilk: True A: [] B: []
+[qwen3-vl:32b-instruct] o08
+  ilk: False A: [True] B: [False, True]
+[qwen3-vl:32b-instruct] o09
+  ilk: False A: [False, True] B: [True]
+[qwen3-vl:32b-instruct] o10
+  ilk: True A: [] B: []
+[qwen3-vl:32b-instruct] o11
+  ilk: True A: [] B: []
+[qwen3-vl:32b-instruct] o12
+  ilk: False A: [True] B: [False, True]
+[qwen3-vl:32b-instruct] o13
+  ilk: False A: [False, False] B: [True]
+[qwen3-vl:32b-instruct] o14
+  ilk: False A: [True] B: [False, True]
+[qwen3-vl:32b-instruct] o15
+  ilk: False A: [False, True] B: [True]
+[qwen3-vl:32b-instruct] o16
+  ilk: False A: [True] B: [False, True]
+[qwen3-vl:32b-instruct] o17
+  ilk: False A: [True] B: [False, True]
+[qwen3-vl:32b-instruct] o18
+  ilk: False A: [True] B: [False, True]
+[qwen3-vl:32b-instruct] o19
+  ilk: False A: [False, False] B: [False, False]
+[qwen3-vl:32b-instruct] o20
+  ilk: False A: [True] B: [True]

@@ -1,0 +1,13 @@
+.pp-tube{position:absolute;border:max(3px,.8vmin) solid rgba(255,255,255,.75);border-radius:16px 16px 6px 6px;background:rgba(10,14,40,.35);box-shadow:inset 0 0 18px rgba(0,0,0,.4),0 8px 14px rgba(0,0,0,.28)}
+.pp-room{position:absolute;left:0;right:0;border-bottom:1px dashed rgba(255,255,255,.18);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pp-room.open{background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent)}
+.pp-fill{display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pp-ic{display:inline-block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))} .pp-ic svg{width:100%;height:100%;display:block}
+.pp-pin{position:absolute;left:-4px;cursor:pointer;z-index:3;transition:transform .28s cubic-bezier(.5,0,.8,.3),opacity .28s}
+.pp-pin .pp-bar{position:absolute;left:0;right:30px;top:2px;height:10px;border-radius:6px;background:linear-gradient(#ffe9a0,#d99a1a);box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.pp-pin .pp-ring{position:absolute;right:0;top:-5px;width:24px;height:24px;border-radius:50%;border:5px solid #ffd23f;box-sizing:border-box;background:rgba(0,0,0,.18);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.pp-pin.out{transform:translateX(70%);opacity:0;pointer-events:none}
+.pp-ghost{position:fixed;z-index:9;display:flex;align-items:center;justify-content:center;width:40px;height:40px;pointer-events:none;transition:transform .42s cubic-bezier(.5,0,.9,.6)}
+.pp-hero{position:absolute;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.pp-fill{gap:2px}
+.pp-shield{position:absolute;display:flex;align-items:center;gap:2px;pointer-events:none;font-size:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}

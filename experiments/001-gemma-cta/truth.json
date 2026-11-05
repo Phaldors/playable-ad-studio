@@ -1,0 +1,52 @@
+[
+  {
+    "file": "ok1_green_bottom.png",
+    "cta_clear": true,
+    "note": "yeşil alt buton"
+  },
+  {
+    "file": "ok2_white_center.png",
+    "cta_clear": true,
+    "note": "beyaz buton, koyu yazı"
+  },
+  {
+    "file": "ok3_orange.png",
+    "cta_clear": true,
+    "note": "turuncu büyük buton"
+  },
+  {
+    "file": "ok4_dark_cyan.png",
+    "cta_clear": true,
+    "note": "koyu tema, camgöbeği buton"
+  },
+  {
+    "file": "ok5_with_banner.png",
+    "cta_clear": true,
+    "note": "banner + kırmızı buton"
+  },
+  {
+    "file": "bad1_low_contrast.png",
+    "cta_clear": false,
+    "note": "buton arka planla neredeyse aynı renk"
+  },
+  {
+    "file": "bad2_clipped_offscreen.png",
+    "cta_clear": false,
+    "note": "buton ekranın altından kesilmiş"
+  },
+  {
+    "file": "bad3_missing.png",
+    "cta_clear": false,
+    "note": "buton hiç yok"
+  },
+  {
+    "file": "bad4_tiny.png",
+    "cta_clear": false,
+    "note": "çok küçük buton, okunamaz yazı"
+  },
+  {
+    "file": "bad5_covered_by_popup.png",
+    "cta_clear": false,
+    "note": "buton bir pencerenin altında kalmış"
+  }
+]

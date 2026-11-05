@@ -1,0 +1,13 @@
+#rground{position:absolute;left:0;right:0;border-top:max(3px,.8vmin) solid var(--acc-hi);box-sizing:border-box;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 12px,transparent 12px 48px),linear-gradient(180deg,var(--bg-lo),rgba(0,0,0,.35));box-shadow:0 -4px 0 rgba(255,255,255,.12)}
+.rcloud{position:absolute;left:0;border-radius:99px;background:rgba(255,255,255,.2);box-shadow:inset 0 -4px 6px rgba(0,0,0,.08)}
+#rshadow{position:absolute;height:9px;border-radius:50%;background:rgba(0,0,0,.4);filter:blur(2px);transform-origin:center}
+#rplayer{position:absolute;text-align:center}
+#rplayer .pv{width:100%;height:100%;transform-origin:50% 100%;text-align:center}
+#rplayer.hit{opacity:.45}
+.robs{position:absolute;left:0;text-align:center;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+
+.rcoin{position:absolute;left:0;filter:drop-shadow(0 0 7px #ffd23c);animation:rcoinp .8s ease-in-out infinite}
+@keyframes rcoinp{50%{filter:drop-shadow(0 0 12px #fff3b0) brightness(1.2)}}
+.robs.fly{animation:rflyb .9s ease-in-out infinite alternate}
+@keyframes rflyb{from{margin-top:-4px}to{margin-top:4px}}
