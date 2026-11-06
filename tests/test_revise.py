@@ -153,3 +153,26 @@ def test_request_without_variant_reference_passes_no_others(run):
     llm = FakeLLM([{"raw": changed(hook="Pair them up!")}])
     revise_run(run, llm, checker=ok_checker, log=lambda *_: None)
     assert llm.last_others is None
+
+
+def test_g6_only_failure_is_retried_with_other_cta_colors_and_then_succeeds(run):
+    """Gerçek bulgu (2026-11-06): sıcak turuncu tema isteği yeşil CTA'nın kontrastını (G6) bozdu ve revizyon pes etti; artık CTA renkleri yeniden denenir."""
+    decide(run, "v01", "revize", "daha sıcak renkler")
+    calls = {"n": 0}
+
+    def flaky(path, module, brand):
+        calls["n"] += 1
+        return {"ok": False, "failed": ["G6_kontrast[p]", "G6_kontrast[l]"]} if calls["n"] == 1 else {"ok": True, "failed": []}
+    res = revise_run(run, FakeLLM([{"raw": changed(hook="Warmer hook!")}]), checker=flaky, log=lambda *_: None)
+    assert res[0]["status"] == "ok" and res[0]["new_variant"] and calls["n"] >= 2
+
+
+def test_non_g6_gate_failure_is_not_retried(run):
+    decide(run, "v01", "revize", "hook'u değiştir")
+    calls = {"n": 0}
+
+    def bad(path, module, brand):
+        calls["n"] += 1
+        return {"ok": False, "failed": ["G7_boyut[p]"]}
+    res = revise_run(run, FakeLLM([{"raw": changed(hook="New hook!")}]), checker=bad, log=lambda *_: None)
+    assert res[0]["status"] == "gates_failed" and calls["n"] == 1

@@ -68,6 +68,9 @@ def cards(shots: dict) -> dict:
     c["c08_beforeafter"] = page(BUB + f'''<div class=tag>Revision</div><div class=wrap style="top:92px"><div class=row style="gap:50px;justify-content:center"><div style="text-align:center;flex:0 0 236px"><div class=chip style="margin-bottom:14px">Before</div><div class=ph style="width:236px"><img src="{s('before')}"></div></div>
 <div class=arrow style="flex:0 0 60px">&rarr;</div><div style="text-align:center;flex:0 0 236px"><div class=chip style="margin-bottom:14px;background:#ffd23f;color:#5a3300">After</div><div class=ph style="width:236px"><img src="{s('after')}"></div></div></div></div>
 <div class=foot style="left:0;right:0;text-align:center;font-size:25px;bottom:14px;color:#fff;background:rgba(14,40,110,.7);padding:12px 0">"Make it a warm sunset orange and remove the circles in the background"</div>''')
+    ph = lambda k, lab: f'<div style="text-align:center"><div class=chip style="margin-bottom:12px">{lab}</div><div class=ph style="width:210px"><img src="{s(k)}"></div></div>'
+    c["c09_styles"] = page(BUB + f'''<div class=tag>Three styles, one engine</div><div class=wrap style="top:96px"><div class=row style="gap:34px;justify-content:center;align-items:flex-start">{ph('s_polished','polished')}{ph('s_chunky','chunky')}{ph('s_jelly','jelly')}</div></div>
+<div class=foot style="left:0;right:0;text-align:center;font-size:25px;bottom:16px;color:#fff;background:rgba(14,40,110,.7);padding:12px 0">Same game, same code. A style changes palette, panels and outlines. Tiles are painted SVG, no AI.</div>''')
     return c
 
 if __name__ == "__main__":
@@ -94,8 +97,14 @@ if __name__ == "__main__":
         shots["tube"] = shot("tube", "bottle_sort"); shots["park"] = shot("park", "tap_away")
         for i, m in enumerate(EXAMPLES):
             shots[f"g_{i:02d}"] = shot(f"g_{m}", m)
-        before = copy.deepcopy(gem); shots["before"] = shots["gleam"]
+        shots["before"] = shots["gleam"]
         shots["after"] = shot("after", "match3", **{**gem, "theme": {"bg": "#7a2a10", "fg": "#ffffff", "accent": "#ffb703", "cta_bg": "#2ecc71", "cta_fg": "#08210f"}, "decor": "minimal"})
+        for st in ("polished", "chunky", "jelly"):
+            shots["s_" + st] = shot("s_" + st, "match3", **{**gem, "style": st})
+        for k in ("before", "after"):                       # real revision screenshots (made by the video run) replace the placeholders
+            real = raw_dir / f"real_{k}.png"
+            if real.exists():
+                shots[k] = str(real)
         pg = b.new_page(viewport={"width": 1280, "height": 720}); out = ROOT / "demo" / "cards"; out.mkdir(parents=True, exist_ok=True)
         for name, html in cards(shots).items():
             f = raw_dir / f"{name}.html"; f.write_text(html); pg.goto(f.as_uri()); pg.wait_for_timeout(500); pg.screenshot(path=str(out / f"{name}.png"))

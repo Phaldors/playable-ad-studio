@@ -19,7 +19,7 @@ from typing import Callable
 
 from .brief import Brief
 from .config import validate_config
-from .orchestrator import apply_autofix, validate_draft
+from .orchestrator import apply_autofix, retry_cta_colors, validate_draft
 from .render import render_html
 from .tools import contrast_feedback
 from .variants import diff
@@ -128,6 +128,16 @@ def revise_run(run_dir: Path | str, llm, *, checker: Callable | None = None, max
                         path.write_text(render_html(new_cfg))
                         (run_dir / "variants" / f"{vid}.config.json").write_text(json.dumps(new_raw, ensure_ascii=False, indent=1))
                         c = checker(path, new_cfg.module, brief.brand_rules)
+                        if not c["ok"] and c["failed"] and all(f.startswith("G6") for f in c["failed"]):
+                            # yalnız CTA kontrastı (G6) kırıldıysa orkestratördeki gibi CTA renklerini yeniden dene (ör. "daha sıcak renkler" isteği yeşil CTA'yı çevreyle karıştırabilir)
+                            fixed = retry_cta_colors(new_cfg.model_dump(), brief.brand_rules, path, checker, log)
+                            if fixed:
+                                new_cfg, _ = validate_config({**fixed, "seed": current.get("seed", 1)}, brief.brand_rules)
+                                new_raw = new_cfg.model_dump()
+                                d = diff(cur_cfg.model_dump() if cur_cfg else current, new_raw)
+                                path.write_text(render_html(new_cfg))
+                                (run_dir / "variants" / f"{vid}.config.json").write_text(json.dumps(new_raw, ensure_ascii=False, indent=1))
+                                c = checker(path, new_cfg.module, brief.brand_rules)
                         if not c["ok"]:
                             path.unlink()
                             (run_dir / "variants" / f"{vid}.config.json").unlink()

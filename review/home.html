@@ -110,6 +110,87 @@ button.sec{transition:border-color .2s,transform .15s,background .2s} button.sec
 .lbar i{background-size:200% 100%;animation:flow 1.6s linear infinite} @keyframes flow{to{background-position:-200% 0}}
 .lbox.done .gemwrap .logo{animation:pop .6s ease-out} .lbox.done .orbit,.lbox.fail .orbit{animation:none}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+/* ===== Studio UI: jelly skin (Create form, loading screen, review screen, revise box) ===== */
+:root{--bg:#5db7ff;--card:#ffffff;--line:#b9d9ff;--fg:#17306b;--mut:#4e6aa3;--acc:#2f7be8;--ok:#1f9d57;--warn:#b86f00;--bad:#d6334a;--jdk:#16409a}
+body{background:linear-gradient(180deg,#8fe0ff 0%,#47b0ff 48%,#2f7be8 100%) fixed !important;color:var(--fg) !important}
+.bgfx i{background:#fff !important;opacity:.3 !important;filter:blur(60px) !important}
+body header{background:linear-gradient(180deg,#6cc0ff,#2f86ff) !important;border-bottom:5px solid #fff !important;box-shadow:0 5px 0 #17489f,0 12px 18px rgba(10,40,120,.3);backdrop-filter:none !important}
+body .brand,body .brand span{color:#fff !important;-webkit-text-fill-color:#fff !important;background:none !important;text-shadow:0 3px 0 rgba(10,40,120,.55);-webkit-text-stroke:0}
+body nav button,body nav a{color:#eaf6ff !important;font-weight:800;border-radius:999px !important}
+body nav button:hover,body nav a:hover{color:#fff !important;background:rgba(255,255,255,.18) !important}
+body nav button.on,body nav a.on{background:#fff !important;color:#1b4fb8 !important;box-shadow:0 3px 0 #17489f !important;border:0 !important}
+body .chip{background:#fff !important;color:#1b4fb8 !important;border:2px solid #fff !important;font-weight:700}
+body .chip.ok{color:#177a42 !important} body .chip.bad{color:#c4243c !important} body .chip.warn{color:#8a5200 !important}
+body .lang{border:2px solid #fff !important;background:rgba(255,255,255,.2)} body .lang button{color:#eaf6ff !important} body .lang button.on{background:#fff !important;color:#1b4fb8 !important}
+body .card{background:#fff !important;color:#17306b !important;border:5px solid #fff !important;border-radius:26px !important;box-shadow:0 7px 0 #17489f,0 18px 28px rgba(10,30,100,.32) !important;backdrop-filter:none !important}
+body h2,body h3{color:#17306b}body h3{color:#4e6aa3}body label{color:#4e6aa3}
+body input,body select,body textarea{background:#f2f8ff !important;color:#17306b !important;border:2px solid #b9d9ff !important;border-radius:14px !important}
+body input:focus,body select:focus,body textarea:focus{outline:3px solid #ffc928 !important;outline-offset:0 !important}
+body button.primary{background:linear-gradient(180deg,#6df09c,#22b35f) !important;color:#06301a !important;border:4px solid #fff !important;border-radius:999px !important;box-shadow:0 5px 0 #0f6d3a,0 0 0 2px #16409a,0 12px 16px rgba(10,40,120,.3) !important;font-weight:900 !important;padding:12px 28px !important;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+body button.primary:hover{filter:brightness(1.06)}
+body button.sec{background:#fff !important;color:#1b4fb8 !important;border:2px solid #b9d9ff !important;box-shadow:0 3px 0 #9cc7f5 !important;border-radius:999px !important}
+body button.sec:hover{background:#eaf3ff !important;border-color:#2f7be8 !important}
+body button.danger{color:#c4243c !important}
+body details{border-color:#b9d9ff !important;border-width:2px !important;border-radius:16px !important} body summary{color:#4e6aa3 !important;font-weight:700}
+body .hint,body p.s,body .sm{color:#4e6aa3 !important}
+body #loading{background:linear-gradient(180deg,#8fe0ff,#47b0ff 55%,#2f7be8) !important}
+body .lbox{background:#fff !important;color:#17306b !important;border:6px solid #fff;border-radius:30px;padding:28px 26px !important;box-shadow:0 9px 0 #17489f,0 24px 34px rgba(10,30,100,.35)}
+body .lbox h2{color:#17306b;font-size:26px}body .lsub{color:#4e6aa3 !important}
+body .lbar{background:#dbeafe !important;height:16px !important;border:3px solid #fff;box-shadow:inset 0 2px 3px rgba(10,40,120,.25)}body .lbar i{background:linear-gradient(90deg,#ffe066,#ff9a00) !important}
+body .lstage{background:#eaf3ff !important;color:#4e6aa3 !important;border:2px solid #b9d9ff !important;font-weight:700}
+body .lstage.done{background:#e0fbe9 !important;color:#177a42 !important;border-color:#3cc36f !important}
+body .lstage.now{background:#fff3d1 !important;color:#8a5200 !important;border-color:#ffb703 !important}
+body #llast,body #ltip{color:#4e6aa3 !important}
+
+body nav button{background:transparent !important;border:0 !important;box-shadow:none !important}
+body .mgrid button{background:#f2f8ff !important;color:#17306b !important;border:3px solid #b9d9ff !important;border-radius:18px !important;box-shadow:0 4px 0 #9cc7f5 !important;font-weight:700}
+body .mgrid button:hover{border-color:#2f7be8 !important}
+body .mgrid button.on{background:linear-gradient(180deg,#fff7d6,#ffe27a) !important;border-color:#ffb703 !important;box-shadow:0 4px 0 #b86f00 !important;color:#5a3300 !important}
+body .mod-hero{background:#eaf3ff !important;border:2px solid #b9d9ff !important;border-radius:16px !important}
+body .ltip{background:#f2f8ff !important;border:2px solid #b9d9ff !important;color:#4e6aa3 !important;border-radius:16px !important}body .ltip b{color:#17306b !important}
+body .run,body .pk,body .asset,body .job{background:#f2f8ff !important;border:3px solid #b9d9ff !important;border-radius:20px !important;color:#17306b !important;box-shadow:0 4px 0 #9cc7f5}
+body .run:hover,body .asset:hover{border-color:#2f7be8 !important;box-shadow:0 8px 0 #9cc7f5 !important}
+body .run h4{color:#17306b}
+body .report code,body .report td,body .report th{background:#f2f8ff;color:#17306b}
+body .ring{border-color:#d6e8ff !important}
+body #lbtn button.sec{min-width:130px}
+
+/* ---- review screen ---- */
+body header button,body header select{background:#fff !important;color:#1b4fb8 !important;border:2px solid #fff !important;box-shadow:0 3px 0 #17489f !important;border-radius:999px !important;font-weight:700}
+body header button.danger{color:#c4243c !important}
+body header .lang button{box-shadow:none !important}
+body .bar{background:rgba(255,255,255,.35) !important;border:2px solid #fff !important;height:14px !important} body .bar i{background:linear-gradient(90deg,#ffe066,#ff9a00) !important}
+body .opts label span{background:#f2f8ff;border:3px solid #b9d9ff !important;border-radius:999px !important;color:#17306b;font-weight:700;padding:6px 16px !important;box-shadow:0 3px 0 #9cc7f5}
+body .opts label:hover span{border-color:#2f7be8 !important}
+body .opts input:checked+span{background:linear-gradient(180deg,#6df09c,#22b35f) !important;border-color:#fff !important;color:#06301a !important;box-shadow:0 4px 0 #0f6d3a,0 0 0 2px #16409a !important}
+body .opts input[value=revize]:checked+span{background:linear-gradient(180deg,#ffe066,#ffb703) !important;color:#5a3300 !important;box-shadow:0 4px 0 #b86f00,0 0 0 2px #16409a !important}
+body .opts input[value=ret]:checked+span,body .opts input[value=reject]:checked+span{background:linear-gradient(180deg,#ff9aa8,#e8453c) !important;color:#fff !important;box-shadow:0 4px 0 #9c1f1f,0 0 0 2px #16409a !important}
+body .warnbox{background:#fff4e0 !important;color:#5a3300 !important;border-left:8px solid #ff9a00 !important;border-radius:12px !important}
+body .warnbox.bad{background:#ffe9ec !important;border-color:#e8453c !important;color:#7a1a26 !important}
+body .warnbox.info{background:#e8f2ff !important;border-color:#2f7be8 !important;color:#17306b !important}
+body .revreq{background:#fff8e1 !important;border:3px solid #ffb703 !important;border-radius:16px !important} body .revreq label{color:#8a5200 !important}
+body .rvbar{background:#dbeafe !important;height:12px !important} body .rvbar i{background:linear-gradient(90deg,#ffe066,#ff9a00,#ffe066) !important}
+body .rvload{color:#17306b}
+body code,body small.m{background:#eaf3ff !important;color:#17306b !important}
+body .grid .card:hover{border-color:#ffb703 !important}
+body .cb,body .tag,body .pill{color:#17306b}
+body .card button:not(.primary):not(.sec){background:#fff !important;color:#1b4fb8 !important;border:2px solid #b9d9ff !important;box-shadow:0 3px 0 #9cc7f5 !important;border-radius:999px !important;font-weight:700}
+body .lang{background:#fff !important} body .lang button{color:#1b4fb8 !important;background:transparent !important} body .lang button.on{background:#2f7be8 !important;color:#fff !important}
+
+/* ---- variant cards: HUD bar on top, stage panel behind the phone ---- */
+body .card>.row:first-child{background:linear-gradient(180deg,#6cc0ff,#2f86ff);border:0;border-bottom:5px solid #17489f;border-radius:21px 21px 0 0;padding:12px 18px;margin:-18px -18px 14px;gap:8px !important;align-items:center;
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.5)}
+body .card>.row:first-child>b{color:#fff;font-size:24px;-webkit-text-stroke:5px #16409a;paint-order:stroke fill;text-shadow:0 3px 0 rgba(10,40,120,.5);margin-right:6px;letter-spacing:.5px}
+body .card>.row:first-child>.chip{background:#fff !important;color:#1b4fb8 !important;border:2px solid #fff !important;font-weight:800;box-shadow:0 3px 0 #17489f}
+body .card>.row:first-child>.chip.ok{background:linear-gradient(180deg,#6df09c,#22b35f) !important;color:#06301a !important;box-shadow:0 3px 0 #0f6d3a}
+body .card>.row:first-child>.chip.bad{background:linear-gradient(180deg,#ff9aa8,#e8453c) !important;color:#fff !important;box-shadow:0 3px 0 #9c1f1f}
+body .stage{background:linear-gradient(180deg,#9be1ff 0%,#4fa9ff 100%);border:5px solid #fff;border-radius:28px;padding:16px 10px 12px;margin:6px 0 12px;
+ box-shadow:inset 0 5px 12px rgba(10,60,160,.3),0 6px 0 #17489f,0 14px 18px rgba(10,30,100,.25);position:relative;overflow:hidden}
+body .stage::before{content:"";position:absolute;left:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.28)}
+body .stage::after{content:"";position:absolute;right:-24px;bottom:50px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.22)}
+body .stage .phone{border:5px solid #fff !important;box-shadow:0 8px 0 #17489f,0 16px 22px rgba(10,30,100,.4);position:relative;z-index:1}
+body .stage .row{position:relative;z-index:1}
+
 </style></head><body>
 <div class="bgfx"><i></i><i></i><i></i></div>
 <header>
