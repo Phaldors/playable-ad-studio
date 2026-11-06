@@ -1,0 +1,80 @@
+{
+ "id": "lora-jelly-tiles-f6c7",
+ "name": "LoRA Jelly Tiles",
+ "owner": "Phaldors (own LoRA)",
+ "rights_confirmed": true,
+ "note": "Sprites generated with a style LoRA trained on our own drawn Jelly Critters pack; base model FLUX.2-klein-base-4B (Apache 2.0).",
+ "created": 1793929967.541009,
+ "assets": [
+  {
+   "id": "13bd7d4b56",
+   "kind": "image",
+   "file": "13bd7d4b56.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [],
+   "label": "a red apple",
+   "w": 256,
+   "h": 256,
+   "bytes": 12240,
+   "sha": "51871405c9fdb1d0",
+   "alpha": true
+  },
+  {
+   "id": "511cc35251",
+   "kind": "image",
+   "file": "511cc35251.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [],
+   "label": "a blue gem",
+   "w": 256,
+   "h": 256,
+   "bytes": 12704,
+   "sha": "2c126e05bbd63915",
+   "alpha": true
+  },
+  {
+   "id": "8b7f1e257e",
+   "kind": "image",
+   "file": "8b7f1e257e.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [],
+   "label": "a purple plum",
+   "w": 256,
+   "h": 256,
+   "bytes": 11962,
+   "sha": "f29ba5d93f6238b1",
+   "alpha": true
+  },
+  {
+   "id": "61d0d56c8d",
+   "kind": "image",
+   "file": "61d0d56c8d.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [],
+   "label": "a green four leaf clover",
+   "w": 256,
+   "h": 256,
+   "bytes": 19254,
+   "sha": "948a2e63aea44629",
+   "alpha": true
+  },
+  {
+   "id": "0d683005fe",
+   "kind": "image",
+   "file": "0d683005fe.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [],
+   "label": "an orange",
+   "w": 256,
+   "h": 256,
+   "bytes": 10098,
+   "sha": "0288f5937f079fa1",
+   "alpha": true
+  }
+ ]
+}

@@ -26,7 +26,7 @@ var Art = (function(){
       if(p.t >= p.life){ P.splice(i, 1); continue; }
       var k = p.t / p.life;
       if(p.kind === 'ring'){
-        cx.globalAlpha = 1 - k; cx.strokeStyle = p.color; cx.lineWidth = 4 * (1 - k) + 1; cx.beginPath(); cx.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * k, 0, 7); cx.stroke(); continue;
+        cx.globalAlpha = 1 - k; cx.strokeStyle = p.color; cx.lineWidth = 4 * (1 - k) + 1; cx.beginPath(); cx.arc(p.x, p.y, Math.max(0.1, p.r0 + (p.r1 - p.r0) * k), 0, 7); cx.stroke(); continue;
       }
       if(p.kind === 'text'){
         p.y += p.vy * dt; cx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3; cx.font = '700 ' + p.size + 'px "AdFont","Arial Rounded MT Bold",system-ui,sans-serif'; cx.textAlign = 'center';
