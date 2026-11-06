@@ -31,7 +31,7 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 
 ## 3. Core architecture decision: the LLM does not write game code
 
-First experiment (spike 003): the LLM writes the whole playable. 10 briefs × 4 models; fully passing all gates: 32B-Instruct 6/10, qwen3:30b 3/10, gemma4 2/10, 8B 0/10. Small sample, no statistical separation, but the conclusion is clear. Decision: **hand-written, gate-tested templates + JSON variation**. The LLM fills a Pydantic-validated config (theme, texts, difficulty parameters, music/sfx/juice options). Cost: the creative menu is limited.
+First experiment (spike 003): the LLM writes the whole playable. 10 briefs × 4 models; fully passing all gates (with the project's G6 "clear defect" contrast threshold): 32B-Instruct 6/10, qwen3:30b 3/10, gemma4 2/10, 8B 0/10; under a strict 3:1 contrast rule the best model drops to 2/10. Small sample, no statistical separation, but the conclusion is clear. Decision: **hand-written, gate-tested templates + JSON variation**. The LLM fills a Pydantic-validated config (theme, texts, difficulty parameters, music/sfx/juice options). Cost: the creative menu is limited.
 
 Orchestrator model (spike 004, 20 briefs × 3 models): gemma4:26b reaches 100% valid configs after repair; first attempt only 0–15% (error source: CTA contrast). A `check_contrast` tool and deterministic auto-fix (`apply_autofix`, CTA colour retry on gate G6 failure) were added. The graph: pick_module → draft → (validate; repair up to 2×) → render_check → variants. A plain while-loop could implement it; LangGraph was chosen for explicit states/transitions and readability, not necessity.
 

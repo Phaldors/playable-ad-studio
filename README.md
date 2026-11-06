@@ -1,90 +1,85 @@
 # Playable Ad Studio
 
-By **Yusuf Arda Kuş**.
+By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable mobile-game ads, tests them in a real browser, flags problems with deterministic gates and a vision-language judge, and puts them in front of a human reviewer. No cloud API, no API keys: the LLMs run through [Ollama](https://ollama.com).
 
-> **Temporary README.** A fuller write-up (results, demo, article) is planned. Private repo, work in progress.
+> **Status: working prototype** (private repository, about four days of work, 3–6 Nov 2026). Built together with an AI coding assistant; see [How it was built](#how-it-was-built). Written write-up: [docs/ARTICLE.md](docs/ARTICLE.md). Full state and honest gaps: [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md).
 
-Brief in, playable ads out: the studio generates playable ad variants for mobile games,
-**tests them in a headless browser**, checks them with deterministic gates plus a VLM judge,
-and puts them in front of a human reviewer. Everything runs locally (Ollama), no API keys.
-
-The main contribution is **measurement**: how reliable are the gates, the judge and the
-test agent on known defects? Experiments and results live in `experiments/`.
-
-## How it works
+## What it does
 
 ```
-brief.json ──► orchestrator (LangGraph + local LLM) ──► config JSON
-                 │ validate / repair / contrast tool
-                 ▼
-         template + config ──► single-file HTML playable (MRAID-ready, offline)
-                 ▼
-     gates G1–G17 (headless Chrome: size, CTA, contrast, touch drag, MRAID calls, playability …)
-                 ▼
-     review prep (forbidden-phrase warnings, VLM "hook matches game" judge)
-                 ▼
-     studio UI: human approves / revises (revision loop, max 3 rounds)
+brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (validated)
+                │ validate / repair (max 2) / contrast tool / auto-fix
+                ▼
+        game template + config ─► single-file HTML playable (offline)
+                ▼
+   gates G1–G17 (headless Chrome, portrait + landscape)
+                ▼
+   review prep: forbidden-phrase warnings, VLM "does the hook match the game" flagger
+                ▼
+   studio UI: human accepts / revises / rejects ─► revision loop (≤3 rounds) ─► new variant
 ```
 
-The LLM never writes game code. It only fills a validated config (theme, texts, params,
-difficulty, music/sfx/juice options), so output is always a gate-tested template.
+**The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 12 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
 
-## Game modules (12)
+## Results, with their limits
 
-| Module | Idea |
-| --- | --- |
-| Tap & pop | tap moving targets; bombs cost lives, golden targets +3 |
-| Memory match | flip pairs |
-| Catch | slide a basket; bad items cost lives, golden stars |
-| Sort (two bins) | tap an item, tap its bin |
-| Runner | one-tap jump, coins, flying obstacles, double jump |
-| Drag & drop | match pieces to slots; timer, moving slots, decoys |
-| Match-3 | swap gems; line / color / bomb boosters, ice |
-| Tube sort | pour colors, deadlock detection, undo |
-| Pin Rescue | pull pins in the right order (ice / fire / coins) |
-| Parking Jam | slide cars out in their facing direction |
-| Merge Garden | merge-2 with an optimal-move budget |
-| Block Blast | drag blocks, clear lines |
+| What | Result | Limit |
+| --- | --- | --- |
+| LLM writes the whole game (spike 003) | best model passes all gates 6/10, strict contrast 2/10 | 10 briefs, one generation each |
+| LLM fills a validated config (spike 004) | 5% valid on the first try, **20/20 after ≤2 repairs** (gemma4:26b, ~7 s/brief) | 20 briefs, one run |
+| VLM judge on real playable frames (spike 006) | **77%** of injected defects caught, 100% of good frames accepted; overlay only 7% | defects injected with CSS |
+| VLM judge vs my labels, semantic questions (spike 007) | cannot replace a human (kappa ≈ 0 on most questions) | one labeller (me), n=42 |
+| Hook-vs-game flagger, pre-registered hold-out (spike 007) | 5/6 problem ads flagged, 1 false alarm in 12, binary kappa 0.75 | only 18 items, wide intervals |
 
-Difficulty of the newer modules is measured by simulation (random-play win rate, solver
-optimum), not guessed. New modules plug in as extensions: see
-[docs/ADDING_A_MODULE.md](docs/ADDING_A_MODULE.md).
+## Quality gates (honest status)
 
-Shared layers: drawn SVG icon library (no emoji), generated music and sfx sets, a "juice"
-layer (tutorial hand, combos, praise), artist asset packs, EN/TR studio UI.
+17 gates run in headless Chrome: file size, single file (no external requests), `mraid.open` on the CTA, clean load, CTA in the first frame, contrast, CTA size, not covered, orientation, no store opening on the first tap, timer after the first interaction, silence before the first interaction, WebGL fallback, load time, touch drag, exactly one `mraid.open`, config validity, plus a playability gate.
+
+- **15 of 17 are fully automated.** G11 is checked by hand; G13 applies only to WebGL games (ours do not use WebGL).
+- Validated with 10 deliberately broken fixtures. Two thresholds (G6 contrast, playability) were tuned after seeing pilot results.
+- **MRAID is tested against a stub I wrote, not a real ad network SDK**, and the store link in `studio/sdk.py` is a placeholder. Treat the output as "MRAID-shaped and offline", not production-ready.
+
+## The games (12)
+
+Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tube sort, Pin Rescue, Parking Jam, Merge Garden, Block Blast. Newer templates set their difficulty by simulation (random-play win rate, solver optimum); difficulty was **not** tested with human players. Three visual styles (`polished`, `chunky`, `jelly`; jelly derives its palette from the theme colour), generated music and sound sets, a shared "juice" layer (tutorial hand, combos), and artist asset packs that replace the built-in art. New games plug in as extensions: [docs/ADDING_A_MODULE.md](docs/ADDING_A_MODULE.md).
 
 ## Quick start
 
-Requirements: Python 3.12, Google Chrome, [Ollama](https://ollama.com) with `gemma4:26b`
-(orchestrator) and `qwen3-vl:32b-instruct` (review judge).
+Requirements: Python 3.12, Google Chrome, Ollama with `gemma4:26b` (orchestrator) and `qwen3-vl:32b-instruct` (review judge).
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install pydantic langgraph pillow playwright pytest
-.venv/bin/python review/server.py 8767      # studio UI at http://localhost:8767
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python review/server.py 8767        # studio UI: http://localhost:8767
 ```
 
-One-shot pipeline from the command line:
+One-shot pipeline from the command line (brief → variants → gates → review prep → report):
 
 ```bash
-.venv/bin/python -m studio.pipeline examples/magic_sort.json --variants 4
+.venv/bin/python -m studio.pipeline examples/gem_crush.json --variants 4
 ```
 
-Tests (about 80 minutes for the full suite; headless browser based):
+Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (about 380; the full suite takes ~80 minutes because every game is exercised in a real browser):
 
 ```bash
 .venv/bin/python -m pytest tests -q
 ```
 
-## Repo map
+Verified: in a fresh virtual environment, `pip install -r requirements.txt` resolves and the offline tests (`test_config`, `test_orchestrator`, `test_revise`, 49 tests) pass, and `python -m studio.pipeline --help` runs. The browser-based tests and the live pipeline also need Chrome and Ollama and were not re-run on a clean machine.
 
-- `studio/`: config schema, modules (`modules/`, `ext_modules/`), gates, orchestrator, pipeline, revision loop
-- `review/`: studio server and UI (generate, runs, assets, human review)
-- `experiments/`: numbered spikes with raw results (VLM judge, codegen, orchestrator, golden set, playtest agent)
-- `test-assets/jelly-critters/`: a ready-made artist asset pack for trying the upload flow
-- `docs/`, `PLAN.md`: contract and plan
+## Repository map
+
+- `studio/`: config schema, game templates (`modules/`, `ext_modules/`), gates, orchestrator, revision loop, pipeline
+- `review/`: studio server and UI (create, runs, assets, human review)
+- `experiments/`: numbered spikes with raw results (VLM judge, code generation, orchestrator, golden set, playtest agent, style LoRA)
+- `docs/`: contract, article, overview, module guide, study guide
+- `scripts/`: gallery, test asset pack, demo video builder
+- `tests/`: gates, game logic, orchestrator with a fake LLM, studio server
+
+## How it was built
+
+An AI coding assistant wrote most of the code and ran most experiments. I chose the project, set the quality bar by playing every game, labelled the evaluation data, reviewed and redirected the results, and made the scope and ethics decisions. The experiment write-ups say where numbers come from and how small the samples are.
 
 ## Principles
 
-Only CC0 or self-made data. Synthetic benchmarks are labelled as such. Real company ads are
-never scraped or shared.
+Only my own and CC0 material; no real company's ads or art are scraped, shared or used for training. Benchmarks here are synthetic and labelled as such. All game names are fictional.

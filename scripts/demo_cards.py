@@ -40,7 +40,7 @@ def cards(shots: dict) -> dict:
 <div class=ph style="position:absolute;left:1000px;top:120px;width:270px;transform:rotate(6deg)"><img src="{s('park')}"></div>
 <div class=ph style="position:absolute;left:840px;top:40px;width:270px;z-index:3"><img src="{s('gleam')}"></div>''')
     c["c01_idea"] = page(BUB + '''<div class=tag>The idea</div><div class=wrap><h1>The LLM does not write game code</h1>
-<div class=row style="margin-top:28px"><div class=panel><div class=big style="color:#e8453c;text-shadow:0 4px 0 #ffb3ad">6 / 10</div><div class=sm>best result when a model writes the whole playable and every gate must pass (4 models, 10 briefs)</div></div>
+<div class=row style="margin-top:28px"><div class=panel><div class=big style="color:#e8453c;text-shadow:0 4px 0 #ffb3ad">6 / 10</div><div class=sm>best result when a model writes the whole playable and every gate must pass (4 models, 10 briefs; 2/10 under a strict 3:1 contrast rule)</div></div>
 <div class=arrow>&rarr;</div><div class=panel><div class=big style="color:#1fa85a;text-shadow:0 4px 0 #a6e8c4">100%</div><div class=sm>valid configs after repair when the LLM only fills a validated config (gemma4:26b, 20 briefs)</div></div></div>
 <h2 style="margin-top:26px">So: 12 hand-built, gate-tested game templates. The LLM picks theme, texts, difficulty and music.</h2></div>''')
     steps = ["Brief", "Orchestrator<br><small>LangGraph + gemma4</small>", "Config<br><small>validated JSON</small>", "Playable<br><small>one HTML file</small>", "17 gates<br><small>real browser</small>", "Human review<br><small>approve / revise</small>"]
