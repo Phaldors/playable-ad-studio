@@ -1,93 +1,110 @@
-# Playable Ad Studio: full project overview (for external review)
+# Playable Ad Studio: complete project brief (state as of 2026-11-06), written for an external reviewer
 
-This document is written so that someone who has never seen the project (another AI, a mentor, a hiring manager) can critique it honestly. Successes and gaps are listed together. Numbers come from the experiment READMEs in the repo; wherever I say "measured", the method and its limits are stated.
+Purpose of this document: give a reviewer who has never seen the project everything needed to critique it honestly: what it is, how it was built, what was measured, what is weak, and what decisions are open. Numbers come from the experiment READMEs in the repo. Where something is a judgement or an estimate, it says so.
 
-## 1. Who and why
+## 1. Context
 
-Arda is an engineer aiming to become an AI Engineer and picked a single flagship project for the portfolio. The theme was chosen by reading AI Engineer job postings from Turkish mobile game studios (mobile game studios): **automated creation, testing and evaluation of ad creatives**. Skills that recur in those postings: agentic workflows, RAG, function calling, a creative-output evaluation pipeline, human-in-the-loop review. This project shows all of them in one system. It runs fully locally (Ollama): no API keys, no cost.
+**Who:** Yusuf Arda Kuş, a new-graduate electrical-electronics engineer in Turkey aiming for AI Engineer roles (mobile game studios were the reference; adjacent roles such as edge AI, industrial AI, test/eval engineering are also considered). Other portfolio projects: CitePilot (RAG, deployed), Support Triage Agent (LangGraph), DocuGuard, AI Ops Assistant, Predictive Maintenance API.
 
-It is separate from, and more ambitious than, Arda's other portfolio projects (CitePilot: RAG, Support Triage Agent: LangGraph, DocuGuard, AI Ops Assistant).
+**How it was built (important, stated up front):** the project was built jointly with an AI coding assistant (Claude). The AI wrote most of the code and ran most experiments; Arda chose the project, set the quality bar, reviewed outputs by opening and playing the games, rejected or redirected many results (e.g. "the arrows are unclear", "the ice is invisible", "this does not match the tiles"), and made scope and ethics decisions (e.g. refusing to train on a real company's art). Arda is now studying the code so he can explain and defend it (a study guide exists: `docs/STUDY_GUIDE.md`). Timeline: flagship chosen on 2026-11-03, state described here is 2026-11-06 (about four intensive days).
 
-## 2. What the product does
+**Honest self-assessment of the current state:** a strong junior portfolio in scope and engineering discipline, not exceptional; the weakest points are the small, single-labeler measurement base (one human labeler, n=42 labelled items, test-retest still pending), no human playtesting, and the authorship question above.
 
-A **playable ad** is a mini game shown inside mobile game ads: the user plays for a few seconds and taps "Install" (a single HTML file, ≤5 MB, MRAID 2.0/3.0 compatible, offline).
+## 2. The product
 
-The system takes a brand brief (JSON: brand, tone, goal, preferred mechanic, forbidden phrases, color rules) and produces several playable variants. It then **actually plays them in headless Chrome** and runs them through technical gates, produces VLM-judge warnings for questions that need judgment (e.g. does the hook match the game), and puts everything in a **human review UI** where a reviewer approves, revises or rejects. A revise request goes back into the generation loop.
+A **playable ad** is a mini game inside a mobile game ad: the player plays a few seconds, then taps "Install" (single HTML file, ≤5 MB, MRAID 2.0/3.0 compatible, offline).
+
+The studio takes a brand brief (JSON: game name, genre, audience, tone, preferred mechanic, forbidden phrases, colour rules) and produces playable variants. It **plays them in a real headless Chrome**, runs deterministic gates, produces VLM-judge warnings for semantic questions (does the hook match the game), and puts everything in a **human review UI** (accept / revise / reject). A revise request goes back into a generation loop. Everything runs locally (Ollama), no API keys, no cost.
 
 ```
 brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (validated)
-                 │ validate / repair (max 2) / contrast tool / auto-fix
-                 ▼
-         template + config ─► single-file HTML playable
-                 ▼
+                │ validate / repair (max 2) / contrast tool / auto-fix
+                ▼
+        template + config ─► single-file HTML playable
+                ▼
    gates G1–G17 (headless Chrome, portrait + landscape)
-                 ▼
+                ▼
    review prep (forbidden-phrase warnings, 4-frame VLM hook judge)
-                 ▼
+                ▼
    studio UI: human decision ─► revision loop (≤3 rounds) ─► new variant
 ```
 
-## 3. Core architectural decision: the LLM does not write code
+## 3. Core architecture decision: the LLM does not write game code
 
-The first experiment (spike 003) let the LLM write the playable HTML directly: 10 briefs × 4 models. Fully passing all gates: 32B-Instruct 6/10, qwen3:30b 3/10, gemma4 2/10, 8B 0/10 (8 of its outputs were cut off at the token limit). The sample is small and the differences are not statistically separable, but the conclusion is clear: free-form code generation is unreliable. Decision: **modular templates + JSON variation**. The game mechanics are hand-written templates that pass the gates. The LLM only fills a Pydantic-validated config (theme colors, texts, parameters, difficulty keyframes, music/sfx/juice options). Because the output is always a tested template, the risk of a "broken game" drops. The cost: the creative menu is limited (12 mechanics).
+First experiment (spike 003): the LLM writes the whole playable. 10 briefs × 4 models; fully passing all gates: 32B-Instruct 6/10, qwen3:30b 3/10, gemma4 2/10, 8B 0/10. Small sample, no statistical separation, but the conclusion is clear. Decision: **hand-written, gate-tested templates + JSON variation**. The LLM fills a Pydantic-validated config (theme, texts, difficulty parameters, music/sfx/juice options). Cost: the creative menu is limited.
 
-Orchestrator model choice (spike 004, 20 briefs × 3 models): gemma4:26b reached 100% valid configs after repair (7 s per brief); 32B 85%; qwen3:30b 5%. First-attempt validity was 0–15%; the error source was almost always CTA/background contrast. So a `check_contrast` tool was added (spike 005: qwen3:30b 5%→80%, gemma 100%→100%, 32B 82%→94% in 2 rounds; the difference is significant only for qwen3). Production also has a deterministic `apply_autofix` (take title/CTA from the brief, fix contrast) and a CTA-color retry when gate G6 fails.
+Orchestrator model (spike 004, 20 briefs × 3 models): gemma4:26b reaches 100% valid configs after repair; first attempt only 0–15% (error source: CTA contrast). A `check_contrast` tool and deterministic auto-fix (`apply_autofix`, CTA colour retry on gate G6 failure) were added. The graph: pick_module → draft → (validate; repair up to 2×) → render_check → variants. A plain while-loop could implement it; LangGraph was chosen for explicit states/transitions and readability, not necessity.
 
-## 4. Game modules (12)
+## 4. Game modules (12) and what changed recently
 
-The original 8: Tap & pop, Memory, Catch, Sort (two bins), Runner, Drag & drop, Match-3, Tube sort (magic sort). The newer 4 (plugin system, `ext_modules/`): Pin Rescue (room puzzle with LIFO piles, fire/ice), Parking Jam (top-down cars that move only in their facing direction), Merge Garden (merge-2 with an optimal-move budget found by BFS), Block Blast (drag-and-drop blocks with a piece budget).
+Original 8: Tap & pop, Memory, Catch, Sort (two bins), Runner, Drag & drop, Match-3, Tube sort. Newer 4 (plugin system): Pin Rescue, Parking Jam (top-down cars), Merge Garden, Block Blast. Difficulty of the newer ones is checked by simulation (random-play win rate, solver optimum, bot placement) — humans have **not** been tested; the bots are weak.
 
-In the latest round, games that did not look professional were identified by a screenshot audit and upgraded:
-- Match-3: 4-in-a-row = line clear, 5 = color bomb, L/T = 3×3 bomb, swap-to-trigger, chains; ice tiles must all be broken to win.
-- Tap & pop: bombs (lives), golden targets (+3), drifting targets.
-- Catch: lives system, golden star.
-- Runner: coins collected in the air, flying obstacles (a jumping player gets hit), double jump.
-- Drag & drop: timer, moving slots, decoy pieces.
-- Still queued: polish for Sort and Memory.
+A screenshot audit identified games that did not look professional; these were upgraded in the last days (all optional config params, old configs unchanged):
+- **Match-3:** 4-in-a-row = line clear, 5 = colour bomb, L/T = 3×3 bomb, swap-to-trigger, chains; ice tiles must all be broken to win (visible frosted overlay).
+- **Tap & pop:** bombs (cost lives), golden targets (+3), drifting targets.
+- **Catch:** lives, golden stars. **Runner:** air coins, flying obstacles (a jumping player is hit), double jump.
+- **Drag & drop:** timer, moving slots, decoy pieces. **Memory:** move limit, initial peek. **Sort:** lives, timer. **Tube sort:** a cap drops on a completed tube.
+All have behaviour tests; the Gp playability gate was extended (a score change counts as a reaction for continuously moving games).
 
-**Difficulty is measured by simulation, not guessed:** Pin Rescue targets a random-play win rate ≈22%, Parking Jam ≤8%, Merge uses the optimal move count plus slack, Block Blast a smart-bot placement count plus slack, and Match-3 is checked with two bots (random valid move / ice-aware) that win ≈60% over 8 seeds. These bots are weak; real difficulty for humans has **not** been measured (no human playtesting).
+## 4b. Visual system (this session)
 
-Shared layers: a drawn SVG icon library (77 icons, emoji forbidden, unsupported emoji rejected at config validation), generated music (no preset tracks; a recipe of mode/tempo/groove/progression) and 4 sfx sets, a "juice" layer (tutorial hand, combos, praise, rising pitch), a sad mascot + direct CTA on loss, an EN/TR studio UI, device preview (phone/tablet, portrait/landscape), and artist asset packs (uploaded art/sounds re-skin a template).
+- **Three styles:** `polished`, `chunky`, and new `jelly` (one bright saturated palette derived from the theme's background hue, so brand colour still matters: sky-blue panels, thick white frames, dark outlines, cream tiles). All 12 games render and pass all gates in jelly. A real bug found on the way: the jelly CTA's white border made gate G6 measure "white fill on white surround" (contrast 1.1); fixed by moving the rim outside the sampled area.
+- **Asset packs:** artists' sprites/sounds replace built-in symbols automatically (roles: tile, item, hazard, obstacle, character with moods, background, logo). Painted SVG "jelly" tile sets were generated procedurally (own shapes, no AI): shield/crown/star/hexagon/heart/cube/gem/drop/orb, and a gem-cut set (round, square, pear, heart, hexagon, diamond) used for the demo game "Gleamberry Match" (invented brand name).
+- **Style LoRA experiment (009):** FLUX.2-klein-base-4B + mflux on an M5 Pro. LoRA 1 trained on 20 of our own drawn sprites (600 steps ≈ 55 min); LoRA 2 trained on 40 renders from our own Three.js scenes (3D clay look). Held-out comparison (4 subjects, 1 seed, by eye): without a LoRA the subjects come out in inconsistent looks; with it consistent. A quality gate (background keying from the border, subject size, single component, no cast shadows) passed roughly 45% of ~50 generations; the gate thresholds were tuned after seeing results. A 22-sprite "Jelly 3D" pack ran through 7 games (gates pass, ~370 KB per game). Verdict by Arda and by me: the LoRA sprites look clearly weaker than the painted SVG tiles, so LoRA is an experiment, **not part of the main look and removed from the demo video**. Decision recorded: no training on any company's art (e.g. Royal Match): copyright/trademark risk and against the project's own CC0/self-made-data principle.
+- **Studio UI restyle (in progress):** the Create form, loading screen, review screen and revise box get the jelly look (prototype validated by injection; to be applied once the full test run finishes). Remaining UI screens are intentionally left for later.
 
-## 5. Gates (G1–G17): the "test" part
+## 5. Gates G1–G17 and tests
 
-Deterministic checks in headless Chrome, in portrait and landscape: size, CTA present/inside frame/contrast (G6: 3:1), a single `mraid.open`, no overlay, no store open on the first tap (G10), touch drag + `touch-action` (G15), config↔HTML exact match (G17), and **playability (Gp)**: it measures an idle DOM/pixel change baseline, then taps; the reaction must clearly exceed that baseline (for the runner the player's height counts; for continuously moving games a score change counts as evidence). The gates are validated with 9 deliberately broken fixtures (each fails at the expected gate). Honesty note about the measuring instrument: the G6 threshold was tuned 3 times while looking at results and Gp moved to v2; this is stated in the READMEs.
+Checks run in headless Chrome (portrait and landscape): G1 file size, G2 single file (no external requests), G3 CTA `mraid.open`, G4 loads cleanly, G5 CTA in first frame, G6 contrast, G7 CTA size, G8 not covered, G9 orientation, G10 first tap does not open the store, G11 timer starts after interaction, G12 silent until first interaction, G13 WebGL fallback, G14 load time, G15 touch drag, G16 exactly one `mraid.open`, G17 config valid/matches HTML. Playability (Gp): idle DOM/pixel baseline vs reaction to taps.
 
-Tests: about 351 pytest tests (gates, 15 variants × 12 modules, game logic, orchestrator with a fake LLM, studio server, sound, icons). The last full run had 347 passing and 4 failing; the failures were tests clicking moving targets with Playwright, now fixed. One runner timing test was flaky under load and now retries up to 3 times. The full suite is running again after the latest game upgrades.
+**Honest status of the 17 gates (corrected after an external code review on 2026-11-06):** 15 are fully automated. **G11 (timer starts after first interaction) is manual / not automated** (stated in `studio/gates.py`). **G13 only applies when WebGL is used; our games do not use WebGL, so it passes vacuously.** **G12 was weak** (it only checked HTML `<audio>/<video>` elements, while the games use the Web Audio API); it now counts Web Audio sources started before the first touch. The stricter G12 immediately found a real bug (Merge Garden started music before any touch, because the shared effects layer called `Sound.play`); fixed by making `Sound.play` a no-op until a real user gesture. The gates are validated with 10 deliberately broken fixtures (one added for G12; none exists for G11/G13). Thresholds for G6 and Gp were tuned after seeing pilot results (documented).
 
-## 6. The "evaluate" part: VLM judge and measurement
+**What is NOT validated:** MRAID behaviour is tested against a stub I wrote, not against a real ad network's SDK; the store link in `studio/sdk.py` is a placeholder (`https://example.com/store`). So "MRAID-shaped and offline, validated against a stub", not "production-ready for an ad network".
 
-The main scientific claim is **measurement**:
-- Spike 002 (140 frozen images): qwen3-vl 32B-Instruct + v2 prompt: defect catch rate 98% / good-accept rate 95%; Gemma v2 97%/72%. Chosen judge: 32B-Instruct.
-- Spike 006 (294 frames from real playables with 5 defect types injected via CSS): good-accept 100%, catch rate 77%. Tiny/clipped/missing CTA 100%, low contrast 79%, semi-transparent overlay 7% (overlay is caught in code by G8 anyway). Conclusion: geometry/contrast/overlay stay **in code**; the judge only looks at semantic questions.
-- Golden set (007): 60 samples, 5 semantic questions, a labeling tool is ready. **The labels currently belong to Claude (author bias)**; Arda's own labeling and a 7-day test-retest (12 Nov) are **not done yet**. So judge–human agreement (kappa) and a hold-out comparison are **missing**; this is the weakest point.
-- Experiment 008 (automated playtest agent): hypothesis H3 rejected (it found 50% of easy defects) and its claims were noisy. Recommendation: 8B model + tool findings only, starting with a "screen/score did not change" detector. No integration decision has been made.
+Tests: about 380 pytest tests (gates, 15 variants × 12 modules, game logic, orchestrator with a fake LLM, studio server, sound, icons, jelly style). Last completed full run: 374 passed, 3 failed — the 3 failures were sound tests broken by the same-day sound change (gesture rule) and a Memory example change (initial peek), fixed afterwards; a fresh full run is in progress. The full suite takes ~80 minutes (not parallelised; backlog).
+
+## 6. Measurement (the intended main contribution)
+
+- Spike 002 (140 frozen images): 32B-Instruct judge catch rate 98%, good-accept 95% (easy, synthetic set; **not** the headline number).
+- Spike 006 (294 real frames, 5 CSS-injected defect types): good-accept 100%, catch 77% (tiny/clipped/missing CTA 100%, low contrast 79%, overlay 7% — overlay is caught in code by G8). Conclusion: geometry/contrast/overlay stay in code; the judge only asks semantic questions.
+- **Golden set (007), labelled by a human (Arda himself):** 60 items (20 natural configs from spike 004, 40 deliberately corrupted: tone swap, hook mismatch, brand violation, palette swap), 5 semantic questions, labelled with a purpose-built tool; 42 complete labels in the frozen run. Frozen judge run (qwen3-vl:32b-instruct) vs the human: hook_clear 69% agreement (human said "yes" 42/42, so kappa undefined), tone_fit 74% (kappa 0.04), mechanic_fit 74% (kappa -0.01), verdict 57% (kappa 0.21), brand_ok 100% (kappa 1.00, but a plain keyword rule also gets 8/8). Conclusion recorded in the repo: on these semantic questions the judge cannot replace the human; it is over-strict.
+- **Hook-vs-game match (second/third experiments, same 42 items):** as a *flagger* for "the hook does not match the game", single first frame: caught 10/11 problem items but ~50% precision; multi-frame input (first frame + 3 frames from a bot play-through) with one prompt sentence added: caught only 5/11; an ablation without that sentence restored 9/11 with 3/31 false flags (binary kappa 0.70). Three prompts were tried on the same 42 items (overfitting risk, stated).
+- **Pre-registered hold-out (18 never-seen items, criteria frozen in `FREEZE.json` beforehand):** catch rate >= 70% -> 5/6 (83%, CI 44-97%); false flags <= 25% -> 1/12 (8%, CI 1-35%); binary kappa >= 0.40 -> 0.75. All criteria met at the point estimate only; the sample is tiny (6 problem items), so the honest reading is "consistent", not "proven".
+- **Blind relabel audit (23 items):** labelling noise on 9 random controls was 9% of answers (hook_clear 0/9, tone_fit 2/9, verdict 3/9 changed). 12 of 13 items flagged by rule-based contradictions were real human labelling errors (hook_clear had first been read as "legibility"); correcting them raised judge-human agreement on hook_clear from 69% to 79% (kappa 0.00 -> 0.50). Original files were left untouched.
+- **Remaining weaknesses of this measurement:** a single labeler (the project owner, not blind to the existence of corrupted items and, for the hold-out, aware of results), n=42 (+18), most hook labels given in under 4 seconds without playing, no second labeler (so no inter-annotator agreement), and the 7-day **test-retest (phase 2, planned 12 Nov) is still pending**.
+- Experiment 008 (automated playtest agent): hypothesis H3 rejected (finds ~50% of easy defects), noisy. Not integrated.
 
 ## 7. Human review and revision
 
-`review/server.py` (port 8767): menu (Generate / Runs / Assets), a loading screen, and a review screen. The decision log (`decisions.jsonl`) also records the judge warnings that were on screen, so how right the judge was can be measured afterwards. Revision: "Revise" + a free-text request → the LLM changes only the config (references to another variant such as "use the sound from v01" are supported) → if it passes the gates it becomes a new variant (with parent, round, diff); requests for new games or art are logged as "unsupported". Chains are limited to 3 rounds. Run deletion (to a trash folder) and JSON/CSV export exist.
+Studio server (`review/server.py`): Create / Runs / Assets and a review screen. Decisions are logged with the judge warnings that were on screen (so judge accuracy can be measured later). Revision: free-text request → the LLM changes only the config (references like "use the sound from v01" supported) → gates → new variant (with parent, round, diff); requests for new games/art are logged as unsupported; chains limited to 3 rounds.
 
-## 8. Technology
+## 8. Demo video (in preparation)
 
-Python 3.12, Pydantic (schema + validation), LangGraph (orchestrator), Ollama (gemma4:26b orchestrator, qwen3-vl:32b-instruct judge), Playwright + Chrome, plain JS/CSS templates (zero dependencies, offline), a home-grown http.server-based studio. Runs on an M5 Pro with 48 GB. Repo: private GitHub repository (Phaldors/playable-ad-studio).
+Silent, English captions, 1280×720, two cuts (long ~3:40, short ~75 s). Real recordings of the studio via Playwright; waiting phases sped up and labelled (e.g. "14×"). Contains: designed title/idea/pipeline/gates/12-games/measurement/limits/outro cards in the jelly look, live generation of the demo game, play-through, gate results, a live revision with a before/after split ("make it a warm sunset orange and remove the circles in the background"), six trend-aligned games (Match-3, Pin Rescue, Parking Jam, Merge Garden, Block Blast, Tube sort), the three styles, a 12-game montage. Background music is generated by the game engine itself (a calm and an energetic track, harmonically compatible, crossfaded). The measurement card shows 77% as the headline and flags 98% as an easy-set number. The author's name appears on cards and as a small corner signature.
 
 ## 9. Known gaps and risks (honest list)
 
-1. **Judge–human agreement is not measured**: golden-set labels are author-biased, no kappa, no hold-out.
-2. **No human playtesting**: difficulty and "fun" are measured only with bots; there are of course no real user metrics (CTR, retention).
-3. **No real ad data** (deliberate: only CC0/self-made data, Meta terms); it must be labelled a "synthetic benchmark". Its usefulness to real studios is uncertain.
-4. **Limited LLM creativity**: it only writes configs; a new mechanic needs a hand-written template (a plugin system exists, but the LLM does not generate modules).
-5. **The newer config fields (music, sfx, juice, ice, bombs…) were not tried with a real LLM in every module**; the rules were only added to the prompt and some modules were generated with real gemma.
-6. **The playtest agent is not integrated** (the decision after experiment 008 is pending).
-7. **Asset generation (style LoRA / diffusion) is deferred (M5)**: the "image/video generation" gap from the job postings is not closed; current visuals are hand-drawn SVG plus uploaded packs.
-8. **M6 is missing**: the README is temporary, there is no demo video and no write-up.
-9. Some gate thresholds were tuned after seeing results (documented), so the gates themselves are an instrument that needs validation.
-10. The tests are heavy (~80 min) and sensitive to timing/Playwright.
+1. **Authorship:** most code was AI-written; the author must be able to explain and defend it (study plan in progress). Biggest interview risk.
+2. **The measurement base is small and single-labeler:** judge-vs-human agreement *is* measured (one human labeler, n=42 + an 18-item pre-registered hold-out, blind audit), but there is no second human labeler (no inter-annotator agreement), samples are tiny with wide confidence intervals, and the test-retest is still pending.
+3. **No human playtests, no real ad metrics**; difficulty only by weak bots/solvers.
+4. **No real ad data** (deliberate), so all benchmarks are synthetic.
+5. **LLM creativity is limited to configs**; new mechanics need hand-written templates. New config fields were not all tried with the real LLM in every module.
+6. **Gate coverage is not complete:** G11 is manual, G13 is vacuous for our games, MRAID is only tested against a stub, and the store URL is a placeholder.
+7. **Core ML depth is thin:** the LoRA work is tool use on a small dataset; no model training from scratch, no ML theory visible.
+8. **Scope creep / polish time:** a large share of recent hours went to visual polish rather than evaluation work.
+9. **Playtest agent not integrated**; M6 (README, written article) incomplete; the README is temporary.
+10. Gate thresholds were tuned after seeing results (documented) — the gates are an instrument that itself needs validation.
+11. Test suite is slow (~80 min) and timing-sensitive.
 
-## 10. What I want from the review (questions)
+## 10. Feedback already received and how it was handled
 
-- Architecture: is "the LLM only writes the config" the right trade-off, or does the judge/agent side need a more ambitious LLM role?
-- Measurement design: are the golden set + kappa + hold-out plan sufficient and defensible? What is the cheapest way to reduce author bias?
-- Portfolio impact: how would a game studio hiring an AI Engineer (performance marketing / creative) read this? What would they find missing?
-- Priority: if I spend 1–2 weeks, what adds the most value (human labeling + kappa, playtest-agent integration, asset generation with LoRA, demo/write-up)?
-- Honesty: which claim of mine looks overstated, and which number could be misleading?
+A previous external review (Gemini) said: the "LLM only writes config" choice is right; it also called the golden-set author bias the main weakness (fix with 2–3 human labelers and Fleiss' kappa) — note that review was based on my earlier, wrong description saying the labels came from the AI; they are in fact human labels from the project owner, so the real gap is a *second* labeler, not "no human labels"; priorities should be demo video, human labelling, then a mini metrics layer; and 98% should not be a headline. I agreed with most of it; I disagreed with showing "simulated performance analytics" (fabricated-looking CTR/IPM numbers would break the project's honesty principle) and with its "top 1%" language, which is unfalsifiable flattery.
+
+## 11. What I want from you (GPT)
+
+1. **Positioning:** how would a hiring manager for an AI Engineer role (game studio, or an EE-adjacent role such as edge/industrial AI) read this project given that it was AI-assisted? What would they probe first?
+2. **Authorship honesty:** is "directed, verified and now studying it" a defensible framing, and how should it be phrased in an interview and on a CV?
+3. **Measurement:** given one human labeler, a 42-item dev set, an 18-item pre-registered hold-out and a blind noise audit, how defensible is the claim "the judge is a useful flagger, not a decider"? Is adding 1–2 more human labelers (inter-annotator agreement) plus the planned test-retest the cheapest next evidence, or is there something better?
+4. **Priorities for the next 1–2 weeks:** study/explain, finish human labelling, written article, apply to roles, or build something with more ML depth? Rank them.
+5. **Overstatement check:** which claims or numbers here could mislead a reader, and what would you rewrite?
+6. **Career angle:** given an EE background, which adjacent AI roles would you target in parallel, and what should the portfolio emphasise for each?

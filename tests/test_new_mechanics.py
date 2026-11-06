@@ -641,3 +641,105 @@ def test_drag_drop_moving_slots_sway_and_still_accept_pieces(browser, tmp_path):
     pg.mouse.up(); pg.wait_for_timeout(450)
     assert pg.evaluate("__ad.score()") == 1 and not errs, errs
     pg.close()
+
+
+# --- Memory: hamle sınırı + ön gösterim; Sort: can + süre ----------------------------------------------------------------------------
+def _mem_pair_indices(pg):
+    syms = [pg.evaluate(f"__ad.sym({i})") for i in range(pg.evaluate("__ad.n"))]
+    first = {}
+    for i, sy in enumerate(syms):
+        first.setdefault(sy, []).append(i)
+    return list(first.values())
+
+
+def test_memory_peek_shows_cards_then_hides_and_blocks_taps(browser, tmp_path):
+    pg, errs = open_page(browser, tmp_path, "memory", name="mp", params={"peek_ms": 900, "moves": 0})
+    assert pg.evaluate("__ad.peeking()") and pg.evaluate("document.querySelectorAll('.card.up').length") == pg.evaluate("__ad.n")
+    pg.evaluate("__ad.tap(0)"); assert pg.evaluate("__ad.matched()") == 0
+    pg.wait_for_timeout(1400)
+    assert not pg.evaluate("__ad.peeking()") and pg.evaluate("document.querySelectorAll('.card.up').length") == 0 and not errs
+    pg.close()
+
+
+def test_memory_out_of_moves_is_a_loss_and_matches_cost_moves_too(browser, tmp_path):
+    pg, errs = open_page(browser, tmp_path, "memory", name="mm", params={"peek_ms": 0, "moves": 8, "pairs": 6, "flip_back_ms": 500})
+    pairs = _mem_pair_indices(pg)
+    pg.evaluate(f"__ad.tap({pairs[0][0]})"); pg.evaluate(f"__ad.tap({pairs[0][1]})")           # doğru çift: 1 hamle
+    assert pg.evaluate("__ad.moves()") == 7 and pg.evaluate("__ad.matched()") == 1
+    for k in range(7):                                                                           # yanlış çiftlerle hamleleri bitir
+        a, b = pairs[1 + k % 2][0], pairs[3 + k % 2][0]
+        pg.evaluate(f"__ad.tap({a})"); pg.evaluate(f"__ad.tap({b})"); pg.wait_for_timeout(700)
+    assert pg.evaluate("__ad.moves()") == 0 and pg.evaluate("__ad.over()") and "ended" in pg.evaluate("document.body.className") and not errs, errs
+    pg.close()
+
+
+def test_memory_config_rejects_unwinnable_move_limit():
+    raw = copy.deepcopy(EXAMPLES["memory"]); raw["params"]["moves"] = 6
+    cfg, err = validate_config(raw)
+    assert cfg is None and any("moves" in e for e in err)
+
+
+def test_sort_wrong_bin_costs_a_life_and_zero_lives_lose(browser, tmp_path):
+    pg, errs = open_page(browser, tmp_path, "sort", name="sl", params={"lives": 2, "timer": 0})
+    g0 = pg.evaluate("__ad.group(0)")
+    pg.evaluate("__ad.tapItem(0)"); pg.evaluate(f"__ad.tapBin({1 - g0})"); pg.wait_for_timeout(200)
+    assert pg.evaluate("__ad.lives()") == 1 and pg.evaluate("__ad.score()") == 0
+    pg.evaluate("__ad.tapItem(0)"); pg.evaluate(f"__ad.tapBin({1 - g0})"); pg.wait_for_timeout(700)
+    assert pg.evaluate("__ad.lives()") == 0 and pg.evaluate("__ad.over()") and "ended" in pg.evaluate("document.body.className") and not errs, errs
+    pg.close()
+
+
+def test_sort_timer_runs_out_into_a_loss(browser, tmp_path):
+    pg, errs = open_page(browser, tmp_path, "sort", name="st", params={"lives": 0, "timer": 2})
+    pg.evaluate("__ad.tapItem(0)")                                   # ilk dokunuş süreyi başlatır
+    pg.wait_for_timeout(2800)
+    assert pg.evaluate("__ad.over()") and "ended" in pg.evaluate("document.body.className") and not errs, errs
+    pg.close()
+
+
+def test_sort_defaults_without_new_params_stay_free_play(browser, tmp_path):
+    pg, errs = open_page(browser, tmp_path, "sort", name="sf", params={"lives": 0, "timer": 0})
+    g0 = pg.evaluate("__ad.group(0)")
+    pg.evaluate("__ad.tapItem(0)"); pg.evaluate(f"__ad.tapBin({1 - g0})"); pg.wait_for_timeout(300)
+    assert not pg.evaluate("__ad.over()") and pg.evaluate("document.querySelectorAll('.so-lives, .so-timer').length") == 0 and not errs
+    pg.close()
+
+
+# --- jelly stili: tüm modüller geçerli, kapılardan geçer, marka tonunu korur -----------------------------------------------------------
+@pytest.mark.parametrize("module", ["tap_score", "memory", "catch", "sort", "runner", "drag_drop", "match3", "bottle_sort", "pin_pull", "tap_away", "merge_up", "block_blast"])
+def test_jelly_style_renders_and_passes_gates(browser, tmp_path, module):
+    from studio.checks import check_playable
+    cfg = cfg_of(module, style="jelly")
+    f = tmp_path / f"{module}-jelly.html"; f.write_text(render_html(cfg))
+    assert 'class="st-jelly"' in f.read_text()
+    c = check_playable(browser, f, module, [])
+    assert c["ok"], c["failed"]
+
+
+def test_jelly_palette_follows_the_theme_hue():
+    from studio.colors import _jelly_vars
+    blue, red = _jelly_vars("#1b2a49"), _jelly_vars("#7a1020")
+    assert blue["jb2"] != red["jb2"] and blue["jp1"] != red["jp1"]
+    grey = _jelly_vars("#808080")                                  # renksiz tema: yine canlı bir ton
+    assert grey["jb2"].startswith("#") and grey["jb2"] != "#808080"
+
+
+# --- Tube sort: tamamlanan tüpe kapak ----------------------------------------------------------------------------------------------
+def test_tube_sort_cap_drops_on_a_completed_tube_and_comes_off_with_undo(browser, tmp_path):
+    pg, errs = open_page(browser, tmp_path, "bottle_sort", name="cap")
+    n = pg.evaluate("__ad.n")
+    assert not any(pg.evaluate(f"__ad.capOn({i})") for i in range(n))                         # başta kapak yok
+    sol = pg.evaluate("__ad.solve()")
+    done_cap = False
+    for a, b in sol:
+        pg.evaluate(f"document.querySelectorAll('.btube')[{a}].click()"); pg.evaluate(f"document.querySelectorAll('.btube')[{b}].click()"); pg.wait_for_timeout(120)
+        if any(pg.evaluate(f"__ad.capOn({i})") for i in range(n)):
+            done_cap = True
+            break
+    assert done_cap, "tüp tamamlandı ama kapak yok"
+    tubes = pg.evaluate("__ad.tubes()")
+    for i in range(n):
+        assert pg.evaluate(f"__ad.capOn({i})") == (len(tubes[i]) == pg.evaluate("__ad.tubes()[0].length || 4") and len(set(tubes[i])) == 1 and len(tubes[i]) > 0 and len(tubes[i]) >= max(len(t) for t in tubes))
+    pg.evaluate("__ad.undo()"); pg.wait_for_timeout(100)
+    assert not any(pg.evaluate(f"__ad.capOn({i})") for i in range(n)) and not errs, errs
+    pg.close()

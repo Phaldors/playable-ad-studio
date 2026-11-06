@@ -35,7 +35,7 @@ VISUAL_STYLES = [   # görsel stil hazırları: stil kelimeleri (LLM'e) + öneri
     {"id": "desert", "label": "Çöl ve macera", "label_en": "Desert adventure", "words": "desert adventure, warm and energetic", "locks": {"preferred_style": "chunky", "preferred_font": "comic", "preferred_scene": "desert"}},
     {"id": "clean", "label": "Temiz ve modern", "label_en": "Clean & modern", "words": "clean modern minimal, soft shadows", "locks": {"preferred_style": "polished", "preferred_font": "rounded", "preferred_scene": "none"}},
 ]
-OPTIONS_STATIC = {"style": ["polished", "chunky"], "scene": ["none", "candy", "space", "forest", "ocean", "desert", "castle", "city"], "font": ["rounded", "chunky", "fantasy", "scifi", "comic"],
+OPTIONS_STATIC = {"style": ["polished", "chunky", "jelly"], "scene": ["none", "candy", "space", "forest", "ocean", "desert", "castle", "city"], "font": ["rounded", "chunky", "fantasy", "scifi", "comic"],
                   "character": ["none", "blob", "cat", "bear", "fox", "robot", "alien", "knight"]}
 
 

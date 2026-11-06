@@ -89,7 +89,7 @@ CARDS = {
         <div class="stat"><b>77%</b><span>defect catch rate of the VLM judge on 294 real frames (spike 006)</span></div></div>
         <div class="foot">Small samples. Defects that code can catch (geometry, contrast, overlay) stay in code.</div>""", 8),
     "c05_limits": ("""<div class="tag">Honest limits</div><h1>What is not done yet</h1><ul class="warn">
-        <li>Judge vs human agreement (kappa): labels so far are by the author's AI. Human labeling is next.</li>
+        <li>One human labeler (the author) and small samples; a second labeler and a test-retest are still to do.</li>
         <li>No human playtests, no real ad metrics.</li>
         <li>No generated art (LoRA); visuals are drawn SVG + uploaded packs.</li>
         <li>Full test suite takes ~80 min; parallelisation is on the backlog.</li></ul>""", 9),

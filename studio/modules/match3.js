@@ -33,10 +33,10 @@
   }
   function paint0(c){
     if(GEMS){ c.el.innerHTML = Art.gem(c.k, JEWEL[c.k % 5], (s - 4) * 0.9); c.el.style.display = "flex"; c.el.style.alignItems = "center"; c.el.style.justifyContent = "center"; return; }
-    if(USEP){ c.el.firstChild.innerHTML = Assets.img(Assets.pick('tile', c.k)); } else { c.el.firstChild.innerHTML = Icons.html(P.kinds[c.k], c.k); } Art.jelly(c.el, GEM[c.k % GEM.length]);
+    if(USEP){ c.el.firstChild.innerHTML = Assets.img(Assets.pick('tile', c.k)); } else { c.el.firstChild.innerHTML = Icons.html(P.kinds[c.k], c.k); } Art.jelly(c.el, USEP ? '#f2ead8' : GEM[c.k % GEM.length]);   // paket görseli kendi rengini taşır: nötr krem plaka (renk çatışması olmasın)
   }
   function mk(k){
-    var el = document.createElement("div"); el.className = "tile" + (GEMS ? " gemtile" : ""); el.style.width = el.style.height = (s - 4) + "px";
+    var el = document.createElement("div"); el.className = "tile" + (GEMS ? " gemtile" : "") + (USEP ? " spr" : ""); el.style.width = el.style.height = (s - 4) + "px";
     if(!GEMS){ var gi = document.createElement("span"); gi.className = "gi"; gi.style.fontSize = s * 0.42 + "px"; el.appendChild(gi); }
     var c = { k: k, el: el, r: 0, c: 0 };
     paint(c);

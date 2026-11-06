@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#d8d8d8}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+const S = 512, R = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setSize(S, S); R.setPixelRatio(1); R.setClearColor(0xd8d8d8, 1); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = T.SRGBColorSpace;
+document.body.appendChild(R.domElement);
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 100); cam.position.set(0, 0.4, 8); cam.lookAt(0, 0, 0);
+scene.add(new T.HemisphereLight(0xffffff, 0x9aa3b8, 1.15));
+const key = new T.DirectionalLight(0xfff1dd, 2.4); key.position.set(3, 5, 6); scene.add(key);
+const fill = new T.DirectionalLight(0xbcd4ff, 0.9); fill.position.set(-5, 1, 3); scene.add(fill);
+const rim = new T.DirectionalLight(0xffffff, 1.2); rim.position.set(-2, 4, -5); scene.add(rim);
+const M = (c, o = {}) => new T.MeshPhysicalMaterial(Object.assign({ color: c, roughness: 0.28, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12 }, o));
+const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); return o; };
+const sph = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.SphereGeometry(r, 48, 32), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
+const BLK = M(0x1b1b24, { roughness: 0.2 }), WHT = M(0xffffff, { roughness: 0.2 });
+function eyes(g, y, z, dx, r) { g.add(sph(r, BLK, -dx, y, z), sph(r, BLK, dx, y, z), sph(r * 0.35, WHT, -dx + r * 0.3, y + r * 0.3, z + r * 0.75), sph(r * 0.35, WHT, dx + r * 0.3, y + r * 0.3, z + r * 0.75)); }
+function cheeks(g, y, z, dx, r, c = 0xff7a93) { const m = M(c, { clearcoat: 0.3 }); g.add(sph(r, m, -dx, y, z, 1, 0.65, 0.4), sph(r, m, dx, y, z, 1, 0.65, 0.4)); }
+function shape(pts, depth, m) { const s = new T.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.18, bevelSize: 0.18, bevelSegments: 8, curveSegments: 24 }); g.center(); return mesh(g, m); }
+function heart(c) { const s = new T.Shape(); s.moveTo(0, -1); s.bezierCurveTo(-1.8, 0.2, -1.1, 1.5, 0, 0.7); s.bezierCurveTo(1.1, 1.5, 1.8, 0.2, 0, -1); const g = new T.ExtrudeGeometry(s, { depth: 0.5, bevelEnabled: true, bevelThickness: 0.22, bevelSize: 0.22, bevelSegments: 10, curveSegments: 32 }); g.center(); const o = mesh(g, M(c)); return o; }
+function star(c) { const p = []; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 0.55 : 1.25; p.push([Math.cos(a) * r, Math.sin(a) * r]); } return shape(p, 0.35, M(c)); }
+function lathe(pts, m) { return mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 48), m); }
+const B = {
+  apple: c => { const g = new T.Group(); g.add(sph(1, M(c), 0, 0, 0, 1, 0.92, 1), mesh(new T.CylinderGeometry(0.06, 0.08, 0.4, 12), M(0x6b3f1d), 0, 1, 0), sph(0.3, M(0x3fc15a), 0.3, 1.0, 0, 1.6, 0.4, 0.8)); g.children[2].rotation.z = 0.5; return g; },
+  orange: c => { const g = new T.Group(); g.add(sph(1, M(c, { roughness: 0.45 }), 0, 0, 0), sph(0.22, M(0x3fc15a), 0.15, 0.97, 0, 1.4, 0.35, 0.9)); return g; },
+  lemon: c => { const g = new T.Group(); g.add(sph(1, M(c), 0, 0, 0, 1.25, 0.9, 0.9), sph(0.18, M(c), 1.2, 0, 0), sph(0.18, M(c), -1.2, 0, 0)); return g; },
+  cherries: c => { const g = new T.Group(); g.add(sph(0.6, M(c), -0.6, -0.5, 0), sph(0.6, M(c), 0.6, -0.5, 0)); const st = M(0x3f8f3a, { clearcoat: 0.2 }); [-1, 1].forEach(s => { const o = mesh(new T.CylinderGeometry(0.05, 0.05, 1.7, 10), st, s * 0.35, 0.5, 0); o.rotation.z = -s * 0.35; g.add(o); }); g.add(sph(0.35, M(0x3fc15a), 0.1, 1.3, 0, 1.6, 0.4, 0.8)); return g; },
+  plum: c => { const g = new T.Group(); g.add(sph(0.95, M(c), 0, 0, 0, 1, 1.05, 1), mesh(new T.CylinderGeometry(0.05, 0.07, 0.35, 12), M(0x5a3a1a), 0, 1, 0)); return g; },
+  grapes: c => { const g = new T.Group(), m = M(c); const pos = [[0, 0.9], [-0.55, 0.35], [0.55, 0.35], [-0.95, -0.2], [0, -0.2], [0.95, -0.2], [-0.5, -0.75], [0.5, -0.75], [0, -1.3]]; pos.forEach(p => g.add(sph(0.5, m, p[0], p[1], 0))); g.add(mesh(new T.CylinderGeometry(0.07, 0.07, 0.6, 10), M(0x5a3a1a), 0, 1.6, 0), sph(0.3, M(0x3fc15a), 0.35, 1.7, 0, 1.6, 0.4, 0.8)); return g; },
+  strawberry: c => { const g = new T.Group(), m = M(c); g.add(new T.Mesh(new T.LatheGeometry([[0, -1.35], [0.35, -1.25], [0.8, -0.7], [1.05, 0.05], [0.95, 0.8], [0.5, 1.12], [0, 1.15]].map(p => new T.Vector2(p[0], p[1])), 48), m)); const sm = M(0xffe27a, { clearcoat: 0.2 }); for (let i = 0; i < 14; i++) { const a = i * 2.4, y = -0.9 + (i % 5) * 0.4, r = 0.95 - Math.abs(y - 0.05) * 0.28; const sd = sph(0.07, sm, Math.cos(a) * r * 0.97, y, Math.sin(a) * r * 0.97, 1, 1.4, 1); g.add(sd); } for (let i = 0; i < 6; i++) { const a = i * 1.047; const l = sph(0.3, M(0x3fc15a), Math.cos(a) * 0.45, 1.1, Math.sin(a) * 0.45, 1.5, 0.3, 0.7); l.rotation.y = -a; l.rotation.z = 0.25; g.add(l); } return g; },
+  ruby: c => mesh(new T.OctahedronGeometry(1.2), M(c, { flatShading: true, roughness: 0.08 })),
+  sapphire: c => mesh(new T.IcosahedronGeometry(1.2, 0), M(c, { flatShading: true, roughness: 0.08 })),
+  emerald: c => mesh(new T.LatheGeometry([[0, -1.5], [1, -0.25], [1, 0.25], [0, 1.5]].map(p => new T.Vector2(p[0], p[1])), 6), M(c, { flatShading: true, roughness: 0.08 })),
+  diamond: c => { const g = new T.Group(), m = M(c, { flatShading: true, roughness: 0.05 }); const t = mesh(new T.CylinderGeometry(1.1, 0.6, 0.5, 8), m, 0, 0.5, 0), b = mesh(new T.ConeGeometry(1.1, 1.3, 8), m, 0, -0.4, 0); b.rotation.z = Math.PI; g.add(t, b); return g; },
+  crystal: c => { const g = new T.Group(), m = M(c, { flatShading: true, roughness: 0.08 }); [[0, 0, 1.6, 1], [-0.7, -0.3, 1.1, 0.7], [0.7, -0.25, 1.2, 0.75]].forEach((p, i) => { const o = mesh(new T.ConeGeometry(0.45 * p[3] + 0.15, p[2] * 1.6, 6), m, p[0], p[1], 0); o.rotation.z = (i - 1) * 0.25; g.add(o); }); return g; },
+  block: c => mesh(new RoundedBoxGeometry(1.7, 1.7, 1.7, 8, 0.35), M(c)),
+  coin: c => { const g = new T.Group(); const d = mesh(new T.CylinderGeometry(1.2, 1.2, 0.25, 64), M(c, { metalness: 0.6, roughness: 0.2 })); d.rotation.x = Math.PI / 2; const r = mesh(new T.TorusGeometry(1.0, 0.1, 16, 64), M(c, { metalness: 0.6, roughness: 0.2 }), 0, 0, 0.13); g.add(d, r, star(0xffe27a)); g.children[2].scale.set(0.45, 0.45, 0.4); g.children[2].position.z = 0.2; return g; },
+  heart: c => heart(c), star: c => star(c),
+  potion: c => { const g = new T.Group(); g.add(lathe([[0, -1.2], [0.9, -1.0], [1.15, -0.4], [0.9, 0.25], [0.4, 0.6], [0.35, 1.2], [0, 1.2]], M(c, { transmission: 0, roughness: 0.1 })), mesh(new T.CylinderGeometry(0.28, 0.34, 0.4, 24), M(0xc98a4b), 0, 1.3, 0)); g.add(sph(0.45, M(0xffffff, { clearcoat: 0.5 }), 0, -0.3, 0.9, 1, 1, 0.3)); return g; },
+  blob: c => { const g = new T.Group(); g.add(sph(1.2, M(c), 0, 0, 0, 1.05, 0.95, 1)); eyes(g, 0.2, 1.05, 0.42, 0.17); cheeks(g, -0.15, 1.05, 0.72, 0.2); const mo = mesh(new T.TorusGeometry(0.2, 0.04, 8, 24, Math.PI), BLK, 0, -0.1, 1.17); mo.rotation.z = Math.PI; g.add(mo); return g; },
+  cat: c => { const g = new T.Group(); g.add(sph(1.2, M(c), 0, 0, 0, 1.1, 0.95, 1)); [-1, 1].forEach(s => { const e = mesh(new T.ConeGeometry(0.4, 0.8, 4), M(c), s * 0.75, 1.0, 0); e.rotation.z = -s * 0.3; g.add(e); }); eyes(g, 0.15, 1.05, 0.45, 0.17); cheeks(g, -0.2, 1.05, 0.75, 0.2); g.add(sph(0.1, M(0xff7a93), 0, -0.1, 1.17)); return g; },
+  bunny: c => { const g = new T.Group(); g.add(sph(1.1, M(c), 0, -0.2, 0, 1, 0.95, 1)); [-1, 1].forEach(s => { g.add(sph(0.3, M(c), s * 0.45, 1.1, 0, 1, 2.2, 0.8), sph(0.16, M(0xffb3c6, { clearcoat: 0.3 }), s * 0.45, 1.1, 0.18, 1, 2, 0.4)); }); eyes(g, -0.05, 0.95, 0.4, 0.15); cheeks(g, -0.4, 0.95, 0.7, 0.18); return g; },
+  frog: c => { const g = new T.Group(); g.add(sph(1.2, M(c), 0, -0.1, 0, 1.15, 0.85, 1)); [-1, 1].forEach(s => g.add(sph(0.38, M(c), s * 0.6, 0.85, 0.2), sph(0.2, WHT, s * 0.6, 0.9, 0.5), sph(0.1, BLK, s * 0.6, 0.9, 0.65))); const mo = mesh(new T.TorusGeometry(0.5, 0.045, 8, 32, Math.PI), BLK, 0, -0.25, 1.0); mo.rotation.z = Math.PI; g.add(mo); cheeks(g, -0.2, 0.98, 0.95, 0.2); return g; },
+  bear: c => { const g = new T.Group(); g.add(sph(1.15, M(c), 0, 0, 0)); [-1, 1].forEach(s => g.add(sph(0.38, M(c), s * 0.85, 0.95, 0), sph(0.2, M(0xe9b98a), s * 0.85, 0.95, 0.2, 1, 1, 0.5))); g.add(sph(0.5, M(0xe9b98a), 0, -0.3, 0.85, 1, 0.8, 0.6), sph(0.12, BLK, 0, -0.15, 1.2)); eyes(g, 0.25, 1.0, 0.4, 0.14); return g; },
+  bomb: c => { const g = new T.Group(); g.add(sph(1.1, M(c, { roughness: 0.15 }), 0, -0.15, 0), mesh(new T.CylinderGeometry(0.28, 0.32, 0.35, 24), M(0x555566), 0, 0.95, 0)); const f = mesh(new T.TorusGeometry(0.4, 0.05, 8, 24, Math.PI * 1.1), M(0xc98a4b), 0.35, 1.3, 0); g.add(f, sph(0.16, M(0xffb703, { emissive: 0xff8800, emissiveIntensity: 1.2 }), 0.7, 1.45, 0), sph(0.3, WHT, -0.4, 0.3, 0.9, 0.6, 0.9, 0.25)); return g; },
+  cupcake: c => { const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(1.0, 0.75, 0.9, 32), M(0xf2b66d, { roughness: 0.5 }), 0, -0.6, 0), sph(1.05, M(c), 0, 0.1, 0, 1, 0.8, 1), sph(0.62, M(c), 0, 0.75, 0, 1, 0.85, 1), sph(0.2, M(0xff3b5c), 0, 1.3, 0)); return g; },
+  donut: c => { const g = new T.Group(); g.add(mesh(new T.TorusGeometry(0.95, 0.5, 32, 64), M(0xe0a458, { roughness: 0.5 })), mesh(new T.TorusGeometry(0.95, 0.52, 32, 64, Math.PI * 2), M(c), 0, 0, 0.06)); g.children[1].scale.z = 0.55; [[-0.5, 0.7], [0.4, 0.8], [0.9, 0.1], [-0.9, -0.1], [0, -1.0], [0.8, -0.6]].forEach((p, i) => { const s = mesh(new T.CapsuleGeometry(0.05, 0.16, 4, 8), M([0xffffff, 0x4cc9f0, 0xffd23f][i % 3]), p[0], p[1], 0.5); s.rotation.z = i; g.add(s); }); return g; },
+  lollipop: c => { const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(0.09, 0.09, 1.9, 12), WHT, 0, -1.0, 0), mesh(new T.CylinderGeometry(1, 1, 0.45, 48), M(c), 0, 0.6, 0)); g.children[1].rotation.x = Math.PI / 2; g.add(mesh(new T.TorusGeometry(0.55, 0.12, 12, 48), WHT, 0, 0.6, 0.23)); return g; },
+  candy: c => { const g = new T.Group(); g.add(sph(0.85, M(c), 0, 0, 0, 1.3, 1, 1)); [-1, 1].forEach(s => { const k = mesh(new T.ConeGeometry(0.7, 0.9, 24), M(c), s * 1.45, 0, 0); k.rotation.z = -s * Math.PI / 2; g.add(k); }); return g; },
+  balloon: c => { const g = new T.Group(); g.add(sph(1.1, M(c), 0, 0.3, 0, 0.95, 1.15, 0.95), mesh(new T.ConeGeometry(0.18, 0.28, 16), M(c), 0, -1.1, 0)); g.children[1].rotation.z = Math.PI; g.add(sph(0.25, WHT, -0.4, 0.8, 0.85, 0.6, 1, 0.3)); return g; },
+  flower: c => { const g = new T.Group(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.add(sph(0.55, M(c), Math.cos(a) * 0.95, Math.sin(a) * 0.95, 0, 1, 1, 0.6)); } g.add(sph(0.55, M(0xffd23f), 0, 0, 0.15, 1, 1, 0.8)); return g; }
+};
+window.renderObject = (kind, color, ry = 0.5, rx = 0.18) => {
+  scene.children.filter(o => o.userData.obj).forEach(o => scene.remove(o));
+  const o = B[kind](color), wrap = new T.Group(), hold = new T.Group(); wrap.userData.obj = true; hold.add(o); wrap.add(hold);
+  hold.rotation.set(rx, (kind === 'coin' || kind === 'heart' || kind === 'star') ? ry * 0.6 : ry, 0);
+  wrap.updateMatrixWorld(true);
+  const bb = new T.Box3().setFromObject(hold), sz = bb.getSize(new T.Vector3()), c = bb.getCenter(new T.Vector3());
+  hold.position.sub(c); wrap.scale.setScalar(3.1 / Math.max(sz.x, sz.y, sz.z));
+  scene.add(wrap); R.render(scene, cam); return true;
+};
+window.READY = true;
+</script>

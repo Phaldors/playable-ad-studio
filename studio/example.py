@@ -12,7 +12,7 @@ EXAMPLES = {
     "memory": {
         "module": "memory", "seed": 11, "theme": _THEME,
         "texts": {"title": "Fruit Match", "hook": "Find all the pairs!", "win": "Perfect memory!", "cta": "PLAY FREE"},
-        "params": {"pairs": 6, "flip_back_ms": 800, "emojis": ["🍎", "🍊", "🍋", "🍇", "🍓", "🍉", "🍒", "🥝"]},
+        "params": {"pairs": 6, "flip_back_ms": 800, "moves": 14, "peek_ms": 1200, "emojis": ["🍎", "🍊", "🍋", "🍇", "🍓", "🍉", "🍒", "🥝"]},
         "difficulty": [],
     },
     "catch": {
@@ -25,7 +25,7 @@ EXAMPLES = {
     "sort": {
         "module": "sort", "seed": 3, "theme": _THEME,
         "texts": {"title": "Sort It!", "hook": "Tap a fruit, then tap its box!", "win": "All sorted!", "cta": "PLAY FREE"},
-        "params": {"count": 6, "a_label": "Fruit", "a_emojis": ["🍎", "🍌", "🍇"], "b_label": "Animals", "b_emojis": ["🐱", "🐶", "🐰"]},
+        "params": {"count": 6, "lives": 3, "timer": 25, "a_label": "Fruit", "a_emojis": ["🍎", "🍌", "🍇"], "b_label": "Animals", "b_emojis": ["🐱", "🐶", "🐰"]},
         "difficulty": [],
     },
     "runner": {

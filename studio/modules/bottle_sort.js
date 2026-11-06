@@ -89,6 +89,7 @@
     if(l > bestLs){ bestLs = l; rows = r; }
   }
   ls = Math.floor(bestLs);
+  var caps = [];
   var cols = Math.ceil(TUBES / rows), tw = Math.floor(ls * 1.25), th = ls * CAP + 10;
   for(var t = 0; t < TUBES; t++){
     var rr = Math.floor(t / cols), cc = t % cols, inRow = rr === rows - 1 ? TUBES - cols * (rows - 1) : cols;
@@ -98,6 +99,11 @@
     el.style.top = (fh / rows * rr + (fh / rows - th) / 2) + 'px';
     (function(idx){ el.addEventListener('click', function(){ tap(idx); }); })(t);
     field.appendChild(el); els.push(el);
+    var cap = document.createElement('div'); cap.className = 'bcap';        // tamamlanan tüpün ağzına düşen kapak/tıpa
+    var capH = Math.max(10, Math.round(tw * 0.34)), capW = tw + Math.round(tw * 0.14);
+    cap.style.width = capW + 'px'; cap.style.height = capH + 'px';
+    cap.style.left = (parseFloat(el.style.left) - (capW - tw) / 2) + 'px'; cap.style.top = (parseFloat(el.style.top) - capH * 0.62) + 'px';
+    field.appendChild(cap); caps.push(cap);
   }
   function draw(){
     for(var i = 0; i < TUBES; i++){
@@ -109,6 +115,9 @@
       }
       els[i].innerHTML = h;
       els[i].className = 'btube' + (sel === i ? ' sel' : '') + (complete(tubes[i]) ? ' done' : '');
+      var cp = caps[i];
+      if(complete(tubes[i])){ var cc = COLORS[tubes[i][0]]; cp.style.background = 'linear-gradient(180deg,' + Art.shade(cc, 0.32, -0.05) + ' 0%,' + cc + ' 46%,' + Art.shade(cc, -0.22) + ' 100%)'; cp.classList.add('on'); }
+      else { cp.classList.remove('on'); }
     }
     var d = tubes.filter(complete).length;
     scoreEl.textContent = d + ' / ' + N;
@@ -134,7 +143,7 @@
       st.style.cssText = 'position:fixed;z-index:7;pointer-events:none;border-radius:6px;opacity:.95;transition:opacity .35s;background:' + COLORS[pc] + ';left:' + (B.x - 3) + 'px;top:' + (Math.min(A.y, B.y) - B.h * 0.45) + 'px;width:6px;height:' + (Math.abs(B.y - A.y) + B.h * 0.5) + 'px';
       document.body.appendChild(st); setTimeout(function(){ st.style.opacity = 0; }, 40); setTimeout(function(){ if(st.parentNode){ st.parentNode.removeChild(st); } }, 450);
       Art.burst(B.x, B.y - B.h * 0.2, { colors: [COLORS[pc], Art.shade(COLORS[pc], 0.25), '#ffffff'], count: 8, size: 3, speed: 110, ring: ls * 0.6 });
-      if(complete(tubes[i])){ setTimeout(function(){ Sound.play('match'); }, 250); Art.burst(B.x, B.y, { colors: [COLORS[pc], '#ffffff', Art.shade(COLORS[pc], 0.25)], count: 18, size: 5, ring: ls * 1.2 }); Art.text(B.x, B.y - B.h * 0.55, 'Sorted!', '#ffffff', 22); }
+      if(complete(tubes[i])){ setTimeout(function(){ Sound.play('match'); }, 250); setTimeout(function(){ Sound.play('snap'); }, 430); Art.burst(B.x, B.y, { colors: [COLORS[pc], '#ffffff', Art.shade(COLORS[pc], 0.25)], count: 18, size: 5, ring: ls * 1.2 }); Art.text(B.x, B.y - B.h * 0.55, 'Sorted!', '#ffffff', 22); }
       if(solved(tubes)){ won = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); } else { checkStuck(); }
     } else {
       Sound.play('error'); var bad = els[i]; bad.classList.add('nope'); setTimeout(function(){ bad.classList.remove('nope'); }, 300);
@@ -144,7 +153,7 @@
   draw();
   window.__ad = {
     n: TUBES, tubes: function(){ return clone(tubes); }, solved: function(){ return solved(tubes); }, moves: function(){ return moves; },
-    solve: function(){ return solve(tubes, 200000); }, deadlocked: function(){ return deadlocked(tubes); }, undo: undo, load: function(ts){ tubes = clone(ts); hist = []; sel = -1; busy = false; draw(); }, rect: function(i){ var r = els[i].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    solve: function(){ return solve(tubes, 200000); }, deadlocked: function(){ return deadlocked(tubes); }, undo: undo, load: function(ts){ tubes = clone(ts); hist = []; sel = -1; busy = false; draw(); }, capOn: function(i){ return caps[i].classList.contains('on'); }, rect: function(i){ var r = els[i].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   };
   if(window.Juice){ Juice.hint(function(){ if(won || busy){ return null; } var sol = solve(tubes, 20000); return (sol && sol.length) ? { from: els[sol[0][0]], then: els[sol[0][1]] } : null; }); }
 })();

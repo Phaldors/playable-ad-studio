@@ -9,7 +9,7 @@
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   var deck = P.emojis.slice(0, P.pairs); deck = deck.concat(deck);
   for(var i = deck.length - 1; i > 0; i--){ var j = Math.floor(rnd() * (i + 1)); var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp; }
-  var cards = [], first = null, lock = false, matched = 0, won = false;
+  var cards = [], first = null, lock = false, matched = 0, won = false, over = false, movesLeft = P.moves || 0, peeking = false;
   var ACC = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
   deck.forEach(function(sym){
     var el = document.createElement('div'); el.className = 'card';
@@ -36,23 +36,35 @@
   layout(); window.addEventListener('resize', layout);
   function show(c, up){ c.up = up; c.el.className = 'card' + (up ? ' up' : '') + (c.done ? ' done' : ''); }
   function cheer(c){ var q = Art.at(c.el); Art.burst(q.x, q.y, { colors: [ACC, Art.shade(ACC, 0.22), '#ffffff'], count: 12, size: 5, ring: q.w * 0.6 }); }
+  function hud(){ scoreEl.textContent = matched + ' / ' + P.pairs + (P.moves ? '  \u00b7  ' + movesLeft + ' moves' : ''); }
   function flip(c){
-    if(lock || c.up || c.done){ return; }
+    if(lock || over || peeking || c.up || c.done){ return; }
     show(c, true); Sound.play('flip');
     if(!first){ first = c; return; }
     var a = first, b = c; first = null;
+    if(P.moves){ movesLeft--; }
     if(a.sym === b.sym){
       a.done = b.done = true; show(a, true); show(b, true); matched++; Sound.play('match'); cheer(a); cheer(b);
-      scoreEl.textContent = matched + ' / ' + P.pairs;
+      hud();
       if(!won && matched >= P.pairs){ won = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); }
+      else if(P.moves && movesLeft <= 0 && !won){ over = true; setTimeout(function(){ Art.lose('Out of moves!'); }, 500); }
     } else {
       lock = true; Sound.play('error'); setTimeout(function(){ Art.shake(a.el); Art.shake(b.el); }, 380);
-      setTimeout(function(){ show(a, false); show(b, false); lock = false; }, P.flip_back_ms);
+      hud();
+      setTimeout(function(){ show(a, false); show(b, false); lock = false; if(P.moves && movesLeft <= 0 && !won){ over = true; Art.lose('Out of moves!'); } }, P.flip_back_ms);
     }
   }
-  scoreEl.textContent = '0 / ' + P.pairs;
+  hud();
+  if((P.peek_ms || 0) > 0){   // oyun başında tüm kartlar kısa süre açık: ezberle
+    peeking = true; cards.forEach(function(c){ show(c, true); });
+    setTimeout(function(){ cards.forEach(function(c){ show(c, false); }); peeking = false; }, P.peek_ms);
+  }
+  window.__ad = { moves: function(){ return movesLeft; }, over: function(){ return over; }, matched: function(){ return matched; }, n: cards.length, peeking: function(){ return peeking; },
+    sym: function(i){ return cards[i].sym; }, tap: function(i){ cards[i].el.click(); } };
   if(window.Juice){ Juice.hint(function(){
-    if(won || lock){ return null; }
+    if(won || over){ return null; }
+    if(peeking){ return { from: cards[0].el }; }   // önizleme sırasında da el görünür (el 1,5 sn'de bir yeniden dener)
+    if(lock){ return null; }
     var open = function(c){ return !c.done && !c.up; };
     if(first){ var m = cards.filter(function(c){ return c !== first && c.sym === first.sym && open(c); })[0]; return m ? { from: m.el } : null; }
     var a = cards.filter(open)[0]; if(!a){ return null; } var b = cards.filter(function(c){ return c !== a && c.sym === a.sym && open(c); })[0]; return b ? { from: a.el, then: b.el } : { from: a.el };

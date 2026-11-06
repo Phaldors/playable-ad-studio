@@ -18,3 +18,11 @@ body.st-chunky .blayer{box-shadow:inset 0 -3px 0 rgba(12,12,30,.4),inset 0 2px 0
  background:radial-gradient(100% 100% at 35% 25%,var(--acc-hi),var(--acc-lo));border:max(2px,.4vmin) solid rgba(255,255,255,.9);box-shadow:0 2px 0 var(--acc-deep),0 4px 8px rgba(0,0,0,.3)}
 #hud{padding-right:min(26vmin,110px)}
 body.st-chunky #undo{border-color:rgba(12,12,30,.8);box-shadow:0 3px 0 rgba(12,12,30,.5)}
+
+/* kapak: tüp dolup tek renk olunca ağzına düşer (tüpün renginde, parlak, koyu kenarlı) */
+.bcap{position:absolute;z-index:3;pointer-events:none;box-sizing:border-box;border-radius:9px 9px 5px 5px;border:max(2px,.5vmin) solid rgba(0,0,0,.38);opacity:0;
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.2),0 4px 6px rgba(0,0,0,.35)}
+.bcap::after{content:"";position:absolute;left:12%;top:14%;width:38%;height:26%;border-radius:99px;background:rgba(255,255,255,.65)}
+.bcap.on{opacity:1;animation:bcapdrop .46s cubic-bezier(.3,1.7,.5,1)}
+@keyframes bcapdrop{0%{transform:translateY(-46px) rotate(-8deg);opacity:0}25%{opacity:1}100%{transform:translateY(0) rotate(0)}}
+body.st-chunky .bcap{border-color:rgba(12,12,30,.85);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 rgba(12,12,30,.5)}

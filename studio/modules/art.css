@@ -45,6 +45,26 @@ body.st-chunky .glass{background:rgba(255,255,255,.35);box-shadow:0 6px 0 rgba(1
 body.st-chunky .board{background:rgba(255,255,255,.2);border:4px solid rgba(12,12,30,.78);box-shadow:0 6px 0 rgba(12,12,30,.5)}
 body.st-chunky .cell{background:rgba(255,255,255,.22);box-shadow:inset 0 3px 0 rgba(12,12,30,.12)}
 
+
+/* ================= JELLY (tek canlı palet: tonu temadan türer; doygun panel, beyaz kalın çerçeve, koyu kontur, kremsi plaka) ================= */
+body.st-jelly #bg{background:linear-gradient(180deg,var(--jb1) 0%,var(--jb2) 48%,var(--jb3) 100%)}
+body.st-jelly #bg::before{background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.35) 0 6vmin,transparent 6.6vmin),radial-gradient(circle at 88% 30%,rgba(255,255,255,.28) 0 11vmin,transparent 11.6vmin),
+ radial-gradient(circle at 18% 76%,rgba(255,255,255,.22) 0 8vmin,transparent 8.6vmin),radial-gradient(circle at 80% 88%,rgba(255,255,255,.3) 0 5vmin,transparent 5.6vmin)}
+body.st-jelly #bg svg{filter:saturate(1.55) brightness(1.55) hue-rotate(-12deg)}
+body.st-jelly #hud{background:linear-gradient(180deg,var(--jp1) 0%,var(--jp2) 100%);border:max(4px,1vmin) solid #fff;border-radius:28px;color:#fff;
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.18),0 6px 0 var(--jdeep),0 12px 18px rgba(0,0,0,.3)}
+body.st-jelly #title{color:#fff;-webkit-text-stroke:6px var(--jdk);paint-order:stroke fill;text-shadow:0 3px 0 rgba(0,0,0,.35);letter-spacing:.4px}
+body.st-jelly #hook{color:#fff;-webkit-text-stroke:4px var(--jdk);paint-order:stroke fill}
+body.st-jelly #score{color:#5a3300;background:linear-gradient(180deg,#fff0a0,#ffc928 55%,#f5a300);border:max(3px,.7vmin) solid #fff;text-shadow:0 1px 0 rgba(255,255,255,.6);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 4px 0 #b86f00,0 8px 12px rgba(0,0,0,.3)}
+body.st-jelly #mascot{border-color:#fff;background:#fff;box-shadow:0 3px 0 var(--jdeep),0 7px 10px rgba(0,0,0,.3)}
+body.st-jelly #cta{border:0;box-shadow:0 0 0 max(4px,1vmin) #fff,0 0 0 calc(max(4px,1vmin) + max(2px,.5vmin)) var(--jdk),inset 0 3px 0 rgba(255,255,255,.6),inset 0 -5px 0 rgba(0,0,0,.16),0 calc(max(4px,1vmin) + 7px) 0 var(--cta-deep),0 14px 20px rgba(0,0,0,.35)}
+body.st-jelly .board{background:linear-gradient(180deg,var(--jp2),var(--jb3));border:max(5px,1.4vmin) solid #fff;border-radius:28px;
+ box-shadow:inset 0 4px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.35),0 7px 0 var(--jdeep),0 16px 22px rgba(0,0,0,.35)}
+body.st-jelly .cell{background:rgba(0,0,0,.22);box-shadow:inset 0 3px 5px rgba(0,0,0,.35);border-radius:16px}
+body.st-jelly .plate{background:linear-gradient(180deg,#fffdf6,#f3e3c0);box-shadow:inset 0 2px 0 #fff,inset 0 -4px 5px rgba(120,80,20,.16),0 4px 0 rgba(0,0,0,.28),0 8px 12px rgba(0,0,0,.25)}
+body.st-jelly .tile.jelly{box-shadow:inset 0 3px 0 #fff,inset 0 -5px 6px rgba(120,80,20,.2),0 4px 0 rgba(0,0,0,.35),0 8px 10px rgba(0,0,0,.3)}
+
 body.has-scene #bg::before{display:none}
 #bg svg{position:absolute;left:0;top:0}
 

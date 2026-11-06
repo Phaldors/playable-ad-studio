@@ -77,8 +77,9 @@ var Sound = (function(){
     if(!(Assets.audio && Assets.audio.music && Assets.audio.music.length)){ startSynth(); }   // paket müziği çözülene kadar bekle
   }
   function stopMusic(){ if(musicSrc){ try{ musicSrc.stop(); }catch(e){} musicSrc = null; } stopSynth(); }
-  function unlock(){ init(); if(ctx && ctx.state === 'suspended'){ try{ ctx.resume(); }catch(e){} } loadPack(); startMusic(); }
-  ['pointerdown', 'touchstart', 'keydown'].forEach(function(ev){ window.addEventListener(ev, unlock, { passive: true, capture: true }); });
+  var gestured = false;   // ilk gerçek kullanıcı dokunuşuna kadar HİÇ ses yok (tarayıcı ve reklam ağı kuralı; G12). Sound.play() kendi başına kilidi açmaz.
+  function unlock(){ if(!gestured){ return; } init(); if(ctx && ctx.state === 'suspended'){ try{ ctx.resume(); }catch(e){} } loadPack(); startMusic(); }
+  ['pointerdown', 'touchstart', 'keydown', 'mousedown', 'click'].forEach(function(ev){ window.addEventListener(ev, function(){ gestured = true; unlock(); }, { passive: true, capture: true }); });
   /* efekt setleri (cfg.sfx): dalga biçimi, perde çarpanı, ses seviyesi, süre çarpanı. arcade = varsayılan */
   var SFX_SETS = { arcade: { wave: null, f: 1, v: 1, d: 1 }, soft: { wave: 'sine', f: 0.8, v: 0.75, d: 1.25 }, retro: { wave: 'square', f: 1.25, v: 0.7, d: 0.75 }, bubble: { wave: 'sine', f: 1.5, v: 0.9, d: 0.9, bend: 1.5 } };
   var SS = SFX_SETS[cfg.sfx] || SFX_SETS.arcade;

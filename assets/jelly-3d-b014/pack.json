@@ -1,0 +1,340 @@
+{
+ "id": "jelly-3d-b014",
+ "name": "Jelly 3D",
+ "owner": "Phaldors (own LoRA)",
+ "rights_confirmed": true,
+ "note": "3D-render style sprites generated with a style LoRA trained on our own Three.js renders; base FLUX.2-klein-base-4B (Apache 2.0).",
+ "created": 1793934521.212725,
+ "assets": [
+  {
+   "id": "923898ed5a",
+   "kind": "image",
+   "file": "923898ed5a.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [
+    "group-a"
+   ],
+   "label": "a red apple",
+   "w": 256,
+   "h": 256,
+   "bytes": 7548,
+   "sha": "2175d911e608768a",
+   "alpha": true
+  },
+  {
+   "id": "eb4846c35c",
+   "kind": "image",
+   "file": "eb4846c35c.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [],
+   "label": "a blue gem",
+   "w": 256,
+   "h": 256,
+   "bytes": 7814,
+   "sha": "e898d19960a29d3f",
+   "alpha": true
+  },
+  {
+   "id": "ae33c2bb1e",
+   "kind": "image",
+   "file": "ae33c2bb1e.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [
+    "group-a"
+   ],
+   "label": "a purple plum",
+   "w": 256,
+   "h": 256,
+   "bytes": 7452,
+   "sha": "d9be07e26d88f7f3",
+   "alpha": true
+  },
+  {
+   "id": "3759c08def",
+   "kind": "image",
+   "file": "3759c08def.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [],
+   "label": "a green four leaf clover",
+   "w": 256,
+   "h": 256,
+   "bytes": 10206,
+   "sha": "220031d24cc0f0d6",
+   "alpha": true
+  },
+  {
+   "id": "498be19337",
+   "kind": "image",
+   "file": "498be19337.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [
+    "group-a"
+   ],
+   "label": "an orange",
+   "w": 256,
+   "h": 256,
+   "bytes": 7838,
+   "sha": "f6e1e31f1085b990",
+   "alpha": true
+  },
+  {
+   "id": "df466fa5f1",
+   "kind": "image",
+   "file": "df466fa5f1.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [
+    "group-a"
+   ],
+   "label": "a yellow lemon",
+   "w": 256,
+   "h": 256,
+   "bytes": 6082,
+   "sha": "574fd2262ada281b",
+   "alpha": true
+  },
+  {
+   "id": "e0bbfd3577",
+   "kind": "image",
+   "file": "e0bbfd3577.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [
+    "group-a"
+   ],
+   "label": "a strawberry",
+   "w": 256,
+   "h": 256,
+   "bytes": 9246,
+   "sha": "a6a76758767cdbdc",
+   "alpha": true
+  },
+  {
+   "id": "384e71b44b",
+   "kind": "image",
+   "file": "384e71b44b.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [],
+   "label": "a gold coin",
+   "w": 256,
+   "h": 256,
+   "bytes": 11246,
+   "sha": "4ca81f2d3bec1753",
+   "alpha": true
+  },
+  {
+   "id": "d6a2370380",
+   "kind": "image",
+   "file": "d6a2370380.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [],
+   "label": "a red heart",
+   "w": 256,
+   "h": 256,
+   "bytes": 8268,
+   "sha": "30cbe9396930a47a",
+   "alpha": true
+  },
+  {
+   "id": "6871527670",
+   "kind": "image",
+   "file": "6871527670.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [],
+   "label": "a cyan diamond",
+   "w": 256,
+   "h": 256,
+   "bytes": 7720,
+   "sha": "f7769cb5d78146e7",
+   "alpha": true
+  },
+  {
+   "id": "6c90b62ae0",
+   "kind": "image",
+   "file": "6c90b62ae0.webp",
+   "mime": "image/webp",
+   "role": "hazard",
+   "tags": [],
+   "label": "a black bomb with a lit fuse",
+   "w": 256,
+   "h": 256,
+   "bytes": 7516,
+   "sha": "52354c3963c94724",
+   "alpha": true
+  },
+  {
+   "id": "5ed189615d",
+   "kind": "image",
+   "file": "5ed189615d.webp",
+   "mime": "image/webp",
+   "role": "hazard",
+   "tags": [],
+   "label": "a spiky purple sea urchin",
+   "w": 256,
+   "h": 256,
+   "bytes": 12400,
+   "sha": "0e87be1e44cf6b24",
+   "alpha": true
+  },
+  {
+   "id": "419ab2f5c8",
+   "kind": "image",
+   "file": "419ab2f5c8.webp",
+   "mime": "image/webp",
+   "role": "obstacle",
+   "tags": [],
+   "label": "a green cactus",
+   "w": 256,
+   "h": 256,
+   "bytes": 7990,
+   "sha": "d36acb772c12b2b5",
+   "alpha": true
+  },
+  {
+   "id": "4a7f65cf1c",
+   "kind": "image",
+   "file": "4a7f65cf1c.webp",
+   "mime": "image/webp",
+   "role": "obstacle",
+   "tags": [],
+   "label": "a grey rock",
+   "w": 256,
+   "h": 256,
+   "bytes": 7952,
+   "sha": "cdd10d15769309d0",
+   "alpha": true
+  },
+  {
+   "id": "bfec030642",
+   "kind": "image",
+   "file": "bfec030642.webp",
+   "mime": "image/webp",
+   "role": "character",
+   "tags": [
+    "idle"
+   ],
+   "label": "a cute round orange cat mascot",
+   "w": 384,
+   "h": 384,
+   "bytes": 15504,
+   "sha": "df12822ad9865a6b",
+   "alpha": true
+  },
+  {
+   "id": "11ae9d6c80",
+   "kind": "image",
+   "file": "11ae9d6c80.webp",
+   "mime": "image/webp",
+   "role": "character",
+   "tags": [
+    "happy"
+   ],
+   "label": "a cute round orange cat mascot",
+   "w": 384,
+   "h": 384,
+   "bytes": 15390,
+   "sha": "638da19d00e21f8e",
+   "alpha": true
+  },
+  {
+   "id": "8de1b79b9a",
+   "kind": "image",
+   "file": "8de1b79b9a.webp",
+   "mime": "image/webp",
+   "role": "character",
+   "tags": [
+    "sad"
+   ],
+   "label": "a cute round orange cat mascot",
+   "w": 384,
+   "h": 384,
+   "bytes": 16938,
+   "sha": "34931f4170ac6e6d",
+   "alpha": true
+  },
+  {
+   "id": "e0df0fccaf",
+   "kind": "image",
+   "file": "e0df0fccaf.webp",
+   "mime": "image/webp",
+   "role": "character",
+   "tags": [
+    "wow"
+   ],
+   "label": "a cute round orange cat mascot",
+   "w": 384,
+   "h": 384,
+   "bytes": 15564,
+   "sha": "374dcdceb80722ab",
+   "alpha": true
+  },
+  {
+   "id": "6962f00642",
+   "kind": "image",
+   "file": "6962f00642.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [],
+   "label": "a yellow star",
+   "w": 256,
+   "h": 256,
+   "bytes": 8618,
+   "sha": "5c3be0392cbdd02f",
+   "alpha": true
+  },
+  {
+   "id": "d4a3521880",
+   "kind": "image",
+   "file": "d4a3521880.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [],
+   "label": "a chocolate chip cookie",
+   "w": 256,
+   "h": 256,
+   "bytes": 8442,
+   "sha": "1c6286ed9d48ff53",
+   "alpha": true
+  },
+  {
+   "id": "329397ec7f",
+   "kind": "image",
+   "file": "329397ec7f.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [
+    "group-b"
+   ],
+   "label": "a cute dog face",
+   "w": 256,
+   "h": 256,
+   "bytes": 8784,
+   "sha": "1d669ce5f830c3b8",
+   "alpha": true
+  },
+  {
+   "id": "dcb7d57668",
+   "kind": "image",
+   "file": "dcb7d57668.webp",
+   "mime": "image/webp",
+   "role": "tile",
+   "tags": [
+    "group-b"
+   ],
+   "label": "a cute frog face",
+   "w": 256,
+   "h": 256,
+   "bytes": 8964,
+   "sha": "c0a8b222c847fa5a",
+   "alpha": true
+  }
+ ]
+}

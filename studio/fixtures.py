@@ -40,4 +40,5 @@ VARIANTS = {
     "bad_offscreen_landscape": (GOOD.replace("</style>", "@media (orientation:landscape){#cta{bottom:-60px!important}}</style>"), ["G5[l]", "G8[l]"]),
     "bad_no_ready_wait": (GOOD.replace("if(m.getState()==='loading'){m.addEventListener('ready',init);}else{init();}", "init();").replace("getState", "gs"), ["G3s_ready"]),
     "bad_console_error": (GOOD.replace("var ready=false;", "var ready=false; undefinedFunction();"), ["G4"]),
+    "bad_autoplay_audio": (GOOD.replace("var ready=false;", "var ready=false; try{var ac=new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator();o.connect(ac.destination);o.start();}catch(e){}"), ["G12"]),
 }

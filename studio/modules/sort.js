@@ -14,7 +14,16 @@
   var T = Assets.list('tile'), GA = Assets.byTag('tile', 'group-a'), GB = Assets.byTag('tile', 'group-b');
   if(!GA.length || !GB.length){ GA = T.slice(0, Math.ceil(T.length / 2)); GB = T.slice(Math.ceil(T.length / 2)); }
   var USEP = T.length >= 2 && GA.length && GB.length, PG = [GA, GB];
-  var items = [], selected = null, placed = 0;
+  var items = [], selected = null, placed = 0, lives = P.lives || 0, over = false, timeLeft = P.timer || 0, timing = false, T0 = P.timer || 0;
+  var lv = null, tbar = null;
+  if(lives > 0){ lv = document.createElement('div'); lv.className = 'so-lives'; field.appendChild(lv); }
+  function hearts(){ if(!lv){ return; } var h = ''; for(var i = 0; i < (P.lives || 0); i++){ h += '<svg viewBox="0 0 24 24" class="so-h' + (i < lives ? '' : ' off') + '"><path d="M12 21s-7-4.6-9.3-9.1C1.1 8.5 3 5 6.3 5c2 0 3.2 1 3.9 2.2h3.6C14.5 6 15.7 5 17.7 5 21 5 22.9 8.5 21.3 11.9 19 16.4 12 21 12 21z" fill="#ff4b6e" stroke="#7a1030" stroke-width="1.6" stroke-linejoin="round"/></svg>'; } lv.innerHTML = h; }
+  hearts();
+  if(T0 > 0){ var tb = document.createElement('div'); tb.className = 'so-timer'; tb.innerHTML = '<i></i>'; field.appendChild(tb); tbar = tb.firstChild; }
+  var tl = performance.now();
+  (function loop(now){ var dt = Math.min((now - tl) / 1000, 0.1); tl = now;
+    if(timing && !over && timeLeft > 0 && placed < P.count){ timeLeft -= dt; if(tbar){ tbar.style.width = Math.max(0, timeLeft / T0 * 100) + '%'; tbar.parentNode.classList.toggle('low', timeLeft < T0 * 0.25); } if(timeLeft <= 0){ over = true; Art.lose("Time's up!"); } }
+    requestAnimationFrame(loop); })(tl);
   var itemsBox = document.createElement('div'); itemsBox.id = 'sitems';
   var binsBox = document.createElement('div'); binsBox.id = 'sbins';
   field.appendChild(itemsBox); field.appendChild(binsBox);
@@ -26,7 +35,8 @@
     if(USEP){ var pl = PG[g], pa = pl[Math.floor(rnd() * pl.length)]; el.innerHTML = Assets.img(pa); el.style.padding = (size * 0.08) + 'px'; } else { var ge = groups[g].e, gx = Math.floor(rnd() * ge.length); el.innerHTML = Icons.html(ge[gx], gx + g * 3); el.setAttribute('data-e', ge[gx]); }
     var it = { el: el, g: g, done: false };
     el.addEventListener('click', function(){
-      if(it.done){ return; }
+      if(it.done || over){ return; }
+      if(!timing && T0 > 0){ timing = true; }
       if(selected){ selected.el.classList.remove('sel'); }
       selected = (selected === it) ? null : it;
       if(selected){ it.el.classList.add('sel'); }
@@ -38,21 +48,24 @@
     b.innerHTML = '<div class="sbin-e"></div><div class="sbin-l"></div>';
     if(USEP){ b.firstChild.innerHTML = Assets.img(PG[gi][0]); } else { b.firstChild.innerHTML = Icons.html(gr.e[0], gi * 3); } b.lastChild.textContent = gr.label; b.style.setProperty('--gc', GCOL[gi]); b.firstChild.className = 'sbin-e plate';
     b.addEventListener('click', function(){
-      if(!selected){ return; }
+      if(!selected || over){ return; }
       if(selected.g === gi){
         var it = selected, el0 = it.el, a = el0.getBoundingClientRect(), t = b.getBoundingClientRect();
         it.done = true; el0.classList.remove('sel'); selected = null; placed++; scoreEl.textContent = placed + ' / ' + P.count;
         el0.style.transition = 'transform .34s cubic-bezier(.5,0,.9,.5),opacity .34s'; el0.style.zIndex = 5;
         el0.style.transform = 'translate(' + (t.left + t.width / 2 - a.left - a.width / 2) + 'px,' + (t.top + t.height / 2 - a.top - a.height / 2) + 'px) scale(.25)'; el0.style.opacity = 0;
         Sound.play('whoosh'); setTimeout(function(){ var q = Art.at(b); Art.burst(q.x, q.y, { colors: [GCOL[gi], Art.shade(GCOL[gi], 0.22), '#ffffff'], count: 12, size: 5, ring: 40 }); Art.pop(b); Sound.play('snap'); }, 300);
-        if(placed >= P.count){ win(); }
+        if(placed >= P.count){ over = true; win(); }
       } else {
         var el = selected.el; el.classList.remove('sel'); selected = null; Sound.play('error'); Art.shake(el); b.classList.add('bad'); setTimeout(function(){ b.classList.remove('bad'); }, 350);
+        if(lives > 0){ lives--; hearts(); if(lives <= 0){ over = true; setTimeout(function(){ Art.lose('Out of lives!'); }, 400); } }
       }
     });
     binsBox.appendChild(b);
   });
   scoreEl.textContent = '0 / ' + P.count;
+  window.__ad = { lives: function(){ return lives; }, over: function(){ return over; }, score: function(){ return placed; }, timeLeft: function(){ return timeLeft; }, group: function(i){ return items[i].g; }, n: items.length,
+    tapItem: function(i){ items[i].el.click(); }, tapBin: function(g){ binsBox.children[g].click(); } };
   if(window.Juice){ Juice.hint(function(){
     if(placed >= P.count){ return null; }
     if(selected){ return { from: binsBox.children[selected.g] }; }

@@ -4,7 +4,7 @@ Kanonik konum: studio/gates.py (spike 003'ten taşındı, 2026-11-04). experimen
 Taşıma sonrası değişenler (spike 003 sonuçlarından sonra): cursor:grab tıklanabilir sayılır; info_G3d_tek_cagri bilgi kapısı eklendi.
 
 Sözleşmeye eklenen varsayım: CTA butonu id="cta" taşır (üretici istemine yazılı).
-Otomatik olmayan kapılar: G11 (zamanlayıcı ilk etkileşimden sonra) -> manuel; G13 yalnız WebGL varsa.
+Otomatik olmayan kapılar: G11 (zamanlayıcı ilk etkileşimden sonra) -> manuel; G13 yalnız WebGL varsa (oyunlarımız WebGL kullanmaz, kapı boş geçer). G12 artık Web Audio kaynaklarını da ölçer (2026-11-06).
 """
 import io
 import re
@@ -16,6 +16,8 @@ from PIL import Image
 MRAID_STUB = """
 (function(){
   var L={}, state='loading'; window.__mraid={calls:[]};
+  window.__audioStarts=0;   // G12: ilk dokunuştan önce başlatılan Web Audio kaynakları (osilatör / tampon kaynağı)
+  try{ var _st=AudioScheduledSourceNode.prototype.start; AudioScheduledSourceNode.prototype.start=function(){ window.__audioStarts++; return _st.apply(this,arguments); }; }catch(e){}
   window.__mut=0; try{ new MutationObserver(function(l){window.__mut+=l.length;}).observe(document,{subtree:true,childList:true,attributes:true,characterData:true}); }catch(e){}
   window.mraid={
     getState:function(){return state;}, getVersion:function(){return '2.0';},
@@ -138,6 +140,10 @@ def dynamic_gates(page_factory, html_path, orient):
         res["G6_kontrast"] = (c1 >= 1.6 and c2 >= 2.0, f"buton/çevre {c1:.1f}, yazı/buton {c2:.1f}")
         res["info_G6_siki_3to1"] = (c1 >= 3.0 and c2 >= 3.0, "")
 
+        # G12 (ses): ilk dokunuştan ÖNCE hiçbir Web Audio kaynağı başlamamalı ve oynayan ses/video öğesi olmamalı (eskiden yalnız medya öğesine bakılıyordu; oyunlar Web Audio kullanır)
+        aud0 = page.evaluate("window.__audioStarts||0")
+        media0 = page.evaluate("Array.from(document.querySelectorAll('audio,video')).some(m=>!m.paused)")
+        res["G12_ses_ilk_etkilesimde_sessiz"] = (aud0 == 0 and not media0, f"dokunuştan önce başlayan ses kaynağı={aud0}, oynayan medya öğesi={media0}")
         # G10: ilk dokunuş CTA dışında bir yere; mağaza açılmamalı
         tx, ty = vw * 0.5, min(vh * 0.3, y - 10) if y > 30 else vh * 0.3
         page.evaluate("window.__mraid.calls.length=0")
@@ -207,9 +213,6 @@ def dynamic_gates(page_factory, html_path, orient):
         n_open_cta = sum(1 for c in calls if c["fn"] == "open")
         res["G3d_cta_open"] = (n_open_cta >= 1, f"{len(calls)} çağrı")
         res["info_G3d_tek_cagri"] = (n_open_cta == 1, f"{n_open_cta} mraid.open çağrısı")
-        res["G12_ses_ilk_etkilesimde_sessiz"] = (True, "ölçülmedi (yalnız medya elemanı kontrolü)")
-        media_playing = page.evaluate("Array.from(document.querySelectorAll('audio,video')).some(m=>!m.paused)")
-        res["G12_ses_ilk_etkilesimde_sessiz"] = (not media_playing, "")
     finally:
         closer()
     return res

@@ -42,7 +42,7 @@ MusicName = Literal["auto", "off"] | MusicSpec   # auto = sahneden ve tohumdan �
 DecorName = Literal["full", "minimal"]   # arka plan süsleri: minimal = güneş/ay/gezegen/bulut/baloncuk yok
 SfxName = Literal["arcade", "soft", "retro", "bubble"]   # ses efekti seti (studio/modules/sound.js)
 CharacterName = Literal["none", "blob", "cat", "bear", "fox", "robot", "alien", "knight", "pack"]  # pack = sanatçı paketindeki karakter görselleri  # özgün maskot (studio/modules/characters.js)
-StyleName = Literal["polished", "chunky"]  # görsel dil: polished = zengin/parlak mücevher, chunky = kalın konturlu/tombul (stiller kelimelerle tarif edilir, şirket IP'si kullanılmaz)
+StyleName = Literal["polished", "chunky", "jelly"]  # görsel dil: polished = zengin/parlak mücevher, chunky = kalın konturlu/tombul (stiller kelimelerle tarif edilir, şirket IP'si kullanılmaz)
 IMPLEMENTED = {"tap_score", "memory", "catch", "sort", "runner", "drag_drop", "match3", "bottle_sort"}  # kapılardan geçen modüller; yenisi eklenince buraya
 
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -143,12 +143,16 @@ class MemoryParams(BaseModel):
     pairs: int = Field(ge=3, le=8)
     flip_back_ms: int = Field(ge=500, le=1500)
     emojis: list[str] = Field(min_length=3, max_length=8)
+    moves: int = Field(default=0, ge=0, le=40)       # 0 = sınırsız; yoksa her iki kart çevirme 1 hamle, bitince kayıp
+    peek_ms: int = Field(default=0, ge=0, le=3000)   # oyun başında kartlar kısa süre açık kalır
     _e = field_validator("emojis")(lambda cls, v: _check_emojis(v))
 
     @model_validator(mode="after")
     def _enough(self):
         if len(self.emojis) < self.pairs:
             raise ValueError(f"emojis ({len(self.emojis)}) must have at least pairs ({self.pairs}) entries")
+        if self.moves and self.moves < self.pairs + 2:
+            raise ValueError(f"moves ({self.moves}) must allow a win: moves >= pairs + 2 = {self.pairs + 2}")
         return self
 
 
@@ -200,6 +204,8 @@ class SortParams(BaseModel):
     a_emojis: list[str] = Field(min_length=1, max_length=4)
     b_label: str = Field(min_length=1, max_length=10)
     b_emojis: list[str] = Field(min_length=1, max_length=4)
+    lives: int = Field(default=0, ge=0, le=5)        # >0: yanlış kutu can götürür, bitince kayıp (0: serbest)
+    timer: int = Field(default=0, ge=0, le=60)       # saniye; ilk dokunuşta başlar, bitince kayıp
     _a = field_validator("a_emojis", "b_emojis")(lambda cls, v: _check_emojis(v))
 
     @model_validator(mode="after")

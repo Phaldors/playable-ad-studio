@@ -37,11 +37,12 @@ def phases_to_mp4(webm: Path, out: Path, phases, caption: str | None = None, pho
                   f"[b]scale=-2:{H - 40}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[cat2]")
     else:
         chain += ";[cat]null[cat2]"
+    sig = f"drawtext=fontfile={FONT}:text='Yusuf Arda Ku\u015f \u00b7 Playable Ad Studio':fontcolor=white@0.8:fontsize=20:x=w-text_w-24:y=18:shadowcolor=black@0.5:shadowx=1:shadowy=1"
     if caption:
         chain += (f";[cat2]drawtext=fontfile={FONT}:text='{esc(caption)}':fontcolor=white:fontsize=30:box=1:boxcolor=0x0a1022@0.85:boxborderw=16:"
-                  f"x=(w-text_w)/2:y=h-70[outv]")
+                  f"x=(w-text_w)/2:y=h-70,{sig}[outv]")
     else:
-        chain += ";[cat2]null[outv]"
+        chain += f";[cat2]{sig}[outv]"
     ff("-i", webm, "-filter_complex", chain, "-map", "[outv]", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", out)
 
 

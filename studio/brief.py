@@ -15,7 +15,7 @@ class Brief(BaseModel):
     visual_style: str = ""  # serbest kelimelerle görsel tarif (örn. "rich glossy jewels" / "bold outlined hyper-casual"); şirket adı/IP kullanılmaz
     # Müşteri tercihleri (menüden kilitleme): boş = orkestratör seçer. Doluysa orkestratörde uygulanır ve o eksen varyantlarda değişmez.
     preferred_module: str = ""   # "" = orkestratör seçer; dolu = kilitli (kayıtlı bir modül adı)
-    preferred_style: Literal["", "polished", "chunky"] = ""
+    preferred_style: Literal["", "polished", "chunky", "jelly"] = ""
     preferred_scene: Literal["", "none", "candy", "space", "forest", "ocean", "desert", "castle", "city"] = ""
     preferred_font: Literal["", "rounded", "chunky", "fantasy", "scifi", "comic"] = ""
     preferred_character: Literal["", "none", "blob", "cat", "bear", "fox", "robot", "alien", "knight"] = ""

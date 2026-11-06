@@ -1,5 +1,7 @@
 # Playable Ad Studio
 
+By **Yusuf Arda Kuş**.
+
 > **Temporary README.** A fuller write-up (results, demo, article) is planned. Private repo, work in progress.
 
 Brief in, playable ads out: the studio generates playable ad variants for mobile games,

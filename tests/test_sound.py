@@ -100,7 +100,7 @@ def test_mute_button_silences_and_does_not_trigger_game(browser, tmp_path):
 
 
 def test_audio_failure_does_not_break_game(browser, tmp_path):
-    raw = copy.deepcopy(EXAMPLES["memory"])
+    raw = copy.deepcopy(EXAMPLES["memory"]); raw["params"]["peek_ms"] = 0      # ön gösterim kapalı: yalnız tıklanan kart açık olmalı
     cfg, _ = validate_config(raw)
     f = tmp_path / "noaudio.html"
     f.write_text(render_html(cfg))
