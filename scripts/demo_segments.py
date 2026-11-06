@@ -172,51 +172,86 @@ def preflight_revision(run_dir: Path, vid: str) -> str:
     return REVISE_PROMPTS[0]
 
 
-def record_play(b, record, ROOT, run: Path, vid: str):
-    """Match-3 (the generated variant) played by a bot in a phone-sized page until the game ends; the quiet tail is sped up."""
+def _runs(bd, N=5):
+    cells = set()
+    for r in range(N):
+        for c in range(N - 2):
+            if bd[r][c] == bd[r][c + 1] == bd[r][c + 2]: cells |= {(r, c), (r, c + 1), (r, c + 2)}
+    for c in range(N):
+        for r in range(N - 2):
+            if bd[r][c] == bd[r + 1][c] == bd[r + 2][c]: cells |= {(r, c), (r + 1, c), (r + 2, c)}
+    return cells
+
+
+def _pick_move(pg, mode: str, seed: int = 0, N: int = 5):
+    """Choose a REAL move (a swap that matches nothing is reverted by the game and would loop forever).
+    mode 'lose': greedy with a small ice bonus (finishes with ice left, so the lose screen shows); mode 'win': strongly prefers matches that sit on ice."""
+    import random
+    bd = pg.evaluate("__ad.kinds()"); bst = {(x["r"], x["c"]) for x in pg.evaluate("__ad.boosters()")}
+    ice = {(r, c) for r in range(N) for c in range(N) if pg.evaluate(f"__ad.iceAt({r},{c})")}
+    cands = []
+    for r in range(N):
+        for c in range(N):
+            for dr, dc in ((0, 1), (1, 0)):
+                r2, c2 = r + dr, c + dc
+                if r2 >= N or c2 >= N: continue
+                b2 = copy.deepcopy(bd); b2[r][c], b2[r2][c2] = b2[r2][c2], b2[r][c]
+                cells = _runs(b2); boost = ((r, c) in bst or (r2, c2) in bst)
+                base = len(cells) + (8 if boost else 0)
+                if not base: continue
+                n = base - 6 * len(cells & ice) if mode == "lose" else base + 25 * len(cells & ice) + (10 if boost else 0)      # lose: dodge the ice so some is left; win: break it
+                cands.append((n, r, c, r2, c2))
+    if not cands: return None
+    rng = random.Random(seed); cands.sort(key=lambda x: (-x[0], rng.random()))
+    return cands[0]
+
+
+def find_seed(b, run: Path, vid: str, mode: str, want: str) -> int | None:
+    """Unrecorded dry run (fast taps via the test hooks): find a tie-break seed for which the bot really ends with `want` ('won' or 'lost')."""
+    for seed in range(12):
+        pg = b.new_page(viewport={"width": 390, "height": 844}); pg.goto((run / "variants" / f"{vid}.html").as_uri()); pg.wait_for_timeout(900)
+        for _ in range(26):
+            if pg.evaluate("__ad.won()") or pg.evaluate("document.body.classList.contains('ended')") or pg.evaluate("__ad.moves()") <= 0: break
+            m = _pick_move(pg, mode, seed)
+            if not m: break
+            _, r, c, r2, c2 = m
+            pg.evaluate(f"__ad.tap({r},{c})"); pg.wait_for_timeout(120); pg.evaluate(f"__ad.tap({r2},{c2})")
+            pg.wait_for_function("!__ad.busy()", timeout=15000); pg.wait_for_timeout(250)
+        pg.wait_for_timeout(600)
+        outcome = "won" if pg.evaluate("__ad.won()") else "lost"
+        pg.close()
+        print(f"dry-run {mode} seed {seed} -> {outcome}", flush=True)
+        if outcome == want: return seed
+    return None
+
+
+def record_play(b, record, ROOT, run: Path, vid: str, mode: str = "lose", seed: int = 0):
+    """Match-3 (the generated variant) played by a bot in a phone-sized page until the game ends (mode 'lose' ends on the lose screen, 'win' on the win screen)."""
     SEG = ROOT / "demo" / "segments"
+
     def play_match3(pg):
         pg.goto((run / "variants" / f"{vid}.html").as_uri()); pg.wait_for_timeout(1200)
-        N = 5
-
-        def runs(bd):
-            cells = set()
-            for r in range(N):
-                for c in range(N - 2):
-                    if bd[r][c] == bd[r][c + 1] == bd[r][c + 2]: cells |= {(r, c), (r, c + 1), (r, c + 2)}
-            for c in range(N):
-                for r in range(N - 2):
-                    if bd[r][c] == bd[r + 1][c] == bd[r + 2][c]: cells |= {(r, c), (r + 1, c), (r + 2, c)}
-            return cells
-        for _ in range(24):
-            if pg.evaluate("document.body.classList.contains('ended')") or pg.evaluate("__ad.moves()") <= 0:
+        for _ in range(26):
+            if pg.evaluate("document.body.classList.contains('ended')") or pg.evaluate("__ad.moves()") <= 0 or pg.evaluate("__ad.won()"):
                 break
-            bd = pg.evaluate("__ad.kinds()"); bst = {(x["r"], x["c"]) for x in pg.evaluate("__ad.boosters()")}
-            best = None
-            for r in range(N):
-                for c in range(N):
-                    for dr, dc in ((0, 1), (1, 0)):
-                        r2, c2 = r + dr, c + dc
-                        if r2 >= N or c2 >= N: continue
-                        b2 = copy.deepcopy(bd); b2[r][c], b2[r2][c2] = b2[r2][c2], b2[r][c]
-                        base = len(runs(b2)) + (8 if ((r, c) in bst or (r2, c2) in bst) else 0)
-                        if not base:
-                            continue                                  # only real moves: a swap that matches nothing is reverted by the game and would loop forever
-                        n = base + 3 * (int(pg.evaluate(f"__ad.iceAt({r},{c})")) + int(pg.evaluate(f"__ad.iceAt({r2},{c2})")))
-                        if best is None or n > best[0]: best = (n, (r, c), (r2, c2))
-            if not best: break
-            for rc in (best[1], best[2]):
+            m = _pick_move(pg, mode, seed)
+            if not m: break
+            _, r, c, r2, c2 = m
+            for rc in ((r, c), (r2, c2)):
                 q = pg.evaluate(f"__ad.rect({rc[0]},{rc[1]})")
                 pg.mouse.move(q["x"], q["y"], steps=8); pg.wait_for_timeout(250); pg.mouse.click(q["x"], q["y"]); pg.wait_for_timeout(350)
-            pg.wait_for_timeout(1700)
-        pg.wait_for_timeout(2500)
+            pg.wait_for_timeout(1500)
+        pg.wait_for_timeout(3500 if mode == "win" else 2500)
 
-    webm = record(b, "play", play_match3, viewport=(390, 844))
+    webm = record(b, "play_" + mode, play_match3, viewport=(390, 844))
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(webm)], capture_output=True, text=True).stdout.strip())
-    phases = [(0.5, min(13.0, dur - 0.3), 1.0)]
-    if dur > 20:
-        phases += [(13.0, dur - 4.5, 3.0), (dur - 4.5, dur - 0.2, 1.0)]       # fast middle, normal speed on the ending
-    phases_to_mp4(webm, SEG / "s20_play.mp4", phases, caption="The generated game is real: boosters, ice, a real ending screen", phone=True)
+    if mode == "lose":
+        phases = [(0.5, dur - 4.5, 1.6), (dur - 4.5, dur - 0.2, 1.0)]       # a bit faster, normal speed on the ending
+        out, cap = "s20_play.mp4", "The generated game is real: boosters, ice, a real lose screen"
+    else:
+        phases = [(0.5, 9.0, 1.0), (9.0, dur - 5.0, 2.0), (dur - 5.0, dur - 0.2, 1.0)]
+        out, cap = "s50_win.mp4", "And it can be won: break all the ice and reach the score"
+    phases_to_mp4(webm, SEG / out, phases, caption=cap, phone=True)
 
 
 def build(b, record, ROOT, argv):

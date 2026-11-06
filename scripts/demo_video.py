@@ -97,7 +97,7 @@ def mux(video: Path, audio: Path, out: Path):
 
 def assemble():
     long_names = ["c00_title", "c01_idea", "c02_pipeline", "c03_gates", "s10_generate", "s20_play", "s30_review", "c08_beforeafter", "s40_pin_pull", "s40_tap_away", "s40_merge_up",
-                  "s40_block_blast", "s40_bottle_sort", "c09_styles", "c04_games", "c05_measure", "c06_limits", "c07_outro"]
+                  "s40_block_blast", "s40_bottle_sort", "c09_styles", "c04_games", "s50_win", "c05_measure", "c06_limits", "c07_outro"]
     concat(long_names, OUT / "long_silent.mp4")
     d = {n: duration(SEG / f"{n}.mp4") for n in long_names}
     t1 = sum(d[n] for n in long_names[:long_names.index("s20_play")])         # calm until the game starts
@@ -107,9 +107,9 @@ def assemble():
     mux(OUT / "long_silent.mp4", OUT / "long_music.m4a", OUT / "demo_long.mp4")
     print(f"demo/demo_long.mp4 {total:.0f} s (music: calm 0-{t1:.0f}, upbeat -{t2:.0f}, calm to end)")
 
-    short = ["c00_title", "s10_generate", "s20_play", "s40_pin_pull", "s40_tap_away", "s40_bottle_sort", "c09_styles", "c04_games", "c07_outro"]
+    short = ["c00_title", "s10_generate", "s20_play", "s40_pin_pull", "s40_tap_away", "s40_bottle_sort", "c09_styles", "s50_win", "c07_outro"]
     gen = d["s10_generate"]
-    trims = {"c00_title": (0, 3.5), "s10_generate": (max(0, gen - 26), 22), "s20_play": (0, 14), "s40_pin_pull": (0, 5), "s40_tap_away": (0, 5), "s40_bottle_sort": (0, 5), "c09_styles": (0, 5), "c04_games": (0, 4), "c07_outro": (0, 3.5)}
+    trims = {"c00_title": (0, 3.5), "s10_generate": (max(0, gen - 26), 22), "s20_play": (0, 14), "s40_pin_pull": (0, 5), "s40_tap_away": (0, 5), "s40_bottle_sort": (0, 5), "c09_styles": (0, 5), "s50_win": (max(0, d["s50_win"] - 7), 7), "c07_outro": (0, 3.5)}
     concat(short, OUT / "short_silent.mp4", trims)
     ts = duration(OUT / "short_silent.mp4")
     music_bed([(CALM, 3.5 + 22), (UPBEAT, ts - 25.5)], ts, OUT / "short_music.m4a")
@@ -131,7 +131,13 @@ def main():
         info = json.loads((OUT / "run_info.json").read_text())
         with sync_playwright() as p:
             b = p.chromium.launch(channel="chrome", headless=True, args=["--allow-file-access-from-files"])
-            demo_segments.record_play(b, record, ROOT, ROOT / "runs" / info["run"], info["vid"])
+            run = ROOT / "runs" / info["run"]
+            sl = demo_segments.find_seed(b, run, info["vid"], "lose", "lost")
+            sw = demo_segments.find_seed(b, run, info["vid"], "win", "won")
+            if sl is None or sw is None:
+                raise SystemExit(f"no suitable bot seed (lose={sl}, win={sw})")
+            demo_segments.record_play(b, record, ROOT, run, info["vid"], "lose", sl)
+            demo_segments.record_play(b, record, ROOT, run, info["vid"], "win", sw)
             b.close()
         assemble(); return
     from playwright.sync_api import sync_playwright
