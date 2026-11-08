@@ -5,7 +5,19 @@ Model yalnızca oyunu yazar; isterse AD.onReady(fn) ile MRAID hazır olunca baş
 """
 import re
 
-STORE_URL = "https://example.com/store"
+STORE_URL = "https://example.com/store"      # yer tutucu: gerçek reklamda config.store_url ile değiştirilir (profil denetimi yer tutucuyu raporlar)
+
+import re as _re
+
+_STORE_RE = _re.compile(r"^(https://[^\s'\"<>\\]{4,280}|(market|itms-apps|itms-appss)://[^\s'\"<>\\]{3,280})$")
+
+
+def check_store_url(v: str) -> str:
+    """Boş (yer tutucu kullan) ya da güvenli bir mağaza adresi: https, market:// ya da itms-apps://. Tırnak, boşluk, <, >, \\ yok (JS metnine gömülür). Hata fırlatır."""
+    v = (v or "").strip()
+    if v and not _STORE_RE.match(v):
+        raise ValueError("store_url must be empty or an https://, market:// or itms-apps:// address (no spaces, quotes, < > or backslashes, at most ~280 characters)")
+    return v
 
 SDK_BLOCK = """<script id="ad-sdk">
 (function(){

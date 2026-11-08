@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .colors import derived_css
 from .config import EXTERNAL, AdConfig
-from .sdk import SDK_BLOCK
+from .sdk import SDK_BLOCK, STORE_URL
 
 HERE = Path(__file__).parent / "modules"
 FONTS = Path(__file__).parent / "assets" / "fonts"
@@ -38,7 +38,7 @@ def render_html(cfg: AdConfig) -> str:
     if icons:
         assets_json += '<script type="application/json" id="ad-icons">' + json.dumps(icons, ensure_ascii=False, sort_keys=True).replace("</", "<\\/") + "</script>"
     out = base
-    for key, val in {"__TITLE__": html.escape(cfg.texts.title), "__SDK__": SDK_BLOCK, "__BG__": t.bg, "__FG__": t.fg,
+    for key, val in {"__TITLE__": html.escape(cfg.texts.title), "__SDK__": SDK_BLOCK.replace(STORE_URL, cfg.store_url) if cfg.store_url else SDK_BLOCK, "__BG__": t.bg, "__FG__": t.fg,
                      "__ACCENT__": t.accent, "__CTA_BG__": t.cta_bg, "__CTA_FG__": t.cta_fg,
                      "__STYLE__": cfg.style, "__FONT_FACE__": font_face_css(cfg.font), "__DERIVED__": derived_css(t), "__ART_CSS__": art_css, "__ART_JS__": art_js, "__ASSETS__": assets_json, "__CREDIT__": credit, "__MODULE_CSS__": module_css, "__CONFIG__": config_json, "__MODULE__": module}.items():
         out = out.replace(key, val)

@@ -39,7 +39,7 @@ Hangi dosya ne yapar:
 | Orkestratör | `studio/orchestrator.py` | 260 | LangGraph ile: modül seç → taslak → doğrula/onar → render+kapılar → varyantlar |
 | Araçlar | `studio/tools.py` | 80 | Kontrast ölçme ve düzeltme (LLM'in sürekli yaptığı hata için) |
 | Render | `studio/render.py` | 45 | Şablondaki `__TOKEN__` yerlerini config ile doldurup tek HTML yazar |
-| Oyun şablonları | `studio/modules/*.js`, `ext_modules/` | değişken | 13 oyun; tohumlu rastgelelik; her biri `window.__ad` ile test kancası sunar |
+| Oyun şablonları | `studio/modules/*.js`, `ext_modules/` | değişken | 15 oyun; tohumlu rastgelelik; her biri `window.__ad` ile test kancası sunar |
 | Kapılar | `studio/gates.py`, `checks.py` | 380 | Playwright ile ölçümler |
 | Varyantlar | `studio/variants.py` | | Tek config'ten eksen eksen (renk, zorluk, ses...) varyant türetir |
 | Revizyon | `studio/revise.py` | 170 | "Revize" kararı + istek → LLM config'i değiştirir → kapılar → yeni varyant |
@@ -137,7 +137,7 @@ Standart kütüphane HTTP sunucusu, iş kuyruğu (aynı anda tek üretim), iki s
 
 ## 3. Kritik tasarım kararları ("neden böyle" listesi)
 
-1. **LLM config yazıyor, kod yazmıyor:** kanıtı spike 003. Ödünleşim: yaratıcılık menüsü sınırlı (13 mekanik).
+1. **LLM config yazıyor, kod yazmıyor:** kanıtı spike 003. Ödünleşim: yaratıcılık menüsü sınırlı (15 mekanik).
 2. **Kapılar kodda, VLM yalnız uyarı:** kod deterministik; VLM kontrast/geometride zayıf (spike 006).
 3. **Gerçek Chrome:** reklam ağlarının çalıştırdığı ortama en yakın.
 4. **Tohumlu rastgelelik:** aynı config aynı oyun, test ve varyant için.
@@ -148,7 +148,7 @@ Standart kütüphane HTTP sunucusu, iş kuyruğu (aynı anda tek üretim), iki s
 9. **Dürüstlük:** ayarlanan eşikler ve başarısız deneyler (003, H3) belgelendi.
 10. **Süs, kapıyı kör etmemeli:** dokunuşla kayan arka plan eklendi, Gp (oynanabilirlik) kapısı ölü oyunu "tepki veriyor" sandı → geri alındı. Kural: dokunuşa bağlı görsel efekt yalnız oyunun kendi durumunu yansıtmalı.
 11. **Titreşim ilk dokunuştan sonra:** Chrome, dokunuş öncesi `navigator.vibrate`'i konsola uyarı olarak yazıyor ve G4 bunu hata sayıyor. Kapı gerçek bir hatayı yakaladı.
-12. **G18 "bilgi" kapısı:** metin taşması engelleyici değil, bilgi: yeni bir engelleyici kapı eklemek 13 oyunun geçerliliğini yeniden doğrulamayı gerektirir; önce ölç, sonra sıkılaştır.
+12. **G18 "bilgi" kapısı:** metin taşması engelleyici değil, bilgi: yeni bir engelleyici kapı eklemek 15 oyunun geçerliliğini yeniden doğrulamayı gerektirir; önce ölç, sonra sıkılaştır.
 13. **Çeviri yoksa değiştirme:** dil/modül çifti için çevrilmiş hook yoksa o varyant ekseni hiç değişmez; İngilizce cümleyi Türkçe reklama karıştırmaktan iyidir.
 14. **Tek eksen kuralı (A/B):** her dosya kontrolden yalnız bir şeyde farklı; karışık varyantlarda farkın nedenini ayıramazsın.
 

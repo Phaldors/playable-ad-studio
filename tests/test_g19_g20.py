@@ -45,5 +45,5 @@ def test_g20_flags_red_cta_that_passes_normal_contrast_but_not_for_protanopia(br
     assert not r["flat"]["info_G20_renk_koru[p]"] and "protan" in r["details"]["info_G20_renk_koru[p]"]
 
 
-def test_g19_viewport_list_covers_small_tall_tablet_and_landscape():
-    assert (320, 568) in gates.EXTRA_VIEWPORTS and (768, 1024) in gates.EXTRA_VIEWPORTS and (667, 375) in gates.EXTRA_VIEWPORTS and (1024, 768) in gates.EXTRA_VIEWPORTS
+def test_g19_viewport_list_covers_small_phone_tablet_and_small_landscape():
+    assert (320, 568) in gates.EXTRA_VIEWPORTS and (768, 1024) in gates.EXTRA_VIEWPORTS and (667, 375) in gates.EXTRA_VIEWPORTS

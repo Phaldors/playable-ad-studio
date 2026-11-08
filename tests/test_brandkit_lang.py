@@ -65,7 +65,7 @@ def test_brand_theme_overrides_llm_theme_in_draft():
 
 def test_default_brief_slug_is_unchanged():
     b = Brief.model_validate(BRIEF)
-    old = f"gleam-{hashlib.sha256(json.dumps({k: v for k, v in json.loads(b.model_dump_json()).items() if k not in ('language', 'brand_theme')}, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()[:6]}"
+    old = f"gleam-{hashlib.sha256(json.dumps({k: v for k, v in json.loads(b.model_dump_json()).items() if k not in ('language', 'brand_theme', 'store_url')}, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()[:6]}"
     assert _slug(b) == old
     assert _slug(Brief.model_validate({**BRIEF, "language": "tr"})) != _slug(b)
 

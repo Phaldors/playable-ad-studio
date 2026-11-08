@@ -288,11 +288,14 @@ class JuiceSpec(BaseModel):
     praise: bool = True                                         # "Nice!/Great!/Awesome!" yazıları
     impact: bool = True                                         # combo>=4: sahne sarsıntısı + kenar parlaması; hedefin %80'inde "Almost there!"
     stars: bool = True                                          # kazanınca CTA üstünde 3 yıldız
+    rewards: bool = True                                        # puan artınca madeni para sayacı (+10) ve yarı yolda "Halfway!"
+    endcard: bool = True                                        # bitiş ekranında oyun ikonu + adı (sanatçı paketinde logo varsa o gösterilir, bu kart çıkmaz)
     haptics: bool = True                                        # titreşim (navigator.vibrate): puan, combo darbesi, kazanma/kaybetme
 
 
 class AdConfig(BaseModel):
     module: ModuleName
+    store_url: str = ""                                          # mağaza adresi (boşsa yer tutucu; CTA mraid.open ile bunu açar). studio/sdk.py check_store_url
     language: Literal["en", "tr", "es", "de"] = "en"            # oyun içi sistem yazılarının dili (studio/modules/i18n.js); title/hook/win/cta zaten texts içinde
     seed: int = Field(ge=0, lt=2**31)
     style: StyleName = "polished"
@@ -310,6 +313,12 @@ class AdConfig(BaseModel):
     texts: Texts
     params: dict
     difficulty: list[dict] = Field(default_factory=list, max_length=6)
+
+    @field_validator("store_url")
+    @classmethod
+    def _store(cls, v):
+        from .sdk import check_store_url
+        return check_store_url(v)
 
     @model_validator(mode="after")
     def _rules(self):

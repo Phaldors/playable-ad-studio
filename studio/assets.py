@@ -121,8 +121,18 @@ def _check_budget(p: dict, add_bytes: int) -> None:
         raise AssetError(f"paket boyut sınırı aşılır ({LIMITS['pack_bytes'] // 1000} KB; reklam tek dosya HTML'dir)")
 
 
-def add_image(pack_id: str, data: bytes, role: str, tags=None, label: str = "") -> dict:
+MAX_FRAMES = 48
+MAX_STRIP_PX = 16000        # WebP en çok 16383 piksel genişlik taşır
+
+
+def add_image(pack_id: str, data: bytes, role: str, tags=None, label: str = "", frames: int = 1, fps: int = 12) -> dict:
+    """frames > 1: görsel YATAY ŞERİT (eşit genişlikte `frames` kare yan yana). Kareler oyunda sırayla oynar (ilk dokunuştan sonra; boşta animasyon yok kuralı).
+    Şeridin genişliği `frames`e tam bölünmeli; kare boyutu rol sınırını aşarsa şerit orantılı küçültülür. Animasyonlu GIF desteklenmez (yalnız ilk kare)."""
     from PIL import Image, ImageOps
+    if not isinstance(frames, int) or isinstance(frames, bool) or not 1 <= frames <= MAX_FRAMES:
+        raise AssetError(f"kare sayısı 1-{MAX_FRAMES} olmalı")
+    if not isinstance(fps, int) or isinstance(fps, bool) or not 1 <= fps <= 30:
+        raise AssetError("fps 1-30 olmalı")
     p = _read(pack_id)
     if role not in IMAGE_ROLES:
         raise AssetError(f"geçersiz görsel rolü '{role}' (geçerli: {', '.join(IMAGE_ROLES)})")
@@ -146,7 +156,18 @@ def add_image(pack_id: str, data: bytes, role: str, tags=None, label: str = "") 
     has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
     im = im.convert("RGBA" if has_alpha else "RGB")
     mx = IMAGE_ROLES[role]
-    im.thumbnail((mx, mx), Image.LANCZOS)
+    if frames > 1:
+        if im.width % frames:
+            raise AssetError(f"şerit genişliği ({im.width}) kare sayısına ({frames}) tam bölünmeli")
+        fw, fh = im.width // frames, im.height
+        if fw < 8 or fh < 8:
+            raise AssetError("kareler en az 8x8 piksel olmalı")
+        s = min(1.0, mx / max(fw, fh), MAX_STRIP_PX / (fw * frames))
+        nfw, nfh = max(8, int(fw * s)), max(8, int(fh * s))
+        if (nfw, nfh) != (fw, fh):
+            im = im.resize((nfw * frames, nfh), Image.LANCZOS)
+    else:
+        im.thumbnail((mx, mx), Image.LANCZOS)
     out = io.BytesIO()
     im.save(out, "WEBP", quality=88, method=4)                          # yeniden kodlama: metadata ve gömülü içerik atılır
     raw = out.getvalue()
@@ -155,6 +176,8 @@ def add_image(pack_id: str, data: bytes, role: str, tags=None, label: str = "") 
     (_dir(pack_id) / f"{aid}.webp").write_bytes(raw)
     a = {"id": aid, "kind": "image", "file": f"{aid}.webp", "mime": "image/webp", "role": role, "tags": tags, "label": _clean_label(label), "w": im.width, "h": im.height,
          "bytes": len(raw), "sha": hashlib.sha256(raw).hexdigest()[:16], "alpha": has_alpha}
+    if frames > 1:
+        a.update(frames=frames, fps=fps, fw=im.width // frames)      # w = şerit genişliği, fw = kare genişliği
     p["assets"].append(a)
     _write(pack_id, p)
     return a
@@ -239,7 +262,8 @@ def asset_path(pack_id: str, aid: str) -> tuple[Path, str]:
 def pack_sha(pack_id: str) -> str:
     """Paket içeriği + etiketlerinin özeti: üretim sonrası değişirse G17 (config'ten birebir yeniden üretim) bunu yakalar."""
     p = _read(pack_id)
-    items = sorted((a["id"], a["sha"], a["role"], tuple(a["tags"]), a["label"]) for a in p["assets"])
+    # kare sayısı/fps yalnız animasyonlu varlıkta özete girer: eski (statik) paketlerin özeti, dolayısıyla G17 ve kayıtlı run'lar DEĞİŞMEZ
+    items = sorted((a["id"], a["sha"], a["role"], tuple(a["tags"]), a["label"]) + ((a["frames"], a["fps"]) if a.get("frames", 1) > 1 else ()) for a in p["assets"])
     return hashlib.sha256(json.dumps(items).encode()).hexdigest()[:12]
 
 
@@ -254,7 +278,10 @@ def load_for_render(pack_id: str) -> dict:
         total += len(raw)
         src = f"data:{a['mime']};base64," + base64.b64encode(raw).decode()
         if a["kind"] == "image":
-            images.setdefault(a["role"], []).append({"label": a["label"], "tags": a["tags"], "src": src})
+            row = {"label": a["label"], "tags": a["tags"], "src": src}
+            if a.get("frames", 1) > 1:
+                row.update(frames=a["frames"], fps=a["fps"])
+            images.setdefault(a["role"], []).append(row)
         else:
             audio.setdefault(a["role"], []).append(src)
     if total > LIMITS["render_bytes"]:

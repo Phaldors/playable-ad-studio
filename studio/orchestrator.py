@@ -41,7 +41,7 @@ class State(TypedDict, total=False):
 
 def _slug(brief: Brief) -> str:
     base = re.sub(r"[^a-z0-9]+", "-", brief.game_name.lower()).strip("-") or "ad"
-    new = {"language", "brand_theme"}                       # sonradan eklenen alanlar: varsayılandaysa özetten çıkar (eski run adları değişmesin)
+    new = {"language", "brand_theme", "store_url"}                       # sonradan eklenen alanlar: varsayılandaysa özetten çıkar (eski run adları değişmesin)
     skip = {k for k in new if getattr(brief, k) == Brief.model_fields[k].default}
     return f"{base}-{hashlib.sha256(brief.model_dump_json(exclude=skip).encode()).hexdigest()[:6]}"
 
@@ -56,6 +56,7 @@ def validate_draft(brief: Brief, module: str, raw: dict):
             raw[k] = pref           # müşteri tercihi LLM seçimini ezer
     raw["sound"] = brief.sound
     raw["language"] = brief.language
+    raw["store_url"] = brief.store_url
     if brief.brand_theme:                              # marka renkleri LLM temasını ezer (kontrast yine auto_fix_theme ile garanti)
         raw["theme"], _ = auto_fix_theme(dict(brief.brand_theme))
     if brief.asset_pack:                               # sanatçı paketi: config'e bağlanır; karakter görseli varsa karakter 'pack' olur

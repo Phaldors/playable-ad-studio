@@ -3,7 +3,7 @@
 Dürüstlük kuralı: her kural bir KAYNAK ve bir GÜVEN düzeyi taşır.
   official     ağın kendi belge sayfasında yazıyor (2026-11 itibarıyla web aramasıyla okundu; belgeler değişir, yayından önce yeniden doğrula)
   third_party  yalnız üçüncü taraf özet/araç sayfalarında var, ağın kendi sayfasında doğrulanamadı: sonuç "unverified" olarak raporlanır, ASLA geçti/kaldı sayılmaz
-Çıktı satırı: {check, status: pass | fail | unverified, confidence, source, detail}. Statik analiz: HTML metnine bakar (gerçek ağ test aracı değildir; MRAID bizim stub'ımıza karşı da test ediliyor).
+Çıktı satırı: {check, status: pass | fail | unverified, confidence (official | third_party | own), source, detail}. Statik analiz: HTML metnine bakar (gerçek ağ test aracı değildir; MRAID bizim stub'ımıza karşı da test ediliyor).
 Bu araç "ağ onaylar" demez; yalnız belgelenmiş kurallarla bilinen çelişkileri bulur.
 """
 from __future__ import annotations
@@ -36,6 +36,9 @@ def check_profile(html: str, name: str) -> list[dict]:
     src = SRC[name]
     uses_mraid = bool(re.search(r"\bmraid\b", html))
     rows: list[dict] = []
+    # kendi kuralımız (resmi kaynak değil): yayına giden reklamda gerçek mağaza adresi olmalı, yer tutucu değil
+    rows.append(_row("real store URL (not the example.com placeholder)", "fail" if "example.com/store" in html else "pass", "own", "this project's own rule",
+                     "the build still uses the placeholder store address: set store_url" if "example.com/store" in html else ""))
     if name in ("applovin", "unity"):
         rows.append(_row("file size ≤ 5 MB", "pass" if size <= 5 * MB else "fail", "official", src, f"{size / MB:.2f} MB"))
         ext = _ext_refs(html)

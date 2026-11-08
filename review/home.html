@@ -210,6 +210,7 @@ body .stage .row{position:relative;z-index:1}
    <div style="display:flex;gap:8px"><select id="preset"></select><button class="sec" onclick="loadPreset()" data-i="fill"></button></div>
    <h3>Brief</h3>
    <div class="row2"><div><label data-i="gname_l"></label><input id="game_name" maxlength="40"></div><div><label data-i="cta_l"></label><input id="cta_text" maxlength="20" placeholder="PLAY FREE"></div></div>
+   <div style="margin-top:6px"><label data-i="store_l"></label><input id="store_url" maxlength="280" placeholder="https://apps.apple.com/app/id… · https://play.google.com/store/apps/details?id=…"></div>
    <div class="row3"><div><label data-i="genre_l"></label><input id="genre" placeholder="match-3 puzzle"></div><div><label data-i="aud_l"></label><input id="audience" placeholder="adults"></div><div><label data-i="tone_l"></label><input id="tone" placeholder="sparkly, exciting"></div></div>
    <h3 data-i="h_type"></h3>
    <label data-i="mod_l"></label><select id="module" onchange="onModule()"></select>
@@ -291,7 +292,7 @@ var I = {
  pkhint1:['<b>{0}</b> ({1}): {2} images, {3} sounds. Roles present in the pack replace the built-in emoji/art/sound; missing roles fall back to the built-ins.','<b>{0}</b> ({1}): {2} görsel, {3} ses. Pakette olan roller yerleşik emoji/çizim/sesin yerine kullanılır, eksik roller yedekle doldurulur.'],
  rules_l:['Forbidden phrases (comma separated)','Yasaklı ifadeler (virgülle)'], nvar_l:['Number of variants','Varyant sayısı'], adv:['Advanced: locks and models','Gelişmiş: kilitler ve modeller'],
  adv_s:['Fields left on Auto are chosen by the orchestrator. A locked field overrides the LLM and stays fixed across variants. Picking a visual style suggests these locks; you can change them here.','Boş (Otomatik) bırakılan alanı orkestratör seçer. Kilitlediğin alan LLM seçimini ezer ve varyantlarda değişmez. Görsel stil seçimi bu kilitleri önerir; burada değiştirebilirsin.'],
- f_lang:['Language of the texts','Metinlerin dili'], usebrand:['Use my brand colours (kept unless contrast rules force a change)','Marka renklerimi kullan (kontrast kuralı zorlamadıkça korunur)'], bk_primary:['Brand: background','Marka: arka plan'], bk_accent:['Brand: accent','Marka: vurgu'], bk_cta:['Brand: button','Marka: düğme'], bk_adj:['Brand colours adjusted for readability: {0}','Marka renkleri okunabilirlik için ayarlandı: {0}'], ab_btn:['A/B package','A/B paketi'],
+ f_lang:['Language of the texts','Metinlerin dili'], store_l:['Store URL (the CTA opens it; empty = placeholder, not shippable)','Mağaza adresi (CTA bunu açar; boşsa yer tutucu, yayına uygun değil)'], usebrand:['Use my brand colours (kept unless contrast rules force a change)','Marka renklerimi kullan (kontrast kuralı zorlamadıkça korunur)'], bk_primary:['Brand: background','Marka: arka plan'], bk_accent:['Brand: accent','Marka: vurgu'], bk_cta:['Brand: button','Marka: düğme'], bk_adj:['Brand colours adjusted for readability: {0}','Marka renkleri okunabilirlik için ayarlandı: {0}'], ab_btn:['A/B package','A/B paketi'],
  f_style:['Style','Stil'], f_scene:['Scene (background)','Sahne (arka plan)'], f_font:['Font','Font'], f_char:['Character','Karakter'], f_sound:['Sound','Ses'], f_model:['Config model','Config modeli'], f_judge:['Judge model','Hakem modeli'],
  snd_on:['On','Açık'], snd_off:['Muted','Sessiz'], nojudge:['Skip the judge (fast: rule warnings only, ~3 min)','Hakemi atla (hızlı: yalnız kural uyarıları, ~3 dk)'], go:['Generate','Üret'], auto:['Auto','Otomatik'],
  what_t:['What happens next?','Ne olacak?'], what_s:['The one-command pipeline runs in the background; follow the progress on the loading screen.','Tek komutlu hat arka planda çalışır; üretim sırasında yükleme ekranından ilerlemeyi izlersin.'],
@@ -387,7 +388,7 @@ function setBrief(b){
   $('module').value = b.preferred_module || ''; onModule(); $('core_mechanic').value = b.preferred_module ? '' : (b.core_mechanic || '');
   $('vstyle').value = ''; onStyle(); $('visual_style').value = b.visual_style || '';
   ['preferred_style','preferred_scene','preferred_font','preferred_character'].forEach(function(k){ $(k).value = b[k] || ''; });
-  $('sound').value = b.sound === false ? '0' : '1'; $('asset_pack').value = b.asset_pack || ''; $('language').value = b.language || 'en';
+  $('sound').value = b.sound === false ? '0' : '1'; $('asset_pack').value = b.asset_pack || ''; $('language').value = b.language || 'en'; $('store_url').value = b.store_url || '';
   var bt = b.brand_theme; $('use_brand').checked = !!bt; if(bt){ $('bk_primary').value = bt.bg; $('bk_accent').value = bt.accent; $('bk_cta').value = bt.cta_bg; }
   onPack(); locks(); est();
 }
@@ -406,7 +407,7 @@ function briefFromForm(){
   var b = { game_name: $('game_name').value.trim(), genre: $('genre').value.trim(), audience: $('audience').value.trim(), tone: $('tone').value.trim(),
     core_mechanic: mid ? m.mechanic : $('core_mechanic').value.trim(), cta_text: $('cta_text').value.trim(),
     brand_rules: $('brand_rules').value.split(',').map(function(x){ return x.trim(); }).filter(Boolean), visual_style: sid ? sv.words : $('visual_style').value.trim(),
-    max_variants: +$('max_variants').value, language: $('language').value || 'en', sound: $('sound').value === '1', preferred_module: mid, asset_pack: $('asset_pack').value };
+    max_variants: +$('max_variants').value, language: $('language').value || 'en', store_url: $('store_url').value.trim(), sound: $('sound').value === '1', preferred_module: mid, asset_pack: $('asset_pack').value };
   ['preferred_style','preferred_scene','preferred_font','preferred_character'].forEach(function(k){ b[k] = $(k).value; });
   return b;
 }
@@ -636,7 +637,9 @@ function uploadStaged(){
   (function next(){
     var j = jobs.shift(); if(!j){ btn.disabled = false; STAGED = STAGED.map(function(f, i){ return $('stg' + i) && $('stg' + i).getAttribute('data-done') ? null : f; }); openPack(pid, true); loadPacks(true); return; }
     var f = j[0], row = j[2], fl = row.querySelectorAll('select,input'), kind = row.getAttribute('data-kind');
-    var url = '/api/pack/' + pid + '/upload?kind=' + kind + '&role=' + encodeURIComponent(fl[0].value) + '&tags=' + encodeURIComponent(fl[1].value) + '&label=' + encodeURIComponent(fl[2].value);
+    var tg = fl[1].value.split(',').map(function(x){ return x.trim(); }).filter(Boolean), nf = 1, fp = 12;    // sprite şeridi: etiket olarak frames6 / fps10 yazılır (dosya adı: character__idle__frames6__fps10.png)
+    tg = tg.filter(function(x){ var m = /^frames(\d+)$/i.exec(x), n = /^fps(\d+)$/i.exec(x); if(m){ nf = +m[1]; return false; } if(n){ fp = +n[1]; return false; } return true; });
+    var url = '/api/pack/' + pid + '/upload?kind=' + kind + '&role=' + encodeURIComponent(fl[0].value) + '&tags=' + encodeURIComponent(tg.join(',')) + '&label=' + encodeURIComponent(fl[2].value) + (kind === 'image' && nf > 1 ? '&frames=' + nf + '&fps=' + fp : '');
     fetch(url, { method: 'POST', body: f }).then(function(r){ return r.json(); }).then(function(r){
       var m = row.querySelector('.stgmsg'); if(r.error){ m.style.color = 'var(--bad)'; m.textContent = r.error; } else { m.style.color = 'var(--ok)'; m.textContent = t('uploaded'); row.setAttribute('data-done', '1'); row.style.opacity = .5; }
       next();

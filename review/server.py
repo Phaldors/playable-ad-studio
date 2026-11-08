@@ -310,7 +310,7 @@ class H(BaseHTTPRequestHandler):
                     tags = [t for t in (q.get("tags") or "").split(",") if t.strip()]
                     if q.get("kind") == "audio":
                         return self._send(200, A.add_audio(m.group(1), body, q.get("role", ""), tags, q.get("label", "")))
-                    return self._send(200, A.add_image(m.group(1), body, q.get("role", ""), tags, q.get("label", "")))
+                    return self._send(200, A.add_image(m.group(1), body, q.get("role", ""), tags, q.get("label", ""), frames=int(q.get("frames") or 1), fps=int(q.get("fps") or 12)))
                 m = re.match(r"^/api/pack/([a-z0-9-]+)/asset/([a-f0-9]{10})$", u.path)
                 if m:
                     r = json.loads(body)

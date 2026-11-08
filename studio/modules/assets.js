@@ -5,7 +5,9 @@ var Assets = (function(){
   try{ if(el){ D = JSON.parse(el.textContent); } }catch(e){}
   function list(role){ return (D.images && D.images[role]) || []; }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function img(a, px){ return '<img alt="" draggable="false" src="' + a.src + '" style="width:' + (px || '100%') + ';height:' + (px || '100%') + ';object-fit:contain;pointer-events:none;display:block">'; }
+  function img(a, px){
+    if(a.frames > 1){ return '<span class="spr" aria-hidden="true" style="--n:' + a.frames + ';--fps:' + (a.fps || 12) + ';width:' + (px || '100%') + ';height:' + (px || '100%') + ';background-image:url(' + a.src + ');background-size:' + (a.frames * 100) + '% 100%"></span>'; }   // sprite şeridi: kare animasyonu CSS ile, ilk dokunuştan sonra
+    return '<img alt="" draggable="false" src="' + a.src + '" style="width:' + (px || '100%') + ';height:' + (px || '100%') + ';object-fit:contain;pointer-events:none;display:block">'; }
   var api = {
     meta: D.meta, audio: D.audio || {},
     has: function(r){ return list(r).length > 0; }, count: function(r){ return list(r).length; }, list: list,

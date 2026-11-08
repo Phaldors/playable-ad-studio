@@ -51,6 +51,8 @@ def build_report(run_dir: Path, lang: str = "tr") -> str:
     for i, a in enumerate(att, 1):
         if not a["ok"]:
             L.append(f"  - {T('deneme', 'attempt')} {i} {T('reddedildi', 'rejected')}: {'; '.join(a['errors'][:2])[:200]}")
+    su = (man.get("config") or {}).get("store_url") or ""
+    L.append(f"- {T('Mağaza adresi', 'Store URL')}: " + (su if su else T("**YER TUTUCU** (example.com/store): yayından önce `--store-url` ver", "**PLACEHOLDER** (example.com/store): set `--store-url` before shipping")))
     tm = man.get("timing") or {}
     if tm:
         names = {"pick_module": T("modül seçimi", "module pick"), "draft": T("config taslağı (LLM + doğrulama)", "config draft (LLM + validation)"), "render_check": T("render + kapılar", "render + gates"), "variants": T("varyantlar", "variants")}
@@ -151,6 +153,7 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--resume", action="store_true", help="aynı brief'in mevcut çıktısını kullan: orkestratör atlanır, yalnız inceleme hazırlığı sürdürülür (başarılı hakem sonuçları yeniden yapılmaz)")
     ap.add_argument("--brand-kit", help="marka kiti JSON (renkler, yasaklı ifadeler, font, dil): studio/brandkit.py; brief'te açıkça yazılan alan kitten önce gelir")
+    ap.add_argument("--store-url", help="mağaza adresi (https://, market:// ya da itms-apps://); verilmezse yer tutucu kullanılır ve rapor bunu uyarır")
     ap.add_argument("--language", choices=["en", "tr", "es", "de"], help="oyuncuya görünen metinlerin dili (brief.language'i ezer)")
     ap.add_argument("--lang", choices=["tr", "en"], default="tr", help="rapor dili")
     ap.add_argument("--out", default=str(ROOT / "runs"))
@@ -163,6 +166,8 @@ def main():
                                                     (["--no-judge"] if a.no_judge else ["--judge-model", a.judge_model]))
     if a.language:
         data["language"] = a.language
+    if a.store_url:
+        data["store_url"] = a.store_url
     if a.brand_kit:
         from . import brandkit
         brief = brandkit.apply_to_brief(data, brandkit.load(a.brand_kit), Path(a.brand_kit).resolve().parent)

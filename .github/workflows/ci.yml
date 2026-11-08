@@ -34,4 +34,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
-      - run: python -m pytest tests -q -p no:cacheprovider -n 4
+      - run: python -m pytest tests -q -p no:cacheprovider -n 4 --timeout=3000

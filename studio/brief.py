@@ -22,9 +22,16 @@ class Brief(BaseModel):
     sound: bool = True
     asset_pack: str = ""   # sanatçı varlık paketi kimliği (menüden); boşsa yerleşik görsel ve ses
     target_network: str = "applovin-like"
+    store_url: str = ""                                # mağaza adresi (boşsa yer tutucu); config.store_url'e geçer
     language: Literal["en", "tr", "es", "de"] = "en"   # oyuncuya görünen metinlerin (hook, win; title/CTA brief'ten) dili
     brand_theme: dict | None = None                    # marka kitinden gelen tema (bg/fg/accent/cta_bg/cta_fg); doluysa LLM temayı ezmez, palette ekseni kilitlenir
     max_variants: int = Field(default=6, ge=1, le=15)
+
+    @field_validator("store_url")
+    @classmethod
+    def _store(cls, v):
+        from .sdk import check_store_url
+        return check_store_url(v)
 
     @field_validator("preferred_module")
     @classmethod

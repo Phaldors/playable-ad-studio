@@ -21,7 +21,7 @@ My first experiment let models write the whole playable HTML for 10 briefs (one 
 
 The sample is tiny and the confidence intervals are wide (the 6/10 has a 95% interval of 31 to 83%), so I do not claim a ranking. But the conclusion does not need one: even the best model failed the gates most of the time, mostly on things a human would call basic (CTA contrast, a playable that does not react to touch, the CTA not calling `mraid.open`).
 
-So the architecture became **hand-written, gate-tested game templates plus a validated JSON config.** The LLM never writes game code. It fills a config (theme colours, texts, difficulty parameters, music options) that a Pydantic schema validates. The output is always a tested template, so "broken game" stops being a failure mode. The price is a limited menu: 13 mechanics, each written by hand.
+So the architecture became **hand-written, gate-tested game templates plus a validated JSON config.** The LLM never writes game code. It fills a config (theme colours, texts, difficulty parameters, music options) that a Pydantic schema validates. The output is always a tested template, so "broken game" stops being a failure mode. The price is a limited menu: 15 mechanics, each written by hand.
 
 ## Decision 2: repair loops and deterministic fixes beat prompting
 

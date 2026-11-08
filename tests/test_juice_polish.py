@@ -137,3 +137,60 @@ def test_block_blast_multiline_clear_triggers_impact(browser):
     pg = _page(browser, module="block_blast")
     assert pg.evaluate("typeof Juice.impact === 'function' && typeof Juice.buzz === 'function'")
     pg.close()
+
+
+# ---- ödül katmanı ----
+def test_coin_chip_appears_after_first_score_and_counts_ten_per_point(browser):
+    pg = _page(browser)
+    assert pg.evaluate("document.getElementById('jx-coins') === null")                              # boşta yok
+    _bump(pg, 3)
+    assert pg.evaluate("document.querySelector('#jx-coins b').textContent") == "30"
+    pg.close()
+
+
+def test_coin_chip_does_not_overlap_score_or_lives(browser):
+    for module, vw, vh in (("tap_score", 390, 844), ("tap_score", 844, 390), ("memory", 390, 844), ("memory", 320, 568), ("catch", 390, 844)):
+        pg = browser.new_page(viewport={"width": vw, "height": vh})
+        raw = copy.deepcopy(EXAMPLES[module]); raw["juice"] = {"hand": False}
+        pg.set_content(render_html(validate_config(raw)[0])); pg.wait_for_timeout(300)
+        pg.evaluate("document.getElementById('score').textContent = '1 / 12'"); pg.wait_for_timeout(120)
+        r = pg.evaluate("""(() => { const q = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+            return {coin: q('#jx-coins'), score: q('#score'), lives: q('.ct-lives,.ts-lives,.so-lives,.ta-lives,.od-lives')}; })()""")
+        c = r["coin"]
+        assert c is not None
+        for k in ("score", "lives"):
+            o = r[k]
+            if o:
+                assert c[2] <= o[0] + 1 or c[0] >= o[2] - 1 or c[3] <= o[1] + 1 or c[1] >= o[3] - 1, (module, vw, k, c, o)
+        pg.close()
+
+
+def test_halfway_message_once_and_rewards_switchable(browser):
+    pg = _page(browser)
+    pg.evaluate("window.__says = []; var o = Art.text; Art.text = function(x, y, t){ window.__says.push(t); return o.apply(this, arguments); }")
+    for n in (1, 5, 6, 7, 8):
+        pg.evaluate(f"document.getElementById('score').textContent = '{n} / 10'"); pg.wait_for_timeout(70)
+    assert pg.evaluate("window.__says.filter(function(t){ return t === 'Halfway!'; }).length") == 1
+    pg.close()
+    off = _page(browser, {"rewards": False})
+    _bump(off, 6, goal=10)
+    assert off.evaluate("document.getElementById('jx-coins') === null")
+    off.close()
+
+
+def test_halfway_is_translated(browser):
+    raw = copy.deepcopy(EXAMPLES["tap_score"]); raw["language"] = "de"
+    pg = browser.new_page(); pg.set_content(render_html(validate_config(raw)[0])); pg.wait_for_timeout(300)
+    assert pg.evaluate("I18n.t('Halfway!')") == "Halbzeit!"
+    pg.close()
+
+
+def test_repeated_taps_do_not_rewrite_body_attributes(browser):
+    """Her dokunuşta aynı sınıfı yeniden eklemek bile MutationObserver kaydı üretir ve 'Gp oynanabilir' kapısını kör eder (ölü oyun tepki verir sanılır)."""
+    pg = _page(browser, {"hand": False})
+    pg.mouse.click(5, 5); pg.wait_for_timeout(100)                                              # ilk dokunuş sınıfı ekler
+    pg.evaluate("window.__m = 0; new MutationObserver(function(l){ window.__m += l.length; }).observe(document.body, { attributes: true })")                                    # yalnız body özniteliği (oyunun kendi zamanlayıcıları DOM'u zaten değiştirir)
+    for _ in range(10):
+        pg.mouse.click(6, 6); pg.wait_for_timeout(40)
+    assert pg.evaluate("window.__m") == 0
+    pg.close()

@@ -3,7 +3,7 @@
    Boşta animasyon kuralı: el yalnız ilk dokunuştan ÖNCE (gecikmeden sonra) ve uzun beklemede görünür; dokunuşta kaybolur. cfg.juice ile kapatılır/ayarlanır. */
 var Juice = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), J = cfg.juice || {};
-  var handOn = J.hand !== false, delay = J.hand_delay_ms || 1400, comboOn = J.combo !== false, win = J.combo_window_ms || 2200, praiseOn = J.praise !== false, impactOn = J.impact !== false, starsOn = J.stars !== false, hapticOn = J.haptics !== false, nearDone = false;
+  var handOn = J.hand !== false, delay = J.hand_delay_ms || 1400, comboOn = J.combo !== false, win = J.combo_window_ms || 2200, praiseOn = J.praise !== false, impactOn = J.impact !== false, starsOn = J.stars !== false, hapticOn = J.haptics !== false, endcardOn = J.endcard !== false, rewardsOn = J.rewards !== false, coins = 0, halfDone = false, nearDone = false;
   var hintFn = null, hand = null, timer = 0, cycle = 0, touched = false, ended = false, combo = 0, comboT = 0, last = null, firstDone = false;
   function buzz(pat){ if(hapticOn && touched && navigator.vibrate){ try{ navigator.vibrate(pat); }catch(e){} } }   // titreşim: yalnız ilk dokunuştan sonra (öncesinde Chrome konsola uyarı yazar, G4 hata sayar)
   var PRAISE = [[2, 'Nice!'], [3, 'Great!'], [4, 'Awesome!'], [6, 'Amazing!'], [8, 'Unstoppable!']];
@@ -31,14 +31,14 @@ var Juice = (function(){
   function say(txt, size){ if(!praiseOn || !window.Art){ return; } var f = document.getElementById('field'), r = f ? f.getBoundingClientRect() : { left: 0, top: innerHeight * 0.3, width: innerWidth }; var now = Date.now(); if(now - sayAt > 1200){ sayN = 0; } sayAt = now; Art.text(r.left + r.width / 2, r.top + 24 + (sayN++ % 4) * 34, txt, '#ffe066', size || 30); }
   function onScore(n){
     if(last == null){ last = n; return; }
-    if(n > last){ buzz(10);
+    if(n > last){ buzz(10); earn(n - last);
       if(!firstDone){ firstDone = true; say('Nice!', 28); }
       if(comboOn){ combo++; clearTimeout(comboT); comboT = setTimeout(function(){ combo = 0; }, win);
         var p = null; PRAISE.forEach(function(q){ if(combo === q[0]){ p = q[1]; } }); if(p && firstDone && combo > 1){ say(I18n.t(p) + (combo > 2 ? '  x' + combo : ''), 30 + Math.min(10, combo)); }
         if(window.Sound){ Sound.play('combo', { step: Math.min(12, (combo - 1) * 2) }); }
         if(impactOn && combo >= 4){ impact(combo); } }
     } else if(n < last){ combo = 0; }
-    last = n; near();
+    last = n; near(); half();
   }
   /* kısa sahne sarsıntısı + kenar parlaması (yalnız combo>=4; pointer-events yok, kapıları etkilemez) */
   function impact(c){ buzz([18, 30, 18]);
@@ -59,9 +59,24 @@ var Juice = (function(){
     for(var i = 0; i < 3; i++){ st += '<svg viewBox="0 0 24 24" style="animation-delay:' + (0.35 + i * 0.22) + 's"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#ffd23f" stroke="#a15c00" stroke-width="1.4" stroke-linejoin="round"/></svg>'; }
     d.innerHTML = st; document.body.appendChild(d);
   }
+  /* bitiş kartı: oyunun kendi ikonu (ilk sembolün çizimi, yoksa baş harf) + adı; CTA'nın altında, tıklamayı engellemez. Sanatçı logosu varsa onun yerini almaz (assets.js #brandlogo gösterir). */
+  function endcard(){
+    if(!endcardOn || document.getElementById('jx-end') || (window.Assets && Assets.has('logo'))){ return; }
+    var g = '', t = (cfg.texts && cfg.texts.title) || '';
+    try{ var ic = document.getElementById('ad-icons'), keys = ic ? Object.keys(JSON.parse(ic.textContent)) : []; if(keys.length && window.Icons){ g = Icons.html(keys[0], 0); } }catch(e){}
+    var d = document.createElement('div'); d.id = 'jx-end';
+    var i = document.createElement('div'); i.className = 'jx-ico'; if(g){ i.innerHTML = g; } else { i.textContent = (t.trim().charAt(0) || '?').toUpperCase(); }
+    var n = document.createElement('div'); n.className = 'jx-name'; n.textContent = t;
+    d.appendChild(i); d.appendChild(n); document.body.appendChild(d);
+  }
+  /* ödül katmanı: puan artınca para sayacı (+10) ve yarı yolda "Halfway!" (yalnız "n / m" biçimli puanda, bir kez). Sayaç ilk puandan sonra belirir: boşta ekran değişmez. */
+  function coinChip(){ var c = document.getElementById('jx-coins'); if(c){ return c; } var h = document.getElementById('hud'); if(!h){ return null; }
+    c = document.createElement('div'); c.id = 'jx-coins'; c.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#a15c00" stroke-width="2"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#e0a100" stroke-width="2"/></svg><b>0</b>'; h.appendChild(c); return c; }
+  function earn(d){ if(!rewardsOn){ return; } var c = coinChip(); if(!c){ return; } coins += 10 * Math.min(d, 5); var b = c.querySelector('b'); b.textContent = coins; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+  function half(){ if(!rewardsOn || halfDone || ended){ return; } var sc = document.getElementById('score'), m = sc && /(\d+)\s*\/\s*(\d+)/.exec(sc.textContent || ''); if(!m){ return; } var a = +m[1], b = +m[2]; if(b >= 4 && a / b >= 0.5 && a / b < 0.8){ halfDone = true; say('Halfway!', 28); } }
   function num(t){ var m = /\d+/.exec(t || ''); return m ? parseInt(m[0], 10) : 0; }
   (function(){ var sc = document.getElementById('score'); if(!sc || !window.MutationObserver){ return; } var cur = num(sc.textContent); last = cur; new MutationObserver(function(){ var n = num(sc.textContent); if(n !== last){ onScore(n); } }).observe(sc, { childList: true, characterData: true, subtree: true }); })();
-  ['pointerdown', 'touchstart', 'keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ touched = true; hide(); arm(5200); }, { passive: true, capture: true }); });
-  new MutationObserver(function(){ if(document.body.classList.contains('ended')){ stop(); if(!document.body.classList.contains('lost')){ stars(); buzz([30, 40, 30, 40, 70]); } else { buzz(90); } } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ touched = true; if(!document.body.classList.contains('jx-touched')){ document.body.classList.add('jx-touched'); }   /* aynı sınıfı yeniden eklemek bile DOM mutasyonu üretir: Gp kapısı ölü oyunu 'tepki veriyor' sanır */ hide(); arm(5200); }, { passive: true, capture: true }); });
+  new MutationObserver(function(){ if(document.body.classList.contains('ended')){ stop(); endcard(); if(!document.body.classList.contains('lost')){ stars(); buzz([30, 40, 30, 40, 70]); } else { buzz(90); } } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   return { hint: function(fn){ hintFn = fn; if(!touched){ arm(delay); } }, stop: stop, combo: function(){ return combo; }, say: say, impact: impact, buzz: buzz };
 })();

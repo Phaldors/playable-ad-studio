@@ -1,0 +1,132 @@
+"""Süre tahmini: bir playable'ın başlangıçtan bitişe (kazanma) en az ne kadar sürdüğünü TAHMİN eder (ölçüm değil).
+
+Neden tahmin: oyun süresi oyuncunun hızına bağlı ve 15 oyunun hepsi için gerçek çözücü bot yok. Model iki parçayı topluyor:
+  * eylem sayısı x eylem süresi   (bir dokunma/sürükleme: A_FAST = 0.6 sn çok hızlı oyuncu, A_TYP = 1.0 sn tipik oyuncu; İKİSİ DE VARSAYIM)
+  * oyunun kendi zorunlu beklemeleri (spawn aralığı, animasyonlar; config ve şablondaki sabitlerden)
+Çıktı bir ARALIK: (hızlı, tipik). Sektör gözlemi (Playable Factory'nin 2022 raporu, ikinci elden): 0-10 sn'lik playable'lar daha iyi performans veriyor; bu, bir hedef eşiği
+olarak kullanılır (TARGET_S = 10) ama KANITLANMIŞ bir kural değildir. Gerçek süre için en az 5 kişiyle ölçüm gerekir; tests/test_duration.py üç yeni oyunu gerçek botla
+karşılaştırır (tahmin >= botun alt sınırı olmalı).
+"""
+from __future__ import annotations
+
+import math
+
+A_FAST, A_TYP = 0.6, 1.0     # saniye / bilinçli eylem (varsayım)
+TARGET_S = 10.0              # ikinci el sektör bulgusu: 0-10 sn kısa playable (doğrulanmadı)
+
+
+def _t(actions: float, waits: float) -> tuple[float, float]:
+    return (round(actions * A_FAST + waits, 1), round(actions * A_TYP + waits, 1))
+
+
+def _tap_score(p, d):
+    k = (d or [{}])[0]
+    pace = p["goal"] * k.get("spawn_ms", 1000) / 1000          # hedefler sırayla gelir: hız oyunun temposuyla sınırlı
+    return (round(max(pace, p["goal"] * A_FAST), 1), round(max(pace, p["goal"] * A_TYP), 1))
+
+
+def _memory(p, d):
+    mism = math.ceil(p["pairs"] / 2)                           # varsayım: iki çiftte bir yanlış eşleşme
+    return _t(2 * p["pairs"] + 2 * mism, p.get("peek_ms", 0) / 1000 + mism * p["flip_back_ms"] / 1000)
+
+
+def _catch(p, d):
+    k = (d or [{}])[0]
+    needed = p["goal"] / max(0.2, 1 - k.get("bad_pct", 0) / 100)
+    t = needed * k.get("spawn_ms", 1000) / 1000 + k.get("fall_ms", 2000) / 1000
+    return (round(t, 1), round(t, 1))
+
+
+def _sort(p, d):
+    return _t(2 * p["count"], 0.3 * p["count"])
+
+
+def _runner(p, d):
+    k = (d or [{}])[0]
+    t = p["goal"] * k.get("spawn_ms", 1500) / 1000 + k.get("cross_ms", 3000) / 1000
+    return (round(t, 1), round(t, 1))
+
+
+def _drag_drop(p, d):
+    return _t(p["count"], 0.4 * p["count"])
+
+
+def _match3(p, d):
+    need = min(p["moves"], math.ceil(p["goal"] / 35))          # varsayım: ~35 puan / hamle
+    return _t(need, 0.9 * need)
+
+
+def _bottle_sort(p, d):
+    moves = 2 * p["colors"] + 2                                 # varsayım: iyi oyuncu ~2 hamle / renk + 2
+    return _t(moves * 1.6, 0.6 * moves)                         # hamle = seç + dök (1.6 eylem)
+
+
+def _block_blast(p, d):
+    pieces = math.ceil(p["goal_lines"] * 2.2)                   # varsayım: satır başına ~2.2 parça
+    return _t(pieces * 1.3, 0.6 * pieces)
+
+
+def _merge_up(p, d):
+    merges = max(2, 2 ** (p["target"] - 2))                     # varsayım: hedef seviyeye ~2^(hedef-2) birleştirme
+    return _t(merges * 1.5, 0.4 * merges)
+
+
+def _pin_pull(p, d):
+    return _t(p["chambers"] * 1.5, 1.0 * p["chambers"])
+
+
+def _tap_away(p, d):
+    cars = max(4, round(p["cols"] * p["rows"] * p["fill"] / 2.4))
+    return _t(cars, 0.3 * cars)
+
+
+def _odd_one(p, d):
+    return _t(p["rounds"] * 1.5, 0.5 * p["rounds"])             # 1.5 eylem: arama + dokunma; tur geçişi 0.5 sn
+
+
+def _gate_rush(p, d):
+    return _t(p["rows"], 0.5 * p["rows"] + 1.3)                 # satır geçişi + patron karşılaşması
+
+
+def _draw_shield(p, d):
+    return _t(2, (p["count"] - 1) * p["gap_ms"] / 1000 + 0.35 + 1.6)   # çizim + tehlikelerin düşme programı (oyunun tempo sabiti)
+
+
+MODELS = {"tap_score": _tap_score, "memory": _memory, "catch": _catch, "sort": _sort, "runner": _runner, "drag_drop": _drag_drop, "match3": _match3, "bottle_sort": _bottle_sort,
+          "block_blast": _block_blast, "merge_up": _merge_up, "pin_pull": _pin_pull, "tap_away": _tap_away, "odd_one": _odd_one, "gate_rush": _gate_rush, "draw_shield": _draw_shield}
+
+
+def estimate(cfg: dict) -> dict:
+    """{module, fast_s, typical_s, within_target (hızlı tahmin <= TARGET_S), note}. Model yoksa (yeni modül) None değerleri ve açık not."""
+    m = cfg["module"]
+    f = MODELS.get(m)
+    if f is None:
+        return {"module": m, "fast_s": None, "typical_s": None, "within_target": None, "note": "no duration model for this module"}
+    lo, hi = f(cfg["params"], cfg.get("difficulty") or [])
+    return {"module": m, "fast_s": lo, "typical_s": hi, "within_target": lo <= TARGET_S,
+            "note": "model estimate from assumed action times and the template's pacing constants; not measured with players"}
+
+
+def table(configs: dict) -> str:
+    L = ["| module | fast player (s) | typical player (s) | fast estimate ≤ 10 s |", "| --- | --- | --- | --- |"]
+    for m, c in configs.items():
+        e = estimate(c)
+        L.append(f"| {m} | {e['fast_s']} | {e['typical_s']} | {'yes' if e['within_target'] else 'NO'} |" if e["fast_s"] is not None else f"| {m} | – | – | no model |")
+    L += ["", f"Assumptions: {A_FAST} s (fast) and {A_TYP} s (typical) per deliberate tap/drag; pacing and animation constants from the templates.",
+          "The 10 s target comes from a second-hand industry observation (2022 data, not verified); estimates are not measurements."]
+    return "\n".join(L) + "\n"
+
+
+def main():
+    import json
+    import sys
+
+    from .example import EXAMPLES
+    if len(sys.argv) > 1:
+        print(json.dumps(estimate(json.load(open(sys.argv[1]))), indent=1))
+    else:
+        print(table(EXAMPLES))
+
+
+if __name__ == "__main__":
+    main()

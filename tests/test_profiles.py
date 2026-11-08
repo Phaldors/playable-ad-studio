@@ -70,10 +70,19 @@ def test_unknown_profile_and_markdown():
 
 @pytest.mark.parametrize("module", ["memory", "tap_score", "match3"])
 def test_real_builds_against_applovin_and_the_known_unity_gap(module):
-    cfg, _ = validate_config(copy.deepcopy(EXAMPLES[module]))
-    html = render_html(cfg)
+    raw = copy.deepcopy(EXAMPLES[module]); raw["store_url"] = "https://apps.apple.com/app/id123456789"
+    html = render_html(validate_config(raw)[0])
     ap = summarize(check_profile(html, "applovin"))
     assert not ap["fail"], ap
     un = summarize(check_profile(html, "unity"))
     # BİLİNEN AÇIK (belgelenmiş): SDK bloğu viewableChange dinlemiyor. Giderilince bu beklenti güncellenmeli.
     assert un["fail"] == ["handles viewability: starts when viewable, pauses when hidden"], un
+
+
+def test_placeholder_store_url_is_reported_and_real_one_passes():
+    cfg, _ = validate_config(copy.deepcopy(EXAMPLES["memory"]))
+    ph = check_profile(render_html(cfg), "applovin")
+    assert st(ph, "real store URL") == "fail" and next(r for r in ph if "real store" in r["check"])["confidence"] == "own"
+    raw = copy.deepcopy(EXAMPLES["memory"]); raw["store_url"] = "https://apps.apple.com/app/id123456789"
+    ok = check_profile(render_html(validate_config(raw)[0]), "applovin")
+    assert st(ok, "real store URL") == "pass" and not summarize(ok)["fail"]

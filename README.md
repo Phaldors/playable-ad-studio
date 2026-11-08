@@ -21,7 +21,7 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 
 ![Architecture](docs/architecture.svg)
 
-**The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 13 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
+**The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 15 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
 
 ## Results, with their limits
 
@@ -43,9 +43,9 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 - Validated with 10 deliberately broken fixtures. Two thresholds (G6 contrast, playability) were tuned after seeing pilot results.
 - **MRAID is tested against a stub I wrote, not a real ad network SDK**, and the store link in `studio/sdk.py` is a placeholder. Treat the output as "MRAID-shaped and offline", not production-ready.
 
-## The games (13)
+## The games (15)
 
-Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tube sort, Pin Rescue, Parking Jam, Merge Garden, Block Blast, Odd One Out. Newer templates set their difficulty by simulation (random-play win rate, solver optimum); difficulty was **not** tested with human players. Three visual styles (`polished`, `chunky`, `jelly`; jelly derives its palette from the theme colour), generated music and sound sets, a shared "juice" layer (tutorial hand, combos), and artist asset packs that replace the built-in art. New games plug in as extensions: [docs/ADDING_A_MODULE.md](docs/ADDING_A_MODULE.md).
+Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tube sort, Pin Rescue, Parking Jam, Merge Garden, Block Blast, Odd One Out, Gate Rush (pick the better gate), Draw Shield (draw lines to protect a hero). Newer templates set their difficulty by simulation (random-play win rate, solver optimum); difficulty was **not** tested with human players. Three visual styles (`polished`, `chunky`, `jelly`; jelly derives its palette from the theme colour), generated music and sound sets, a shared "juice" layer (tutorial hand, combos), and artist asset packs that replace the built-in art. New games plug in as extensions: [docs/ADDING_A_MODULE.md](docs/ADDING_A_MODULE.md).
 
 ## Tools around the pipeline
 
@@ -58,6 +58,9 @@ Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tu
 - **Performance probe (advisory, not a gate):** `python -m studio.perf file.html` measures frame times and long tasks with the CPU slowed 4x in desktop Chrome. It approximates a weaker phone and does not replace a real-device test.
 - **Reproduce:** `python scripts/reproduce.py [fast|browser|all]` re-runs the offline tests, the experiment-010 dataset/training and the parallel browser tests, and writes `reproduce_report.md` with pass/fail/skipped per step.
 - **Languages:** `--language tr|es|de` makes the LLM write hook/win in that language and swaps the hook/CTA variants for translated ones (hand-written tables; Turkish switches to a font that has the letters). **Limit:** in-game system strings ("Nice!", "Out of moves!") are still English.
+- **Store URL and end card:** `--store-url` (or the Create form) sets the address the CTA opens (https, `market://` or `itms-apps://`; anything else is rejected); without it the build uses a placeholder and the report and the network profiles say so. The end screen shows the game's own icon and name under the CTA (`juice.endcard`).
+- **Animated art packs:** an image uploaded with tags `frames6` and `fps10` (or a file name like `item__frames6__fps10.png`) is a horizontal sprite strip; frames play only after the first touch and stop under `prefers-reduced-motion`. Frames should have the aspect ratio of the slot they fill.
+- **Rewards:** a coin counter (+10 per point) and a one-time "Halfway!" (`juice.rewards`).
 - **Game feel:** combo impact, "Almost there!", win stars, vibration after the first tap (`juice.haptics`), mascot reactions.
 
 ## Quick start
@@ -79,7 +82,7 @@ One-shot pipeline from the command line (brief → variants → gates → review
 Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (about 440; every game is exercised in a real browser, so the sequential run takes ~80 minutes; with 12 parallel workers it took 17 min 42 s on an 18-core Mac, measured once):
 
 ```bash
-.venv/bin/python -m pytest tests -q -n 8      # parallel (pytest-xdist); drop -n 8 to run sequentially
+.venv/bin/python -m pytest tests -q -n 8 --timeout=1800   # parallel (pytest-xdist); the per-module "15 variants" gate sweeps take ~4 minutes each, so do not use a short timeout
 ```
 
 Verified: in a fresh virtual environment, `pip install -r requirements.txt` resolves and the offline tests (`test_config`, `test_orchestrator`, `test_revise`, 49 tests) pass, and `python -m studio.pipeline --help` runs. The browser-based tests and the live pipeline also need Chrome and Ollama and were not re-run on a clean machine.

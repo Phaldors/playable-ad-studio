@@ -252,33 +252,35 @@ def dynamic_gates(page_factory, html_path, orient):
     return res
 
 
-EXTRA_VIEWPORTS = [(320, 568), (360, 640), (412, 915), (768, 1024), (667, 375), (1024, 768)]   # küçük/eski telefon, orta, uzun telefon, tablet dikey, küçük yatay, tablet yatay
+EXTRA_VIEWPORTS = [(320, 568), (768, 1024), (667, 375)]   # en küçük/eski telefon, tablet dikey, küçük yatay (maliyet: her boyut bir sayfa yükleme; 6 boyutta paket 2x yavaşladı)
 
 
 def viewport_gate(page_factory, html_path):
     """G19 (bilgi): ana iki yönelim dışındaki ekran boyutlarında CTA çerçevede, örtülmemiş ve yeterince büyük mü; başlık/hook/CTA metni taşmıyor ve sayfa yatay kaydırılmıyor mu.
-    (ok, ayrıntı): ayrıntı başarısız boyutları ve nedenlerini söyler.
+    (ok, ayrıntı): ayrıntı başarısız boyutları ve nedenlerini söyler. TEK sayfa yeniden kullanılır (boyut değişir, yeniden yüklenir): bağlam açma maliyeti yok.
     Çentik/güvenli alan SINANMAZ: sayfa `viewport-fit=cover` kullanmıyor, bu durumda tarayıcı/WebView içeriği güvenli alanın içine yerleştirir (taşma olmaz). Reklam SDK'sı
     sayfayı `cover` ile zorlarsa bu kural değişir; o zaman `env(safe-area-inset-*)` boşlukları eklenmeli (bilinen sınır, gerçek cihazda doğrulanmadı)."""
     bad = []
-    for vw, vh in EXTRA_VIEWPORTS:
-        page, errors, blocked, closer = page_factory(vw, vh)
-        try:
-            page.goto(Path(html_path).resolve().as_uri(), wait_until="load", timeout=15000)
-            page.wait_for_timeout(450)
-            r = page.evaluate("""() => { const c=document.getElementById('cta'); if(!c) return {why:'no #cta'}; const b=c.getBoundingClientRect();
-                const why=[]; if (b.left < -0.5 || b.top < -0.5 || b.right > innerWidth+0.5 || b.bottom > innerHeight+0.5) why.push('CTA outside the frame');
-                const cx=b.left+b.width/2, cy=b.top+b.height/2, t=document.elementFromPoint(cx, cy); if(!(t && (t===c || c.contains(t)))) why.push('CTA covered');
-                if (b.width/innerWidth < 0.2 || b.height/innerHeight < 0.04) why.push('CTA too small');
-                for (const id of ['title','hook','cta','score']) { const e=document.getElementById(id); if(!e) continue; const q=e.getBoundingClientRect(); if(q.width<1) continue;
-                  if (e.scrollWidth > e.clientWidth+2 || e.scrollHeight > e.clientHeight+2 || q.left < -1 || q.right > innerWidth+1) why.push(id+' overflows'); }
-                if (document.scrollingElement.scrollWidth > innerWidth+1) why.push('horizontal scroll'); return {why}; }""")
-            if r["why"]:
-                bad.append(f"{vw}x{vh}: " + ", ".join(r["why"]))
-        except Exception as e:  # noqa: BLE001
-            bad.append(f"{vw}x{vh}: crash {repr(e)[:60]}")
-        finally:
-            closer()
+    page, errors, blocked, closer = page_factory(*EXTRA_VIEWPORTS[0])
+    try:
+        for vw, vh in EXTRA_VIEWPORTS:
+            try:
+                page.set_viewport_size({"width": vw, "height": vh})
+                page.goto(Path(html_path).resolve().as_uri(), wait_until="load", timeout=15000)
+                page.wait_for_timeout(300)
+                r = page.evaluate("""() => { const c=document.getElementById('cta'); if(!c) return {why:['no #cta']}; const b=c.getBoundingClientRect();
+                    const why=[]; if (b.left < -0.5 || b.top < -0.5 || b.right > innerWidth+0.5 || b.bottom > innerHeight+0.5) why.push('CTA outside the frame');
+                    const cx=b.left+b.width/2, cy=b.top+b.height/2, t=document.elementFromPoint(cx, cy); if(!(t && (t===c || c.contains(t)))) why.push('CTA covered');
+                    if (b.width/innerWidth < 0.2 || b.height/innerHeight < 0.04) why.push('CTA too small');
+                    for (const id of ['title','hook','cta','score']) { const e=document.getElementById(id); if(!e) continue; const q=e.getBoundingClientRect(); if(q.width<1) continue;
+                      if (e.scrollWidth > e.clientWidth+2 || e.scrollHeight > e.clientHeight+2 || q.left < -1 || q.right > innerWidth+1) why.push(id+' overflows'); }
+                    if (document.scrollingElement.scrollWidth > innerWidth+1) why.push('horizontal scroll'); return {why}; }""")
+                if r["why"]:
+                    bad.append(f"{vw}x{vh}: " + ", ".join(r["why"]))
+            except Exception as e:  # noqa: BLE001
+                bad.append(f"{vw}x{vh}: crash {repr(e)[:60]}")
+    finally:
+        closer()
     return (not bad, "; ".join(bad))
 
 
