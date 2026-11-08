@@ -89,7 +89,7 @@ def _gate_rush(p, d):
 
 
 def _draw_shield(p, d):
-    return _t(2, (p["count"] - 1) * p["gap_ms"] / 1000 + 0.35 + 1.6)   # çizim + tehlikelerin düşme programı (oyunun tempo sabiti)
+    return _t(2, (p["count"] - 1) * p["gap_ms"] / 1000 + 0.35 + 2.4)   # çizim + tehlikelerin düşme programı; 2.4 sn = son tehlikenin düşüp kayması (gerçek botla ölçülerek düzeltildi: 1.6 sn 0.8 sn eksik kalıyordu)
 
 
 MODELS = {"tap_score": _tap_score, "memory": _memory, "catch": _catch, "sort": _sort, "runner": _runner, "drag_drop": _drag_drop, "match3": _match3, "bottle_sort": _bottle_sort,
