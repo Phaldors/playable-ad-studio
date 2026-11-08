@@ -12,6 +12,7 @@ hak beyanı kitte AÇIKÇA yoksa logo alınmaz. Desteklenmeyen (bilerek): marka 
 from __future__ import annotations
 
 import colorsys
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -69,7 +70,9 @@ def to_brief_fields(kit: dict) -> dict:
     theme, fixes = theme_from_colors(kit)
     out: dict = {"brand_theme": theme}
     if kit.get("forbidden"):
-        out["brand_rules"] = [str(x) for x in kit["forbidden"]]
+        if not isinstance(kit["forbidden"], list) or not all(isinstance(x, str) and x.strip() for x in kit["forbidden"]):
+            raise BrandKitError("kit 'forbidden' must be a list of non-empty strings (a plain string would be split into single letters)")
+        out["brand_rules"] = [x.strip() for x in kit["forbidden"]]
     if kit.get("font"):
         if kit["font"] not in FONTS:
             raise BrandKitError(f"font {kit['font']!r} desteklenmiyor; gömülü: {', '.join(FONTS)}")
@@ -89,9 +92,15 @@ def import_logo(kit: dict, kit_dir: str | Path) -> str:
     f = (Path(kit_dir) / str(kit["logo"])).resolve()
     if not f.is_file() or Path(kit_dir).resolve() not in f.parents:
         raise BrandKitError(f"logo dosyası kit klasörü içinde bulunamadı: {kit['logo']!r}")
+    data = f.read_bytes()
+    tag = hashlib.sha256(data + str(kit["owner"]).encode()).hexdigest()[:8]
+    name = f"{str(kit.get('name') or 'brand')[:40]} logo {tag}"
     try:
-        pack = assets.create_pack(f"{kit.get('name') or 'brand'} logo", kit["owner"], True, "created from a brand kit")
-        assets.add_image(pack["id"], f.read_bytes(), "logo", [], "brand logo")
+        for existing in assets.list_packs():                       # aynı logo + sahip: yeni paket açma (yeniden koşuda brief/slug değişmesin, kopya birikmesin)
+            if existing["name"] == name and existing["owner"] == str(kit["owner"]).strip()[:60]:
+                return existing["id"]
+        pack = assets.create_pack(name, kit["owner"], True, "created from a brand kit")
+        assets.add_image(pack["id"], data, "logo", [], "brand logo")
     except assets.AssetError as e:
         raise BrandKitError(f"logo: {e}") from None
     return pack["id"]
@@ -106,8 +115,10 @@ def apply_to_brief(brief_data: dict, kit: dict, kit_dir: str | Path | None = Non
             raise BrandKitError("kitte logo var ve brief'te asset_pack da var: logo kendi paketine konur; ikisinden birini kaldır")
         if kit_dir is None:
             raise BrandKitError("logo için kit klasörü gerekir")
-        f["asset_pack"] = import_logo(kit, kit_dir)
     merged = {**f, **{k: v for k, v in brief_data.items() if v not in (None, "", [])}}
     if f.get("brand_rules") and brief_data.get("brand_rules"):
         merged["brand_rules"] = sorted(set(f["brand_rules"]) | set(brief_data["brand_rules"]))
-    return Brief.model_validate(merged)
+    brief = Brief.model_validate(merged)                            # ÖNCE doğrula: geçersiz brief için yetim varlık paketi oluşmasın
+    if kit.get("logo"):
+        brief = Brief.model_validate({**merged, "asset_pack": import_logo(kit, kit_dir)})
+    return brief

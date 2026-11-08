@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .config import validate_config
 from .render import render_html
-from .variants import _LANG, AXES, LANGUAGES, _apply, diff
+from .variants import AXES, LANGUAGES, _apply, diff
 
 HYPOTHESES = {
     "palette": "A different colour palette changes the install rate (attention and mood).",
@@ -32,37 +32,50 @@ HYPOTHESES = {
 }
 
 
-def make_ab_variants(base: dict, axes: list[str] | None = None, seed: int = 0, brand_rules: list[str] | None = None, lock: set[str] | None = None, language: str = "en") -> list[dict]:
+def make_ab_variants(base: dict, axes: list[str] | None = None, seed: int = 0, brand_rules: list[str] | None = None, lock: set[str] | None = None, language: str = "en", skipped: list | None = None) -> list[dict]:
     """[{id, axis, hypothesis, diff, config}] — ilk eleman 'control'. Kilitli ya da config'i değiştirmeyen / geçersiz kılan eksenler atlanır."""
     cfg0, err = validate_config(base, brand_rules)
     if err:
         raise ValueError(f"ana config geçersiz: {err}")
-    _LANG[0] = language if language in LANGUAGES else "en"
+    lang = language if language in LANGUAGES else "en"
     rng = random.Random(seed)
     out = [{"id": "control", "axis": None, "hypothesis": "Reference version.", "diff": {}, "config": copy.deepcopy(base)}]
+    if skipped is not None:
+        skipped.clear()
     for ax in (axes or AXES):
         if ax not in AXES:
             raise ValueError(f"bilinmeyen eksen: {ax} (geçerli: {AXES})")
-        if ax in (lock or set()) or (ax == "audio" and base.get("sound") is False):
+        if ax in (lock or set()):
+            if skipped is not None:
+                skipped.append({"axis": ax, "reason": "locked by the brief (client choice, asset pack or brand colours)"})
+            continue
+        if ax == "audio" and base.get("sound") is False:
+            if skipped is not None:
+                skipped.append({"axis": ax, "reason": "sound is off"})
             continue
         for _ in range(40):                                    # eksen bazen aynı değeri üretir ya da kuralı bozar: yeniden dene
             cand = copy.deepcopy(base)
-            _apply(cand, ax, rng)
+            _apply(cand, ax, rng, lang)
             d = diff(base, cand)
             if d and validate_config(cand, brand_rules)[0] is not None:
                 out.append({"id": ax, "axis": ax, "hypothesis": HYPOTHESES[ax], "diff": d, "config": cand})
                 break
+        else:
+            if skipped is not None:
+                skipped.append({"axis": ax, "reason": "no valid different value found in 40 tries (no translated text for this language/module, or every candidate broke a rule)"})
     return out
 
 
 def export_ab(base: dict, out_zip: Path | str, *, axes: list[str] | None = None, seed: int = 0, brand_rules: list[str] | None = None,
               lock: set[str] | None = None, browser=None, language: str = "en") -> dict:
-    """Zip yazar ve manifest sözlüğünü döndürür. `browser` (playwright) verilirse her dosya G1–G14 kapılarından geçirilir."""
-    variants = make_ab_variants(base, axes, seed, brand_rules, lock, language)
+    """Zip yazar ve manifest sözlüğünü döndürür. `browser` (playwright) verilirse her dosya tüm kapılardan geçirilir."""
+    skipped: list[dict] = []
+    variants = make_ab_variants(base, axes, seed, brand_rules, lock, language, skipped)
     rows, files = [], {}
     for v in variants:
         cfg, err = validate_config({**v["config"]}, brand_rules)
-        assert cfg is not None, err
+        if cfg is None:
+            raise ValueError(f"variant {v['id']} is invalid: {err}")
         html = render_html(cfg)
         name = f"{v['id']}.html"
         files[name] = html
@@ -77,13 +90,15 @@ def export_ab(base: dict, out_zip: Path | str, *, axes: list[str] | None = None,
                 r = gates.check_file(browser, p)
             row["gates"] = {"all_pass": r["all_pass"], "failed": sorted(k for k, ok in r["flat"].items() if not ok and not k.startswith("info_"))}
         rows.append(row)
-    man = {"module": base.get("module"), "seed": seed, "control": "control.html", "variants": rows,
+    man = {"module": base.get("module"), "seed": seed, "control": "control.html", "variants": rows, "skipped_axes": skipped,
            "note": "Each variant differs from the control in exactly one axis. Traffic split and result analysis are done by the ad network."}
     readme = ["# A/B package", "", f"Module: {base.get('module')}. `control.html` is the reference; every other file changes ONE axis.", "",
               "| file | axis | hypothesis | gates |", "| --- | --- | --- | --- |"]
     for r in rows:
         g = "not checked" if r["gates"] is None else ("pass" if r["gates"]["all_pass"] else "FAIL: " + ", ".join(r["gates"]["failed"]))
         readme.append(f"| {r['file']} | {r['axis'] or 'control'} | {r['hypothesis']} | {g} |")
+    if skipped:
+        readme += ["", "Axes NOT included: " + "; ".join(f"{s['axis']} ({s['reason']})" for s in skipped)]
     readme += ["", "Caveats: one axis per file lets you attribute a difference, but you still need enough traffic per arm for it to be meaningful.",
                "The MRAID calls are tested against a local stub, not a real ad-network SDK."]
     out_zip = Path(out_zip)

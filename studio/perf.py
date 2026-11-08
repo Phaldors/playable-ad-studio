@@ -16,6 +16,11 @@ FRAMES = """(secs) => new Promise(res => { const d = []; let last = performance.
   function f(t){ d.push(t - last); last = t; if (t < end) requestAnimationFrame(f); else res(d); } requestAnimationFrame(f); })"""
 
 
+def _frames(deltas: list[float]) -> list[float]:
+    """Kare süreleri: İLK ölçüm (başlatma gecikmesi) sıralamadan ÖNCE atılır; sonra sıralanır. (Eskiden sıralamadan sonra atılıyor, en küçük kare gidiyordu.)"""
+    return sorted(deltas[1:] if len(deltas) > 2 else deltas)
+
+
 def probe(browser, html_path, throttle: float = 4.0, seconds: float = 3.0, viewport=(390, 844)) -> dict:
     from .gates import MRAID_STUB
     ctx = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]}, is_mobile=True, has_touch=True, device_scale_factor=1)
@@ -33,11 +38,11 @@ def probe(browser, html_path, throttle: float = 4.0, seconds: float = 3.0, viewp
         for gx, gy in [(0.3, 0.4), (0.5, 0.5), (0.7, 0.4), (0.4, 0.6), (0.6, 0.35), (0.5, 0.45)]:     # oynanış sırasında kare süresi: dokunuşlar
             page.touchscreen.tap(viewport[0] * gx, viewport[1] * gy)
             page.wait_for_timeout(int(seconds * 1000 / 7))
-        d = sorted(handle.json_value())
+        d = handle.json_value()
         lts = page.evaluate("window.__lt")
     finally:
         ctx.close()
-    d = d[1:] if len(d) > 2 else d                                  # ilk kare ölçüm başlangıcı
+    d = _frames(d)
     n = len(d)
     p = lambda q: d[min(n - 1, int(q * n))] if n else 0.0           # noqa: E731
     res = {"throttle": throttle, "frames": n, "fps_avg": round(1000 * n / max(1e-9, sum(d)), 1) if n else 0.0, "p50_ms": round(p(0.5), 1), "p95_ms": round(p(0.95), 1),

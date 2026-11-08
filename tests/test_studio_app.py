@@ -356,7 +356,8 @@ def test_preview_handles_run_without_variants_and_has_tablet_landscape_devices(a
         pg.wait_for_selector(".run")
         pg.click('.run button:has-text("Preview")')
         pg.wait_for_selector("#pv")
-        assert pg.get_attribute("#pv", "src").endswith("/run/demo-aaa111/index.html") and "G6_kontrast" in pg.inner_text("#mcontent")
+        pg.wait_for_function("document.getElementById('pv').srcdoc.includes('hello')")                  # önizleme fetch + srcdoc ile yüklenir (sandbox'lı iframe, src yok)
+        assert pg.get_attribute("#pv", "src") is None and pg.get_attribute("#pv", "sandbox") == "allow-scripts" and "G6_kontrast" in pg.inner_text("#mcontent")
         wh = lambda: pg.evaluate("(()=>{const r=document.getElementById('pwrap').getBoundingClientRect();return [r.width,r.height]})()")  # noqa: E731
         w, h = wh(); assert h > w                                   # telefon dikey
         pg.click('.devs button[data-d="pl"]'); pg.wait_for_timeout(450); w, h = wh(); assert w > h * 1.5   # telefon yatay

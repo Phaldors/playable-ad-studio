@@ -3,7 +3,7 @@
 CSV sütunları: id (A/B paketindeki dosya kimliği: control, cta, hook, ...), impressions, starts, clicks, installs  (starts/clicks/installs isteğe bağlı).
 Her kol KONTROLLE karşılaştırılır (iki oranlı z-testi, iki yönlü) ve karşılaştırma sayısına göre Bonferroni düzeltilir.
 Dürüstlük kuralları (koda yazılı, atlanamaz):
-  * Bir kolda gösterim < MIN_N ya da başarı < MIN_SUCCESS ise HÜKÜM VERİLMEZ: "insufficient sample".
+  * Bir kolda gösterim < MIN_N ya da başarı/başarısızlık sayısı < MIN_SUCCESS ise HÜKÜM VERİLMEZ: "insufficient sample".
   * Sonuç ölçütü önceden seçilmelidir (varsayılan: clicks/impressions). Ölçütü sonuca bakarak değiştirmek yanlış pozitifleri şişirir; rapor bunu söyler.
   * Anlamlı fark ≠ önemli fark: mutlak ve göreli fark ayrı yazılır. Bu bir nedensellik ispatı değil, tek eksen kuralının verdiği karşılaştırmadır.
 """
@@ -47,6 +47,8 @@ def required_n_per_arm(base_rate: float, relative_lift: float, alpha: float = AL
     """Yaklaşık kol başı gösterim: tabanda `base_rate`, göreli artış `relative_lift` (örn. 0.1 = %10) için (iki yönlü, standart normal yaklaşımı)."""
     from statistics import NormalDist
     p1, p2 = base_rate, base_rate * (1 + relative_lift)
+    if not (0 < p1 < 1 and 0 < p2 < 1 and p2 != p1):
+        raise ValueError(f"a {relative_lift:.0%} relative lift is not possible from a base rate of {base_rate:.2%} (the target rate must stay between 0 and 100%)")
     za, zb = NormalDist().inv_cdf(1 - alpha / 2), NormalDist().inv_cdf(power)
     pbar = (p1 + p2) / 2
     num = (za * math.sqrt(2 * pbar * (1 - pbar)) + zb * math.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2
@@ -74,19 +76,23 @@ def analyze(rows: dict[str, dict[str, int]], manifest: dict | None = None, metri
     for k, r in rows.items():
         if num not in r or den not in r:
             raise ValueError(f"{k}: '{num}' ve '{den}' sütunları gerekli")
-        if r[den] <= 0 or r[num] < 0 or r[num] > r[den]:
+        if r[den] < 0 or r[num] < 0 or r[num] > r[den]:
             raise ValueError(f"{k}: geçersiz sayılar ({num}={r[num]}, {den}={r[den]})")
+    if rows["control"][den] <= 0:
+        raise ValueError(f"control: '{den}' must be > 0 (no baseline to compare with)")
     meta = {v["id"]: v for v in (manifest or {}).get("variants", [])}
     c = rows["control"]
     n_cmp = max(1, len(rows) - 1)
     arms = []
     for k, r in rows.items():
         lo, hi = wilson(r[num], r[den])
-        arm = {"id": k, "axis": (meta.get(k) or {}).get("axis"), "hypothesis": (meta.get(k) or {}).get("hypothesis"), "n": r[den], "successes": r[num], "rate": r[num] / r[den], "ci": (lo, hi)}
-        if k != "control":
+        arm = {"id": k, "axis": (meta.get(k) or {}).get("axis"), "hypothesis": (meta.get(k) or {}).get("hypothesis"), "n": r[den], "successes": r[num], "rate": r[num] / r[den] if r[den] else 0.0, "ci": (lo, hi)}
+        if k != "control" and r[den] == 0:                           # bu kolda hiç gözlem yok (örn. cvr için 0 tıklama): hata değil, hüküm yok
+            arm.update({"abs_diff": 0.0, "rel_diff": None, "z": 0.0, "p": 1.0, "p_adj": 1.0, "verdict": "insufficient sample"})
+        elif k != "control":
             z, p = two_prop_z(c[num], c[den], r[num], r[den])
             padj = min(1.0, p * n_cmp)
-            enough = all(x[den] >= MIN_N and x[num] >= MIN_SUCCESS for x in (c, r))
+            enough = all(x[den] >= MIN_N and min(x[num], x[den] - x[num]) >= MIN_SUCCESS for x in (c, r))      # başarı VE başarısızlık sayısı yeterli olmalı (normal yaklaşım)
             diff = arm["rate"] - c[num] / c[den]
             arm.update({"abs_diff": diff, "rel_diff": diff / (c[num] / c[den]) if c[num] else None, "z": z, "p": p, "p_adj": padj})
             if not enough:
@@ -99,10 +105,12 @@ def analyze(rows: dict[str, dict[str, int]], manifest: dict | None = None, metri
     base = c[num] / c[den]
     notes = [f"Metric: {num}/{den}, chosen before looking at the data; changing it afterwards inflates false positives.",
              f"p-values are Bonferroni-adjusted for {n_cmp} comparison(s) against the control; alpha = {ALPHA}.",
-             f"A verdict needs at least {MIN_N} {den} and {MIN_SUCCESS} {num} in both arms; otherwise it says 'insufficient sample'.",
+             f"A verdict needs at least {MIN_N} {den} and at least {MIN_SUCCESS} {num} AND {MIN_SUCCESS} non-{num} in both arms; otherwise it says 'insufficient sample'.",
              "Single-axis files make a difference attributable to that axis, but significance is not importance: read the absolute and relative differences."]
-    if base > 0:
+    if 0 < base and base * 1.10 < 1:
         notes.append(f"For a 10% relative lift on the control's rate ({base:.2%}) you would need about {required_n_per_arm(base, 0.10):,} {den} per arm.")
+    elif base > 0:
+        notes.append(f"A 10% relative lift is not possible from the control's rate ({base:.2%}); sample-size advice is omitted.")
     return {"metric": metric, "arms": arms, "notes": notes}
 
 

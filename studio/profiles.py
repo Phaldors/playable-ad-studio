@@ -45,8 +45,8 @@ def check_profile(html: str, name: str) -> list[dict]:
         rows.append(_row("single file, no external resources", "pass" if not ext else "fail", "official", src, f"{len(ext)} external reference(s)" if ext else ""))
         rows.append(_row("waits for MRAID ready before starting", "pass" if re.search(r"getState\(\)|addEventListener\(\s*['\"]ready", html) else "fail", "official", src))
     if name == "applovin":
-        rows.append(_row("MRAID 2.0 API only", "pass" if not re.search(r"mraid\.(supports|getMaxSize|unload)|getScreenSize\(\)\.|MRAID_ENV", html) else "unverified", "official", src,
-                         "AppLovin lists MRAID v2.0; the check only looks for obvious MRAID 3 calls"))
+        rows.append(_row("MRAID 2.0 API only", "pass" if not re.search(r"\.(unload|getCurrentAppOrientation)\s*\(|addEventListener\(\s*['\"](exposureChange|audioVolumeChange)", html) else "unverified", "official", src,
+                         "AppLovin lists MRAID v2.0; the check only looks for names that exist only in MRAID 3.0 (unload, getCurrentAppOrientation, exposureChange, audioVolumeChange)"))
         rows.append(_row("store click via mraid.open", "unverified", "official", src,
                          "AppLovin's ORTB page says mraid.open is supported for click trackers; whether playables need it should be confirmed with AppLovin"))
     if name == "unity":
@@ -59,10 +59,10 @@ def check_profile(html: str, name: str) -> list[dict]:
                          "the Unity webview injects MRAID"))
     if name == "mintegral":
         rows.append(_row("file size ≤ 5 MB", "pass" if size <= 5 * MB else "fail", "third_party", src, f"{size / MB:.2f} MB"))
-        for chk in ("calls window.install() from the store button", "calls gameReady() when loaded", "calls gameEnd() at the end", "does not rely on MRAID"):
-            present = {"calls window.install() from the store button": bool(re.search(r"window\.install\b", html)), "calls gameReady() when loaded": bool(re.search(r"gameReady", html)),
-                       "calls gameEnd() at the end": bool(re.search(r"gameEnd", html)), "does not rely on MRAID": not uses_mraid}[chk]
-            rows.append(_row(chk, "unverified", "third_party", src, ("present" if present else "absent") + " in this file; rule not confirmed from an official source"))
+        present = {"calls window.install() from the store button": bool(re.search(r"window\.install\b", html)), "calls gameReady() when loaded": bool(re.search(r"gameReady", html)),
+                   "calls gameEnd() at the end": bool(re.search(r"gameEnd", html)), "does not rely on MRAID": not uses_mraid}     # bir kez hesaplanır
+        for chk, ok in present.items():
+            rows.append(_row(chk, "unverified", "third_party", src, ("present" if ok else "absent") + " in this file; rule not confirmed from an official source"))
     return rows
 
 

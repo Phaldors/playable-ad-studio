@@ -79,18 +79,17 @@ I18N = {
                      "bottle_sort": ["Sortiere die Farben!", "Tippe ein Röhrchen, dann das Ziel!", "Schaffst du alle?", "Eine Farbe pro Röhrchen!", "Gießen und sortieren!"]}},
 }
 LANGUAGES = ["en", *I18N]
-_LANG = ["en"]          # make_variants / make_ab_variants bağlamında ayarlanır (varyant eksenleri dili bilsin)
 
 
-def _ctas() -> list[str]:
-    return I18N[_LANG[0]]["cta"] if _LANG[0] in I18N else CTA_TEXTS
+def _ctas(lang: str) -> list[str]:
+    return I18N[lang]["cta"] if lang in I18N else CTA_TEXTS
 
 
-def _hooks(m: str):
+def _hooks(m: str, lang: str):
     """Modül ve dil için hook listesi; çeviri yoksa None (eksen değişmez)."""
-    if _LANG[0] == "en":
+    if lang == "en":
         return HOOKS[m]
-    return I18N.get(_LANG[0], {}).get("hooks", {}).get(m)
+    return I18N.get(lang, {}).get("hooks", {}).get(m)
 
 AXES = ["palette", "cta", "hook", "emojis", "difficulty", "style", "scene", "character", "audio", "tutorial"]
 MODES = ["major", "minor", "dorian", "lydian", "phrygian", "harmonic_minor", "major_pent", "minor_pent", "blues"]
@@ -110,7 +109,8 @@ def random_music(rng: random.Random) -> dict:
 SFXS = ["arcade", "soft", "retro", "bubble"]
 
 
-def _apply(cfg: dict, axis: str, rng: random.Random) -> None:
+def _apply(cfg: dict, axis: str, rng: random.Random, lang: str = "en") -> None:
+    """Dil açıkça parametre: eskiden modül-global durumdu ve iş parçacıkları arasında yarışıyordu (sunucu çok iş parçacıklı)."""
     m = cfg["module"]
     ext = EXTERNAL.get(m)
     if ext and ext.variation and ext.variation(cfg, axis, rng):
@@ -118,7 +118,7 @@ def _apply(cfg: dict, axis: str, rng: random.Random) -> None:
     if axis == "palette":
         cfg["theme"] = copy.deepcopy(rng.choice(PALETTES))
     elif axis == "cta":
-        cfg["texts"]["cta"] = rng.choice(_ctas())
+        cfg["texts"]["cta"] = rng.choice(_ctas(lang))
     elif axis == "character":
         cfg["character"] = rng.choice([x for x in ["none", "blob", "cat", "bear", "fox", "robot", "alien", "knight"] if x != cfg.get("character", "none")])
     elif axis == "audio":           # fon müziği ve ses efekti seti birlikte değişir (sound=False ise eksen devre dışı: make_variants)
@@ -134,11 +134,11 @@ def _apply(cfg: dict, axis: str, rng: random.Random) -> None:
     elif axis == "style":
         cfg["style"] = "chunky" if cfg.get("style", "polished") == "polished" else "polished"
     elif axis == "hook":
-        hooks = _hooks(m)
+        hooks = _hooks(m, lang)
         if hooks:
             cfg["texts"]["hook"] = rng.choice(hooks)
     elif axis == "emojis":
-        if m not in EMOJI_SETS or (m == "sort" and _LANG[0] != "en"):      # sort kutu etiketleri İngilizce: yabancı dilli reklama karıştırma
+        if m not in EMOJI_SETS or (m == "sort" and lang != "en"):      # sort kutu etiketleri İngilizce: yabancı dilli reklama karıştırma
             return
         pick = rng.choice(EMOJI_SETS[m])
         if m == "catch":
@@ -216,7 +216,7 @@ def make_variants(base: dict, n: int, seed: int = 0, brand_rules: list[str] | No
     cfg0, err = validate_config(base, brand_rules)
     if err:
         raise ValueError(f"ana config geçersiz: {err}")
-    _LANG[0] = language if language in LANGUAGES else "en"
+    lang = language if language in LANGUAGES else "en"
     rng = random.Random(seed)
     out, seen = [{"id": "v00", "axes": [], "diff": {}, "config": copy.deepcopy(base)}], {json.dumps(base, sort_keys=True)}
     tries = 0
@@ -226,7 +226,7 @@ def make_variants(base: dict, n: int, seed: int = 0, brand_rules: list[str] | No
         axes = rng.sample(free, min(len(free), rng.choice([1, 1, 2, 3])))
         cand = copy.deepcopy(base)
         for ax in axes:
-            _apply(cand, ax, rng)
+            _apply(cand, ax, rng, lang)
         key = json.dumps(cand, sort_keys=True)
         if key in seen or validate_config(cand, brand_rules)[0] is None:
             continue

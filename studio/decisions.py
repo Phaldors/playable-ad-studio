@@ -6,20 +6,12 @@ Aynı varyant birden çok kez karara bağlandıysa YALNIZ SON karar sayılır (a
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
 MIN_PER_CLASS = 30
 
 
-def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    if n == 0:
-        return (0.0, 0.0)
-    p = k / n
-    d = 1 + z * z / n
-    c = (p + z * z / (2 * n)) / d
-    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return (max(0.0, c - h), min(1.0, c + h))
+from .abresults import wilson   # tek uygulama (eskiden burada bir kopya vardı)
 
 
 def load_rows(runs_dir: str | Path) -> list[dict]:
@@ -34,6 +26,8 @@ def load_rows(runs_dir: str | Path) -> list[dict]:
                 try:
                     r = json.loads(line)
                 except json.JSONDecodeError:
+                    continue
+                if not isinstance(r, dict) or "variant" not in r or "decision" not in r:    # bozuk/eski kayıt tüm raporu düşürmesin
                     continue
                 last[r["variant"]] = r
         man = json.loads((d / "manifest.json").read_text()) if (d / "manifest.json").exists() else {}

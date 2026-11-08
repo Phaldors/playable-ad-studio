@@ -97,6 +97,12 @@ Verified: in a fresh virtual environment, `pip install -r requirements.txt` reso
 - `scripts/`: gallery, test asset pack, demo video builder
 - `tests/`: gates, game logic, orchestrator with a fake LLM, studio server
 
+## Project documents
+
+[Architecture decisions](docs/decisions/README.md) · [Security notes](docs/SECURITY.md) · [Changelog](CHANGELOG.md) · [Third-party components](THIRD_PARTY.md) · [Duration data](docs/DURATION.md) · [Study guide (Turkish)](docs/STUDY_GUIDE.md) · [Adding a game module](docs/ADDING_A_MODULE.md)
+
+**Licence:** none chosen yet; until the author picks one, all rights are reserved. Third-party components keep their own licences (see THIRD_PARTY.md).
+
 ## How it was built
 
 An AI coding assistant wrote most of the code and ran most experiments. I chose the project, set the quality bar by playing every game, labelled the evaluation data, reviewed and redirected the results, and made the scope and ethics decisions. The experiment write-ups say where numbers come from and how small the samples are.
