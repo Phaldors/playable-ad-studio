@@ -154,7 +154,7 @@ def main():
         data["language"] = a.language
     if a.brand_kit:
         from . import brandkit
-        brief = brandkit.apply_to_brief(data, brandkit.load(a.brand_kit))
+        brief = brandkit.apply_to_brief(data, brandkit.load(a.brand_kit), Path(a.brand_kit).resolve().parent)
     else:
         brief = Brief.model_validate(data)
     m = run_pipeline(brief, OllamaLLM(a.model), a.out, judge=not a.no_judge, judge_model=a.judge_model, force=a.force, model_name=a.model,

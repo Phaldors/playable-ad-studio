@@ -144,6 +144,8 @@ def build_graph(brief: Brief, llm, out: Path, checker: Callable, *, max_repairs:
         raw = r.get("raw")
         if raw is None:
             cfg, errors = None, [f"could not parse JSON: {r.get('parse_error', '')}"]
+        elif not isinstance(raw, dict):                  # kök nesne değil (liste, metin, sayı...): çökme, onarım turuna gönder
+            cfg, errors = None, [f"the JSON root must be an object, got {type(raw).__name__}"]
         else:
             fixes = apply_autofix(brief, raw)
             if fixes:

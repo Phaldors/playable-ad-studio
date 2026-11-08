@@ -124,6 +124,8 @@ body .chip.ok{color:#177a42 !important} body .chip.bad{color:#c4243c !important}
 body .lang{border:2px solid #fff !important;background:rgba(255,255,255,.2)} body .lang button{color:#eaf6ff !important} body .lang button.on{background:#fff !important;color:#1b4fb8 !important}
 body .card{background:#fff !important;color:#17306b !important;border:5px solid #fff !important;border-radius:26px !important;box-shadow:0 7px 0 #17489f,0 18px 28px rgba(10,30,100,.32) !important;backdrop-filter:none !important}
 body h2,body h3{color:#17306b}body h3{color:#4e6aa3}body label{color:#4e6aa3}
+input[type=color]{height:42px;padding:3px !important;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:none;border-radius:10px}
 body input,body select,body textarea{background:#f2f8ff !important;color:#17306b !important;border:2px solid #b9d9ff !important;border-radius:14px !important}
 body input:focus,body select:focus,body textarea:focus{outline:3px solid #ffc928 !important;outline-offset:0 !important}
 body button.primary{background:linear-gradient(180deg,#6df09c,#22b35f) !important;color:#06301a !important;border:4px solid #fff !important;border-radius:999px !important;box-shadow:0 5px 0 #0f6d3a,0 0 0 2px #16409a,0 12px 16px rgba(10,40,120,.3) !important;font-weight:900 !important;padding:12px 28px !important;text-shadow:0 1px 0 rgba(255,255,255,.5)}
@@ -225,7 +227,9 @@ body .stage .row{position:relative;z-index:1}
    <details><summary data-i="adv"></summary>
     <p class="s" style="margin-top:6px" data-i="adv_s"></p>
     <div class="row3"><div><label data-i="f_style"></label><select id="preferred_style"></select></div><div><label data-i="f_scene"></label><select id="preferred_scene"></select></div><div><label data-i="f_font"></label><select id="preferred_font"></select></div></div>
-    <div class="row3"><div><label data-i="f_char"></label><select id="preferred_character"></select></div><div><label data-i="f_sound"></label><select id="sound"><option value="1"></option><option value="0"></option></select></div><div></div></div>
+    <div class="row3"><div><label data-i="f_char"></label><select id="preferred_character"></select></div><div><label data-i="f_sound"></label><select id="sound"><option value="1"></option><option value="0"></option></select></div><div><label data-i="f_lang"></label><select id="language"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="de">Deutsch</option></select></div></div>
+    <div class="check"><input type="checkbox" id="use_brand" onchange="est()"><span data-i="usebrand"></span></div>
+    <div class="row3"><div><label data-i="bk_primary"></label><input type="color" id="bk_primary" value="#1b2a49"></div><div><label data-i="bk_accent"></label><input type="color" id="bk_accent" value="#ffb703"></div><div><label data-i="bk_cta"></label><input type="color" id="bk_cta" value="#2ecc71"></div></div>
     <div class="row2"><div><label data-i="f_model"></label><input id="model" placeholder="gemma4:26b"></div><div><label data-i="f_judge"></label><input id="judge_model" placeholder="qwen3-vl:32b-instruct"></div></div>
     <div class="check"><input type="checkbox" id="no_judge" onchange="est()"><span data-i="nojudge"></span></div>
    </details>
@@ -287,6 +291,7 @@ var I = {
  pkhint1:['<b>{0}</b> ({1}): {2} images, {3} sounds. Roles present in the pack replace the built-in emoji/art/sound; missing roles fall back to the built-ins.','<b>{0}</b> ({1}): {2} görsel, {3} ses. Pakette olan roller yerleşik emoji/çizim/sesin yerine kullanılır, eksik roller yedekle doldurulur.'],
  rules_l:['Forbidden phrases (comma separated)','Yasaklı ifadeler (virgülle)'], nvar_l:['Number of variants','Varyant sayısı'], adv:['Advanced: locks and models','Gelişmiş: kilitler ve modeller'],
  adv_s:['Fields left on Auto are chosen by the orchestrator. A locked field overrides the LLM and stays fixed across variants. Picking a visual style suggests these locks; you can change them here.','Boş (Otomatik) bırakılan alanı orkestratör seçer. Kilitlediğin alan LLM seçimini ezer ve varyantlarda değişmez. Görsel stil seçimi bu kilitleri önerir; burada değiştirebilirsin.'],
+ f_lang:['Language of the texts','Metinlerin dili'], usebrand:['Use my brand colours (kept unless contrast rules force a change)','Marka renklerimi kullan (kontrast kuralı zorlamadıkça korunur)'], bk_primary:['Brand: background','Marka: arka plan'], bk_accent:['Brand: accent','Marka: vurgu'], bk_cta:['Brand: button','Marka: düğme'], bk_adj:['Brand colours adjusted for readability: {0}','Marka renkleri okunabilirlik için ayarlandı: {0}'], ab_btn:['A/B package','A/B paketi'],
  f_style:['Style','Stil'], f_scene:['Scene (background)','Sahne (arka plan)'], f_font:['Font','Font'], f_char:['Character','Karakter'], f_sound:['Sound','Ses'], f_model:['Config model','Config modeli'], f_judge:['Judge model','Hakem modeli'],
  snd_on:['On','Açık'], snd_off:['Muted','Sessiz'], nojudge:['Skip the judge (fast: rule warnings only, ~3 min)','Hakemi atla (hızlı: yalnız kural uyarıları, ~3 dk)'], go:['Generate','Üret'], auto:['Auto','Otomatik'],
  what_t:['What happens next?','Ne olacak?'], what_s:['The one-command pipeline runs in the background; follow the progress on the loading screen.','Tek komutlu hat arka planda çalışır; üretim sırasında yükleme ekranından ilerlemeyi izlersin.'],
@@ -382,7 +387,9 @@ function setBrief(b){
   $('module').value = b.preferred_module || ''; onModule(); $('core_mechanic').value = b.preferred_module ? '' : (b.core_mechanic || '');
   $('vstyle').value = ''; onStyle(); $('visual_style').value = b.visual_style || '';
   ['preferred_style','preferred_scene','preferred_font','preferred_character'].forEach(function(k){ $(k).value = b[k] || ''; });
-  $('sound').value = b.sound === false ? '0' : '1'; $('asset_pack').value = b.asset_pack || ''; onPack(); locks(); est();
+  $('sound').value = b.sound === false ? '0' : '1'; $('asset_pack').value = b.asset_pack || ''; $('language').value = b.language || 'en';
+  var bt = b.brand_theme; $('use_brand').checked = !!bt; if(bt){ $('bk_primary').value = bt.bg; $('bk_accent').value = bt.accent; $('bk_cta').value = bt.cta_bg; }
+  onPack(); locks(); est();
 }
 function loadPreset(){ var p = window.PRESETS && window.PRESETS[$('preset').value]; if(p){ setBrief(p.brief); $('err').textContent = ''; } }
 function locks(){
@@ -399,18 +406,23 @@ function briefFromForm(){
   var b = { game_name: $('game_name').value.trim(), genre: $('genre').value.trim(), audience: $('audience').value.trim(), tone: $('tone').value.trim(),
     core_mechanic: mid ? m.mechanic : $('core_mechanic').value.trim(), cta_text: $('cta_text').value.trim(),
     brand_rules: $('brand_rules').value.split(',').map(function(x){ return x.trim(); }).filter(Boolean), visual_style: sid ? sv.words : $('visual_style').value.trim(),
-    max_variants: +$('max_variants').value, sound: $('sound').value === '1', preferred_module: mid, asset_pack: $('asset_pack').value };
+    max_variants: +$('max_variants').value, language: $('language').value || 'en', sound: $('sound').value === '1', preferred_module: mid, asset_pack: $('asset_pack').value };
   ['preferred_style','preferred_scene','preferred_font','preferred_character'].forEach(function(k){ b[k] = $(k).value; });
   return b;
 }
 function generate(){
   $('err').textContent = ''; $('okmsg').textContent = ''; $('go').disabled = true;
   var brief = briefFromForm(), opts = { no_judge: $('no_judge').checked, model: $('model').value.trim() || null, judge_model: $('judge_model').value.trim() || null, lang: LANG };
-  api('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brief: brief, options: opts }) }).then(function(r){
+  var kit = $('use_brand').checked ? api('/api/brandkit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ primary: $('bk_primary').value, accent: $('bk_accent').value, cta: $('bk_cta').value }) }) : Promise.resolve(null);
+  kit.then(function(k){
+    if(k && k.error){ throw new Error(k.error); }
+    if(k){ brief.brand_theme = k.brand_theme; if(k.adjusted && k.adjusted.length){ $('okmsg').textContent = t('bk_adj', k.adjusted.join('; ')); } }
+    return api('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brief: brief, options: opts }) });
+  }).then(function(r){
     $('go').disabled = false;
     if(!r.ok){ $('err').textContent = (r.error || t('error')) + (r.details ? '\n- ' + r.details.join('\n- ') : ''); return; }
     startLoading(r.id, brief);
-  }).catch(function(e){ $('go').disabled = false; $('err').textContent = String(e); });
+  }).catch(function(e){ $('go').disabled = false; $('err').textContent = String(e && e.message || e); });
 }
 /* ---------------- yükleme ekranı ---------------- */
 var STAGES = [['st_module', /\[modül\]/], ['st_config', /\[config\]/], ['st_gates', /\[kapılar\]/], ['st_variants', /\[varyant\]/], ['st_warn', /inceleme hazırlığı|hook_match=/], ['st_report', /Rapor:|Report:/]];
@@ -506,7 +518,7 @@ function refresh(){
       return '<div class="run"><h4>' + (m ? (m.emoji || '') + ' ' : '') + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:12px">' + esc(r.id) + '</div><div class="chips2">' +
         '<span class="chip acc">' + esc(r.module || '?') + '</span>' + [r.style, r.scene, r.font, r.character].filter(Boolean).map(function(x){ return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div>' +
         '<div style="font-size:13px;color:var(--mut)">' + t('passed', r.passed, r.variants, r.decided) + (r.pending ? t('pendrev', r.pending) : '') + (r.prepared ? '' : t('notprep')) + '</div>' +
-        '<div class="btns"><button class="sec" onclick="preview(\'' + r.id + '\')">' + t('preview') + '</button><a href="/review?run=' + encodeURIComponent(r.id) + '"><button class="sec">' + t('review') + '</button></a><button class="sec" onclick="report(\'' + r.id + '\')">' + t('report') + '</button><button class="sec" onclick="reuse(\'' + r.id + '\')">' + t('loadbrief') + '</button><button class="sec danger" onclick="delRun(\'' + r.id + '\')">' + t('delrun') + '</button></div></div>';
+        '<div class="btns"><button class="sec" onclick="preview(\'' + r.id + '\')">' + t('preview') + '</button><a href="/review?run=' + encodeURIComponent(r.id) + '"><button class="sec">' + t('review') + '</button></a><button class="sec" onclick="report(\'' + r.id + '\')">' + t('report') + '</button><a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec" title="one file per axis, each differing from the control in one thing">' + t('ab_btn') + '</button></a><button class="sec" onclick="reuse(\'' + r.id + '\')">' + t('loadbrief') + '</button><button class="sec danger" onclick="delRun(\'' + r.id + '\')">' + t('delrun') + '</button></div></div>';
     }).join('') : '<div class="empty">' + t('noruns') + '</div>';
   });
 }

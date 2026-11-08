@@ -6,7 +6,8 @@ Kit JSON (hepsi isteğe bağlı, yalnız `colors` ya da `primary` gerekli):
    "font": "rounded|chunky|fantasy|scifi|comic", "forbidden": ["..."], "tone": "...", "language": "en|tr|es|de", "cta_text": ".."}
 Roller verilmezse: arka plan = ana renk; yazı = beyaz/koyu (kontrasta göre); vurgu = ana renkten en uzak ton; CTA = kalan en doygun renk.
 Sonuç `auto_fix_theme` ile geçirilir: kontrast kuralları (yazı, CTA) HER ZAMAN sağlanır; bu yüzden marka rengi gerekirse hafifçe değişir ve `adjusted` listesi bunu söyler.
-Desteklenmeyenler (bilerek): logo/görsel içe aktarma (kendi sanatçı paketi akışı var), marka fontu yükleme (yalnız 5 gömülü lisanslı font).
+Logo: kitte "logo" (dosya yolu, kit dosyasına göre), "owner" ve "rights_confirmed": true varsa logo ayrı bir varlık paketine `logo` rolüyle konur (bitiş ekranında gösterilir);
+hak beyanı kitte AÇIKÇA yoksa logo alınmaz. Desteklenmeyen (bilerek): marka fontu yükleme (yalnız 5 gömülü lisanslı font), logo dışında görsel içe aktarma (sanatçı paketi akışı).
 """
 from __future__ import annotations
 
@@ -80,10 +81,32 @@ def to_brief_fields(kit: dict) -> dict:
     return out
 
 
-def apply_to_brief(brief_data: dict, kit: dict) -> Brief:
+def import_logo(kit: dict, kit_dir: str | Path) -> str:
+    """Kitteki logoyu yeni bir varlık paketine `logo` rolüyle koyar; paket kimliğini döndürür. Hak beyanı ve sahip adı ZORUNLU (varsayılan yok)."""
+    from . import assets
+    if kit.get("rights_confirmed") is not True or not str(kit.get("owner") or "").strip():
+        raise BrandKitError("logo için kitte 'owner' ve 'rights_confirmed': true gerekir (logoyu kullanma hakkın olduğunu açıkça beyan et)")
+    f = (Path(kit_dir) / str(kit["logo"])).resolve()
+    if not f.is_file() or Path(kit_dir).resolve() not in f.parents:
+        raise BrandKitError(f"logo dosyası kit klasörü içinde bulunamadı: {kit['logo']!r}")
+    try:
+        pack = assets.create_pack(f"{kit.get('name') or 'brand'} logo", kit["owner"], True, "created from a brand kit")
+        assets.add_image(pack["id"], f.read_bytes(), "logo", [], "brand logo")
+    except assets.AssetError as e:
+        raise BrandKitError(f"logo: {e}") from None
+    return pack["id"]
+
+
+def apply_to_brief(brief_data: dict, kit: dict, kit_dir: str | Path | None = None) -> Brief:
     """Brief sözlüğünü kitle birleştirir (brief'te açıkça verilen alan kitten ÖNCE gelir) ve doğrulanmış Brief döndürür."""
     f = to_brief_fields(kit)
     f.pop("adjusted")
+    if kit.get("logo"):
+        if brief_data.get("asset_pack"):
+            raise BrandKitError("kitte logo var ve brief'te asset_pack da var: logo kendi paketine konur; ikisinden birini kaldır")
+        if kit_dir is None:
+            raise BrandKitError("logo için kit klasörü gerekir")
+        f["asset_pack"] = import_logo(kit, kit_dir)
     merged = {**f, **{k: v for k, v in brief_data.items() if v not in (None, "", [])}}
     if f.get("brand_rules") and brief_data.get("brand_rules"):
         merged["brand_rules"] = sorted(set(f["brand_rules"]) | set(brief_data["brand_rules"]))

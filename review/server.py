@@ -180,6 +180,30 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def _ab_zip(self, d):
+        """Seçili run'ın ana config'inden tek-eksenli A/B paketi (zip). Kapı denetimi yok (yavaş): isteyen `python -m studio.ab <run> --check` çalıştırır."""
+        try:
+            import tempfile
+            from studio.ab import export_ab
+            from studio.brief import Brief, locked_axes, pack_locked_axes
+            man = json.loads((d / "manifest.json").read_text())
+            brief = Brief.model_validate(man["brief"])
+            base = json.loads((d / "variants" / "v00.config.json").read_text())
+            with tempfile.TemporaryDirectory() as td:
+                out = Path(td) / "ab.zip"
+                export_ab(base, out, brand_rules=brief.brand_rules, lock=locked_axes(brief) | pack_locked_axes(brief), language=brief.language)
+                data = out.read_bytes()
+        except FileNotFoundError:
+            return self._send(404, {"error": "bu run'da ana varyant yok"})
+        except Exception as e:  # noqa: BLE001
+            return self._send(500, {"error": repr(e)[:200]})
+        self.send_response(200)
+        self.send_header("Content-Type", "application/zip")
+        self.send_header("Content-Disposition", f'attachment; filename="{d.name}-ab.zip"')
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):
         p = urlparse(self.path).path
         if p == "/":
@@ -230,6 +254,9 @@ class H(BaseHTTPRequestHandler):
         if m and run_dir(m.group(1)):
             bp = run_dir(m.group(1)) / "brief.json"
             return self._send(200, json.loads(bp.read_text())) if bp.exists() else self._send(404, {"error": "brief yok"})
+        m = re.match(r"^/api/run/([A-Za-z0-9_-]+)/ab\.zip$", p)
+        if m and run_dir(m.group(1)):
+            return self._ab_zip(run_dir(m.group(1)))
         m = re.match(r"^/run/([^/]+)/report\.md$", p)
         if m and run_dir(m.group(1)):
             f = run_dir(m.group(1)) / "report.md"
@@ -301,6 +328,16 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": repr(e)[:150]})
             return self._send(404, {"error": "yok"})
+        if self.path == "/api/brandkit":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000
+                kit = json.loads(self.rfile.read(n))
+                from studio import brandkit
+                f = brandkit.to_brief_fields(kit)
+                return self._send(200, {"brand_theme": f["brand_theme"], "adjusted": f["adjusted"]})
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:200] or repr(e)[:150]})
         if self.path == "/api/generate":
             try:
                 n = int(self.headers.get("Content-Length", 0))

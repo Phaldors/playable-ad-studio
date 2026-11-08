@@ -146,6 +146,11 @@ Standart kütüphane HTTP sunucusu, iş kuyruğu (aynı anda tek üretim), iki s
 7. **Yerel LLM:** maliyet ve gizlilik; ödünleşim: hız ve model gücü.
 8. **Telif ve veri:** yalnız CC0 veya kendi veri; Royal Match gibi şirket varlıklarıyla eğitmeyi reddettim.
 9. **Dürüstlük:** ayarlanan eşikler ve başarısız deneyler (003, H3) belgelendi.
+10. **Süs, kapıyı kör etmemeli:** dokunuşla kayan arka plan eklendi, Gp (oynanabilirlik) kapısı ölü oyunu "tepki veriyor" sandı → geri alındı. Kural: dokunuşa bağlı görsel efekt yalnız oyunun kendi durumunu yansıtmalı.
+11. **Titreşim ilk dokunuştan sonra:** Chrome, dokunuş öncesi `navigator.vibrate`'i konsola uyarı olarak yazıyor ve G4 bunu hata sayıyor. Kapı gerçek bir hatayı yakaladı.
+12. **G18 "bilgi" kapısı:** metin taşması engelleyici değil, bilgi: yeni bir engelleyici kapı eklemek 12 oyunun geçerliliğini yeniden doğrulamayı gerektirir; önce ölç, sonra sıkılaştır.
+13. **Çeviri yoksa değiştirme:** dil/modül çifti için çevrilmiş hook yoksa o varyant ekseni hiç değişmez; İngilizce cümleyi Türkçe reklama karıştırmaktan iyidir.
+14. **Tek eksen kuralı (A/B):** her dosya kontrolden yalnız bir şeyde farklı; karışık varyantlarda farkın nedenini ayıramazsın.
 
 ---
 
@@ -171,6 +176,14 @@ Standart kütüphane HTTP sunucusu, iş kuyruğu (aynı anda tek üretim), iki s
 18. Bir sonraki adım ne olurdu?
 19. Gerçek reklam verin yok; benchmark'ların güvenilirliği nasıl?
 20. Bu sistemi bir stüdyoda kullanmak için neyi değiştirirdin?
+21. Sahne kayması neden geri alındı? Bu hata hangi kapıyı, nasıl yanılttı?
+22. `navigator.vibrate` neden ilk dokunuştan önce çağrılmamalı ve bunu nasıl fark ettin?
+23. Neden A/B paketinde her dosya yalnız bir ekseni değiştiriyor? Bunun bir bedeli var mı?
+24. Marka kitinde renk kontrast kuralını bozarsa ne olur? Neden marka rengi yerine kuralı seçtin?
+25. Çok dilli desteğin sınırı ne? (çeviriler anadil denetiminden geçmedi; oyun içi yazıların bir kısmı tek kelimelik)
+26. Testleri paralelleştirince ne kazandın, ne riske attın? (83 dk → ~15 dk; ortak kaynak çakışması, zamanlamaya duyarlı testler)
+27. İlk paralel koşu neyi buldu? (aslında tam paket buldu, paralel yalnız hızlandırdı)
+28. Bir kapının "bilgi" mi "engelleyici" mi olacağına nasıl karar verirsin?
 
 ---
 
@@ -184,6 +197,29 @@ Standart kütüphane HTTP sunucusu, iş kuyruğu (aynı anda tek üretim), iki s
 - Süreklilik: proje 3 Kasım'da başladı; yaklaşık 4 yoğun günde dağılmadan sürdü (öncesinde haftalardır süren portföy çalışmaları: CitePilot, Support Triage, DocuGuard, PredictiveMaintenance).
 
 Bunu mülakatta şöyle çerçevele: "Bir AI asistanıyla birlikte çalıştım. Hedefi, kalite çıtasını ve kabul kriterlerini ben koydum; çıktıyı oyunları açıp denetledim; mimari kararların gerekçelerini çalışıp öğrendim."
+
+---
+
+## 5b. Hata hikâyeleri (mülakatta en iyi malzeme)
+
+Her biri: **ne oldu → neden → nasıl yakalandı → ne değişti.** Rakamsız, kendi sözlerinle anlat.
+
+1. **Jelly CTA çerçevesi G6'yı kırdı:** yeni stilde CTA'ya beyaz çerçeve eklendi, kontrast kapısı çerçeveyi buton zemini sandı ve beyaz-beyaz ölçtü. Düzeltme: çerçeve dışında örnekleme + test.
+2. **G12 zayıftı:** yalnız `<audio>` öğesine bakıyordu, oyunlar Web Audio kullanıyor. Güçlendirince Merge Garden'da gerçek hata çıktı (ilk dokunuştan önce müzik). Ders: kapının kendisini de test et.
+3. **Revizyon "daha sıcak renkler" isteğinde pes etti:** turuncu tema CTA kontrastını bozdu, yalnız orkestratör CTA rengini yeniden deniyordu. Düzeltme: revizyon yolu aynı yeniden denemeyi kullanıyor.
+4. **Altın seti kim etiketledi?** Ben "AI'a ait" demiştim; sen etiketlemiştin. Hata düzeltildi, hafızaya yazıldı. Ders: iddiayı dosyadan doğrula.
+5. **Sahne kayması Gp'yi kör etti** (karar 10) ve **titreşim G4'ü kırdı** (karar 11): ikisi de süs eklerken kapıların gerçekten çalıştığını gösterdi.
+6. **Runner "üç bacaklı":** 🏃 emojisi hareket çizgileriyle üç bacak gibi görünüyordu; oyuncu kutusunu büyütünce hem görünüm hem çarpışma alanı değişti (hareketsiz oyuncu para toplamaya başladı). Ders: görseli büyütürken çarpışma alanından ayır.
+7. **Font harf kontrolü:** Türkçe harf kontrolünde karakterle kod noktasını karşılaştırdım; test yakaladı.
+
+## 5c. İlk teach-back oturumu (sen yapacaksın, ben dinleyeceğim)
+
+Süre: 45 dk. Hazırlık: bölüm 0 ve 1'i oku, `studio/orchestrator.py` ve `studio/gates.py`'ı aç.
+1. 60 saniyelik anlatımı sesli yap (bölüm 0).
+2. Mimari haritayı kâğıda çiz, ben bakmadan.
+3. Sorular 1, 3, 5, 6, 21 (sesli, kendi sözlerinle). Bilmediğin yerde "bilmiyorum, şuna bakarım" de; ben eksiği söyleyeyim.
+4. Bir hata hikâyesini (5b) baştan sona anlat.
+Ben her cevaptan sonra: doğru olanı, eksik olanı, yanlış olanı ayrı söyleyeceğim. Oturum sonunda zayıf kalan 3 konuyu bu rehbere işleyeceğim.
 
 ---
 

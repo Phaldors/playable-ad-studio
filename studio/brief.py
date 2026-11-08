@@ -69,7 +69,7 @@ def pack_locked_axes(brief: "Brief") -> set[str]:
         return set()
     from . import assets
     sm = assets.summary(brief.asset_pack)
-    out = {"emojis"}
+    out = {"emojis"} if any(sm["images"].get(r) for r in ("item", "tile", "hazard", "obstacle")) else set()   # yalnız logo/arka plan/karakter içeren paket emoji eksenini kilitlemez
     if sm["images"].get("character"):
         out.add("character")
     if sm["images"].get("background"):

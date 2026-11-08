@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="-apple-system,Helvetica,Arial,sans-serif" role="img" aria-label="Playable Ad Studio architecture">
+  <rect width="900" height="520" rx="14" fill="#ffffff" stroke="#d5d9e0"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6475"/></marker>
+    <style>
+      .b{fill:#f3f6fb;stroke:#9aa7bd;stroke-width:1.4}
+      .k{fill:#eaf6ee;stroke:#6fae85;stroke-width:1.4}
+      .h{fill:#fff4e0;stroke:#d9a441;stroke-width:1.4}
+      .t{font-size:14px;fill:#1c2433;font-weight:600}
+      .s{font-size:11.5px;fill:#4a5568}
+      .l{font-size:11px;fill:#5b6475;font-style:italic}
+      .e{stroke:#5b6475;stroke-width:1.6;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <text x="24" y="34" class="t" style="font-size:17px">Playable Ad Studio: from brief to a reviewed playable</text>
+
+  <rect class="b" x="24" y="60" width="150" height="62" rx="10"/><text x="99" y="88" text-anchor="middle" class="t">Brief</text><text x="99" y="106" text-anchor="middle" class="s">+ brand kit, language</text>
+  <rect class="b" x="230" y="60" width="210" height="62" rx="10"/><text x="335" y="86" text-anchor="middle" class="t">Orchestrator (LangGraph)</text><text x="335" y="104" text-anchor="middle" class="s">local LLM fills a config</text>
+  <rect class="b" x="496" y="60" width="170" height="62" rx="10"/><text x="581" y="86" text-anchor="middle" class="t">Config (validated)</text><text x="581" y="104" text-anchor="middle" class="s">schema + repair ≤ 2</text>
+  <rect class="b" x="722" y="60" width="154" height="62" rx="10"/><text x="799" y="86" text-anchor="middle" class="t">12 game templates</text><text x="799" y="104" text-anchor="middle" class="s">hand-written, tested</text>
+  <path class="e" d="M174 91H228"/><path class="e" d="M440 91H494"/><path class="e" d="M666 91H720"/>
+  <path class="e" d="M581 122V160H335V124" stroke-dasharray="5 4"/><text x="458" y="154" text-anchor="middle" class="l">errors fed back to the LLM</text>
+
+  <rect class="b" x="722" y="170" width="154" height="56" rx="10"/><text x="799" y="196" text-anchor="middle" class="t">Single-file HTML</text><text x="799" y="213" text-anchor="middle" class="s">one per variant, ≤ 5 MB</text>
+  <path class="e" d="M799 122V168"/>
+
+  <rect class="k" x="496" y="262" width="380" height="84" rx="10"/><text x="686" y="288" text-anchor="middle" class="t">Gates G1–G17 (+ info checks) in headless Chrome</text>
+  <text x="686" y="308" text-anchor="middle" class="s">portrait + landscape · contrast, CTA, MRAID, sound, load,</text>
+  <text x="686" y="324" text-anchor="middle" class="s">playability, drag, config · plain-language failure reasons</text>
+  <path class="e" d="M799 226V260"/>
+
+  <rect class="h" x="230" y="262" width="230" height="84" rx="10"/><text x="345" y="288" text-anchor="middle" class="t">VLM judge (a flagger)</text>
+  <text x="345" y="308" text-anchor="middle" class="s">"does the hook match the game?"</text>
+  <text x="345" y="324" text-anchor="middle" class="s">never decides, only warns</text>
+  <path class="e" d="M494 304H462"/>
+
+  <text x="24" y="286" class="t">Every variant</text>
+  <text x="24" y="304" class="s">(up to 15, or a single-axis</text>
+  <text x="24" y="320" class="s">A/B package) goes through</text>
+  <text x="24" y="336" class="s">the same gates.</text>
+
+  <rect class="h" x="230" y="394" width="300" height="84" rx="10"/><text x="380" y="420" text-anchor="middle" class="t">Human review UI</text>
+  <text x="380" y="440" text-anchor="middle" class="s">accept · revise (plain words) · reject</text>
+  <text x="380" y="456" text-anchor="middle" class="s">decision logged with the warnings shown</text>
+  <path class="e" d="M400 346V392"/>
+  <path class="e" d="M532 436H588"/><text x="560" y="428" text-anchor="middle" class="l">revise</text>
+  <path class="e" d="M733 392V348"/><text x="790" y="372" text-anchor="middle" class="l">re-checked</text>
+
+  <rect class="b" x="590" y="394" width="286" height="84" rx="10"/><text x="733" y="420" text-anchor="middle" class="t">Revision loop (≤ 3 rounds)</text>
+  <text x="733" y="440" text-anchor="middle" class="s">LLM may change only the config;</text>
+  <text x="733" y="456" text-anchor="middle" class="s">the new variant must pass the gates again</text>
+
+  <text x="24" y="440" class="s">The LLM never writes game code.</text>
+  <text x="24" y="458" class="s">MRAID is tested against a local stub.</text>
+  <text x="24" y="476" class="s">Difficulty is simulated, not human-tested.</text>
+</svg>

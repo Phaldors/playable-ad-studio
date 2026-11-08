@@ -159,3 +159,56 @@ def test_g18_flags_overflowing_text_and_passes_normal(tmp_path):
     long = copy.deepcopy(EXAMPLES["memory"]); long["texts"] = {**long["texts"], "title": "W" * 40, "hook": "W" * 60, "cta": "W" * 20}
     bad = _check(long, tmp_path)
     assert not (bad["flat"]["info_G18_metin_tasmiyor[p]"] and bad["flat"]["info_G18_metin_tasmiyor[l]"]), bad["details"]
+
+
+# ---- logo ----
+def _png(path, size=(80, 40)):
+    from PIL import Image
+    Image.new("RGBA", size, (200, 30, 30, 255)).save(path, "PNG")
+
+
+@pytest.fixture
+def kitdir(tmp_path, monkeypatch):
+    from studio import assets
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    d = tmp_path / "kit"; d.mkdir(); _png(d / "logo.png")
+    return d
+
+
+def test_logo_needs_explicit_rights_and_owner(kitdir):
+    kit = {"colors": ["#1b2a49", "#ffb703"], "logo": "logo.png"}
+    with pytest.raises(BrandKitError, match="rights_confirmed"):
+        apply_to_brief(BRIEF, kit, kitdir)
+    with pytest.raises(BrandKitError, match="rights_confirmed"):
+        apply_to_brief(BRIEF, {**kit, "owner": "Acme", "rights_confirmed": "yes"}, kitdir)       # yalnız gerçek true
+
+
+def test_logo_goes_into_its_own_pack_with_logo_role(kitdir):
+    from studio import assets
+    kit = {"name": "Acme", "colors": ["#1b2a49", "#ffb703"], "logo": "logo.png", "owner": "Acme Games", "rights_confirmed": True}
+    b = apply_to_brief(BRIEF, kit, kitdir)
+    assert b.asset_pack and assets.summary(b.asset_pack)["images"].get("logo") == 1
+    from studio.brief import pack_locked_axes
+    assert "emojis" not in pack_locked_axes(b)                       # yalnız logo içeren paket emoji eksenini kilitlemez
+
+
+def test_logo_path_must_stay_inside_kit_dir(kitdir, tmp_path):
+    _png(tmp_path / "secret.png")
+    kit = {"colors": ["#1b2a49"], "logo": "../secret.png", "owner": "A", "rights_confirmed": True}
+    with pytest.raises(BrandKitError, match="kit klasörü"):
+        apply_to_brief(BRIEF, kit, kitdir)
+    with pytest.raises(BrandKitError, match="bulunamadı|kit klasörü"):
+        apply_to_brief(BRIEF, {**kit, "logo": "missing.png"}, kitdir)
+
+
+def test_logo_conflicts_with_explicit_asset_pack(kitdir):
+    kit = {"colors": ["#1b2a49"], "logo": "logo.png", "owner": "A", "rights_confirmed": True}
+    with pytest.raises(BrandKitError, match="asset_pack"):
+        apply_to_brief({**BRIEF, "asset_pack": "x-1234"}, kit, kitdir)
+
+
+def test_bad_logo_file_is_rejected(kitdir):
+    (kitdir / "bad.png").write_bytes(b"not an image")
+    kit = {"colors": ["#1b2a49"], "logo": "bad.png", "owner": "A", "rights_confirmed": True}
+    with pytest.raises(BrandKitError, match="logo"):
+        apply_to_brief(BRIEF, kit, kitdir)

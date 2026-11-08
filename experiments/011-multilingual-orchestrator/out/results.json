@@ -1,0 +1,1375 @@
+{
+ "o01:en": {
+  "id": "o01",
+  "lang": "en",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 15.7,
+  "hook": "Tap the stars before they fade!",
+  "win": "You are a star!",
+  "font": "scifi",
+  "errors": [
+   [
+    "params.emojis: Value error, emoji '✨' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o02:en": {
+  "id": "o02",
+  "lang": "en",
+  "gold": "tap_score",
+  "alt": [
+   "catch"
+  ],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 15.7,
+  "hook": "Tap the coins fast!",
+  "win": "You are a gold master!",
+  "font": "chunky",
+  "errors": [
+   [
+    "params.emojis: Value error, emoji '💰' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o03:en": {
+  "id": "o03",
+  "lang": "en",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 7.8,
+  "hook": "Tap the bubbles to pop them!",
+  "win": "You are a bubble master!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o04:en": {
+  "id": "o04",
+  "lang": "en",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 7.1,
+  "hook": "Find all the matching fruit pairs",
+  "win": "Delicious! You found them all!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o05:en": {
+  "id": "o05",
+  "lang": "en",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.6,
+  "hook": "Find all the matching pets!",
+  "win": "You found them all!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o06:en": {
+  "id": "o06",
+  "lang": "en",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.7,
+  "hook": "Find all the matching pairs!",
+  "win": "Great job! Your mind is sharp!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o07:en": {
+  "id": "o07",
+  "lang": "en",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 9.2,
+  "hook": "Catch the fruit, avoid the bombs!",
+  "win": "Great Catch!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o08:en": {
+  "id": "o08",
+  "lang": "en",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 20.1,
+  "hook": "Catch the yummy treats!",
+  "win": "Sweet Victory!",
+  "font": "rounded",
+  "errors": [
+   [
+    "params.bad: Value error, emoji '🤢' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ],
+   [
+    "params.bad: Value error, emoji '💩' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o09:en": {
+  "id": "o09",
+  "lang": "en",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 8.0,
+  "hook": "Catch gems, avoid rocks!",
+  "win": "You found the treasure!",
+  "font": "chunky",
+  "errors": []
+ },
+ "o10:en": {
+  "id": "o10",
+  "lang": "en",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 14.0,
+  "hook": "Sort the items into the right boxes",
+  "win": "Everything is organized!",
+  "font": "rounded",
+  "errors": [
+   [
+    "music.literal['auto','off']: Input should be 'auto' or 'off'",
+    "music.MusicSpec.progression: progression degrees must be 0-6"
+   ]
+  ]
+ },
+ "o11:en": {
+  "id": "o11",
+  "lang": "en",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 6.0,
+  "hook": "Sort ingredients into the right bins!",
+  "win": "Chef's choice! Perfect!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o12:en": {
+  "id": "o12",
+  "lang": "en",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.8,
+  "hook": "Sort the toys into the right boxes!",
+  "win": "Great job, little helper!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o13:en": {
+  "id": "o13",
+  "lang": "en",
+  "gold": "runner",
+  "alt": [],
+  "status": "ok",
+  "module": "runner",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 21.4,
+  "hook": "Jump over obstacles!",
+  "win": "Great Run!",
+  "font": "chunky",
+  "errors": [
+   [
+    "params.player: Value error, emoji '🦖' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ],
+   [
+    "difficulty.2.spawn_ms: the gap between obstacles (850 ms) is below jump time + 200 ms = 900 ms, so the obstacles cannot be jumped"
+   ]
+  ]
+ },
+ "o14:en": {
+  "id": "o14",
+  "lang": "en",
+  "gold": "runner",
+  "alt": [],
+  "status": "ok",
+  "module": "runner",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 12.8,
+  "hook": "Tap to jump over obstacles!",
+  "win": "Great sprinting!",
+  "font": "rounded",
+  "errors": [
+   [
+    "difficulty.2.spawn_ms: the gap between obstacles (850 ms) is below jump time + 200 ms = 900 ms, so the obstacles cannot be jumped"
+   ]
+  ]
+ },
+ "o15:en": {
+  "id": "o15",
+  "lang": "en",
+  "gold": "runner",
+  "alt": [],
+  "status": "ok",
+  "module": "runner",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 20.4,
+  "hook": "Jump over the barriers!",
+  "win": "City Legend!",
+  "font": "chunky",
+  "errors": [
+   [
+    "params.obstacles: Value error, emoji '📦' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ],
+   [
+    "difficulty.2.spawn_ms: the gap between obstacles (850 ms) is below jump time + 200 ms = 900 ms, so the obstacles cannot be jumped"
+   ]
+  ]
+ },
+ "o16:en": {
+  "id": "o16",
+  "lang": "en",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 11.0,
+  "hook": "Match the pieces to build a home!",
+  "win": "Beautiful home!",
+  "font": "rounded",
+  "errors": [
+   [
+    "params.emojis: Value error, emoji '📦' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o17:en": {
+  "id": "o17",
+  "lang": "en",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.2,
+  "hook": "Match the shapes!",
+  "win": "Great job!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o18:en": {
+  "id": "o18",
+  "lang": "en",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 9.4,
+  "hook": "Find the right home for every pet!",
+  "win": "All pets are happy!",
+  "font": "rounded",
+  "errors": [
+   [
+    "params.emojis: Value error, emoji '🐹' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o19:en": {
+  "id": "o19",
+  "lang": "en",
+  "gold": "match3",
+  "alt": [],
+  "status": "ok",
+  "module": "match3",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.2,
+  "hook": "Match gems to win!",
+  "win": "Amazing!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o20:en": {
+  "id": "o20",
+  "lang": "en",
+  "gold": "match3",
+  "alt": [],
+  "status": "ok",
+  "module": "match3",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.4,
+  "hook": "Match 3 candies to win!",
+  "win": "Delicious!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o01:tr": {
+  "id": "o01",
+  "lang": "tr",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 14.2,
+  "hook": "Yıldızları yakalamak için dokun!",
+  "win": "Harika! Yıldızlar parlıyor!",
+  "font": "fantasy",
+  "errors": [
+   [
+    "params.emojis: Value error, emoji '✨' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o02:tr": {
+  "id": "o02",
+  "lang": "tr",
+  "gold": "tap_score",
+  "alt": [
+   "catch"
+  ],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 8.7,
+  "hook": "Paraları yakalamak için hızlı ol!",
+  "win": "Harika! Servet topladın!",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o03:tr": {
+  "id": "o03",
+  "lang": "tr",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 7.7,
+  "hook": "Baloncukları patlat!",
+  "win": "Harika iş çıkardın!",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o04:tr": {
+  "id": "o04",
+  "lang": "tr",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 7.0,
+  "hook": "Meyveleri eşleştirmek için hatırla",
+  "win": "Harika! Tüm meyveleri buldun!",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o05:tr": {
+  "id": "o05",
+  "lang": "tr",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.7,
+  "hook": "Hayvanları eşleştir!",
+  "win": "Harika! Hepsini buldun!",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o06:tr": {
+  "id": "o06",
+  "lang": "tr",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 6.0,
+  "hook": "Eşleşen kartları bul!",
+  "win": "Harika! Hepsini buldun.",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o07:tr": {
+  "id": "o07",
+  "lang": "tr",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 7.9,
+  "hook": "Sepeti kaydır ve meyveleri topla!",
+  "win": "Harika! Hepsini topladın!",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o08:tr": {
+  "id": "o08",
+  "lang": "tr",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 14.4,
+  "hook": "Tatlıları yakala, çürüklerden kaç!",
+  "win": "Harika! Hepsini topladın!",
+  "font": "fantasy",
+  "errors": [
+   [
+    "params.bad: Value error, emoji '💩' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o09:tr": {
+  "id": "o09",
+  "lang": "tr",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 17.7,
+  "hook": "Mücevherleri yakala, kayalardan kaç!",
+  "win": "Hazineyi topladın!",
+  "font": "fantasy",
+  "errors": [
+   [
+    "music.literal['auto','off']: Input should be 'auto' or 'off'",
+    "music.MusicSpec.progression: progression degrees must be 0-6"
+   ]
+  ]
+ },
+ "o10:tr": {
+  "id": "o10",
+  "lang": "tr",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 14.2,
+  "hook": "Meyveleri ve hayvanları kutulara yerleştir!",
+  "win": "Harika! Her şey yerli yerinde.",
+  "font": "fantasy",
+  "errors": [
+   [
+    "music.literal['auto','off']: Input should be 'auto' or 'off'",
+    "music.MusicSpec.progression: progression degrees must be 0-6"
+   ]
+  ]
+ },
+ "o11:tr": {
+  "id": "o11",
+  "lang": "tr",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 6.3,
+  "hook": "Malzemeleri doğru kutuya at!",
+  "win": "Harika bir aşçı oldun!",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o12:tr": {
+  "id": "o12",
+  "lang": "tr",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.8,
+  "hook": "Oyuncakları doğru kutuya koy!",
+  "win": "Harika! Hepsini yerleştirdin!",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o13:tr": {
+  "id": "o13",
+  "lang": "tr",
+  "gold": "runner",
+  "alt": [],
+  "status": "config_failed",
+  "module": "runner",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 23.7,
+  "hook": null,
+  "win": null,
+  "font": null,
+  "errors": [
+   [
+    "music.literal['auto','off']: Input should be 'auto' or 'off'",
+    "music.MusicSpec.progression: progression degrees must be 0-6"
+   ],
+   [
+    "params.player: Value error, emoji '🦖' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ],
+   [
+    "difficulty.2.spawn_ms: the gap between obstacles (850 ms) is below jump time + 200 ms = 900 ms, so the obstacles cannot be jumped"
+   ]
+  ]
+ },
+ "o14:tr": {
+  "id": "o14",
+  "lang": "tr",
+  "gold": "runner",
+  "alt": [],
+  "status": "ok",
+  "module": "runner",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 13.2,
+  "hook": "Engellerin üzerinden atla!",
+  "win": "Harika bir koşu!",
+  "font": "fantasy",
+  "errors": [
+   [
+    "difficulty.2.spawn_ms: the gap between obstacles (850 ms) is below jump time + 200 ms = 900 ms, so the obstacles cannot be jumped"
+   ]
+  ]
+ },
+ "o15:tr": {
+  "id": "o15",
+  "lang": "tr",
+  "gold": "runner",
+  "alt": [],
+  "status": "ok",
+  "module": "runner",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 7.9,
+  "hook": "Engellerden atla ve hızlan!",
+  "win": "Harika bir koşu!",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o16:tr": {
+  "id": "o16",
+  "lang": "tr",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.6,
+  "hook": "Parçaları doğru yerlere yerleştir!",
+  "win": "Harika bir ev yaptın!",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o17:tr": {
+  "id": "o17",
+  "lang": "tr",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.5,
+  "hook": "Şekilleri yuvalarına yerleştir!",
+  "win": "Harika! Hepsini buldun!",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o18:tr": {
+  "id": "o18",
+  "lang": "tr",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.5,
+  "hook": "Evcil hayvanları yuvalarına yerleştir!",
+  "win": "Harika! Hepsi çok mutlu.",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o19:tr": {
+  "id": "o19",
+  "lang": "tr",
+  "gold": "match3",
+  "alt": [],
+  "status": "ok",
+  "module": "match3",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 9.5,
+  "hook": "Mücevherleri eşleştir ve patlat!",
+  "win": "Harika! Tüm taşları kırdın!",
+  "font": "fantasy",
+  "errors": [
+   [
+    "params.kinds: Value error, emoji '💍' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o20:tr": {
+  "id": "o20",
+  "lang": "tr",
+  "gold": "match3",
+  "alt": [],
+  "status": "ok",
+  "module": "match3",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.5,
+  "hook": "Şekerleri eşleştir ve puan topla!",
+  "win": "Harika! Tüm şekerleri topladın!",
+  "font": "fantasy",
+  "errors": []
+ },
+ "o01:es": {
+  "id": "o01",
+  "lang": "es",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 15.5,
+  "hook": "¡Toca las estrellas!",
+  "win": "¡Increíble!",
+  "font": "scifi",
+  "errors": [
+   [
+    "params.emojis: Value error, emoji '✨' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o02:es": {
+  "id": "o02",
+  "lang": "es",
+  "gold": "tap_score",
+  "alt": [
+   "catch"
+  ],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 8.4,
+  "hook": "¡Toca las monedas rápido!",
+  "win": "¡Eres un experto!",
+  "font": "chunky",
+  "errors": []
+ },
+ "o03:es": {
+  "id": "o03",
+  "lang": "es",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 7.7,
+  "hook": "¡Toca las burbujas!",
+  "win": "¡Increíble!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o04:es": {
+  "id": "o04",
+  "lang": "es",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 6.5,
+  "hook": "Encuentra todas las parejas",
+  "win": "¡Excelente memoria!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o05:es": {
+  "id": "o05",
+  "lang": "es",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.4,
+  "hook": "¡Encuentra las parejas!",
+  "win": "¡Lo hiciste muy bien!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o06:es": {
+  "id": "o06",
+  "lang": "es",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.8,
+  "hook": "Encuentra las parejas",
+  "win": "¡Excelente trabajo!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o07:es": {
+  "id": "o07",
+  "lang": "es",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 7.5,
+  "hook": "¡Atrapa la fruta y evita las bombas!",
+  "win": "¡Increíble! ¡Eres un experto!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o08:es": {
+  "id": "o08",
+  "lang": "es",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 14.2,
+  "hook": "¡Atrapa los dulces!",
+  "win": "¡Eres un experto!",
+  "font": "rounded",
+  "errors": [
+   [
+    "params.bad: Value error, emoji '🤢' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o09:es": {
+  "id": "o09",
+  "lang": "es",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 8.1,
+  "hook": "¡Atrapa las gemas y evita las rocas!",
+  "win": "¡Tesoro recolectado!",
+  "font": "chunky",
+  "errors": []
+ },
+ "o10:es": {
+  "id": "o10",
+  "lang": "es",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 6.9,
+  "hook": "Organiza las frutas y los animales",
+  "win": "¡Todo en su lugar!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o11:es": {
+  "id": "o11",
+  "lang": "es",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 6.0,
+  "hook": "¡Clasifica los ingredientes!",
+  "win": "¡Eres un chef experto!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o12:es": {
+  "id": "o12",
+  "lang": "es",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.6,
+  "hook": "¡Pon cada juguete en su caja!",
+  "win": "¡Lo hiciste genial!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o13:es": {
+  "id": "o13",
+  "lang": "es",
+  "gold": "runner",
+  "alt": [],
+  "status": "ok",
+  "module": "runner",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 18.1,
+  "hook": "¡Salta los obstáculos!",
+  "win": "¡Eres un experto!",
+  "font": "chunky",
+  "errors": [
+   [
+    "params.player: Value error, emoji '🦖' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ],
+   [
+    "difficulty.2.spawn_ms: the gap between obstacles (850 ms) is below jump time + 200 ms = 900 ms, so the obstacles cannot be jumped"
+   ]
+  ]
+ },
+ "o14:es": {
+  "id": "o14",
+  "lang": "es",
+  "gold": "runner",
+  "alt": [],
+  "status": "ok",
+  "module": "runner",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 13.0,
+  "hook": "¡Salta los obstáculos!",
+  "win": "¡Increíble carrera!",
+  "font": "rounded",
+  "errors": [
+   [
+    "difficulty.2.spawn_ms: the gap between obstacles (850 ms) is below jump time + 200 ms = 900 ms, so the obstacles cannot be jumped"
+   ]
+  ]
+ },
+ "o15:es": {
+  "id": "o15",
+  "lang": "es",
+  "gold": "runner",
+  "alt": [],
+  "status": "ok",
+  "module": "runner",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 14.0,
+  "hook": "¡Salta los obstáculos!",
+  "win": "¡Eres un experto!",
+  "font": "chunky",
+  "errors": [
+   [
+    "difficulty.2.spawn_ms: the gap between obstacles (850 ms) is below jump time + 200 ms = 900 ms, so the obstacles cannot be jumped"
+   ]
+  ]
+ },
+ "o16:es": {
+  "id": "o16",
+  "lang": "es",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 11.0,
+  "hook": "¡Coloca cada pieza en su lugar!",
+  "win": "¡Tu hogar está listo!",
+  "font": "rounded",
+  "errors": [
+   [
+    "params.emojis: Value error, emoji '🧱' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o17:es": {
+  "id": "o17",
+  "lang": "es",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.1,
+  "hook": "¡Arrastra las formas!",
+  "win": "¡Muy bien!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o18:es": {
+  "id": "o18",
+  "lang": "es",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 9.5,
+  "hook": "¡Lleva a cada mascota a su hogar!",
+  "win": "¡Todos están a salvo!",
+  "font": "rounded",
+  "errors": [
+   [
+    "params.emojis: Value error, emoji '🐹' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o19:es": {
+  "id": "o19",
+  "lang": "es",
+  "gold": "match3",
+  "alt": [],
+  "status": "ok",
+  "module": "match3",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.1,
+  "hook": "¡Combina gemas para ganar!",
+  "win": "¡Increíble victoria!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o20:es": {
+  "id": "o20",
+  "lang": "es",
+  "gold": "match3",
+  "alt": [],
+  "status": "ok",
+  "module": "match3",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.3,
+  "hook": "¡Combina los dulces!",
+  "win": "¡Increíble!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o01:de": {
+  "id": "o01",
+  "lang": "de",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 13.6,
+  "hook": "Tippe die Sterne!",
+  "win": "Super gemacht!",
+  "font": "scifi",
+  "errors": [
+   [
+    "params.emojis: Value error, emoji '✨' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o02:de": {
+  "id": "o02",
+  "lang": "de",
+  "gold": "tap_score",
+  "alt": [
+   "catch"
+  ],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 8.6,
+  "hook": "Tippe so viele Münzen wie möglich!",
+  "win": "Wahnsinn! Du bist ein Profi!",
+  "font": "chunky",
+  "errors": []
+ },
+ "o03:de": {
+  "id": "o03",
+  "lang": "de",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 7.5,
+  "hook": "Ploppe alle Seifenblasen!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o04:de": {
+  "id": "o04",
+  "lang": "de",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 6.7,
+  "hook": "Finde alle Frucht-Paare!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o05:de": {
+  "id": "o05",
+  "lang": "de",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.6,
+  "hook": "Finde alle Tierpaare!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o06:de": {
+  "id": "o06",
+  "lang": "de",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.8,
+  "hook": "Finde alle Paare!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o07:de": {
+  "id": "o07",
+  "lang": "de",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 7.5,
+  "hook": "Sammle alles Gute!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o08:de": {
+  "id": "o08",
+  "lang": "de",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 13.7,
+  "hook": "Sammle alle Süßigkeiten!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": [
+   [
+    "params.bad: Value error, emoji '🤢' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o09:de": {
+  "id": "o09",
+  "lang": "de",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 8.7,
+  "hook": "Sammle Juwelen und weiche Steinen aus!",
+  "win": "Unglaublich! Du bist ein Schatzsucher!",
+  "font": "chunky",
+  "errors": []
+ },
+ "o10:de": {
+  "id": "o10",
+  "lang": "de",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 8.7,
+  "hook": "Sortiere alles richtig!",
+  "win": "Super aufgeräumt!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o11:de": {
+  "id": "o11",
+  "lang": "de",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.9,
+  "hook": "Sortiere die Zutaten richtig!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o12:de": {
+  "id": "o12",
+  "lang": "de",
+  "gold": "sort",
+  "alt": [
+   "drag_drop"
+  ],
+  "status": "ok",
+  "module": "sort",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.6,
+  "hook": "Sortiere das Spielzeug!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o13:de": {
+  "id": "o13",
+  "lang": "de",
+  "gold": "runner",
+  "alt": [],
+  "status": "config_failed",
+  "module": "runner",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 25.0,
+  "hook": null,
+  "win": null,
+  "font": null,
+  "errors": [
+   [
+    "music.literal['auto','off']: Input should be 'auto' or 'off'",
+    "music.MusicSpec.progression: progression degrees must be 0-6"
+   ],
+   [
+    "params.player: Value error, emoji '🦖' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ],
+   [
+    "difficulty.2.spawn_ms: the gap between obstacles (850 ms) is below jump time + 200 ms = 900 ms, so the obstacles cannot be jumped"
+   ]
+  ]
+ },
+ "o14:de": {
+  "id": "o14",
+  "lang": "de",
+  "gold": "runner",
+  "alt": [],
+  "status": "ok",
+  "module": "runner",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 14.0,
+  "hook": "Spring über die Hindernisse!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": [
+   [
+    "difficulty.2.spawn_ms: the gap between obstacles (850 ms) is below jump time + 200 ms = 900 ms, so the obstacles cannot be jumped"
+   ]
+  ]
+ },
+ "o15:de": {
+  "id": "o15",
+  "lang": "de",
+  "gold": "runner",
+  "alt": [],
+  "status": "ok",
+  "module": "runner",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 7.8,
+  "hook": "Spring über die Hindernisse!",
+  "win": "Super gelaufen!",
+  "font": "chunky",
+  "errors": []
+ },
+ "o16:de": {
+  "id": "o16",
+  "lang": "de",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.5,
+  "hook": "Baue das Haus!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o17:de": {
+  "id": "o17",
+  "lang": "de",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.2,
+  "hook": "Finde die passende Form!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o18:de": {
+  "id": "o18",
+  "lang": "de",
+  "gold": "drag_drop",
+  "alt": [],
+  "status": "ok",
+  "module": "drag_drop",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 9.4,
+  "hook": "Bringe die Haustiere nach Hause!",
+  "win": "Alle Tiere sind glücklich!",
+  "font": "rounded",
+  "errors": [
+   [
+    "params.emojis: Value error, emoji '🐹' is not in the drawn icon set; choose only from: ☀ ⚪ ⚫ ⚽ ⚾ ⛄ ✈ ❄ ⭐ 🃏 🌙 🌟 🌳 🌵 🍀 🍇 🍉 🍊 🍋 🍌 🍎 🍏 🍒 🍓 🍔 🍕 🍟 🍩 🍪 🍬 🍭 🎈 🎱 🎾 🏀 🏃 🏃‍♂ 🏆 🏈 🏐 🏓 🏠 🐕 🐛 🐰 🐱 🐵 🐶 🐸 🐻 🐼 👜 💎 💣 🔥 🔮 🔴 🔵 🚀 🚁 🚌 🚗 🚧 🚲 🚴 🛒 🟠 🟡 🟢 🟣 🟤 🥝 🦁 🦊 🧁 🧩 🧺 🧿 🪐 🪙 🪨 🪵"
+   ]
+  ]
+ },
+ "o19:de": {
+  "id": "o19",
+  "lang": "de",
+  "gold": "match3",
+  "alt": [],
+  "status": "ok",
+  "module": "match3",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 6.8,
+  "hook": "Verbinden Sie die Edelsteine!",
+  "win": "Großartig! Alle Ziele erreicht!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o20:de": {
+  "id": "o20",
+  "lang": "de",
+  "gold": "match3",
+  "alt": [],
+  "status": "ok",
+  "module": "match3",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 5.4,
+  "hook": "Tausche die Süßigkeiten!",
+  "win": "Super gemacht!",
+  "font": "rounded",
+  "errors": []
+ }
+}

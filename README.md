@@ -19,6 +19,8 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
    studio UI: human accepts / revises / rejects ─► revision loop (≤3 rounds) ─► new variant
 ```
 
+![Architecture](docs/architecture.svg)
+
 **The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 12 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
 
 ## Results, with their limits
@@ -29,6 +31,7 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 | LLM fills a validated config (spike 004) | 5% valid on the first try, **20/20 after ≤2 repairs** (gemma4:26b, ~7 s/brief) | 20 briefs, one run |
 | VLM judge on real playable frames (spike 006) | **77%** of injected defects caught, 100% of good frames accepted; overlay only 7% | defects injected with CSS |
 | VLM judge vs my labels, semantic questions (spike 007) | cannot replace a human (kappa ≈ 0 on most questions) | one labeller (me), n=42 |
+| Orchestrator in 4 languages (exp. 011) | valid after ≤ 2 repairs in 78 of 80 runs; first-try validity 55–75% in every language, no language effect detectable | 20 briefs per language, one run each, one model, texts not reviewed by native speakers |
 | Hook-vs-game flagger, pre-registered hold-out (spike 007) | 5/6 problem ads flagged, 1 false alarm in 12, binary kappa 0.75 | only 18 items, wide intervals |
 
 ## Quality gates (honest status)
@@ -48,6 +51,11 @@ Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tu
 - **Why did it fail?** The report explains each failed gate in plain language (likely cause + fix) from a rule table: `studio/explain.py`. Rules, not guesses.
 - **Single-axis A/B package:** `python -m studio.ab runs/<run> [--check]` writes a zip with `control.html` plus one file per axis (palette, CTA, hook, ...), each differing from the control in exactly one thing, with hypotheses and optional gate results. Traffic split and analysis stay with the ad network.
 - **Brand kit import:** `python -m studio.pipeline brief.json --brand-kit kit.json` takes colours, forbidden phrases, font and language; colours are kept unless contrast rules force a change (the change is reported), and the palette axis stays locked. No logo import (use an asset pack).
+- **Studio UI:** the Create form has a language menu and brand-colour pickers (kept unless contrast rules force a change; the change is shown), and every run card has an **A/B package** download (no gate check there; use `--check` on the CLI for that).
+- **A/B results:** `python -m studio.abresults results.csv --manifest <ab>/manifest.json` compares each arm with the control (two-proportion z-test, Bonferroni-adjusted, Wilson intervals). With fewer than 1,000 impressions or 20 successes per arm it refuses to give a verdict ("insufficient sample"), and it prints how many impressions you would need for a 10% lift.
+- **Logo in the brand kit:** `"logo"`, `"owner"` and `"rights_confirmed": true` put the logo into its own asset pack (shown on the end screen); without the explicit rights statement the logo is refused.
+- **Performance probe (advisory, not a gate):** `python -m studio.perf file.html` measures frame times and long tasks with the CPU slowed 4x in desktop Chrome. It approximates a weaker phone and does not replace a real-device test.
+- **Reproduce:** `python scripts/reproduce.py [fast|browser|all]` re-runs the offline tests, the experiment-010 dataset/training and the parallel browser tests, and writes `reproduce_report.md` with pass/fail/skipped per step.
 - **Languages:** `--language tr|es|de` makes the LLM write hook/win in that language and swaps the hook/CTA variants for translated ones (hand-written tables; Turkish switches to a font that has the letters). **Limit:** in-game system strings ("Nice!", "Out of moves!") are still English.
 - **Game feel:** combo impact, "Almost there!", win stars, vibration after the first tap (`juice.haptics`), mascot reactions.
 

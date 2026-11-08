@@ -1,0 +1,135 @@
+"""A/B sonuçlarını içe aktar: ağdan gelen sayıları (gösterim, oyun başlatma, CTA tıklaması, kurulum) A/B paketinin eksenlerine bağlar.
+
+CSV sütunları: id (A/B paketindeki dosya kimliği: control, cta, hook, ...), impressions, starts, clicks, installs  (starts/clicks/installs isteğe bağlı).
+Her kol KONTROLLE karşılaştırılır (iki oranlı z-testi, iki yönlü) ve karşılaştırma sayısına göre Bonferroni düzeltilir.
+Dürüstlük kuralları (koda yazılı, atlanamaz):
+  * Bir kolda gösterim < MIN_N ya da başarı < MIN_SUCCESS ise HÜKÜM VERİLMEZ: "insufficient sample".
+  * Sonuç ölçütü önceden seçilmelidir (varsayılan: clicks/impressions). Ölçütü sonuca bakarak değiştirmek yanlış pozitifleri şişirir; rapor bunu söyler.
+  * Anlamlı fark ≠ önemli fark: mutlak ve göreli fark ayrı yazılır. Bu bir nedensellik ispatı değil, tek eksen kuralının verdiği karşılaştırmadır.
+"""
+from __future__ import annotations
+
+import csv
+import math
+from pathlib import Path
+
+MIN_N = 1000
+MIN_SUCCESS = 20
+ALPHA = 0.05
+METRICS = {"ctr": ("clicks", "impressions"), "start_rate": ("starts", "impressions"), "install_rate": ("installs", "impressions"), "cvr": ("installs", "clicks")}
+
+
+def _phi_sf(z: float) -> float:
+    return 0.5 * math.erfc(z / math.sqrt(2))
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if n <= 0:
+        return (0.0, 0.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (max(0.0, c - h), min(1.0, c + h))
+
+
+def two_prop_z(k1: int, n1: int, k2: int, n2: int) -> tuple[float, float]:
+    """(z, iki yönlü p). Havuzlanmış standart hata; pay sıfırsa (0, 1)."""
+    p = (k1 + k2) / (n1 + n2)
+    se = math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2))
+    if se == 0:
+        return 0.0, 1.0
+    z = (k2 / n2 - k1 / n1) / se
+    return z, min(1.0, 2 * _phi_sf(abs(z)))
+
+
+def required_n_per_arm(base_rate: float, relative_lift: float, alpha: float = ALPHA, power: float = 0.8) -> int:
+    """Yaklaşık kol başı gösterim: tabanda `base_rate`, göreli artış `relative_lift` (örn. 0.1 = %10) için (iki yönlü, standart normal yaklaşımı)."""
+    from statistics import NormalDist
+    p1, p2 = base_rate, base_rate * (1 + relative_lift)
+    za, zb = NormalDist().inv_cdf(1 - alpha / 2), NormalDist().inv_cdf(power)
+    pbar = (p1 + p2) / 2
+    num = (za * math.sqrt(2 * pbar * (1 - pbar)) + zb * math.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2
+    return math.ceil(num / (p2 - p1) ** 2)
+
+
+def load_csv(path: str | Path) -> dict[str, dict[str, int]]:
+    rows = {}
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            rid = (r.get("id") or "").strip()
+            if not rid:
+                continue
+            rows[rid] = {k: int(float(r[k])) for k in ("impressions", "starts", "clicks", "installs") if r.get(k) not in (None, "")}
+    return rows
+
+
+def analyze(rows: dict[str, dict[str, int]], manifest: dict | None = None, metric: str = "ctr") -> dict:
+    """{metric, arms:[...], notes:[...]}. `manifest` = A/B paketinin manifest.json'u (eksen ve hipotez eklemek için)."""
+    if metric not in METRICS:
+        raise ValueError(f"bilinmeyen ölçüt {metric!r}; geçerli: {sorted(METRICS)}")
+    num, den = METRICS[metric]
+    if "control" not in rows:
+        raise ValueError("sonuçlarda 'control' satırı yok")
+    for k, r in rows.items():
+        if num not in r or den not in r:
+            raise ValueError(f"{k}: '{num}' ve '{den}' sütunları gerekli")
+        if r[den] <= 0 or r[num] < 0 or r[num] > r[den]:
+            raise ValueError(f"{k}: geçersiz sayılar ({num}={r[num]}, {den}={r[den]})")
+    meta = {v["id"]: v for v in (manifest or {}).get("variants", [])}
+    c = rows["control"]
+    n_cmp = max(1, len(rows) - 1)
+    arms = []
+    for k, r in rows.items():
+        lo, hi = wilson(r[num], r[den])
+        arm = {"id": k, "axis": (meta.get(k) or {}).get("axis"), "hypothesis": (meta.get(k) or {}).get("hypothesis"), "n": r[den], "successes": r[num], "rate": r[num] / r[den], "ci": (lo, hi)}
+        if k != "control":
+            z, p = two_prop_z(c[num], c[den], r[num], r[den])
+            padj = min(1.0, p * n_cmp)
+            enough = all(x[den] >= MIN_N and x[num] >= MIN_SUCCESS for x in (c, r))
+            diff = arm["rate"] - c[num] / c[den]
+            arm.update({"abs_diff": diff, "rel_diff": diff / (c[num] / c[den]) if c[num] else None, "z": z, "p": p, "p_adj": padj})
+            if not enough:
+                arm["verdict"] = "insufficient sample"
+            elif padj < ALPHA:
+                arm["verdict"] = "higher than control (significant)" if diff > 0 else "lower than control (significant)"
+            else:
+                arm["verdict"] = "no detectable difference"
+        arms.append(arm)
+    base = c[num] / c[den]
+    notes = [f"Metric: {num}/{den}, chosen before looking at the data; changing it afterwards inflates false positives.",
+             f"p-values are Bonferroni-adjusted for {n_cmp} comparison(s) against the control; alpha = {ALPHA}.",
+             f"A verdict needs at least {MIN_N} {den} and {MIN_SUCCESS} {num} in both arms; otherwise it says 'insufficient sample'.",
+             "Single-axis files make a difference attributable to that axis, but significance is not importance: read the absolute and relative differences."]
+    if base > 0:
+        notes.append(f"For a 10% relative lift on the control's rate ({base:.2%}) you would need about {required_n_per_arm(base, 0.10):,} {den} per arm.")
+    return {"metric": metric, "arms": arms, "notes": notes}
+
+
+def to_markdown(res: dict) -> str:
+    L = [f"# A/B results ({res['metric']})", "", "| arm | axis | n | rate (95% CI) | abs. diff | rel. diff | p (adj.) | verdict |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for a in res["arms"]:
+        ci = f"{a['rate']:.2%} ({a['ci'][0]:.2%}–{a['ci'][1]:.2%})"
+        if a["id"] == "control":
+            L.append(f"| control | – | {a['n']:,} | {ci} | – | – | – | reference |")
+        else:
+            rel = "–" if a["rel_diff"] is None else f"{a['rel_diff']:+.1%}"
+            L.append(f"| {a['id']} | {a['axis'] or '?'} | {a['n']:,} | {ci} | {a['abs_diff']:+.2%} | {rel} | {a['p_adj']:.3f} | {a['verdict']} |")
+    L += [""] + [f"- {n}" for n in res["notes"]]
+    return "\n".join(L) + "\n"
+
+
+def main():
+    import argparse
+    import json
+    ap = argparse.ArgumentParser(description="A/B sonuç CSV'sini analiz eder.")
+    ap.add_argument("csv")
+    ap.add_argument("--manifest", help="A/B paketinin manifest.json'u (eksen/hipotez eklenir)")
+    ap.add_argument("--metric", default="ctr", choices=sorted(METRICS))
+    a = ap.parse_args()
+    man = json.loads(Path(a.manifest).read_text()) if a.manifest else None
+    print(to_markdown(analyze(load_csv(a.csv), man, a.metric)))
+
+
+if __name__ == "__main__":
+    main()
