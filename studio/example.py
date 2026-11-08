@@ -29,7 +29,7 @@ EXAMPLES = {
         "difficulty": [],
     },
     "runner": {
-        "module": "runner", "scene": "desert", "seed": 9, "theme": _THEME,
+        "module": "runner", "scene": "desert", "character": "fox", "seed": 9, "theme": _THEME,
         "texts": {"title": "Dash!", "hook": "Tap to jump!", "win": "You're fast!", "cta": "PLAY FREE"},
         "params": {"goal": 8, "player": "🏃", "obstacles": ["🌵", "🪨"], "jump_ms": 650, "coins": 45, "flyers": 0, "double_jump": True},
         "difficulty": [{"t": 0, "cross_ms": 3200, "spawn_ms": 1800, "size_vmin": 10},

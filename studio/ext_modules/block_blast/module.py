@@ -39,7 +39,7 @@ SPEC = ModuleSpec(
     rules="size 6-8; goal_lines 2-6 and at most size; prefill 0.05-0.4 (more filled cells = harder); slack 1-8 extra pieces over what a smart player needs (fewer = harder, 3-4 is a fair challenge).",
     emoji="🧱", label_en="Block blast", shipped=True,
     example={
-        "module": "block_blast", "seed": 2, "style": "chunky", "font": "chunky", "scene": "space", "character": "none", "sound": True,
+        "module": "block_blast", "seed": 2, "style": "chunky", "font": "chunky", "scene": "none", "character": "none", "sound": True,
         "theme": {"bg": "#1a1b3a", "fg": "#ffffff", "accent": "#7b5cff", "cta_bg": "#ffd23f", "cta_fg": "#241500"},
         "texts": {"title": "Block Blast", "hook": "Fill the lines!", "win": "Boom! Cleared!", "cta": "PLAY FREE"},
         "params": {"size": 7, "goal_lines": 4, "prefill": 0.28, "slack": 3},
