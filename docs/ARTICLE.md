@@ -67,6 +67,10 @@ The review UI shows every variant with its gate results and the judge's warnings
 
 The newer game templates set their difficulty by simulation: random-play win rate, solver optimum, bot placements. I never tested difficulty with humans, and the bots are weak, so "balanced for people" is unproven.
 
+## How long do the games take?
+
+I estimated the duration of the 15 example games with a simple model (actions × time per action + the game's forced waits): 9 of them exceed 10 s even for a fast player. On three games a real bot matched the model within about 10%, which checks the forced waits, not human speed. The 10 s line comes from a second-hand industry observation I could not verify, so I published the numbers (`docs/DURATION.md`) and did not shorten the games: doing so would change difficulty and the simulation-based evidence. Timing real players is the missing measurement.
+
 ## What I would do next
 
 1. A second human labeller and the test-retest, to turn the judge evaluation into something defensible.
