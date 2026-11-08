@@ -13,7 +13,7 @@
   var extra = P.emojis.filter(function(e, i, a){ return syms.indexOf(e) < 0 && a.indexOf(e) === i; }).slice(0, P.decoys || 0);   // yem parçalar: hiçbir yuvaya uymaz
   var dec = extra.length, m = n + dec, allSyms = syms.concat(extra), fw = field.clientWidth, fh = field.clientHeight;
   var s = Math.min(fw / (m + 1), fh * 0.3, 24 * vmin), gap = (fw - n * s) / (n + 1), tgap = (fw - m * s) / (m + 1);
-  var slotY = fh * (m > 3 ? 0.24 : 0.28), over = false, timeLeft = P.timer || 0, timing = false;
+  var slotY = fh * ((m > 3 ? 0.24 : 0.28) + (fh > fw * 1.2 ? 0.1 : 0)), over = false, timeLeft = P.timer || 0, timing = false;
   if((P.timer || 0) > 0){ var tb = document.createElement('div'); tb.className = 'dtimer'; tb.innerHTML = '<i></i>'; field.appendChild(tb); }
   var tray = document.createElement('div'); tray.className = 'dtray'; tray.style.left = '2%'; tray.style.right = '2%'; tray.style.height = (s * 1.35) + 'px'; tray.style.top = (fh - s * 1.35 - fh * 0.02) + 'px'; field.appendChild(tray);
   var ACC = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
