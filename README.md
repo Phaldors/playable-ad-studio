@@ -4,6 +4,12 @@ By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable 
 
 > **Status: working prototype** (private repository, about four days of work, 3–6 Nov 2026). Built together with an AI coding assistant; see [How it was built](#how-it-was-built). Written write-up: [docs/ARTICLE.md](docs/ARTICLE.md). Full state and honest gaps: [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md).
 
+![The 15 example games, first frame of each](docs/img/games.jpg)
+
+*The 15 example games (fictional brands, first frame each). Below: Draw Shield played with the intended shield, rendered deterministically (`scripts/readme_media.py`).*
+
+![Draw Shield: hazards fall toward the hero and slide off a drawn shield](docs/img/draw_shield.gif)
+
 ## What it does
 
 ```
