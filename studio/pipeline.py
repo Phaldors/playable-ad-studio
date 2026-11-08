@@ -51,6 +51,10 @@ def build_report(run_dir: Path, lang: str = "tr") -> str:
     for i, a in enumerate(att, 1):
         if not a["ok"]:
             L.append(f"  - {T('deneme', 'attempt')} {i} {T('reddedildi', 'rejected')}: {'; '.join(a['errors'][:2])[:200]}")
+    tm = man.get("timing") or {}
+    if tm:
+        names = {"pick_module": T("modül seçimi", "module pick"), "draft": T("config taslağı (LLM + doğrulama)", "config draft (LLM + validation)"), "render_check": T("render + kapılar", "render + gates"), "variants": T("varyantlar", "variants")}
+        L.append(f"- {T('Süre dağılımı', 'Time per stage')}: " + ", ".join(f"{names.get(k, k)} {v} {T('sn', 's')}" for k, v in tm.items() if k in names) + (f" · {man['tokens']} {T('çıktı token (config)', 'output tokens (config)')}" if man.get("tokens") else ""))
     g = man.get("gates") or {}
     L.append(f"- {T('Ana varyant kapıları', 'Main variant gates')} G1–G17: {T('geçti', 'passed') if g.get('ok') else T('KALDI', 'FAILED') + ': ' + ', '.join(g.get('failed', [])[:5])}")
     if man["status"] != "ok":
@@ -105,19 +109,25 @@ def build_report(run_dir: Path, lang: str = "tr") -> str:
 
 
 def run_pipeline(brief: Brief, llm, out_root: Path | str = ROOT / "runs", *, judge: bool = True, judge_model: str = DEFAULT_JUDGE, force: bool = False,
-                 model_name: str = "?", checker=None, max_repairs: int = 2, check_variants: bool = True, komut: str = "", lang: str = "tr", log=print) -> dict:
+                 model_name: str = "?", checker=None, max_repairs: int = 2, check_variants: bool = True, komut: str = "", lang: str = "tr", resume: bool = False, log=print) -> dict:
     t0 = time.time()
     out = Path(out_root) / _slug(brief)
-    if out.exists() and not force and ((out / "decisions.jsonl").exists() or (out / "revisions.jsonl").exists()):
+    resumed = False
+    if resume and (out / "manifest.json").exists():                    # yalnız inceleme hazırlığı sürdürülür (orkestratör ~10 sn; hakem dakikalar: asıl kayıp orada)
+        man = json.loads((out / "manifest.json").read_text())
+        resumed = True
+        log("[hat] resume: orkestratör atlandı, mevcut çıktı kullanılıyor")
+    elif out.exists() and not force and ((out / "decisions.jsonl").exists() or (out / "revisions.jsonl").exists()):
         raise FileExistsError(f"{out.name} içinde insan kararı/revizyon kaydı var; üzerine yazılmaz. Yeni brief kullan veya --force (eski çıktı yedeklenir).")
-    if out.exists() and force:
-        shutil.move(str(out), str(out) + time.strftime(".old-%Y%m%d-%H%M%S"))
-        log(f"[hat] eski çıktı yedeklendi: {out.name}.old-*")
-    man = orchestrate(brief, llm, out_root, checker=checker, max_repairs=max_repairs, check_variants=check_variants, model_name=model_name, log=log)
+    if not resumed:
+        if out.exists() and force:
+            shutil.move(str(out), str(out) + time.strftime(".old-%Y%m%d-%H%M%S"))
+            log(f"[hat] eski çıktı yedeklendi: {out.name}.old-*")
+        man = orchestrate(brief, llm, out_root, checker=checker, max_repairs=max_repairs, check_variants=check_variants, model_name=model_name, log=log)
     t1 = time.time()
     if man["status"] == "ok":
         log("[hat] inceleme hazırlığı (yasaklı ifade + hakem)…")
-        prepare(out, judge=judge, model=judge_model)
+        prepare(out, judge=judge, model=judge_model, resume=resumed)
     t2 = time.time()
     info = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "brief_sha": out.name.rsplit("-", 1)[-1], "model": model_name, "model_digest": _ollama_digest(model_name),
             "judge": judge, "judge_model": judge_model if judge else None, "judge_digest": _ollama_digest(judge_model) if judge else None,
@@ -139,6 +149,7 @@ def main():
     ap.add_argument("--repairs", type=int, default=2)
     ap.add_argument("--no-judge", action="store_true", help="hakemi çalıştırma (yalnız kural uyarıları; hızlı)")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--resume", action="store_true", help="aynı brief'in mevcut çıktısını kullan: orkestratör atlanır, yalnız inceleme hazırlığı sürdürülür (başarılı hakem sonuçları yeniden yapılmaz)")
     ap.add_argument("--brand-kit", help="marka kiti JSON (renkler, yasaklı ifadeler, font, dil): studio/brandkit.py; brief'te açıkça yazılan alan kitten önce gelir")
     ap.add_argument("--language", choices=["en", "tr", "es", "de"], help="oyuncuya görünen metinlerin dili (brief.language'i ezer)")
     ap.add_argument("--lang", choices=["tr", "en"], default="tr", help="rapor dili")
@@ -157,7 +168,7 @@ def main():
         brief = brandkit.apply_to_brief(data, brandkit.load(a.brand_kit), Path(a.brand_kit).resolve().parent)
     else:
         brief = Brief.model_validate(data)
-    m = run_pipeline(brief, OllamaLLM(a.model), a.out, judge=not a.no_judge, judge_model=a.judge_model, force=a.force, model_name=a.model,
+    m = run_pipeline(brief, OllamaLLM(a.model), a.out, judge=not a.no_judge, judge_model=a.judge_model, force=a.force, resume=a.resume, model_name=a.model,
                      max_repairs=a.repairs, komut=komut, lang=a.lang)
     print(f"\nDurum: {m['status']}  modül: {m['module']}  toplam: {m['pipeline']['sure_sn']['toplam']} sn\nRapor: {m['out']}/report.md")
     if m["status"] == "ok":

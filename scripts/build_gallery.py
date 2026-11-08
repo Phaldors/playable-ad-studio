@@ -38,7 +38,7 @@ with sync_playwright() as p:
             f.write_text(page)
             c = check_playable(browser, f, module)
             rows.append({"id": v["id"], "axes": v["axes"], "diff": v["diff"], "html": page, "failed": c["failed"], "ok": c["ok"]})
-            print(module, v["id"], "OK" if rows[-1]["ok"] else f"KALAN {failed}", flush=True)
+            print(module, v["id"], "OK" if rows[-1]["ok"] else f"KALAN {rows[-1]['failed']}", flush=True)
         results[module] = rows
     browser.close()
 

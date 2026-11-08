@@ -138,7 +138,7 @@ def run_view(rid):
                          "revisions": [r for r in revs if r["variant"] == v["id"]]})
     return {"id": rid, "status": man.get("status"), "brief": man.get("brief"), "module": man.get("module"), "model": man.get("model"),
             "module_reason": man.get("module_reason"), "gates": man.get("gates"), "attempts": len(man.get("attempts", [])), "prepared": rev is not None, "pending_revisions": len(pending_revisions(d)),
-            "judge_model": (rev or {}).get("judge_model"), "variants": variants, "status": man.get("status"), "has_index": (d / "index.html").exists(), "gates_failed": ((man.get("gates") or {}).get("failed") or [])[:6]}
+            "judge_model": (rev or {}).get("judge_model"), "variants": variants, "has_index": (d / "index.html").exists(), "gates_failed": ((man.get("gates") or {}).get("failed") or [])[:6]}
 
 
 def export_rows():

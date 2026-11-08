@@ -203,8 +203,7 @@ def test_gates_pass_with_pack(browser, tmp_path):
 
 
 def test_orchestrator_applies_pack_locks_variants_and_report(tmp_path):
-    from studio.orchestrator import run
-    from studio.pipeline import build_report, run_pipeline
+    from studio.pipeline import run_pipeline
 
     class FakeLLM:
         def pick_module(self, brief): return {"module": "memory", "reason": "t", "sec": 0, "tokens": 0}

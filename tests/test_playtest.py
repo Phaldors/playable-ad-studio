@@ -1,5 +1,4 @@
 """Playtest ajanı: oturum (sahte saat, işaretler, etki ölçümü), dedektörler, tekrar doğrulama. Ollama gerekmez: betikli ajanlar kullanılır."""
-import json
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -7,7 +6,7 @@ from playwright.sync_api import sync_playwright
 from studio.config import validate_config
 from studio.example import EXAMPLES
 from studio.fixtures import GOOD, VARIANTS
-from studio.playtest import Replay, Session, run_playtest, to_markdown, verify
+from studio.playtest import Session, run_playtest, to_markdown, verify
 from studio.render import render_html
 
 

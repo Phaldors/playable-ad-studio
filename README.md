@@ -21,7 +21,7 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 
 ![Architecture](docs/architecture.svg)
 
-**The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 12 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
+**The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 13 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
 
 ## Results, with their limits
 
@@ -31,6 +31,7 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 | LLM fills a validated config (spike 004) | 5% valid on the first try, **20/20 after ≤2 repairs** (gemma4:26b, ~7 s/brief) | 20 briefs, one run |
 | VLM judge on real playable frames (spike 006) | **77%** of injected defects caught, 100% of good frames accepted; overlay only 7% | defects injected with CSS |
 | VLM judge vs my labels, semantic questions (spike 007) | cannot replace a human (kappa ≈ 0 on most questions) | one labeller (me), n=42 |
+| Orchestrator, 3 local models (exp. 011) | gemma4:26b valid after ≤ 2 repairs on 20/20 briefs vs qwen3:30b-a3b 14/20 and gpt-oss:20b 7/9 (15–20× slower) | 9–20 briefs per model, one run each; gpt-oss mostly failed on my token cap, not necessarily on ability |
 | Orchestrator in 4 languages (exp. 011) | valid after ≤ 2 repairs in 78 of 80 runs; first-try validity 55–75% in every language, no language effect detectable | 20 briefs per language, one run each, one model, texts not reviewed by native speakers |
 | Hook-vs-game flagger, pre-registered hold-out (spike 007) | 5/6 problem ads flagged, 1 false alarm in 12, binary kappa 0.75 | only 18 items, wide intervals |
 
@@ -42,9 +43,9 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 - Validated with 10 deliberately broken fixtures. Two thresholds (G6 contrast, playability) were tuned after seeing pilot results.
 - **MRAID is tested against a stub I wrote, not a real ad network SDK**, and the store link in `studio/sdk.py` is a placeholder. Treat the output as "MRAID-shaped and offline", not production-ready.
 
-## The games (12)
+## The games (13)
 
-Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tube sort, Pin Rescue, Parking Jam, Merge Garden, Block Blast. Newer templates set their difficulty by simulation (random-play win rate, solver optimum); difficulty was **not** tested with human players. Three visual styles (`polished`, `chunky`, `jelly`; jelly derives its palette from the theme colour), generated music and sound sets, a shared "juice" layer (tutorial hand, combos), and artist asset packs that replace the built-in art. New games plug in as extensions: [docs/ADDING_A_MODULE.md](docs/ADDING_A_MODULE.md).
+Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tube sort, Pin Rescue, Parking Jam, Merge Garden, Block Blast, Odd One Out. Newer templates set their difficulty by simulation (random-play win rate, solver optimum); difficulty was **not** tested with human players. Three visual styles (`polished`, `chunky`, `jelly`; jelly derives its palette from the theme colour), generated music and sound sets, a shared "juice" layer (tutorial hand, combos), and artist asset packs that replace the built-in art. New games plug in as extensions: [docs/ADDING_A_MODULE.md](docs/ADDING_A_MODULE.md).
 
 ## Tools around the pipeline
 

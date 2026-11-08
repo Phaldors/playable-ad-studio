@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "playable-ad-studio"
+version = "0.1.0"
+description = "Local pipeline: brand brief -> playable mobile-game ads, tested in headless Chrome, flagged by gates and a VLM judge, approved by a human."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.14,<3", "langgraph>=1.2", "pillow>=13", "playwright>=1.64"]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "pytest-xdist>=3.8", "ruff"]
+
+[project.scripts]
+studio-pipeline = "studio.pipeline:main"
+studio-revise = "studio.revise:main"
+studio-ab = "studio.ab:main"
+studio-abresults = "studio.abresults:main"
+studio-perf = "studio.perf:main"
+
+[tool.setuptools.packages.find]
+include = ["studio*"]
+
+[tool.setuptools.package-data]
+studio = ["modules/*", "ext_modules/**/*", "assets/**/*"]
+
+[tool.ruff]
+line-length = 250          # the code base uses long, commented lines on purpose
+target-version = "py312"
+extend-exclude = ["experiments"]   # frozen records of past runs: not edited after the fact
+
+[tool.ruff.lint]
+select = ["E9", "F"]       # syntax errors and pyflakes (unused/undefined names): the checks that find real bugs
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["F841"]
+"scripts/*" = ["F841"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

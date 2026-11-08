@@ -125,11 +125,11 @@ body.lost #hook{color:#ffd0d0}
 }
 
 /* Can çubuğu: sahnede yüzmez, skor rozetinin aynası olarak HUD'a asılır */
-#hud .ct-lives,#hud .ts-lives,#hud .so-lives,#hud .ta-lives{position:absolute;left:0;right:auto;top:100%;width:auto;height:auto;margin-top:1vmin;padding:.7vmin 1.8vmin;gap:1vmin;align-items:center;justify-content:center;border-radius:99px;background:rgba(8,12,30,.62);border:max(2px,.4vmin) solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.25),0 4px 8px rgba(0,0,0,.28);z-index:5}
-#hud .ct-h,#hud .ts-h,#hud .so-h,#hud .ta-h{width:min(5.2vmin,24px);height:min(5.2vmin,24px);filter:drop-shadow(0 1px 0 rgba(0,0,0,.35));transition:transform .25s,opacity .25s}
-#hud .ct-h.off,#hud .ts-h.off,#hud .so-h.off,#hud .ta-h.off{transform:scale(.8);opacity:.3;filter:grayscale(1)}
-body.st-jelly #hud .ct-lives,body.st-jelly #hud .ts-lives,body.st-jelly #hud .so-lives,body.st-jelly #hud .ta-lives{background:linear-gradient(180deg,var(--jp1),var(--jp2));border:max(3px,.7vmin) solid #fff}
-@media (orientation:landscape) and (max-height:520px){#hud .ct-lives,#hud .ts-lives,#hud .so-lives,#hud .ta-lives{padding:.4vmin 1.4vmin}}
+#hud .ct-lives,#hud .ts-lives,#hud .so-lives,#hud .ta-lives,#hud .od-lives{position:absolute;left:0;right:auto;top:100%;width:auto;height:auto;margin-top:1vmin;padding:.7vmin 1.8vmin;gap:1vmin;align-items:center;justify-content:center;border-radius:99px;background:rgba(8,12,30,.62);border:max(2px,.4vmin) solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.25),0 4px 8px rgba(0,0,0,.28);z-index:5}
+#hud .ct-h,#hud .ts-h,#hud .so-h,#hud .ta-h,#hud .od-h{width:min(5.2vmin,24px);height:min(5.2vmin,24px);filter:drop-shadow(0 1px 0 rgba(0,0,0,.35));transition:transform .25s,opacity .25s}
+#hud .ct-h.off,#hud .ts-h.off,#hud .so-h.off,#hud .ta-h.off,#hud .od-h.off{transform:scale(.8);opacity:.3;filter:grayscale(1)}
+body.st-jelly #hud .ct-lives,body.st-jelly #hud .ts-lives,body.st-jelly #hud .so-lives,body.st-jelly #hud .ta-lives,body.st-jelly #hud .od-lives{background:linear-gradient(180deg,var(--jp1),var(--jp2));border:max(3px,.7vmin) solid #fff}
+@media (orientation:landscape) and (max-height:520px){#hud .ct-lives,#hud .ts-lives,#hud .so-lives,#hud .ta-lives,#hud .od-lives{padding:.4vmin 1.4vmin}}
 
 /* Juice: combo darbesi, hedefe yakınlık, kazanma yıldızları */
 .jx-shake{animation:jxshake .28s ease-out}

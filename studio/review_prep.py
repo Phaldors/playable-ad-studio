@@ -149,7 +149,8 @@ def rerender(run_dir: Path) -> list[str]:
     return done
 
 
-def prepare(run_dir: Path, judge: bool = True, model: str = DEFAULT_MODEL, only: set | None = None) -> dict:
+def prepare(run_dir: Path, judge: bool = True, model: str = DEFAULT_MODEL, only: set | None = None, resume: bool = False) -> dict:
+    """resume=True: önceki (yarım kalmış) review.json'daki hakemi BAŞARILI ve güncel varyantlar yeniden yargılanmaz; her varyanttan sonra ilerleme diske yazılır (complete=false)."""
     run_dir = Path(run_dir)
     man = json.loads((run_dir / "manifest.json").read_text())
     rules = man["brief"].get("brand_rules", [])
@@ -158,6 +159,12 @@ def prepare(run_dir: Path, judge: bool = True, model: str = DEFAULT_MODEL, only:
     old = {}
     if only is not None and (run_dir / "review" / "review.json").exists():  # yalnız belirtilen varyantlar işlenir, diğerlerinin hazırlığı korunur
         old = {v["id"]: v for v in json.loads((run_dir / "review" / "review.json").read_text())["variants"]}
+    done = {}
+    rp = run_dir / "review" / "review.json"
+    if resume and rp.exists():
+        prev = json.loads(rp.read_text())
+        if prev.get("judge_model") == (model if judge else None):          # farklı hakem modeliyle yapılmış sonuçlar yeniden kullanılmaz
+            done = {v["id"]: v for v in prev["variants"] if (not judge or (v.get("judge") and "error" not in v["judge"])) and not v.get("stale")}
     browser_ctx = None
     if judge:
         from playwright.sync_api import sync_playwright
@@ -168,6 +175,10 @@ def prepare(run_dir: Path, judge: bool = True, model: str = DEFAULT_MODEL, only:
             if only is not None and v["id"] not in only:
                 if v["id"] in old:
                     variants.append(old[v["id"]])
+                continue
+            if v["id"] in done:
+                variants.append(done[v["id"]])
+                print(f"  {v['id']} önceki hazırlık kullanıldı (resume)", flush=True)
                 continue
             cfg = json.loads((run_dir / "variants" / f"{v['id']}.config.json").read_text())
             texts = cfg["texts"]
@@ -183,11 +194,13 @@ def prepare(run_dir: Path, judge: bool = True, model: str = DEFAULT_MODEL, only:
                     row["judge"] = {"error": repr(e)[:200]}
                 print(f"  {v['id']} hook_match={row['judge'].get('hook_match')} brand_hits={len(row['brand_hits'])} {time.time() - t:.0f} sn", flush=True)
             variants.append(row)
+            (run_dir / "review").mkdir(exist_ok=True)                     # ilerleme: çökerse işlenenler kaybolmaz
+            rp.write_text(json.dumps({"prepared": time.strftime("%Y-%m-%dT%H:%M:%S"), "judge_model": model if judge else None, "complete": False, "variants": variants}, indent=1, ensure_ascii=False))
     finally:
         if browser_ctx:
             browser.close()
             browser_ctx.stop()
-    out = {"prepared": time.strftime("%Y-%m-%dT%H:%M:%S"), "judge_model": model if judge else None, "variants": variants}
+    out = {"prepared": time.strftime("%Y-%m-%dT%H:%M:%S"), "judge_model": model if judge else None, "complete": True, "variants": variants}
     (run_dir / "review").mkdir(exist_ok=True)
     (run_dir / "review" / "review.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     return out

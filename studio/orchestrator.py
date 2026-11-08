@@ -35,6 +35,7 @@ class State(TypedDict, total=False):
     errors: list
     gates: dict
     variants: list
+    timing: dict  # {düğüm: toplam saniye} (draft birden çok kez çağrılabilir, toplanır)
     status: str  # ok | module_failed | config_failed | gates_failed
 
 
@@ -209,8 +210,17 @@ def build_graph(brief: Brief, llm, out: Path, checker: Callable, *, max_repairs:
         return {"variants": rows}
 
     g = StateGraph(State)
+    def timed(name, fn):                                  # aşama süreleri: manifest.timing (hangi aşama yavaş, hangisi LLM)
+        def wrapped(state):
+            t0 = time.time()
+            r = fn(state) or {}
+            d = dict(state.get("timing") or {})
+            d[name] = round(d.get(name, 0) + time.time() - t0, 2)
+            return {**r, "timing": d}
+        return wrapped
+
     for name, fn in [("pick_module", pick_module), ("draft", draft), ("give_up", give_up), ("render_check", render_check), ("variants", variants)]:
-        g.add_node(name, fn)
+        g.add_node(name, timed(name, fn))
     g.add_edge(START, "pick_module")
     g.add_conditional_edges("pick_module", lambda s: "end" if s.get("status") == "module_failed" else "draft", {"draft": "draft", "end": END})
     g.add_conditional_edges("draft", after_draft, {"render_check": "render_check", "draft": "draft", "give_up": "give_up"})
@@ -246,6 +256,7 @@ def run(brief: Brief, llm, out_root: Path | str = ROOT / "runs", *, checker: Cal
         "status": final.get("status"), "brief": brief.model_dump(), "model": model_name, "module": final.get("module"),
         "module_reason": final.get("reason"), "config": final.get("cfg"), "attempts": final.get("attempts", []),
         "gates": final.get("gates"), "variants": final.get("variants", []), "seed": 1, "sec": round(time.time() - t0, 1),
+        "timing": final.get("timing", {}), "tokens": sum(a.get("tokens", 0) for a in final.get("attempts", [])),
         "errors": final.get("errors") if final.get("status") != "ok" else [],
     }
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))

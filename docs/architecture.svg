@@ -17,7 +17,7 @@
   <rect class="b" x="24" y="60" width="150" height="62" rx="10"/><text x="99" y="88" text-anchor="middle" class="t">Brief</text><text x="99" y="106" text-anchor="middle" class="s">+ brand kit, language</text>
   <rect class="b" x="230" y="60" width="210" height="62" rx="10"/><text x="335" y="86" text-anchor="middle" class="t">Orchestrator (LangGraph)</text><text x="335" y="104" text-anchor="middle" class="s">local LLM fills a config</text>
   <rect class="b" x="496" y="60" width="170" height="62" rx="10"/><text x="581" y="86" text-anchor="middle" class="t">Config (validated)</text><text x="581" y="104" text-anchor="middle" class="s">schema + repair ≤ 2</text>
-  <rect class="b" x="722" y="60" width="154" height="62" rx="10"/><text x="799" y="86" text-anchor="middle" class="t">12 game templates</text><text x="799" y="104" text-anchor="middle" class="s">hand-written, tested</text>
+  <rect class="b" x="722" y="60" width="154" height="62" rx="10"/><text x="799" y="86" text-anchor="middle" class="t">13 game templates</text><text x="799" y="104" text-anchor="middle" class="s">hand-written, tested</text>
   <path class="e" d="M174 91H228"/><path class="e" d="M440 91H494"/><path class="e" d="M666 91H720"/>
   <path class="e" d="M581 122V160H335V124" stroke-dasharray="5 4"/><text x="458" y="154" text-anchor="middle" class="l">errors fed back to the LLM</text>
 

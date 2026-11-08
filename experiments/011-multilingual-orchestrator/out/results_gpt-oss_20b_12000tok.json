@@ -1,0 +1,179 @@
+{
+ "o01:en": {
+  "id": "o01",
+  "lang": "en",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 183.2,
+  "hook": "Tap the glowing stars before they vanish!",
+  "win": "Great job! Keep the stars shining!",
+  "font": "rounded",
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ]
+  ]
+ },
+ "o02:en": {
+  "id": "o02",
+  "lang": "en",
+  "gold": "tap_score",
+  "alt": [
+   "catch"
+  ],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 158.3,
+  "hook": "Tap coins before they vanish!",
+  "win": "Great job!",
+  "font": "rounded",
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ]
+  ]
+ },
+ "o03:en": {
+  "id": "o03",
+  "lang": "en",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "config_failed",
+  "module": "tap_score",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 169.0,
+  "hook": null,
+  "win": null,
+  "font": null,
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ],
+   [
+    "difficulty: the first keyframe must have t=0 and t must be strictly increasing"
+   ],
+   [
+    "difficulty: the first keyframe must have t=0 and t must be strictly increasing"
+   ]
+  ]
+ },
+ "o04:en": {
+  "id": "o04",
+  "lang": "en",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 60.4,
+  "hook": "Find all matching pairs of fruit.",
+  "win": "All pairs matched! Great job!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o05:en": {
+  "id": "o05",
+  "lang": "en",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 155.5,
+  "hook": "Find matching pet pairs!",
+  "win": "All pets matched!",
+  "font": "rounded",
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ]
+  ]
+ },
+ "o06:en": {
+  "id": "o06",
+  "lang": "en",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 154.9,
+  "hook": "Match pairs to clear the board",
+  "win": "All pairs matched!",
+  "font": "rounded",
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ]
+  ]
+ },
+ "o07:en": {
+  "id": "o07",
+  "lang": "en",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 86.2,
+  "hook": "Catch falling stars and avoid bombs!",
+  "win": "Great catch! Keep going!",
+  "font": "scifi",
+  "errors": [
+   [
+    "params.good: Value error, an emoji is expected (no letters or digits, <= 8 characters): 'star'; params.bad: Value error, an emoji is expected (no letters or digits, <= 8 characters): 'bomb'; params.basket: Value error, an emoji is expected (no letters or digits, <= 8 characters): 'basket'"
+   ]
+  ]
+ },
+ "o08:en": {
+  "id": "o08",
+  "lang": "en",
+  "gold": "catch",
+  "alt": [],
+  "status": "config_failed",
+  "module": "catch",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 308.4,
+  "hook": null,
+  "win": null,
+  "font": null,
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ],
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ],
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ]
+  ]
+ },
+ "o09:en": {
+  "id": "o09",
+  "lang": "en",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 76.7,
+  "hook": "Catch gems, dodge rocks!",
+  "win": "You collected all gems!",
+  "font": "chunky",
+  "errors": []
+ }
+}

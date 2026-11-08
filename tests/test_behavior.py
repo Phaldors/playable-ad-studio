@@ -3,7 +3,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 from studio import gates
-from studio.checks import check_g15, check_playable, touch_drag
+from studio.checks import check_g15, touch_drag
 from studio.config import validate_config
 from studio.example import EXAMPLES
 from studio.render import render_html

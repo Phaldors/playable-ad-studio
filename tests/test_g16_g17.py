@@ -1,6 +1,5 @@
 """G16 (CTA tıklamasında tam bir mraid.open) ve G17 (config) kapıları."""
 import copy
-import json
 
 import pytest
 from playwright.sync_api import sync_playwright

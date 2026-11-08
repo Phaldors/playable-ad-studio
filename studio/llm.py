@@ -1,5 +1,6 @@
 """Orkestratörün LLM istemcisi (Ollama). Arayüz: pick_module(brief), draft_config(brief, module, history) ve revise_config(brief, module, current, request, history) (M4 insan revizyonu)."""
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -120,7 +121,7 @@ class OllamaLLM:
         msgs = [{"role": "system", "content": system}, {"role": "user", "content": brief_text(brief)}]
         for text, feedback in history:
             msgs += [{"role": "assistant", "content": text}, {"role": "user", "content": feedback}]
-        r = _call(self.model, msgs, schema)
+        r = _call(self.model, msgs, schema, num_predict=int(os.environ.get("STUDIO_DRAFT_TOKENS", 3000)))     # muhakeme modelleri (gpt-oss) düşünme token'larıyla sınırı doldurabilir: deneylerde artırılır
         try:
             r["raw"] = json.loads(r["text"])
         except Exception as e:  # noqa: BLE001

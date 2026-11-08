@@ -1,4 +1,5 @@
-"""Çok dilli orkestratör deneyi: 20 brief x 4 dil. Kullanım: python run.py   (yeniden başlatılabilir; out/results.json)."""
+"""Çok dilli orkestratör deneyi: 20 brief x dil. Kullanım: python run.py [model] [dil ...]   (yeniden başlatılabilir)
+Varsayılan: gemma4:26b, 4 dil -> out/results.json. Başka model: out/results_<model>.json (örn. python run.py gpt-oss:20b en --n=10)."""
 import json
 import sys
 import time
@@ -14,12 +15,17 @@ from studio.variants import I18N  # noqa: E402
 
 HERE = Path(__file__).parent
 OUT = HERE / "out"
-LANGS = ["en", "tr", "es", "de"]
-briefs = json.loads((ROOT / "experiments/004-orchestrator/briefs.json").read_text())
-res_p = OUT / "results.json"
+MODEL = sys.argv[1] if len(sys.argv) > 1 else "gemma4:26b"
+args = [a for a in sys.argv[2:] if not a.startswith("--n=")]
+LANGS = args or ["en", "tr", "es", "de"]
+N = next((int(a[4:]) for a in sys.argv[2:] if a.startswith("--n=")), None)     # yalnız ilk N brief (yavaş modeller için)
+briefs = json.loads((ROOT / "experiments/004-orchestrator/briefs.json").read_text())[:N]
+import os  # noqa: E402
+TAG = os.environ.get("STUDIO_DRAFT_TOKENS")        # artırılmış token sınırıyla koşu: ayrı sonuç dosyası
+res_p = OUT / ("results.json" if MODEL == "gemma4:26b" and not TAG else f"results_{MODEL.replace(':', '_').replace('/', '_')}{'_' + TAG + 'tok' if TAG else ''}.json")
 OUT.mkdir(exist_ok=True)
 results = json.loads(res_p.read_text()) if res_p.exists() else {}
-llm = OllamaLLM("gemma4:26b")
+llm = OllamaLLM(MODEL)
 ok_checker = lambda path, module, brand: {"ok": True, "failed": []}   # noqa: E731  (kapılar dilden bağımsız; burada ölçülen LLM)
 
 for lang in LANGS:
@@ -35,7 +41,7 @@ for lang in LANGS:
         brief = Brief.model_validate(data)
         t0 = time.time()
         try:
-            man = orchestrate(brief, llm, OUT / "runs", checker=ok_checker, check_variants=False, model_name="gemma4:26b", log=lambda *a: None)
+            man = orchestrate(brief, llm, OUT / "runs" / MODEL.replace(":", "_"), checker=ok_checker, check_variants=False, model_name=MODEL, log=lambda *a: None)
             att = man.get("attempts", [])
             cfg = man.get("config") or {}
             results[key] = {"id": b["id"], "lang": lang, "gold": b["gold"], "alt": b.get("alt", []), "status": man["status"], "module": man.get("module"),

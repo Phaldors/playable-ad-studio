@@ -51,6 +51,29 @@ def contrast(a, b):
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
+# Renk körlüğü benzetimi (Machado, Oliveira, Fernandes 2009, şiddet 1.0; doğrusal RGB üzerinde). Sınır: yalnız dikkat edilen renklerin YOĞUNLUK karşıtlığını ölçer;
+# tonla ayrılan ama aynı parlaklıktaki renkler zaten G6'da düşer, burada eklenen asıl bilgi kırmızı/mavi tonların parlaklığının kaybolması (ör. koyu zeminde kırmızı CTA).
+CVD = {
+    "protan": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
+    "deutan": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
+    "tritan": ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602), (0.004733, 0.691367, 0.303900)),
+}
+
+
+def simulate_cvd(rgb, kind):
+    lin = [(v / 255 / 12.92) if v / 255 <= 0.04045 else (((v / 255) + 0.055) / 1.055) ** 2.4 for v in rgb[:3]]
+    out = []
+    for row in CVD[kind]:
+        x = max(0.0, min(1.0, sum(r * c for r, c in zip(row, lin))))
+        out.append(round(255 * (12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055)))
+    return tuple(out)
+
+
+def cvd_contrasts(fill, surround, text):
+    """{tür: (düğme/çevre, yazı/düğme)} üç renk körlüğü türü için."""
+    return {k: (contrast(simulate_cvd(fill, k), simulate_cvd(surround, k)), contrast(simulate_cvd(text, k), simulate_cvd(fill, k))) for k in CVD}
+
+
 def parse_rgb(s):
     m = re.match(r"rgba?\(\s*(\d+)[, ]+(\d+)[, ]+(\d+)(?:[, /]+([\d.]+))?", s or "")
     if not m:
@@ -139,6 +162,13 @@ def dynamic_gates(page_factory, html_path, orient):
         # bölge (spike 002'de de dışarıda bırakılmıştı); iki görünüm de raporlanır, eşiğe sonuçlara bakıp karar verilmez.
         res["G6_kontrast"] = (c1 >= 1.6 and c2 >= 2.0, f"buton/çevre {c1:.1f}, yazı/buton {c2:.1f}")
         res["info_G6_siki_3to1"] = (c1 >= 3.0 and c2 >= 3.0, "")
+        # G20 (bilgi): üç renk körlüğü türünde de CTA zemini çevresinden ve CTA yazısı zemininden ayırt edilebiliyor mu (G6'nın net-kusur eşikleriyle: 1.6 / 2.0)
+        if fill and surround and tcol and fill_for_text:
+            cv = cvd_contrasts(fill, surround, tcol) if fill_for_text == fill else {k: (a, contrast(simulate_cvd(tcol, k), simulate_cvd(fill_for_text, k))) for k, (a, _) in cvd_contrasts(fill, surround, tcol).items()}
+            worst = min(cv.items(), key=lambda kv: min(kv[1][0] / 1.6, kv[1][1] / 2.0))
+            res["info_G20_renk_koru"] = (all(a >= 1.6 and b >= 2.0 for a, b in cv.values()), f"en zayıf {worst[0]}: buton/çevre {worst[1][0]:.1f}, yazı/buton {worst[1][1]:.1f}")
+        else:
+            res["info_G20_renk_koru"] = (False, "renk ölçülemedi")
         # G18 (bilgi): başlık/hook/CTA/skor metni kutusuna sığıyor mu ve ekran dışına taşmıyor mu (uzun çeviriler için)
         over = page.evaluate("""() => { const bad=[]; for (const id of ['title','hook','cta','score']) { const e=document.getElementById(id); if(!e) continue;
             const r=e.getBoundingClientRect(); if (r.width<1) continue; if (e.scrollWidth > e.clientWidth+2 || e.scrollHeight > e.clientHeight+2 || r.left < -1 || r.right > innerWidth+1) bad.push(id); } return bad; }""")
@@ -222,6 +252,36 @@ def dynamic_gates(page_factory, html_path, orient):
     return res
 
 
+EXTRA_VIEWPORTS = [(320, 568), (360, 640), (412, 915), (768, 1024), (667, 375), (1024, 768)]   # küçük/eski telefon, orta, uzun telefon, tablet dikey, küçük yatay, tablet yatay
+
+
+def viewport_gate(page_factory, html_path):
+    """G19 (bilgi): ana iki yönelim dışındaki ekran boyutlarında CTA çerçevede, örtülmemiş ve yeterince büyük mü; başlık/hook/CTA metni taşmıyor ve sayfa yatay kaydırılmıyor mu.
+    (ok, ayrıntı): ayrıntı başarısız boyutları ve nedenlerini söyler.
+    Çentik/güvenli alan SINANMAZ: sayfa `viewport-fit=cover` kullanmıyor, bu durumda tarayıcı/WebView içeriği güvenli alanın içine yerleştirir (taşma olmaz). Reklam SDK'sı
+    sayfayı `cover` ile zorlarsa bu kural değişir; o zaman `env(safe-area-inset-*)` boşlukları eklenmeli (bilinen sınır, gerçek cihazda doğrulanmadı)."""
+    bad = []
+    for vw, vh in EXTRA_VIEWPORTS:
+        page, errors, blocked, closer = page_factory(vw, vh)
+        try:
+            page.goto(Path(html_path).resolve().as_uri(), wait_until="load", timeout=15000)
+            page.wait_for_timeout(450)
+            r = page.evaluate("""() => { const c=document.getElementById('cta'); if(!c) return {why:'no #cta'}; const b=c.getBoundingClientRect();
+                const why=[]; if (b.left < -0.5 || b.top < -0.5 || b.right > innerWidth+0.5 || b.bottom > innerHeight+0.5) why.push('CTA outside the frame');
+                const cx=b.left+b.width/2, cy=b.top+b.height/2, t=document.elementFromPoint(cx, cy); if(!(t && (t===c || c.contains(t)))) why.push('CTA covered');
+                if (b.width/innerWidth < 0.2 || b.height/innerHeight < 0.04) why.push('CTA too small');
+                for (const id of ['title','hook','cta','score']) { const e=document.getElementById(id); if(!e) continue; const q=e.getBoundingClientRect(); if(q.width<1) continue;
+                  if (e.scrollWidth > e.clientWidth+2 || e.scrollHeight > e.clientHeight+2 || q.left < -1 || q.right > innerWidth+1) why.push(id+' overflows'); }
+                if (document.scrollingElement.scrollWidth > innerWidth+1) why.push('horizontal scroll'); return {why}; }""")
+            if r["why"]:
+                bad.append(f"{vw}x{vh}: " + ", ".join(r["why"]))
+        except Exception as e:  # noqa: BLE001
+            bad.append(f"{vw}x{vh}: crash {repr(e)[:60]}")
+        finally:
+            closer()
+    return (not bad, "; ".join(bad))
+
+
 def make_page_factory(browser):
     def factory(vw, vh):
         ctx = browser.new_context(viewport={"width": vw, "height": vh}, is_mobile=True, has_touch=True, device_scale_factor=1)
@@ -257,6 +317,10 @@ def check_file(browser, html_path):
         for k, v in out[orient].items():
             key = f"{k}[{orient[0]}]"
             flat[key] = v
+    try:
+        flat["info_G19_viewports"] = viewport_gate(factory, html_path)
+    except Exception as e:  # noqa: BLE001
+        flat["info_G19_viewports"] = (False, f"çökme: {repr(e)[:100]}")
     out["flat"] = {k: bool(v[0]) for k, v in flat.items()}
     out["details"] = {k: v[1] for k, v in flat.items()}
     out["all_pass"] = all(v for k, v in out["flat"].items() if not k.startswith("info_"))

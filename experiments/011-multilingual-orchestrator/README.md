@@ -29,3 +29,20 @@ Files: `run.py` (resumable, writes `out/results.json`), `analyze.py` (writes the
 - **Gates were not exercised** (stub checker), as planned: they do not depend on the language, except text overflow (G18, informational), which is tested separately.
 
 Reproduce: `python experiments/011-multilingual-orchestrator/run.py` (about 15 min with Ollama and gemma4:26b), then `python analyze.py`.
+
+## Model comparison (English briefs; `compare.py` → `compare.md`)
+
+Same production code path, prompts, schema-constrained output and seed; one run per brief and model. gemma4:26b ran all 20 briefs, qwen3:30b-a3b all 20, gpt-oss:20b only the first 9 (a reasoning model, 2–5 minutes per brief).
+
+| model | n | valid first try | valid ≤ 2 repairs | seconds per brief (median) |
+| --- | --- | --- | --- | --- |
+| gemma4:26b | 20 | 11/20 | **20/20** (84–100%) | 9 |
+| qwen3:30b-a3b | 20 | 8/20 | 14/20 (48–85%) | 11 |
+| gpt-oss:20b, production cap (3000 tokens) | 9 | 1/9 | 5/9 | 126 |
+| gpt-oss:20b, cap raised to 12000 tokens | 9 | 2/9 | 7/9 (45–94%) | 156 |
+
+**What this supports.** gemma4:26b is the best of the three *for this loop* on these briefs: it reached a valid config after at most two repairs on every brief and is far faster than the reasoning model. The gap to qwen3 (20/20 vs 14/20) points the same way, but the two intervals touch (84% vs 85%), so I call it suggestive, not proven.
+
+**The gpt-oss result needs its explanation.** With the production token cap, gpt-oss usually returned *nothing*: I checked one draft directly and it stopped at the 3000-token cap with empty content because its hidden reasoning used the budget (gemma finished the same draft in 594 tokens). That is a mismatch between the model and my harness, not evidence about its ability. Raising the cap to 12,000 tokens (`STUDIO_DRAFT_TOKENS`, a new override) helped (7/9 valid after repairs) but at 15–20× the time of gemma, which makes it impractical for an interactive local loop on this machine. I did not tune its prompts or try other reasoning-effort settings, so "gpt-oss cannot do this" would be an overclaim.
+
+**Limits.** n = 9–20 per model, single runs, one language, one machine. Seconds per brief are not clean: other jobs (tests, the gallery build) ran on the machine during the gpt-oss and qwen3 runs. qwen3:30b-a3b is a *thinking* checkpoint (its GGUF metadata says finetune "Thinking"), not a hybrid model, so "think off" may not behave as for other models; it ran with `think` disabled where the server accepts it.

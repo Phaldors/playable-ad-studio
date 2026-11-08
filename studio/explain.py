@@ -45,6 +45,12 @@ RULES: dict[str, tuple[str, str]] = {
     "G17": ("The config does not pass the schema or its rules.", "Read the listed error and fix the named field (see the config contract)."),
     "Gp": ("Taps barely change the screen, so the ad may not look playable.",
            "Make sure the game responds visibly to touch (movement, score, animation) in the first seconds."),
+    "G18": ("Title, hook, CTA or score text does not fit its box or runs off the screen (typical for long translations).",
+            "Shorten the text, or pick a shorter translation; very long words need a smaller font size."),
+    "G19": ("On some other screen sizes (small phones, tall phones, tablets, small landscape) the CTA leaves the frame, is covered or too small, text overflows, or the page scrolls sideways.",
+            "Size the CTA with relative units (%, vmin) instead of fixed pixels and test it at 320x568; the detail lists which sizes failed."),
+    "G20": ("For people with red-green or blue-yellow colour blindness the CTA stands out too little from its surround, or its text is hard to read on it.",
+            "Increase the lightness difference between CTA and background (not just the hue); dark reds on dark backgrounds are the usual cause."),
     "info": ("A stricter, informational check did not pass (it does not block publishing).",
              "Optional: increase contrast or reduce overlap to pass it as well."),
 }
@@ -55,7 +61,8 @@ _ORIENT = {"p": "portrait", "l": "landscape"}
 def _prefix(key: str) -> str:
     base = key.split("[")[0]
     if base.startswith("info_"):
-        return "info"
+        inner = base[5:].split("_")[0]
+        return inner if inner in ("G18", "G19", "G20") else "info"
     return base.split("_")[0]
 
 

@@ -160,7 +160,7 @@ def test_g6_cta_contrast_failure_is_retried_with_other_cta_tones(tmp_path):
     calls = []
 
     def checker(path, module, brand):
-        import json as _j, re as _r
+        import re as _r
         html = path.read_text()
         calls.append(_r.search(r"--cta-bg:(#[0-9a-fA-F]{6})", html).group(1).lower())
         ok = len(calls) >= 3                                              # ilk iki ton yetmez, üçüncü geçer
@@ -178,3 +178,22 @@ def test_other_gate_failures_are_not_retried(tmp_path):
         return {"ok": False, "failed": ["G7_boyut[p]"]}
     m = run_with(tmp_path, FakeLLM([good()]), checker=checker)
     assert m["status"] == "gates_failed" and len(n) == 1
+
+
+def test_manifest_records_stage_timing_and_tokens_and_report_shows_them(tmp_path):
+    from pathlib import Path
+
+    from studio.pipeline import build_report
+    m = run_with(tmp_path, FakeLLM([good()]))
+    assert set(m["timing"]) >= {"pick_module", "draft", "render_check", "variants"} and all(v >= 0 for v in m["timing"].values())
+    assert m["tokens"] == 1                                            # FakeLLM her taslak için 1 token bildirir
+    man = json.loads((Path(m["out"]) / "manifest.json").read_text())
+    assert man["timing"] == m["timing"]
+    rep = build_report(Path(m["out"]), "en")
+    assert "Time per stage" in rep and "config draft" in rep
+
+
+def test_timing_accumulates_over_repair_rounds(tmp_path):
+    bad = good(); bad["texts"]["hook"] = ""
+    m = run_with(tmp_path, FakeLLM([bad, good()]))
+    assert m["status"] == "ok" and len(m["attempts"]) == 2 and m["tokens"] == 2

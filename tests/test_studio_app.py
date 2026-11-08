@@ -242,7 +242,6 @@ def test_asset_library_api_end_to_end(app, tmp_path, monkeypatch):
 
 def test_home_ui_module_lock_style_describe_own_assets_and_loading_screen(app, tmp_path, monkeypatch):
     """Arayüz: modül yalnız kilitli seçim (ya da kendin tarif et), görsel stil hazırları + kendin tarif et, paket yükleme/etiketleme, yükleme ekranı."""
-    import io
     from PIL import Image
     from playwright.sync_api import sync_playwright
     from studio import assets as A

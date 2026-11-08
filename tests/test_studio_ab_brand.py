@@ -1,5 +1,4 @@
 """Stüdyo arayüzü: A/B paketi indirme ve marka renkleri ucu (tarayıcı/model gerekmez)."""
-import copy
 import importlib.util
 import io
 import json

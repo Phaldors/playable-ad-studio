@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:          # run the browser suite by hand
+  schedule:
+    - cron: "0 5 * * 1"       # weekly full browser run (Mondays 05:00 UTC)
+
+jobs:
+  fast:
+    # No Chrome, no Ollama: lint + the offline tests (config, orchestrator with a fake LLM, fuzz, revise, variants, A/B, brand kit, results).
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt ruff
+      - run: ruff check .
+      - run: >
+          python -m pytest -q -p no:cacheprovider
+          tests/test_config.py tests/test_orchestrator.py tests/test_orchestrator_fuzz.py tests/test_revise.py
+          tests/test_variants.py tests/test_ab_explain.py tests/test_abresults.py tests/test_studio_ab_brand.py
+          tests/test_brandkit_lang.py -k "not g18"
+
+  browser:
+    # Every game is exercised in real Chrome (the runner image ships Google Chrome; the tests use channel="chrome"). Slow: manual or weekly only.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m pytest tests -q -p no:cacheprovider -n 4

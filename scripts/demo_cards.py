@@ -74,7 +74,6 @@ def cards(shots: dict) -> dict:
     return c
 
 if __name__ == "__main__":
-    import json
     from playwright.sync_api import sync_playwright
     from PIL import Image
     from studio.example import EXAMPLES

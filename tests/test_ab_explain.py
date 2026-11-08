@@ -59,3 +59,10 @@ def test_explain_merges_orientations_and_info():
     assert len(ex) == 2
     g6 = next(e for e in ex if e["gate"] == "G6_kontrast")
     assert g6["orientation"] == "portrait, landscape"
+
+
+def test_new_info_gates_have_specific_explanations():
+    for key, word in (("info_G18_metin_tasmiyor[p]", "translations"), ("info_G19_viewports", "screen sizes"), ("info_G20_renk_koru[l]", "colour blindness")):
+        e = explain(key)
+        assert word in e["cause"] and "No explanation" not in e["cause"], key
+    assert explain("info_G6_siki_3to1[p]")["cause"].startswith("A stricter")           # eski bilgi kapısı genel açıklamada kalır

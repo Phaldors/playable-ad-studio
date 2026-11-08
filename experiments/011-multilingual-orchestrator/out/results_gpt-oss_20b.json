@@ -1,0 +1,201 @@
+{
+ "o01:en": {
+  "id": "o01",
+  "lang": "en",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "ok",
+  "module": "tap_score",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 105.8,
+  "hook": "Tap the glowing stars before they vanish!",
+  "win": "You popped all the stars!",
+  "font": "scifi",
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ]
+  ]
+ },
+ "o02:en": {
+  "id": "o02",
+  "lang": "en",
+  "gold": "tap_score",
+  "alt": [
+   "catch"
+  ],
+  "status": "config_failed",
+  "module": "tap_score",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 149.0,
+  "hook": null,
+  "win": null,
+  "font": null,
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ],
+   [
+    "difficulty: the first keyframe must have t=0 and t must be strictly increasing"
+   ],
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ]
+  ]
+ },
+ "o03:en": {
+  "id": "o03",
+  "lang": "en",
+  "gold": "tap_score",
+  "alt": [],
+  "status": "config_failed",
+  "module": "tap_score",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 156.7,
+  "hook": null,
+  "win": null,
+  "font": null,
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ],
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ],
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ]
+  ]
+ },
+ "o04:en": {
+  "id": "o04",
+  "lang": "en",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 2,
+  "first_try": false,
+  "sec": 104.8,
+  "hook": "Find all matching fruit pairs",
+  "win": "All pairs matched!",
+  "font": "rounded",
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ]
+  ]
+ },
+ "o05:en": {
+  "id": "o05",
+  "lang": "en",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 1,
+  "first_try": true,
+  "sec": 52.1,
+  "hook": "Find matching pets and win!",
+  "win": "All pets matched! You win!",
+  "font": "rounded",
+  "errors": []
+ },
+ "o06:en": {
+  "id": "o06",
+  "lang": "en",
+  "gold": "memory",
+  "alt": [],
+  "status": "ok",
+  "module": "memory",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 125.9,
+  "hook": "Match pairs to clear the board",
+  "win": "All pairs matched! Great job!",
+  "font": "chunky",
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 30 column 21 (char 602)')"
+   ],
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ]
+  ]
+ },
+ "o07:en": {
+  "id": "o07",
+  "lang": "en",
+  "gold": "catch",
+  "alt": [],
+  "status": "ok",
+  "module": "catch",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 124.2,
+  "hook": "Catch falling stars and avoid bombs!",
+  "win": "Great catch!",
+  "font": "scifi",
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ],
+   [
+    "params.basket: Value error, an emoji is expected (no letters or digits, <= 8 characters): 'basket'"
+   ]
+  ]
+ },
+ "o08:en": {
+  "id": "o08",
+  "lang": "en",
+  "gold": "catch",
+  "alt": [],
+  "status": "config_failed",
+  "module": "catch",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 156.9,
+  "hook": null,
+  "win": null,
+  "font": null,
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ],
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ],
+   [
+    "could not parse JSON: JSONDecodeError('Unterminated string starting at: line 5 column 15 (char 71)')"
+   ]
+  ]
+ },
+ "o09:en": {
+  "id": "o09",
+  "lang": "en",
+  "gold": "catch",
+  "alt": [],
+  "status": "config_failed",
+  "module": "catch",
+  "attempts": 3,
+  "first_try": false,
+  "sec": 156.8,
+  "hook": null,
+  "win": null,
+  "font": null,
+  "errors": [
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ],
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ],
+   [
+    "could not parse JSON: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   ]
+  ]
+ }
+}

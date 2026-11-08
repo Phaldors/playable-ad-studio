@@ -1,7 +1,6 @@
 """Yeni oyun modülü iskeleti üretir: studio/ext_modules/<ad>/ (module.py, <ad>.js, <ad>.css, README.md).
 Üretilen iskelet çalışan küçük bir oyundur ("hepsine dokun"); kendi oyun mantığınla değiştir. Kullanım: python -m studio.newmodule <ad> "Menü etiketi"
 Ayrıntı: docs/ADDING_A_MODULE.md"""
-import re
 import sys
 from pathlib import Path
 
@@ -103,7 +102,7 @@ def scaffold(name: str, label: str, ext_dir: Path | None = None, doc: str = "", 
     d.mkdir(parents=True)
     doc = doc or f"{label}: describe in one English sentence what the player sees and does (replace this text)"
     mechanic = mechanic or f"Describe in English how the {label} game is played: what appears and what the player does to win."
-    for fn, tpl in ((f"module.py", MODULE_PY), (f"{name}.js", MODULE_JS), (f"{name}.css", MODULE_CSS), ("README.md", README)):
+    for fn, tpl in (("module.py", MODULE_PY), (f"{name}.js", MODULE_JS), (f"{name}.css", MODULE_CSS), ("README.md", README)):
         (d / fn).write_text(tpl.replace("__NAME__", name).replace("__LABEL__", label).replace("__DOC__", doc.replace('"', "'")).replace("__MECHANIC__", mechanic.replace('"', "'")), encoding="utf-8")
     return d
 
