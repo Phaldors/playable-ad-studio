@@ -40,5 +40,8 @@ def derived_css(theme) -> str:
         "cta-hi": shade(t.cta_bg, 0.16, -0.04), "cta-lo": shade(t.cta_bg, -0.14), "cta-deep": shade(t.cta_bg, -0.28),
         "fg-lo": shade(t.fg, -0.12),
     }
+    r, g, b = _rgb(t.fg)
+    lum = 0.2126 * r + 0.7152 * g + 0.0722 * b                       # açık yazı → koyu kontur, koyu yazı → açık kontur (okunurluk)
+    v["title-stroke"] = "rgba(12,12,30,.7)" if lum > 0.5 else "rgba(255,255,255,.9)"
     v.update(_jelly_vars(t.bg))
     return ";".join(f"--{k}:{c}" for k, c in v.items())

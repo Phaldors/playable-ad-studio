@@ -16,7 +16,7 @@
   var USEP = T.length >= 2 && GA.length && GB.length, PG = [GA, GB];
   var items = [], selected = null, placed = 0, lives = P.lives || 0, over = false, timeLeft = P.timer || 0, timing = false, T0 = P.timer || 0;
   var lv = null, tbar = null;
-  if(lives > 0){ lv = document.createElement('div'); lv.className = 'so-lives'; field.appendChild(lv); }
+  if(lives > 0){ lv = document.createElement('div'); lv.className = 'so-lives'; document.getElementById('hud').appendChild(lv); }
   function hearts(){ if(!lv){ return; } var h = ''; for(var i = 0; i < (P.lives || 0); i++){ h += '<svg viewBox="0 0 24 24" class="so-h' + (i < lives ? '' : ' off') + '"><path d="M12 21s-7-4.6-9.3-9.1C1.1 8.5 3 5 6.3 5c2 0 3.2 1 3.9 2.2h3.6C14.5 6 15.7 5 17.7 5 21 5 22.9 8.5 21.3 11.9 19 16.4 12 21 12 21z" fill="#ff4b6e" stroke="#7a1030" stroke-width="1.6" stroke-linejoin="round"/></svg>'; } lv.innerHTML = h; }
   hearts();
   if(T0 > 0){ var tb = document.createElement('div'); tb.className = 'so-timer'; tb.innerHTML = '<i></i>'; field.appendChild(tb); tbar = tb.firstChild; }

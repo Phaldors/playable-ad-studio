@@ -34,7 +34,7 @@ html,body,button{font-family:"AdFont","Arial Rounded MT Bold","Trebuchet MS",sys
 body.st-chunky #bg{background:linear-gradient(180deg,var(--bg-hi) 0%,var(--bg) 100%)}
 body.st-chunky #bg::before{background:radial-gradient(rgba(255,255,255,.09) 2.4px,transparent 3px) 0 0/22px 22px}
 body.st-chunky #hud{border:4px solid rgba(12,12,30,.78);border-radius:24px;background:var(--bg-hi);box-shadow:0 6px 0 rgba(12,12,30,.5)}
-body.st-chunky #title{-webkit-text-stroke:5px rgba(12,12,30,.7);paint-order:stroke fill;text-shadow:none;letter-spacing:.5px}
+body.st-chunky #title{-webkit-text-stroke:5px var(--title-stroke,rgba(12,12,30,.7));paint-order:stroke fill;text-shadow:none;letter-spacing:.5px}
 body.st-chunky #score{border:3px solid rgba(12,12,30,.78);background:var(--bg-hi);box-shadow:0 3px 0 rgba(12,12,30,.5)}
 body.st-chunky #cta{border:4px solid rgba(12,12,30,.78);background:linear-gradient(180deg,var(--cta-hi),var(--cta-bg) 60%);box-shadow:0 7px 0 rgba(12,12,30,.55)}
 body.st-chunky #cta::after{left:12%;right:auto;width:16%;top:14%;height:22%;border-radius:50%;background:rgba(255,255,255,.55)}
@@ -122,3 +122,24 @@ body.lost #hook{color:#ffd0d0}
  body.ended #cta{left:50%;right:auto;top:50%;bottom:auto;width:56%;height:28%;font-size:min(8vmin,36px);transform:translate(-50%,-50%) scale(1)}
  body.has-mascot #hud{padding-left:min(15vmin,66px)}
 }
+
+/* Can çubuğu: sahnede yüzmez, skor rozetinin aynası olarak HUD'a asılır */
+#hud .ct-lives,#hud .ts-lives,#hud .so-lives,#hud .ta-lives{position:absolute;left:0;right:auto;top:100%;width:auto;height:auto;margin-top:1vmin;padding:.7vmin 1.8vmin;gap:1vmin;align-items:center;justify-content:center;border-radius:99px;background:rgba(8,12,30,.62);border:max(2px,.4vmin) solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.25),0 4px 8px rgba(0,0,0,.28);z-index:5}
+#hud .ct-h,#hud .ts-h,#hud .so-h,#hud .ta-h{width:min(5.2vmin,24px);height:min(5.2vmin,24px);filter:drop-shadow(0 1px 0 rgba(0,0,0,.35));transition:transform .25s,opacity .25s}
+#hud .ct-h.off,#hud .ts-h.off,#hud .so-h.off,#hud .ta-h.off{transform:scale(.8);opacity:.3;filter:grayscale(1)}
+body.st-jelly #hud .ct-lives,body.st-jelly #hud .ts-lives,body.st-jelly #hud .so-lives,body.st-jelly #hud .ta-lives{background:linear-gradient(180deg,var(--jp1),var(--jp2));border:max(3px,.7vmin) solid #fff}
+@media (orientation:landscape) and (max-height:520px){#hud .ct-lives,#hud .ts-lives,#hud .so-lives,#hud .ta-lives{padding:.4vmin 1.4vmin}}
+
+/* Juice: combo darbesi, hedefe yakınlık, kazanma yıldızları */
+.jx-shake{animation:jxshake .28s ease-out}
+@keyframes jxshake{0%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}100%{transform:translate(0,0)}}
+#jx-flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,224,102,.55) 100%)}
+#jx-flash.on{animation:jxflash .55s ease-out}
+@keyframes jxflash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+#score.jx-near{animation:jxnear .9s ease-in-out infinite}
+@keyframes jxnear{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+#jx-stars{position:fixed;left:50%;top:27%;transform:translateX(-50%);display:flex;justify-content:center;align-items:flex-end;gap:1.6vmin;padding:1.6vmin 3.4vmin;border-radius:99px;background:rgba(8,12,30,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.35);z-index:7;pointer-events:none}
+#jx-stars svg{width:min(14vmin,66px);height:min(14vmin,66px);opacity:0;transform:scale(0) rotate(-40deg);animation:jxstar .5s cubic-bezier(.2,1.6,.4,1) forwards;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+#jx-stars svg:nth-child(2){margin-top:-2vmin}
+@keyframes jxstar{to{opacity:1;transform:scale(1) rotate(0)}}
+@media (orientation:landscape){#jx-stars{top:16%;padding:.8vmin 2.4vmin}#jx-stars svg{width:min(10vmin,44px);height:min(10vmin,44px)}}

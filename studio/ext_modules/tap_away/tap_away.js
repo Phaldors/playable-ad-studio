@@ -47,7 +47,7 @@
 
   var fw = field.clientWidth, fh = field.clientHeight, gap = 4, cell = Math.floor(Math.min((fw - gap * (C + 1)) / C, (fh - gap * (R + 1) - 26) / R)), bw = C * cell + (C + 1) * gap, bh = R * cell + (R + 1) * gap;
   var board = document.createElement('div'); board.className = 'ta-board'; board.style.cssText = 'left:' + ((fw - bw) / 2) + 'px;top:26px;width:' + bw + 'px;height:' + bh + 'px'; field.appendChild(board);
-  var lv = document.createElement('div'); lv.className = 'ta-lives'; lv.style.cssText = 'left:' + ((fw - bw) / 2) + 'px;width:' + bw + 'px'; field.appendChild(lv);
+  var lv = document.createElement('div'); lv.className = 'ta-lives'; document.getElementById('hud').appendChild(lv);
   function hearts(){ var h = ''; for(var i = 0; i < P.lives; i++){ h += '<svg viewBox="0 0 24 24" class="ta-h' + (i < lives ? '' : ' off') + '"><path d="M12 21s-7-4.6-9.3-9.1C1.1 8.5 3 5 6.3 5c2 0 3.2 1 3.9 2.2h3.6C14.5 6 15.7 5 17.7 5 21 5 22.9 8.5 21.3 11.9 19 16.4 12 21 12 21z" fill="#ff4b6e" stroke="#7a1030" stroke-width="1.6" stroke-linejoin="round"/></svg>'; } lv.innerHTML = h; }
   // üstten görünüşlü araba (ön = yukarı), yöne göre döndürülür. Gövde, ön/arka cam, tavan, farlar, stoplar, tekerlekler, kaput oku.
   function carSvg(cr){

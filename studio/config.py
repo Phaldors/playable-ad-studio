@@ -286,6 +286,8 @@ class JuiceSpec(BaseModel):
     combo: bool = True                                          # art arda başarıda combo sayacı + yükselen ses perdesi
     combo_window_ms: int = Field(ge=1000, le=5000, default=2200)
     praise: bool = True                                         # "Nice!/Great!/Awesome!" yazıları
+    impact: bool = True                                         # combo>=4: sahne sarsıntısı + kenar parlaması; hedefin %80'inde "Almost there!"
+    stars: bool = True                                          # kazanınca CTA üstünde 3 yıldız
 
 
 class AdConfig(BaseModel):
