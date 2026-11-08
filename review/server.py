@@ -166,12 +166,28 @@ def agreement(rows):
 
 
 class H(BaseHTTPRequestHandler):
-    def _send(self, code, body, ctype="application/json"):
+    def _guard(self) -> bool:
+        """Yerel sunucuya başka bir web sitesinin erişmesini engeller (CSRF ve DNS rebinding): Host yalnızca bu sunucunun adresi, Origin varsa aynı kaynak,
+        durum değiştiren isteklerde tarayıcı 'cross-site' diyorsa red. Sunucu yalnız 127.0.0.1'de dinler; bu denetim tarayıcı üzerinden gelen saldırıyı kapatır."""
+        port = self.server.server_address[1]
+        hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        if (self.headers.get("Host") or "").lower() not in hosts:
+            self._send(403, {"error": "unexpected Host header"}); return False
+        origin = self.headers.get("Origin")
+        if origin and origin.lower() not in {"http://" + h for h in hosts}:
+            self._send(403, {"error": "cross-origin request refused"}); return False
+        if self.command != "GET" and self.headers.get("Sec-Fetch-Site") == "cross-site":
+            self._send(403, {"error": "cross-site request refused"}); return False
+        return True
+
+    def _send(self, code, body, ctype="application/json", sandbox=False):
         b = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith("text") or ctype == "application/json" else ""))
         self.send_header("Content-Length", str(len(b)))
         self.send_header("X-Content-Type-Options", "nosniff")
+        if sandbox:                                            # üretilen playable stüdyonun kaynağına erişemez (betik çalışır, aynı kaynak/çerez/API yok)
+            self.send_header("Content-Security-Policy", "sandbox allow-scripts")
         if ctype == "text/html":
             self.send_header("Cache-Control", "no-store")      # arayüz güncellemeleri hemen görünsün (eski önbellek kalmasın)
         self.end_headers()
@@ -205,6 +221,8 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if not self._guard():
+            return
         p = urlparse(self.path).path
         if p == "/":
             return self._send(200, (HERE / "home.html").read_bytes(), "text/html")
@@ -248,7 +266,11 @@ class H(BaseHTTPRequestHandler):
         m = re.match(r"^/api/job/([a-f0-9]{10})$", p)
         if m:
             q = dict(x.split("=", 1) for x in urlparse(self.path).query.split("&") if "=" in x)
-            j = manager().get(m.group(1), int(q.get("offset", 0) or 0))
+            try:
+                off = max(0, int(q.get("offset", 0) or 0))
+            except ValueError:
+                return self._send(400, {"error": "offset must be an integer"})
+            j = manager().get(m.group(1), off)
             return self._send(200, j) if j else self._send(404, {"error": "yok"})
         m = re.match(r"^/api/run/([^/]+)/brief$", p)
         if m and run_dir(m.group(1)):
@@ -280,11 +302,11 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"rows": rows, "uyari_uyumu": agreement(rows)})
         mi = re.match(r"^/run/([^/]+)/index\.html$", p)
         if mi and run_dir(mi.group(1)) and (run_dir(mi.group(1)) / "index.html").exists():
-            return self._send(200, (run_dir(mi.group(1)) / "index.html").read_bytes(), "text/html")      # varyantı olmayan (kapıdan geçemeyen) run'ın ana oyunu
+            return self._send(200, (run_dir(mi.group(1)) / "index.html").read_bytes(), "text/html", sandbox=True)      # varyantı olmayan (kapıdan geçemeyen) run'ın ana oyunu
         m = re.match(r"^/run/([^/]+)/variants/(v\d+)\.html$", p)
         if m and run_dir(m.group(1)) and VAR_RE.match(m.group(2)):
             f = run_dir(m.group(1)) / "variants" / f"{m.group(2)}.html"
-            return self._send(200, f.read_bytes(), "text/html") if f.exists() else self._send(404, b"", "text/plain")
+            return self._send(200, f.read_bytes(), "text/html", sandbox=True) if f.exists() else self._send(404, b"", "text/plain")
         m = re.match(r"^/run/([^/]+)/frames/(v\d+_\d\.png)$", p)
         if m and run_dir(m.group(1)):
             f = run_dir(m.group(1)) / "review" / "frames" / m.group(2)
@@ -292,6 +314,8 @@ class H(BaseHTTPRequestHandler):
         self._send(404, b"", "text/plain")
 
     def do_POST(self):
+        if not self._guard():
+            return
         if self.path.startswith("/api/pack"):
             A = assets_mod()
             if A is None:

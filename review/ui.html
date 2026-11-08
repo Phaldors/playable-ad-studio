@@ -280,9 +280,11 @@ function fit(ph){
 }
 function setDev(k){ DEV = k; try { localStorage.setItem('pas_dev', k); } catch(e){} document.querySelectorAll('.phone').forEach(fit); }
 function devOptions(){ var s = document.getElementById('dev'); s.innerHTML = ['pp', 'pl', 'tp', 'tl'].map(function(k){ return '<option value="' + k + '">' + t('dev_' + k) + '</option>'; }).join(''); s.value = DEV; }
+/* Playable önizlemesi: metni alıp srcdoc'a yazarız (iframe sandbox="allow-scripts", same-origin YOK). Sunucunun CSP başlığı yalnız doğrudan erişimi korur; src ile yüklenen sandbox'lı iframe bu başlıkla boş kalıyordu. */
+function setFrame(f, url){ if(!f){ return; } fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : Promise.reject(r.status); }).then(function(t){ f.srcdoc = t; }).catch(function(){ f.srcdoc = '<body style="margin:0;background:#000;color:#fff;font:14px sans-serif;display:grid;place-items:center;height:100vh">preview unavailable</body>'; }); }
 function mount(id){
   var ph = document.getElementById('ph-' + id);
-  ph.innerHTML = '<iframe sandbox="allow-scripts allow-same-origin" src="/run/' + RUN.id + '/variants/' + id + '.html?t=' + Date.now() + '"></iframe>'; fit(ph);
+  ph.innerHTML = '<iframe sandbox="allow-scripts"></iframe>'; setFrame(ph.querySelector('iframe'), '/run/' + RUN.id + '/variants/' + id + '.html?t=' + Date.now()); fit(ph);
 }
 function play(id){ mount(id); }
 function revBoxHtml(){ return RUN.pending_revisions ? '<div class="warnbox info" style="margin-bottom:12px" id="revbox">' + t('pending', RUN.pending_revisions) + '<button class="primary" id="revgo" style="margin-left:8px" onclick="applyRev()">' + t('apply_rev') + '</button><div id="revload" class="rvload" style="display:none"><span class="sp"></span><span id="revmsg"></span></div><div class="rvbar" id="revbar" style="display:none"><i></i></div><pre id="revlog" style="display:none;margin:8px 0 0;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:160px;overflow:auto"></pre></div>' : ''; }

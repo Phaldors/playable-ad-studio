@@ -544,12 +544,14 @@ function preview(id){
     var devs = ['pp', 'pl', 'tp', 'tl'].map(function(k){ return '<button class="sec sm" data-d="' + k + '" onclick="setDev(\'' + k + '\')">' + t('dev_' + k) + '</button>'; }).join('');
     modal('<h2>' + esc((r.brief || {}).game_name) + ' <span style="font-size:13px;color:var(--mut)">' + esc(r.id) + '</span></h2>' + (noV ? '<div class="err" style="margin:6px 0">' + esc(t('nogates', (r.gates_failed || []).join(', ') || r.status)) + '</div>' : '') +
       '<div class="vtabs">' + vs.map(function(v){ return '<button class="sec" onclick="showVar(\'' + id + '\',\'' + v.id + '\')">' + v.id + (v.ok ? '' : ' ✗') + '</button>'; }).join('') + '</div><div class="devs">' + devs + '</div>' +
-      '<div class="phone" id="pwrap"><iframe id="pv" sandbox="allow-scripts allow-same-origin" src="' + (noV ? '/run/' + id + '/index.html' : '/run/' + id + '/variants/' + first + '.html') + '"></iframe></div><p class="s" id="vinfo" style="text-align:center;margin-top:10px"></p>');
-    window.CURV = vs; applyDev(); if(!noV){ showVar(id, first); }
+      '<div class="phone" id="pwrap"><iframe id="pv" sandbox="allow-scripts"></iframe></div><p class="s" id="vinfo" style="text-align:center;margin-top:10px"></p>');
+    window.CURV = vs; applyDev(); if(!noV){ showVar(id, first); } else { setFrame($('pv'), '/run/' + id + '/index.html'); }
   });
 }
 window.addEventListener('resize', applyDev);
-function showVar(id, vid){ var f = $('pv'); if(!f){ return; } f.src = '/run/' + id + '/variants/' + vid + '.html?t=' + Date.now(); var v = (window.CURV || []).filter(function(x){ return x.id === vid; })[0] || {};
+/* Playable önizlemesi: metni alıp srcdoc'a yazarız (iframe sandbox="allow-scripts", same-origin YOK). Sunucunun CSP başlığı yalnız doğrudan erişimi korur; src ile yüklenen sandbox'lı iframe bu başlıkla boş kalıyordu. */
+function setFrame(f, url){ if(!f){ return; } fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : Promise.reject(r.status); }).then(function(t){ f.srcdoc = t; }).catch(function(){ f.srcdoc = '<body style="margin:0;background:#000;color:#fff;font:14px sans-serif;display:grid;place-items:center;height:100vh">preview unavailable</body>'; }); }
+function showVar(id, vid){ var f = $('pv'); if(!f){ return; } setFrame(f, '/run/' + id + '/variants/' + vid + '.html?t=' + Date.now()); var v = (window.CURV || []).filter(function(x){ return x.id === vid; })[0] || {};
   $('vinfo').textContent = (v.axes && v.axes.length ? t('axis') + v.axes.join(', ') : t('mainvar')) + ' · ' + ((v.texts || {}).hook || ''); }
 function md(tx){
   var lines = tx.split('\n'), out = '', inUl = false, tbl = [];

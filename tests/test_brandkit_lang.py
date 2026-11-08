@@ -212,3 +212,13 @@ def test_bad_logo_file_is_rejected(kitdir):
     kit = {"colors": ["#1b2a49"], "logo": "bad.png", "owner": "A", "rights_confirmed": True}
     with pytest.raises(BrandKitError, match="logo"):
         apply_to_brief(BRIEF, kit, kitdir)
+
+
+def test_brand_theme_must_be_a_complete_valid_theme():
+    good = {"bg": "#1b2a49", "fg": "#ffffff", "accent": "#ffb703", "cta_bg": "#2ecc71", "cta_fg": "#08210f"}
+    assert Brief.model_validate({**BRIEF, "brand_theme": good}).brand_theme["bg"] == "#1b2a49"
+    for bad in ({"bg": "#1b2a49"}, {**good, "bg": "red"}, {**good, "fg": 5}, "not a dict", [], {**good, "bg": "javascript:alert(1)"}):
+        with pytest.raises(Exception):
+            Brief.model_validate({**BRIEF, "brand_theme": bad})
+    extra = Brief.model_validate({**BRIEF, "brand_theme": {**good, "extra": "<script>"}}).brand_theme
+    assert set(extra) == set(good)                                              # bilinmeyen anahtar saklanmaz

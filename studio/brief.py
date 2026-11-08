@@ -27,6 +27,18 @@ class Brief(BaseModel):
     brand_theme: dict | None = None                    # marka kitinden gelen tema (bg/fg/accent/cta_bg/cta_fg); doluysa LLM temayı ezmez, palette ekseni kilitlenir
     max_variants: int = Field(default=6, ge=1, le=15)
 
+    @field_validator("brand_theme")
+    @classmethod
+    def _brand_theme(cls, v):
+        """Marka teması tam 5 renk anahtarı ve #rrggbb değerleri taşımalı (serbest sözlük reddedilir)."""
+        if v is None:
+            return v
+        from .config import Theme
+        try:
+            return Theme.model_validate(v).model_dump()
+        except Exception as e:  # noqa: BLE001
+            raise ValueError(f"brand_theme must have bg, fg, accent, cta_bg, cta_fg as #rrggbb: {str(e)[:120]}") from None
+
     @field_validator("store_url")
     @classmethod
     def _store(cls, v):
