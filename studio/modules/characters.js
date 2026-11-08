@@ -69,15 +69,17 @@ var Chars = (function(){
         '<path d="M34 88 L50 82 L66 88 L62 96 L50 92 L38 96Z" fill="' + a + '" ' + sk(a, 3) + '/>';
     }
   };
+  var SP; function sprites(){ if(SP === undefined){ SP = null; try{ var el = document.getElementById('ad-mascot'); if(el){ SP = JSON.parse(el.textContent); } }catch(e){} } return SP; }
   function svg(name, mood, px, crop){
     if(name === 'pack'){ var l = Assets.byTag('character', mood || 'idle'); var a = l[0] || Assets.byTag('character', 'idle')[0] || Assets.list('character')[0]; return a ? Assets.img(a, typeof px === 'number' ? px + 'px' : px) : ''; }
+    var sp = sprites(); if(sp && sp[mood || 'idle'] && D[name]){ var w = typeof px === 'number' ? px + 'px' : px; return '<img class="mx-img" alt="" draggable="false" src="' + sp[mood || 'idle'] + '" style="display:block;width:' + w + ';height:' + w + ';object-fit:contain">'; }
     if(!D[name]){ return ''; }
     var a = accent(), base = BASE[name] || a, id = 'ch' + (uid++);
     var body = D[name](mood || 'idle', base, a, id);
     return '<svg viewBox="' + (crop ? '8 0 84 84' : '0 0 100 100') + '" width="' + px + '" height="' + px + '" style="display:block;overflow:visible"><defs>' + defs(id, base) + '</defs>' + body + '</svg>';
   }
   var NAMES = Object.keys(D); if(Assets.has('character')){ NAMES.push('pack'); }
-  return { svg: svg, names: NAMES };
+  return { svg: svg, names: NAMES, sprite: function(n){ var sp = sprites(); return !!(sp && D[n] && sp.idle); } };
 })();
 
 /* Maskot: başlık kutusunda rozet (skor artınca mutlu, azalınca üzgün), oyun bitince CTA üstünde büyük kutlama. Skor metnini genel olarak izler: modüllere özel kod gerekmez. */
@@ -86,7 +88,8 @@ var Mascot = (function(){
   if(!name || name === 'none' || Chars.names.indexOf(name) < 0){ return noop; }
   var hud = document.getElementById('hud'), score = document.getElementById('score'), cur = 'idle', timer = null;
   document.body.classList.add('has-mascot');
-  var av = document.createElement('div'); av.id = 'mascot'; av.innerHTML = Chars.svg(name, 'idle', '100%', true); hud.appendChild(av);
+  var spr = Chars.sprite(name); if(spr){ document.body.classList.add('has-sprite'); }
+  var av = document.createElement('div'); av.id = 'mascot'; if(spr){ av.className = 'sprm'; } av.innerHTML = Chars.svg(name, 'idle', '100%', true); hud.appendChild(av);
   function set(m, ms){
     cur = m; av.innerHTML = Chars.svg(name, m, '100%', true); av.classList.remove('mx-happy', 'mx-sad'); void av.offsetWidth; if(m === 'happy' || m === 'sad'){ av.classList.add('mx-' + m); }
     if(timer){ clearTimeout(timer); timer = null; }

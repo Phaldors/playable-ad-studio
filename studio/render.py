@@ -39,6 +39,10 @@ def render_html(cfg: AdConfig) -> str:
     icons = icons_for(collect_strings(cfg.model_dump().get("params", {})))
     if icons:
         assets_json += '<script type="application/json" id="ad-icons">' + json.dumps(icons, ensure_ascii=False, sort_keys=True).replace("</", "<\\/") + "</script>"
+    from .mascots import sprites_for
+    sp = sprites_for(cfg.character)
+    if sp:
+        assets_json += '<script type="application/json" id="ad-mascot">' + json.dumps(sp, sort_keys=True) + "</script>"
     out = base
     for key, val in {"__TITLE__": html.escape(cfg.texts.title), "__SDK__": SDK_BLOCK.replace(STORE_URL, cfg.store_url) if cfg.store_url else SDK_BLOCK, "__BG__": t.bg, "__FG__": t.fg,
                      "__ACCENT__": t.accent, "__CTA_BG__": t.cta_bg, "__CTA_FG__": t.cta_fg,

@@ -11,12 +11,13 @@
   var HZ = [];
   for(var i = 0; i < P.count; i++){
     var t0 = 0.35 + i * P.gap_ms / 1000, x0 = W * (0.1 + 0.8 * rnd()), y0 = -hr, off = (rnd() - 0.5) * heroR * 0.9, tf = Math.sqrt(2 * (heroY - y0) / G);
-    HZ.push({ t0: t0, x: x0, y: y0, vx: (heroX + off - x0) / tf, vy: 0, st: 'wait', el: null });
+    HZ.push({ t0: t0, x: x0, y: y0, vx: (heroX + off - x0) / tf, vy: 0, st: 'wait', el: null, rot: i * 1.7 });
   }
 
   // ---- görünüm
   var ink = document.createElement('canvas'); ink.className = 'ds-ink'; ink.width = W; ink.height = H; ink.style.touchAction = 'none'; field.appendChild(ink);
   var cx = ink.getContext('2d');
+  var gr = document.createElement('div'); gr.className = 'ds-ground'; gr.style.cssText = 'width:' + (heroR * 3.2) + 'px;height:' + (heroR * 0.9) + 'px;left:' + (heroX - heroR * 1.6) + 'px;top:' + (heroY + heroR * 0.55) + 'px'; field.appendChild(gr);
   var hero = document.createElement('div'); hero.className = 'ds-hero'; hero.style.cssText = 'width:' + (heroR * 2) + 'px;height:' + (heroR * 2) + 'px;left:' + (heroX - heroR) + 'px;top:' + (heroY - heroR) + 'px'; hero.innerHTML = Icons.html(P.hero[0], 1); field.appendChild(hero);
   HZ.forEach(function(h, k){ var e = document.createElement('div'); e.className = 'ds-hz'; e.style.cssText = 'width:' + (hr * 2) + 'px;height:' + (hr * 2) + 'px;left:0;top:0;visibility:hidden'; e.innerHTML = Icons.html(P.hazard[0], 10 + k); field.appendChild(e); h.el = e; });
   var bar = document.createElement('div'); bar.className = 'ds-bar'; bar.innerHTML = '<i></i>'; field.appendChild(bar); var barI = bar.firstChild;
@@ -28,7 +29,7 @@
   var strokes = [], cur = null, inkLeft = P.ink / 100 * W, started = false, over = false, won = false, simT = 0, safe = 0, raf = 0, acc = 0, last = 0, manual = false;
   function redraw(){
     cx.clearRect(0, 0, W, H); cx.lineCap = 'round'; cx.lineJoin = 'round';
-    [[U * 0.03, '#0e0e28'], [U * 0.018, '#ffffff']].forEach(function(s){ cx.lineWidth = s[0]; cx.strokeStyle = s[1];
+    [[U * 0.05, 'rgba(110,215,255,.55)', U * 0.07], [U * 0.03, '#0e0e28', 0], [U * 0.018, '#ffffff', 0]].forEach(function(s){ cx.lineWidth = s[0]; cx.strokeStyle = s[1]; cx.shadowBlur = s[2]; cx.shadowColor = 'rgba(110,215,255,.95)';
       strokes.forEach(function(st){ if(st.length < 2){ if(st.length === 1){ cx.beginPath(); cx.arc(st[0][0], st[0][1], s[0] / 2, 0, 6.2832); cx.fillStyle = s[1]; cx.fill(); } return; } cx.beginPath(); cx.moveTo(st[0][0], st[0][1]); for(var j = 1; j < st.length; j++){ cx.lineTo(st[j][0], st[j][1]); } cx.stroke(); }); });
     barI.style.width = Math.max(0, inkLeft / (P.ink / 100 * W) * 100) + '%';
   }
@@ -69,7 +70,7 @@
   }
   function lose(){ if(over){ return; } over = true; hero.classList.add('hit'); Sound.play('error'); Art.shake(hero); setTimeout(function(){ Art.lose('Hero got hit!'); }, 350); }
   function win(){ if(over){ return; } over = true; won = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); }
-  function render(){ HZ.forEach(function(h){ if(h.st === 'fall'){ h.el.style.visibility = 'visible'; h.el.style.transform = 'translate(' + (h.x - hr) + 'px,' + (h.y - hr) + 'px)'; } }); }
+  function render(){ HZ.forEach(function(h){ if(h.st === 'fall'){ h.el.style.visibility = 'visible'; h.el.style.transform = 'translate(' + (h.x - hr) + 'px,' + (h.y - hr) + 'px) rotate(' + (h.rot + h.x * 0.02 + h.y * 0.015).toFixed(2) + 'rad)'; } }); }
   function frame(t){
     if(over || manual){ raf = 0; render(); return; }
     var dt = Math.min(0.05, (t - last) / 1000); last = t; acc += dt; while(acc >= DT && !over){ step(); acc -= DT; } render(); raf = requestAnimationFrame(frame);

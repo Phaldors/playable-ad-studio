@@ -171,3 +171,23 @@ body.jx-touched .spr{animation-play-state:running}
 
 /* Reklam görünmez (MRAID viewableChange=false): CSS animasyonları da durur */
 body.ad-paused *,body.ad-paused *::before,body.ad-paused *::after{animation-play-state:paused !important}
+
+/* ---- Çizgi film maskot varken (yerleşik sprite): HUD, düğme, tahta ve sahne maskotla aynı dilde: kalın koyu kontur, düz renk, sert gölge (chunky kuralları polished stiline de uygulanır) ---- */
+body.has-sprite.st-polished #bg{background:linear-gradient(180deg,var(--bg-hi) 0%,var(--bg) 100%)}
+body.has-sprite.st-polished #bg::before{background:radial-gradient(rgba(255,255,255,.09) 2.4px,transparent 3px) 0 0/22px 22px}
+body.has-sprite.st-polished #hud{border:4px solid rgba(12,12,30,.78);border-radius:24px;background:var(--bg-hi);box-shadow:0 6px 0 rgba(12,12,30,.5)}
+body.has-sprite.st-polished #title{-webkit-text-stroke:5px var(--title-stroke,rgba(12,12,30,.7));paint-order:stroke fill;text-shadow:none;letter-spacing:.5px}
+body.has-sprite.st-polished #score{border:3px solid rgba(12,12,30,.78);background:var(--bg-hi);box-shadow:0 3px 0 rgba(12,12,30,.5)}
+body.has-sprite.st-polished #cta{border:4px solid rgba(12,12,30,.78);background:linear-gradient(180deg,var(--cta-hi),var(--cta-bg) 60%);box-shadow:0 7px 0 rgba(12,12,30,.55)}
+body.has-sprite.st-polished #cta::after{left:12%;right:auto;width:16%;top:14%;height:22%;border-radius:50%;background:rgba(255,255,255,.55)}
+body.has-sprite.st-polished .jelly{border:3px solid rgba(12,12,30,.78);background:linear-gradient(180deg,var(--hi,#fff) 0%,var(--c) 55%,var(--lo,#000) 100%);box-shadow:0 5px 0 rgba(12,12,30,.5)}
+body.has-sprite.st-polished .jelly::after{left:16%;top:12%;width:22%;height:18%;border-radius:50%;background:rgba(255,255,255,.7);transform:none}
+body.has-sprite.st-polished .plate{border:3px solid rgba(12,12,30,.78);box-shadow:0 3px 0 rgba(12,12,30,.4);background:#fff}
+body.has-sprite.st-polished .glass{background:rgba(255,255,255,.35);box-shadow:0 6px 0 rgba(12,12,30,.4);border:4px solid rgba(12,12,30,.78)}
+body.has-sprite.st-polished .board{background:rgba(255,255,255,.2);border:4px solid rgba(12,12,30,.78);box-shadow:0 6px 0 rgba(12,12,30,.5)}
+body.has-sprite.st-polished .cell{background:rgba(255,255,255,.22);box-shadow:inset 0 3px 0 rgba(12,12,30,.12)}
+body.has-sprite #bg svg path,body.has-sprite #bg svg rect,body.has-sprite #bg svg circle,body.has-sprite #bg svg ellipse{stroke:rgba(12,12,30,.5);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#mascot.sprm{width:17vmin;height:17vmin;max-width:78px;max-height:78px;left:.6vmin;padding:0;border:0;background:none;box-shadow:none;overflow:visible;filter:drop-shadow(0 3px 0 rgba(12,12,30,.45))}
+body.has-sprite.has-mascot #hud{padding-left:min(19.5vmin,88px)}
+body.has-sprite #hero{filter:drop-shadow(0 7px 0 rgba(12,12,30,.35))}
+@media (orientation:landscape) and (max-height:560px){body.has-sprite.has-mascot #hud{padding-left:min(15vmin,66px)}#mascot.sprm{width:11vmin;height:11vmin;max-width:46px;max-height:46px}}

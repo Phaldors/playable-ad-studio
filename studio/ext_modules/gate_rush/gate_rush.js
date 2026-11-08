@@ -30,7 +30,7 @@
   var PLAN = gen(), ROWS = PLAN.rows, BOSS = PLAN.boss, crowd = P.start, ri = 0, busy = false, over = false, won = false, picked = [];
 
   // ---- görünüm
-  var wrap = document.createElement('div'); wrap.className = 'gr-wrap'; field.appendChild(wrap);
+  var wrap = document.createElement('div'); wrap.className = 'gr-wrap'; field.appendChild(wrap); var lane = document.createElement('div'); lane.className = 'gr-lane'; wrap.appendChild(lane);
   var bossEl = document.createElement('div'); bossEl.className = 'gr-boss'; var bossIcon = (P.boss_emoji && P.boss_emoji[0]) || '🐻';
   bossEl.innerHTML = '<div class="gr-bi">' + Icons.html(bossIcon, 90) + '</div><div class="gr-bn">' + BOSS + '</div>'; wrap.appendChild(bossEl);
   var rowEl = document.createElement('div'); rowEl.className = 'gr-row'; wrap.appendChild(rowEl);

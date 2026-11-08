@@ -440,5 +440,5 @@ def test_match3_out_of_moves_is_a_loss_with_sad_mascot(browser, tmp_path):
     f = tmp_path / "m3.html"; f.write_text(render_html(cfg))
     page = browser.new_page(viewport={"width": 390, "height": 844}); page.goto("file://" + str(f)); page.wait_for_timeout(500)
     page.evaluate("Art.lose('Out of moves!')"); page.wait_for_timeout(300)
-    assert page.evaluate("document.body.classList.contains('lost')") and page.evaluate("!!document.querySelector('#hero.sad svg')")
+    assert page.evaluate("document.body.classList.contains('lost')") and page.evaluate("!!document.querySelector('#hero.sad img.mx-img')")
     page.close()
