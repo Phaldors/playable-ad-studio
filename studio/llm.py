@@ -63,10 +63,14 @@ def config_model(module: str):
     return create_model(f"Cfg_{module}", **fields)
 
 
+_LANG_NAME = {"en": "English", "tr": "Turkish", "es": "Spanish", "de": "German"}
+
+
 def brief_text(b: Brief) -> str:
     return (f"Game name: {b.game_name}\nGenre: {b.genre}\nAudience: {b.audience}\nTone: {b.tone}\nCore mechanic: {b.core_mechanic}\n"
             f"CTA text: {b.cta_text}\nBrand rules (forbidden words): {', '.join(b.brand_rules) or 'none'}"
             + (f"\nVisual style words: {b.visual_style}" if b.visual_style else "")
+            + (f"\nLanguage: write the player-facing texts (hook, win) in {_LANG_NAME[b.language]}; keep game title and CTA exactly as given" if b.language != "en" else "")
             + (("\n" + __import__("studio.assets", fromlist=["summary"]).summary(b.asset_pack)["text"]) if b.asset_pack else "")
             + "".join(f"\nClient requires {k}: {v}" for k, v in (("style", b.preferred_style), ("scene", b.preferred_scene), ("font", b.preferred_font), ("character", b.preferred_character)) if v))
 

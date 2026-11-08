@@ -88,7 +88,7 @@ var Mascot = (function(){
   document.body.classList.add('has-mascot');
   var av = document.createElement('div'); av.id = 'mascot'; av.innerHTML = Chars.svg(name, 'idle', '100%', true); hud.appendChild(av);
   function set(m, ms){
-    cur = m; av.innerHTML = Chars.svg(name, m, '100%', true);
+    cur = m; av.innerHTML = Chars.svg(name, m, '100%', true); av.classList.remove('mx-happy', 'mx-sad'); void av.offsetWidth; if(m === 'happy' || m === 'sad'){ av.classList.add('mx-' + m); }
     if(timer){ clearTimeout(timer); timer = null; }
     if(ms){ timer = setTimeout(function(){ cur = 'idle'; av.innerHTML = Chars.svg(name, 'idle', '100%', true); }, ms); }
   }

@@ -46,6 +46,52 @@ EMOJI_SETS = {
 for _n, _sp in EXTERNAL.items():           # eklenti modüllerin hook'ları
     HOOKS[_n] = list(_sp.hooks) or ["Tap to play!", "Can you win?", "Give it a try!"]
 DIFFICULTY_SCALES = [0.7, 1.0, 1.3]  # <1 daha kolay (yavaş), >1 daha zor
+
+# Çok dilli varyant metinleri (yalnız cta ve hook eksenleri). Dil/modül çifti için çeviri yoksa o eksen değişmez (İngilizce cümleyi yabancı dilli reklama karıştırmayız).
+# Sınır: oyun içi sistem yazıları ("Nice!", "Out of moves!" vb.) şablonlarda İngilizce kalır; yalnız title/hook/win/cta metinleri yerelleşir.
+I18N = {
+    "tr": {"cta": ["ÜCRETSİZ OYNA", "ŞİMDİ OYNA", "ÜCRETSİZ YÜKLE", "HEMEN DENE", "EĞLENCEYE KATIL"],
+           "hooks": {"tap_score": ["Yıldızlara hızlıca dokun!", "12'yi geçebilir misin?", "Çabuk! Kaçırma!", "Dokun ve patlat!", "Ne kadar hızlısın?"],
+                     "memory": ["Tüm çiftleri bul!", "Hafızanı sına!", "Hepsini eşleştirebilir misin?", "Çevir ve eşleştir!", "Sadece %1'i bitirebiliyor!"],
+                     "catch": ["Yıldızları yakalamak için kaydır!", "Hepsini yakala!", "Bombalardan kaçın!", "Sürükleyerek hareket et!", "Kaç tane yakalayabilirsin?"],
+                     "sort": ["Bir nesneye, sonra kutusuna dokun!", "Hepsini ayır!", "Hızlıca ayırabilir misin?", "Her şeyi yerine koy!", "Kolay mı? Dene!"],
+                     "runner": ["Zıplamak için dokun!", "Engellere çarpma!", "Ne kadar koşabilirsin?", "Her şeyin üstünden zıpla!", "Hızlı olduğunu mu sanıyorsun?"],
+                     "drag_drop": ["Her parçayı yerine sürükle!", "Hepsini eşleştir!", "Hepsini yerleştirebilir misin?", "Sürükle ve bırak!", "Her biri nereye ait, bul!"],
+                     "match3": ["3'lü eşleştirmek için kaydır!", "3 veya daha fazlasını eşleştir!", "Tahtayı temizleyebilir misin?", "Tatlı kombolar yap!", "Sadece birkaç hamle kaldı!"],
+                     "bottle_sort": ["Renkleri ayır!", "Bir tüpe, sonra dökeceğin yere dokun!", "Hepsini ayırabilir misin?", "Her tüpte tek renk!", "Dök ve ayır!"]}},
+    "es": {"cta": ["JUEGA GRATIS", "JUEGA YA", "INSTALA GRATIS", "PRUÉBALO YA", "¡ÚNETE YA!"],
+           "hooks": {"tap_score": ["¡Toca las estrellas rápido!", "¿Puedes superar 12?", "¡Rápido! ¡No las pierdas!", "¡Toca para reventar!", "¿Qué tan rápido eres?"],
+                     "memory": ["¡Encuentra todas las parejas!", "¡Pon a prueba tu memoria!", "¿Puedes emparejarlas todas?", "¡Voltea y empareja!", "¡Solo el 1% lo termina!"],
+                     "catch": ["¡Desliza para atrapar estrellas!", "¡Atrápalas todas!", "¡Evita las bombas!", "¡Arrastra para moverte!", "¿Cuántas puedes atrapar?"],
+                     "sort": ["¡Toca un objeto y luego su caja!", "¡Ordénalos todos!", "¿Puedes ordenarlos rápido?", "¡Pon cada uno en su lugar!", "¿Fácil? ¡Pruébalo!"],
+                     "runner": ["¡Toca para saltar!", "¡No choques con los obstáculos!", "¿Hasta dónde puedes correr?", "¡Salta sobre todo!", "¿Crees que eres rápido?"],
+                     "drag_drop": ["¡Arrastra cada pieza a su lugar!", "¡Empareja todo!", "¿Puedes colocarlas todas?", "¡Arrastra y suelta!", "¡Encuentra dónde va cada una!"],
+                     "match3": ["¡Cambia para unir 3!", "¡Une 3 o más!", "¿Puedes limpiar el tablero?", "¡Haz combos dulces!", "¡Quedan pocos movimientos!"],
+                     "bottle_sort": ["¡Ordena los colores!", "¡Toca un tubo y luego dónde verter!", "¿Puedes ordenarlos todos?", "¡Un color por tubo!", "¡Vierte para ordenar!"]}},
+    "de": {"cta": ["KOSTENLOS SPIELEN", "JETZT SPIELEN", "KOSTENLOS LADEN", "JETZT TESTEN", "MACH MIT!"],
+           "hooks": {"tap_score": ["Tippe schnell auf die Sterne!", "Schaffst du mehr als 12?", "Schnell! Verpass keinen!", "Tippen und platzen lassen!", "Wie schnell bist du?"],
+                     "memory": ["Finde alle Paare!", "Teste dein Gedächtnis!", "Kannst du alle verbinden?", "Aufdecken und finden!", "Nur 1 % schaffen das!"],
+                     "catch": ["Wische, um Sterne zu fangen!", "Fang sie alle!", "Weiche den Bomben aus!", "Ziehen zum Bewegen!", "Wie viele fängst du?"],
+                     "sort": ["Tippe ein Objekt, dann seine Kiste!", "Sortiere alles!", "Schaffst du es schnell?", "Jedes an seinen Platz!", "Einfach? Probier's aus!"],
+                     "runner": ["Tippe zum Springen!", "Weiche den Hindernissen aus!", "Wie weit kommst du?", "Spring über alles!", "Du bist schnell? Beweis es!"],
+                     "drag_drop": ["Zieh jedes Teil an seinen Platz!", "Ordne alles zu!", "Schaffst du sie alle?", "Ziehen und ablegen!", "Finde den richtigen Platz!"],
+                     "match3": ["Tausche für 3 Gleiche!", "Verbinde 3 oder mehr!", "Kannst du das Feld leeren?", "Süße Kombos erzeugen!", "Nur noch wenige Züge!"],
+                     "bottle_sort": ["Sortiere die Farben!", "Tippe ein Röhrchen, dann das Ziel!", "Schaffst du alle?", "Eine Farbe pro Röhrchen!", "Gießen und sortieren!"]}},
+}
+LANGUAGES = ["en", *I18N]
+_LANG = ["en"]          # make_variants / make_ab_variants bağlamında ayarlanır (varyant eksenleri dili bilsin)
+
+
+def _ctas() -> list[str]:
+    return I18N[_LANG[0]]["cta"] if _LANG[0] in I18N else CTA_TEXTS
+
+
+def _hooks(m: str):
+    """Modül ve dil için hook listesi; çeviri yoksa None (eksen değişmez)."""
+    if _LANG[0] == "en":
+        return HOOKS[m]
+    return I18N.get(_LANG[0], {}).get("hooks", {}).get(m)
+
 AXES = ["palette", "cta", "hook", "emojis", "difficulty", "style", "scene", "character", "audio", "tutorial"]
 MODES = ["major", "minor", "dorian", "lydian", "phrygian", "harmonic_minor", "major_pent", "minor_pent", "blues"]
 VOICES = ["pluck", "bell", "sine", "triangle", "square", "saw"]
@@ -72,7 +118,7 @@ def _apply(cfg: dict, axis: str, rng: random.Random) -> None:
     if axis == "palette":
         cfg["theme"] = copy.deepcopy(rng.choice(PALETTES))
     elif axis == "cta":
-        cfg["texts"]["cta"] = rng.choice(CTA_TEXTS)
+        cfg["texts"]["cta"] = rng.choice(_ctas())
     elif axis == "character":
         cfg["character"] = rng.choice([x for x in ["none", "blob", "cat", "bear", "fox", "robot", "alien", "knight"] if x != cfg.get("character", "none")])
     elif axis == "audio":           # fon müziği ve ses efekti seti birlikte değişir (sound=False ise eksen devre dışı: make_variants)
@@ -88,9 +134,11 @@ def _apply(cfg: dict, axis: str, rng: random.Random) -> None:
     elif axis == "style":
         cfg["style"] = "chunky" if cfg.get("style", "polished") == "polished" else "polished"
     elif axis == "hook":
-        cfg["texts"]["hook"] = rng.choice(HOOKS[m])
+        hooks = _hooks(m)
+        if hooks:
+            cfg["texts"]["hook"] = rng.choice(hooks)
     elif axis == "emojis":
-        if m not in EMOJI_SETS:
+        if m not in EMOJI_SETS or (m == "sort" and _LANG[0] != "en"):      # sort kutu etiketleri İngilizce: yabancı dilli reklama karıştırma
             return
         pick = rng.choice(EMOJI_SETS[m])
         if m == "catch":
@@ -161,13 +209,14 @@ def diff(base: dict, other: dict) -> dict:
     return {k: [a.get(k), b.get(k)] for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
 
 
-def make_variants(base: dict, n: int, seed: int = 0, brand_rules: list[str] | None = None, lock: set[str] | None = None) -> list[dict]:
+def make_variants(base: dict, n: int, seed: int = 0, brand_rules: list[str] | None = None, lock: set[str] | None = None, language: str = "en") -> list[dict]:
     """[{id, axes, diff, config}]. Tabanın kendisi 'v00' olarak ilk sırada gelir; n toplam sayıdır (≤15)."""
     if not 1 <= n <= MAX_VARIANTS:
         raise ValueError(f"varyant sayısı 1..{MAX_VARIANTS} olmalı: {n}")
     cfg0, err = validate_config(base, brand_rules)
     if err:
         raise ValueError(f"ana config geçersiz: {err}")
+    _LANG[0] = language if language in LANGUAGES else "en"
     rng = random.Random(seed)
     out, seen = [{"id": "v00", "axes": [], "diff": {}, "config": copy.deepcopy(base)}], {json.dumps(base, sort_keys=True)}
     tries = 0

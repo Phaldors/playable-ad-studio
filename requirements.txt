@@ -4,3 +4,4 @@ langgraph==1.2.19
 pillow==13.0.0
 playwright==1.64.1
 pytest==9.2.0
+pytest-xdist==3.8.0   # optional: parallel test run (-n 8)

@@ -40,7 +40,9 @@ class State(TypedDict, total=False):
 
 def _slug(brief: Brief) -> str:
     base = re.sub(r"[^a-z0-9]+", "-", brief.game_name.lower()).strip("-") or "ad"
-    return f"{base}-{hashlib.sha256(brief.model_dump_json().encode()).hexdigest()[:6]}"
+    new = {"language", "brand_theme"}                       # sonradan eklenen alanlar: varsayılandaysa özetten çıkar (eski run adları değişmesin)
+    skip = {k for k in new if getattr(brief, k) == Brief.model_fields[k].default}
+    return f"{base}-{hashlib.sha256(brief.model_dump_json(exclude=skip).encode()).hexdigest()[:6]}"
 
 
 def validate_draft(brief: Brief, module: str, raw: dict):
@@ -52,6 +54,9 @@ def validate_draft(brief: Brief, module: str, raw: dict):
         if pref:
             raw[k] = pref           # müşteri tercihi LLM seçimini ezer
     raw["sound"] = brief.sound
+    raw["language"] = brief.language
+    if brief.brand_theme:                              # marka renkleri LLM temasını ezer (kontrast yine auto_fix_theme ile garanti)
+        raw["theme"], _ = auto_fix_theme(dict(brief.brand_theme))
     if brief.asset_pack:                               # sanatçı paketi: config'e bağlanır; karakter görseli varsa karakter 'pack' olur
         from . import assets as _assets
         raw["asset_pack"], raw["asset_sha"] = brief.asset_pack, _assets.pack_sha(brief.asset_pack)
@@ -78,6 +83,17 @@ def apply_autofix(brief: Brief, raw: dict) -> list[str]:
             texts["title"] = brief.game_name; fixes.append("texts.title set from brief")
         if texts.get("cta") != brief.cta_text:
             texts["cta"] = brief.cta_text; fixes.append("texts.cta set from brief")
+    if not brief.preferred_font and isinstance(texts, dict):    # metin harfleri seçili fontta yoksa (örn. Türkçe ğ ş İ) harfleri karşılayan gömülü fonta geç
+        from .config import font_charset
+        need = {ord(ch) for v in texts.values() if isinstance(v, str) for ch in v if ord(ch) >= 0x20}
+        cur = raw.get("font", "rounded")
+        try:
+            if need - font_charset(cur):
+                for f in ("rounded", "chunky", "fantasy", "comic", "scifi"):
+                    if not need - font_charset(f):
+                        raw["font"] = f; fixes.append(f"font {cur} -> {f} (text letters)"); break
+        except KeyError:
+            pass
     if isinstance(raw.get("theme"), dict):
         raw["theme"], tf = auto_fix_theme(raw["theme"])
         fixes += ["theme." + f for f in tf]
@@ -174,7 +190,7 @@ def build_graph(brief: Brief, llm, out: Path, checker: Callable, *, max_repairs:
         return "variants" if state["status"] == "ok" else "end"
 
     def variants(state: State) -> State:
-        vs = make_variants(state["cfg"], brief.max_variants, seed=1, brand_rules=brand, lock=locked_axes(brief) | pack_locked_axes(brief))
+        vs = make_variants(state["cfg"], brief.max_variants, seed=1, brand_rules=brand, lock=locked_axes(brief) | pack_locked_axes(brief), language=brief.language)
         (out / "variants").mkdir(exist_ok=True)
         rows = []
         for v in vs:

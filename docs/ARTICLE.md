@@ -73,7 +73,7 @@ The newer game templates set their difficulty by simulation: random-play win rat
 2. Human playtests, even five people, to calibrate difficulty.
 3. Run the MRAID checks against a real ad network's test harness and replace the placeholder store link.
 4. Automate G11, and give G13 a real WebGL fixture.
-5. Parallelise the test suite (about 380 tests take about 80 minutes now).
+5. Test speed: the suite now runs in parallel with pytest-xdist (about 440 tests in 17 min 42 s with 12 workers, one measurement; it took about 80 minutes sequentially). The first full run after I added a decorative background shift on tap caught a real regression: the shift made the "playable" gate think a dead game reacted, so I removed the effect.
 
 ## How the work was done
 

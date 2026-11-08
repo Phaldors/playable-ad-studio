@@ -288,10 +288,12 @@ class JuiceSpec(BaseModel):
     praise: bool = True                                         # "Nice!/Great!/Awesome!" yazıları
     impact: bool = True                                         # combo>=4: sahne sarsıntısı + kenar parlaması; hedefin %80'inde "Almost there!"
     stars: bool = True                                          # kazanınca CTA üstünde 3 yıldız
+    haptics: bool = True                                        # titreşim (navigator.vibrate): puan, combo darbesi, kazanma/kaybetme
 
 
 class AdConfig(BaseModel):
     module: ModuleName
+    language: Literal["en", "tr", "es", "de"] = "en"            # oyun içi sistem yazılarının dili (studio/modules/i18n.js); title/hook/win/cta zaten texts içinde
     seed: int = Field(ge=0, lt=2**31)
     style: StyleName = "polished"
     font: FontName = "rounded"

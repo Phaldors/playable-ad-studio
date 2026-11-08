@@ -144,3 +144,9 @@ body.st-jelly #hud .ct-lives,body.st-jelly #hud .ts-lives,body.st-jelly #hud .so
 #jx-stars svg:nth-child(2){margin-top:-2vmin}
 @keyframes jxstar{to{opacity:1;transform:scale(1) rotate(0)}}
 @media (orientation:landscape){#jx-stars{top:16%;padding:.8vmin 2.4vmin}#jx-stars svg{width:min(10vmin,44px);height:min(10vmin,44px)}}
+
+/* Maskot tepkisi: mutlu zıplar, üzgün titrer (yalnız skor değişince; boşta animasyon yok) */
+#mascot.mx-happy{animation:mxhop .5s cubic-bezier(.3,1.6,.5,1)}
+#mascot.mx-sad{animation:mxsad .45s}
+@keyframes mxhop{40%{transform:translateY(-50%) translateY(-1.8vmin) scale(1.12)}}
+@keyframes mxsad{20%,60%{transform:translateY(-50%) translateX(-.7vmin)}40%,80%{transform:translateY(-50%) translateX(.7vmin)}}

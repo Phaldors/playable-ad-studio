@@ -3,8 +3,9 @@
    Boşta animasyon kuralı: el yalnız ilk dokunuştan ÖNCE (gecikmeden sonra) ve uzun beklemede görünür; dokunuşta kaybolur. cfg.juice ile kapatılır/ayarlanır. */
 var Juice = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), J = cfg.juice || {};
-  var handOn = J.hand !== false, delay = J.hand_delay_ms || 1400, comboOn = J.combo !== false, win = J.combo_window_ms || 2200, praiseOn = J.praise !== false, impactOn = J.impact !== false, starsOn = J.stars !== false, nearDone = false;
+  var handOn = J.hand !== false, delay = J.hand_delay_ms || 1400, comboOn = J.combo !== false, win = J.combo_window_ms || 2200, praiseOn = J.praise !== false, impactOn = J.impact !== false, starsOn = J.stars !== false, hapticOn = J.haptics !== false, nearDone = false;
   var hintFn = null, hand = null, timer = 0, cycle = 0, touched = false, ended = false, combo = 0, comboT = 0, last = null, firstDone = false;
+  function buzz(pat){ if(hapticOn && touched && navigator.vibrate){ try{ navigator.vibrate(pat); }catch(e){} } }   // titreşim: yalnız ilk dokunuştan sonra (öncesinde Chrome konsola uyarı yazar, G4 hata sayar)
   var PRAISE = [[2, 'Nice!'], [3, 'Great!'], [4, 'Awesome!'], [6, 'Amazing!'], [8, 'Unstoppable!']];
   function centre(el){ if(!el){ return null; } if(typeof el.x === 'number'){ return el; } var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   function makeHand(){
@@ -30,17 +31,17 @@ var Juice = (function(){
   function say(txt, size){ if(!praiseOn || !window.Art){ return; } var f = document.getElementById('field'), r = f ? f.getBoundingClientRect() : { left: 0, top: innerHeight * 0.3, width: innerWidth }; var now = Date.now(); if(now - sayAt > 1200){ sayN = 0; } sayAt = now; Art.text(r.left + r.width / 2, r.top + 24 + (sayN++ % 4) * 34, txt, '#ffe066', size || 30); }
   function onScore(n){
     if(last == null){ last = n; return; }
-    if(n > last){
+    if(n > last){ buzz(10);
       if(!firstDone){ firstDone = true; say('Nice!', 28); }
       if(comboOn){ combo++; clearTimeout(comboT); comboT = setTimeout(function(){ combo = 0; }, win);
-        var p = null; PRAISE.forEach(function(q){ if(combo === q[0]){ p = q[1]; } }); if(p && firstDone && combo > 1){ say(p + (combo > 2 ? '  x' + combo : ''), 30 + Math.min(10, combo)); }
+        var p = null; PRAISE.forEach(function(q){ if(combo === q[0]){ p = q[1]; } }); if(p && firstDone && combo > 1){ say(I18n.t(p) + (combo > 2 ? '  x' + combo : ''), 30 + Math.min(10, combo)); }
         if(window.Sound){ Sound.play('combo', { step: Math.min(12, (combo - 1) * 2) }); }
         if(impactOn && combo >= 4){ impact(combo); } }
     } else if(n < last){ combo = 0; }
     last = n; near();
   }
   /* kısa sahne sarsıntısı + kenar parlaması (yalnız combo>=4; pointer-events yok, kapıları etkilemez) */
-  function impact(c){
+  function impact(c){ buzz([18, 30, 18]);
     var f = document.getElementById('field'); if(f){ f.classList.remove('jx-shake'); void f.offsetWidth; f.classList.add('jx-shake'); }
     var v = document.getElementById('jx-flash'); if(!v){ v = document.createElement('div'); v.id = 'jx-flash'; document.body.appendChild(v); }
     v.classList.remove('on'); void v.offsetWidth; v.classList.add('on');
@@ -61,6 +62,6 @@ var Juice = (function(){
   function num(t){ var m = /\d+/.exec(t || ''); return m ? parseInt(m[0], 10) : 0; }
   (function(){ var sc = document.getElementById('score'); if(!sc || !window.MutationObserver){ return; } var cur = num(sc.textContent); last = cur; new MutationObserver(function(){ var n = num(sc.textContent); if(n !== last){ onScore(n); } }).observe(sc, { childList: true, characterData: true, subtree: true }); })();
   ['pointerdown', 'touchstart', 'keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ touched = true; hide(); arm(5200); }, { passive: true, capture: true }); });
-  new MutationObserver(function(){ if(document.body.classList.contains('ended')){ stop(); if(!document.body.classList.contains('lost')){ stars(); } } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  return { hint: function(fn){ hintFn = fn; if(!touched){ arm(delay); } }, stop: stop, combo: function(){ return combo; }, say: say };
+  new MutationObserver(function(){ if(document.body.classList.contains('ended')){ stop(); if(!document.body.classList.contains('lost')){ stars(); buzz([30, 40, 30, 40, 70]); } else { buzz(90); } } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  return { hint: function(fn){ hintFn = fn; if(!touched){ arm(delay); } }, stop: stop, combo: function(){ return combo; }, say: say, impact: impact, buzz: buzz };
 })();

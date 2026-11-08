@@ -87,6 +87,10 @@ def build_report(run_dir: Path, lang: str = "tr") -> str:
         j = (rev.get(v["id"]) or {}).get("judge") or {}
         if j.get("hook_match") in ("partly", "no"):
             L.append(f"- {v['id']} {T('hakem gerekçesi', 'judge reasoning')}: {j.get('reason', '')[:300]}")
+    fails = sorted({k for v in vs if not v["ok"] for k in v["failed"]} | set(g.get("failed", [])))
+    if fails:                                                     # başarısız kapılar: olası neden + düzeltme (studio/explain.py, kural tablosu; açıklamalar İngilizce)
+        from .explain import as_markdown, explain_failures
+        L += ["", f"## {T('Neden düştü?', 'Why did it fail?')}", as_markdown(explain_failures(fails))]
     L += ["", f"## {T('Nasıl okunur', 'How to read this')}", T("- Kapılar (G1–G17) deterministik kontrollerdir: geçmeyen varyant yayınlanamaz.", "- The gates (G1–G17) are deterministic checks: a variant that fails cannot ship."),
           T("- Yasaklı ifade uyarısı kuraldır (kelime eşleşmesi). Hook–oyun hakemi **yapay zekâ uyarısıdır, karar değil**: spike 007'de insan etiketine karşı doğrulama setinde 5/6 yakalama, 1/12 fazla işaret (küçük örneklem, güven aralıkları geniş).",
             "- The forbidden-phrase warning is a rule (word match). The hook–game judge is an **AI warning, not a decision**: on the spike 007 validation set against human labels it caught 5/6 with 1/12 false flags (small sample, wide confidence intervals)."),
@@ -135,6 +139,8 @@ def main():
     ap.add_argument("--repairs", type=int, default=2)
     ap.add_argument("--no-judge", action="store_true", help="hakemi çalıştırma (yalnız kural uyarıları; hızlı)")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--brand-kit", help="marka kiti JSON (renkler, yasaklı ifadeler, font, dil): studio/brandkit.py; brief'te açıkça yazılan alan kitten önce gelir")
+    ap.add_argument("--language", choices=["en", "tr", "es", "de"], help="oyuncuya görünen metinlerin dili (brief.language'i ezer)")
     ap.add_argument("--lang", choices=["tr", "en"], default="tr", help="rapor dili")
     ap.add_argument("--out", default=str(ROOT / "runs"))
     a = ap.parse_args()
@@ -144,7 +150,14 @@ def main():
     from .llm import OllamaLLM
     komut = "python -m studio.pipeline " + " ".join([a.brief] + (["--variants", str(a.variants)] if a.variants else []) + ["--model", a.model] +
                                                     (["--no-judge"] if a.no_judge else ["--judge-model", a.judge_model]))
-    m = run_pipeline(Brief.model_validate(data), OllamaLLM(a.model), a.out, judge=not a.no_judge, judge_model=a.judge_model, force=a.force, model_name=a.model,
+    if a.language:
+        data["language"] = a.language
+    if a.brand_kit:
+        from . import brandkit
+        brief = brandkit.apply_to_brief(data, brandkit.load(a.brand_kit))
+    else:
+        brief = Brief.model_validate(data)
+    m = run_pipeline(brief, OllamaLLM(a.model), a.out, judge=not a.no_judge, judge_model=a.judge_model, force=a.force, model_name=a.model,
                      max_repairs=a.repairs, komut=komut, lang=a.lang)
     print(f"\nDurum: {m['status']}  modül: {m['module']}  toplam: {m['pipeline']['sure_sn']['toplam']} sn\nRapor: {m['out']}/report.md")
     if m["status"] == "ok":

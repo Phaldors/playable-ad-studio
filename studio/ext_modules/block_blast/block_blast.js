@@ -84,8 +84,8 @@
     p.sh.forEach(function(q){ Art.pop(cells[y + q[1]][x + q[0]]); });
     var fl = fullLines(grid), n = fl.rows.length + fl.cols.length;
     if(n){ var tot = 0; fl.rows.forEach(function(rr){ for(var cc2 = 0; cc2 < N; cc2++){ grid[rr][cc2] = 0; } }); fl.cols.forEach(function(cc2){ for(var rr = 0; rr < N; rr++){ grid[rr][cc2] = 0; } });
-      var q0 = Art.at(cells[Math.min(N - 1, y)][Math.min(N - 1, x)]); Art.burst(q0.x, q0.y, { colors: ['#ffffff', '#ffd23f', '#ff5d8f'], count: 22, size: 6, ring: cell * 2 }); Sound.play('match'); Art.text(q0.x, q0.y - 12, n > 1 ? 'Combo x' + n + '!' : 'Clear!', '#ffffff', 26);
-      cleared += n; setTimeout(paint, 120); }
+      var q0 = Art.at(cells[Math.min(N - 1, y)][Math.min(N - 1, x)]); Art.burst(q0.x, q0.y, { colors: ['#ffffff', '#ffd23f', '#ff5d8f'], count: 22, size: 6, ring: cell * 2 }); Sound.play('match'); Art.text(q0.x, q0.y - 12, n > 1 ? I18n.t('Combo x{n}!', n) : 'Clear!', '#ffffff', 26);
+      cleared += n; if(n > 1 && window.Juice){ Juice.impact(n); } setTimeout(paint, 120); }
     setTimeout(function(){
       busy = false;
       if(cleared >= P.goal_lines && !won){ won = true; over = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); return; }

@@ -22,6 +22,8 @@ class Brief(BaseModel):
     sound: bool = True
     asset_pack: str = ""   # sanatçı varlık paketi kimliği (menüden); boşsa yerleşik görsel ve ses
     target_network: str = "applovin-like"
+    language: Literal["en", "tr", "es", "de"] = "en"   # oyuncuya görünen metinlerin (hook, win; title/CTA brief'ten) dili
+    brand_theme: dict | None = None                    # marka kitinden gelen tema (bg/fg/accent/cta_bg/cta_fg); doluysa LLM temayı ezmez, palette ekseni kilitlenir
     max_variants: int = Field(default=6, ge=1, le=15)
 
     @field_validator("preferred_module")
@@ -55,7 +57,10 @@ LOCKABLE = {"style": "preferred_style", "scene": "preferred_scene", "character":
 
 def locked_axes(brief: "Brief") -> set[str]:
     """Varyant eksenlerinden kilitlenenler (font ve modül zaten varyant ekseni değil)."""
-    return {axis for axis, field in LOCKABLE.items() if getattr(brief, field)}
+    out = {axis for axis, field in LOCKABLE.items() if getattr(brief, field)}
+    if brief.brand_theme:
+        out.add("palette")                             # marka renkleri varyantlarda değişmez
+    return out
 
 
 def pack_locked_axes(brief: "Brief") -> set[str]:

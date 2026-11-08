@@ -139,6 +139,10 @@ def dynamic_gates(page_factory, html_path, orient):
         # bölge (spike 002'de de dışarıda bırakılmıştı); iki görünüm de raporlanır, eşiğe sonuçlara bakıp karar verilmez.
         res["G6_kontrast"] = (c1 >= 1.6 and c2 >= 2.0, f"buton/çevre {c1:.1f}, yazı/buton {c2:.1f}")
         res["info_G6_siki_3to1"] = (c1 >= 3.0 and c2 >= 3.0, "")
+        # G18 (bilgi): başlık/hook/CTA/skor metni kutusuna sığıyor mu ve ekran dışına taşmıyor mu (uzun çeviriler için)
+        over = page.evaluate("""() => { const bad=[]; for (const id of ['title','hook','cta','score']) { const e=document.getElementById(id); if(!e) continue;
+            const r=e.getBoundingClientRect(); if (r.width<1) continue; if (e.scrollWidth > e.clientWidth+2 || e.scrollHeight > e.clientHeight+2 || r.left < -1 || r.right > innerWidth+1) bad.push(id); } return bad; }""")
+        res["info_G18_metin_tasmiyor"] = (not over, ",".join(over))
 
         # G12 (ses): ilk dokunuştan ÖNCE hiçbir Web Audio kaynağı başlamamalı ve oynayan ses/video öğesi olmamalı (eskiden yalnız medya öğesine bakılıyordu; oyunlar Web Audio kullanır)
         aud0 = page.evaluate("window.__audioStarts||0")

@@ -110,7 +110,7 @@
     }
     for(var r3 = 0; r3 < N; r3++){ for(var c3 = 0; c3 < N; c3++){ paint(grid[r3][c3]); } }
   }
-  function hud(){ scoreEl.textContent = score + " / " + P.goal + "  ·  " + moves + " ⟲" + (iceLeft ? "  ·  ice " + iceLeft : ""); }
+  function hud(){ scoreEl.textContent = score + " / " + P.goal + "  ·  " + moves + " ⟲" + (iceLeft ? "  ·  " + I18n.t("ice") + " " + iceLeft : ""); }
   function won(){ return score >= P.goal && iceLeft === 0; }
   function finish(){
     if(won()){ over = true; hookEl.textContent = cfg.texts.win; cta.classList.add("pulse"); }

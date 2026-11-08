@@ -64,7 +64,7 @@
     if(board[sel] !== board[i] || board[i] >= T){ sel = i; Sound.play('tap'); draw(); return; }
     var a = sel, b = i, lv = board[i] + 1; sel = -1; busy = true; movesLeft--;
     var qa = Art.at(els[a]), qb = Art.at(els[b]); board[a] = 0; board[b] = lv; if(lv > top){ top = lv; }
-    Sound.play('match'); Art.burst(qb.x, qb.y, { colors: [lvlColor(lv), '#ffffff'], count: 14, size: 5, ring: qb.w * 0.8 }); Art.text(qb.x, qb.y - 8, 'Lv ' + lv, '#ffffff', 22);
+    Sound.play('match'); Art.burst(qb.x, qb.y, { colors: [lvlColor(lv), '#ffffff'], count: 14, size: 5, ring: qb.w * 0.8 }); Art.text(qb.x, qb.y - 8, I18n.t('Lv {n}', lv), '#ffffff', 22);
     var e = empties(board); if(lv < T && e.length){ var sp = e[Math.floor(rnd() * e.length)]; board[sp] = 1; setTimeout(function(){ Art.pop(els[sp]); }, 50); }
     draw(); Art.pop(els[b]);
     setTimeout(function(){

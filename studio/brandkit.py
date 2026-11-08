@@ -1,0 +1,90 @@
+"""Marka kiti içe aktarma: renkler + yasaklı ifadeler + font + dil -> Brief alanları (deterministik, LLM yok).
+
+Kit JSON (hepsi isteğe bağlı, yalnız `colors` ya da `primary` gerekli):
+  {"name": "...", "colors": ["#1b2a49", "#ffb703", "#2ecc71"]        # sıra: ana, vurgu, CTA adayı (rol yoksa kural aşağıda)
+   "primary": "#..", "accent": "#..", "cta": "#..", "text": "#..",    # açık roller (colors'a üstün)
+   "font": "rounded|chunky|fantasy|scifi|comic", "forbidden": ["..."], "tone": "...", "language": "en|tr|es|de", "cta_text": ".."}
+Roller verilmezse: arka plan = ana renk; yazı = beyaz/koyu (kontrasta göre); vurgu = ana renkten en uzak ton; CTA = kalan en doygun renk.
+Sonuç `auto_fix_theme` ile geçirilir: kontrast kuralları (yazı, CTA) HER ZAMAN sağlanır; bu yüzden marka rengi gerekirse hafifçe değişir ve `adjusted` listesi bunu söyler.
+Desteklenmeyenler (bilerek): logo/görsel içe aktarma (kendi sanatçı paketi akışı var), marka fontu yükleme (yalnız 5 gömülü lisanslı font).
+"""
+from __future__ import annotations
+
+import colorsys
+import json
+import re
+from pathlib import Path
+
+from .brief import Brief
+from .tools import auto_fix_theme, contrast
+
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+FONTS = ("rounded", "chunky", "fantasy", "scifi", "comic")
+
+
+class BrandKitError(ValueError):
+    pass
+
+
+def _norm(c: str) -> str:
+    c = c.strip()
+    if re.match(r"^#[0-9a-fA-F]{3}$", c):                      # #abc -> #aabbcc
+        c = "#" + "".join(ch * 2 for ch in c[1:])
+    if not HEX.match(c):
+        raise BrandKitError(f"geçersiz renk (beklenen #rrggbb): {c!r}")
+    return c.lower()
+
+
+def _sat(c: str) -> float:
+    r, g, b = (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return colorsys.rgb_to_hsv(r, g, b)[1]
+
+
+def theme_from_colors(kit: dict) -> tuple[dict, list[str]]:
+    """(tema, düzeltmeler). Roller açık verildiyse onlar, yoksa sıralı `colors` kullanılır."""
+    cols = [_norm(c) for c in kit.get("colors", [])]
+    primary = _norm(kit["primary"]) if kit.get("primary") else (cols[0] if cols else None)
+    if not primary:
+        raise BrandKitError("kitte 'primary' ya da en az bir 'colors' girdisi olmalı")
+    rest = [c for c in cols if c != primary]
+    accent = _norm(kit["accent"]) if kit.get("accent") else (max(rest, key=lambda c: contrast(c, primary)) if rest else ("#ffb703" if contrast("#ffb703", primary) > 2 else "#ffffff"))
+    left = [c for c in rest if c != accent]
+    cta = _norm(kit["cta"]) if kit.get("cta") else (max(left, key=_sat) if left else (accent if contrast(accent, primary) >= 3.1 else "#2ecc71"))
+    text = _norm(kit["text"]) if kit.get("text") else max(("#ffffff", "#111111"), key=lambda x: contrast(x, primary))
+    raw = {"bg": primary, "fg": text, "accent": accent, "cta_bg": cta, "cta_fg": max(("#ffffff", "#111111"), key=lambda x: contrast(x, cta))}
+    fixed, fixes = auto_fix_theme(raw)
+    return fixed, fixes
+
+
+def load(path: str | Path) -> dict:
+    kit = json.loads(Path(path).read_text())
+    if not isinstance(kit, dict):
+        raise BrandKitError("marka kiti bir JSON nesnesi olmalı")
+    return kit
+
+
+def to_brief_fields(kit: dict) -> dict:
+    """Kit -> Brief'e eklenecek alanlar (+ 'adjusted': marka renginden sapmalar). Brief'in kendisini tamamlamaz (oyun adı, tür vb. müşteriden)."""
+    theme, fixes = theme_from_colors(kit)
+    out: dict = {"brand_theme": theme}
+    if kit.get("forbidden"):
+        out["brand_rules"] = [str(x) for x in kit["forbidden"]]
+    if kit.get("font"):
+        if kit["font"] not in FONTS:
+            raise BrandKitError(f"font {kit['font']!r} desteklenmiyor; gömülü: {', '.join(FONTS)}")
+        out["preferred_font"] = kit["font"]
+    for k_kit, k_brief in (("tone", "tone"), ("language", "language"), ("cta_text", "cta_text")):
+        if kit.get(k_kit):
+            out[k_brief] = kit[k_kit]
+    out["adjusted"] = fixes
+    return out
+
+
+def apply_to_brief(brief_data: dict, kit: dict) -> Brief:
+    """Brief sözlüğünü kitle birleştirir (brief'te açıkça verilen alan kitten ÖNCE gelir) ve doğrulanmış Brief döndürür."""
+    f = to_brief_fields(kit)
+    f.pop("adjusted")
+    merged = {**f, **{k: v for k, v in brief_data.items() if v not in (None, "", [])}}
+    if f.get("brand_rules") and brief_data.get("brand_rules"):
+        merged["brand_rules"] = sorted(set(f["brand_rules"]) | set(brief_data["brand_rules"]))
+    return Brief.model_validate(merged)

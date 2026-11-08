@@ -33,7 +33,7 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 
 ## Quality gates (honest status)
 
-17 gates run in headless Chrome: file size, single file (no external requests), `mraid.open` on the CTA, clean load, CTA in the first frame, contrast, CTA size, not covered, orientation, no store opening on the first tap, timer after the first interaction, silence before the first interaction, WebGL fallback, load time, touch drag, exactly one `mraid.open`, config validity, plus a playability gate.
+17 gates (plus informational checks such as strict 3:1 contrast and text overflow) run in headless Chrome: file size, single file (no external requests), `mraid.open` on the CTA, clean load, CTA in the first frame, contrast, CTA size, not covered, orientation, no store opening on the first tap, timer after the first interaction, silence before the first interaction, WebGL fallback, load time, touch drag, exactly one `mraid.open`, config validity, plus a playability gate.
 
 - **15 of 17 are fully automated.** G11 is checked by hand; G13 applies only to WebGL games (ours do not use WebGL).
 - Validated with 10 deliberately broken fixtures. Two thresholds (G6 contrast, playability) were tuned after seeing pilot results.
@@ -42,6 +42,14 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 ## The games (12)
 
 Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tube sort, Pin Rescue, Parking Jam, Merge Garden, Block Blast. Newer templates set their difficulty by simulation (random-play win rate, solver optimum); difficulty was **not** tested with human players. Three visual styles (`polished`, `chunky`, `jelly`; jelly derives its palette from the theme colour), generated music and sound sets, a shared "juice" layer (tutorial hand, combos), and artist asset packs that replace the built-in art. New games plug in as extensions: [docs/ADDING_A_MODULE.md](docs/ADDING_A_MODULE.md).
+
+## Tools around the pipeline
+
+- **Why did it fail?** The report explains each failed gate in plain language (likely cause + fix) from a rule table: `studio/explain.py`. Rules, not guesses.
+- **Single-axis A/B package:** `python -m studio.ab runs/<run> [--check]` writes a zip with `control.html` plus one file per axis (palette, CTA, hook, ...), each differing from the control in exactly one thing, with hypotheses and optional gate results. Traffic split and analysis stay with the ad network.
+- **Brand kit import:** `python -m studio.pipeline brief.json --brand-kit kit.json` takes colours, forbidden phrases, font and language; colours are kept unless contrast rules force a change (the change is reported), and the palette axis stays locked. No logo import (use an asset pack).
+- **Languages:** `--language tr|es|de` makes the LLM write hook/win in that language and swaps the hook/CTA variants for translated ones (hand-written tables; Turkish switches to a font that has the letters). **Limit:** in-game system strings ("Nice!", "Out of moves!") are still English.
+- **Game feel:** combo impact, "Almost there!", win stars, vibration after the first tap (`juice.haptics`), mascot reactions.
 
 ## Quick start
 
@@ -59,10 +67,10 @@ One-shot pipeline from the command line (brief → variants → gates → review
 .venv/bin/python -m studio.pipeline examples/gem_crush.json --variants 4
 ```
 
-Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (about 380; the full suite takes ~80 minutes because every game is exercised in a real browser):
+Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (about 440; every game is exercised in a real browser, so the sequential run takes ~80 minutes; with 12 parallel workers it took 17 min 42 s on an 18-core Mac, measured once):
 
 ```bash
-.venv/bin/python -m pytest tests -q
+.venv/bin/python -m pytest tests -q -n 8      # parallel (pytest-xdist); drop -n 8 to run sequentially
 ```
 
 Verified: in a fresh virtual environment, `pip install -r requirements.txt` resolves and the offline tests (`test_config`, `test_orchestrator`, `test_revise`, 49 tests) pass, and `python -m studio.pipeline --help` runs. The browser-based tests and the live pipeline also need Chrome and Ollama and were not re-run on a clean machine.

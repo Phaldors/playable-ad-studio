@@ -24,7 +24,7 @@ def render_html(cfg: AdConfig) -> str:
     module = (mdir / f"{cfg.module}.js").read_text()
     css_file = mdir / f"{cfg.module}.css"
     module_css = css_file.read_text() if css_file.exists() else ""
-    art_css, art_js = (HERE / "art.css").read_text(), (HERE / "art.js").read_text() + "\n" + (HERE / "assets.js").read_text() + "\n" + (HERE / "icons.js").read_text() + "\n" + (HERE / "juice.js").read_text() + "\n" + (HERE / "scenes.js").read_text() + "\n" + (HERE / "characters.js").read_text() + "\n" + (HERE / "sound.js").read_text()
+    art_css, art_js = (HERE / "art.css").read_text(), (HERE / "i18n.js").read_text() + "\n" + (HERE / "art.js").read_text() + "\n" + (HERE / "assets.js").read_text() + "\n" + (HERE / "icons.js").read_text() + "\n" + (HERE / "juice.js").read_text() + "\n" + (HERE / "scenes.js").read_text() + "\n" + (HERE / "characters.js").read_text() + "\n" + (HERE / "sound.js").read_text()
     config_json = json.dumps(cfg.model_dump(), ensure_ascii=False).replace("</", "<\\/")
     t = cfg.theme
     assets_json, credit = "", ""

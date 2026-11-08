@@ -36,7 +36,7 @@
   layout(); window.addEventListener('resize', layout);
   function show(c, up){ c.up = up; c.el.className = 'card' + (up ? ' up' : '') + (c.done ? ' done' : ''); }
   function cheer(c){ var q = Art.at(c.el); Art.burst(q.x, q.y, { colors: [ACC, Art.shade(ACC, 0.22), '#ffffff'], count: 12, size: 5, ring: q.w * 0.6 }); }
-  function hud(){ scoreEl.textContent = matched + ' / ' + P.pairs + (P.moves ? '  \u00b7  ' + movesLeft + ' moves' : ''); }
+  function hud(){ scoreEl.textContent = matched + ' / ' + P.pairs + (P.moves ? '  \u00b7  ' + movesLeft + ' ' + I18n.t('moves') : ''); }
   function flip(c){
     if(lock || over || peeking || c.up || c.done){ return; }
     show(c, true); Sound.play('flip');
