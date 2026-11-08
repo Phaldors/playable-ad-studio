@@ -26,7 +26,8 @@ var Juice = (function(){
     timer = setTimeout(function(){ if(my !== cycle){ return; } h.style.opacity = 0; h.style.transition = ''; timer = setTimeout(play, 500); }, b ? 2300 : 1500);
   }
   function arm(ms){ clearTimeout(timer); if(!handOn || ended){ return; } timer = setTimeout(play, ms); }
-  function say(txt, size){ if(!praiseOn || !window.Art){ return; } var f = document.getElementById('field'), r = f ? f.getBoundingClientRect() : { left: 0, top: innerHeight * 0.3, width: innerWidth }; Art.text(r.left + r.width / 2, r.top + 24, txt, '#ffe066', size || 30); }
+  var sayAt = 0, sayN = 0;
+  function say(txt, size){ if(!praiseOn || !window.Art){ return; } var f = document.getElementById('field'), r = f ? f.getBoundingClientRect() : { left: 0, top: innerHeight * 0.3, width: innerWidth }; var now = Date.now(); if(now - sayAt > 1200){ sayN = 0; } sayAt = now; Art.text(r.left + r.width / 2, r.top + 24 + (sayN++ % 4) * 34, txt, '#ffe066', size || 30); }
   function onScore(n){
     if(last == null){ last = n; return; }
     if(n > last){

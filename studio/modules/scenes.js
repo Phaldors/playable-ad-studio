@@ -23,7 +23,7 @@ var Scenes = (function(){
       var o = '<defs><radialGradient id="nb1"><stop offset="0" stop-color="' + C.pop1 + '" stop-opacity=".45"/><stop offset="1" stop-color="' + C.pop1 + '" stop-opacity="0"/></radialGradient><radialGradient id="nb2"><stop offset="0" stop-color="' + C.pop2 + '" stop-opacity=".35"/><stop offset="1" stop-color="' + C.pop2 + '" stop-opacity="0"/></radialGradient></defs>';
       o += circ(W * 0.2, H * 0.3, u * 30, 'url(#nb1)') + circ(W * 0.85, H * 0.62, u * 34, 'url(#nb2)');
       for(var i = 0; i < 90; i++){ var x = r() * W, y = r() * H, s2 = r(); o += circ(x, y, s2 < 0.9 ? u * 0.3 : u * 0.6, '#fff', 0.3 + 0.6 * r()); if(s2 > 0.96){ o += '<path d="M' + f(x) + ' ' + f(y - u * 2) + ' L' + f(x + u * 0.4) + ' ' + f(y) + ' L' + f(x) + ' ' + f(y + u * 2) + ' L' + f(x - u * 0.4) + ' ' + f(y) + 'Z" fill="#fff" opacity=".85"/>'; } }
-      var px = W * 0.82, py = H * 0.2, pr = u * 11;
+      var px = W * 0.82, pr = u * 11, py = Math.max(H * 0.2, pr * 1.7 + H * 0.12);
       if(!MIN){ o += '<g opacity=".95">' + circ(px, py, pr, C.pop3) + circ(px - pr * 0.3, py - pr * 0.3, pr * 0.5, '#ffffff', 0.18) + '<ellipse cx="' + f(px) + '" cy="' + f(py) + '" rx="' + f(pr * 1.7) + '" ry="' + f(pr * 0.4) + '" fill="none" stroke="' + C.pop1 + '" stroke-width="' + f(u * 1.2) + '" transform="rotate(-18 ' + f(px) + ' ' + f(py) + ')" opacity=".8"/></g>';
       o += circ(W * 0.12, H * 0.82, u * 6, C.pop2, 0.8) + circ(W * 0.1, H * 0.81, u * 1.2, 'rgba(0,0,0,.2)') + circ(W * 0.14, H * 0.84, u * 1.6, 'rgba(0,0,0,.2)'); }
       return o;
@@ -66,7 +66,7 @@ var Scenes = (function(){
       return o;
     },
     city: function(W, H, u, r, C){
-      var o = MIN ? '' : circ(W * 0.74, H * 0.3, u * 9, C.sun, 0.9) + circ(W * 0.74, H * 0.3, u * 12.5, C.sun, 0.18);
+      var o = MIN ? '' : circ(W * 0.74, H * 0.2, u * 7, C.sun, 0.9) + circ(W * 0.74, H * 0.2, u * 10, C.sun, 0.18);
       function skyline(y, col, hmin, hmax, win, dens){ var x = -u, t = ''; while(x < W){ var w = u * (4 + r() * 5), h = u * (hmin + r() * (hmax - hmin)); t += rect(x, y - h, w, h + u * 2, col);
         if(win){ for(var wy = y - h + u * 1.4; wy < y - u * 1.2; wy += u * 2.2){ for(var wx = x + u * 0.8; wx < x + w - u * 1.2; wx += u * 1.8){ if(r() < dens){ t += rect(wx, wy, u * 0.9, u * 1.1, C.win, 0.5, 0.55 + 0.4 * r()); } } } }
         x += w + u * (0.2 + r() * 0.6); } return t; }
