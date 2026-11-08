@@ -75,8 +75,7 @@ def test_real_builds_against_applovin_and_the_known_unity_gap(module):
     ap = summarize(check_profile(html, "applovin"))
     assert not ap["fail"], ap
     un = summarize(check_profile(html, "unity"))
-    # BİLİNEN AÇIK (belgelenmiş): SDK bloğu viewableChange dinlemiyor. Giderilince bu beklenti güncellenmeli.
-    assert un["fail"] == ["handles viewability: starts when viewable, pauses when hidden"], un
+    assert not un["fail"], un                                    # görünürlük artık uygulanıyor (SDK sanal saati + oyun AD.onReady içinde başlar); tests/test_viewability.py davranışı sınar
 
 
 def test_placeholder_store_url_is_reported_and_real_one_passes():

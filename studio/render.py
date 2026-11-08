@@ -22,6 +22,8 @@ def render_html(cfg: AdConfig) -> str:
     base = (HERE / "base.html").read_text()
     mdir = EXTERNAL[cfg.module].dir if cfg.module in EXTERNAL else HERE       # eklenti modüller kendi klasöründen okunur
     module = (mdir / f"{cfg.module}.js").read_text()
+    # Oyun, MRAID hazır VE reklam görünür olunca başlar (Unity şartnamesi); MRAID yoksa hemen. Modüller kendi IIFE'lerini taşır, sarmak davranışı değiştirmez.
+    module = "window.AD.onReady(function(){\n" + module + "\n});"
     css_file = mdir / f"{cfg.module}.css"
     module_css = css_file.read_text() if css_file.exists() else ""
     art_css, art_js = (HERE / "art.css").read_text(), (HERE / "i18n.js").read_text() + "\n" + (HERE / "art.js").read_text() + "\n" + (HERE / "assets.js").read_text() + "\n" + (HERE / "icons.js").read_text() + "\n" + (HERE / "juice.js").read_text() + "\n" + (HERE / "scenes.js").read_text() + "\n" + (HERE / "characters.js").read_text() + "\n" + (HERE / "sound.js").read_text()

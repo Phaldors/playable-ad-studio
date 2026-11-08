@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com). The project is a 
 - **Gates:** G1-G17 in headless Chrome (portrait and landscape) plus informational checks: strict 3:1 contrast, text overflow (G18), three extra screen sizes (G19), colour-vision simulation (G20).
 - **Studio tools:** plain-language failure explanations, single-axis A/B packages, A/B result analysis (refuses verdicts on small samples), brand-kit import (colours, forbidden phrases, font, language, logo with an explicit rights statement), network profiles (AppLovin and Unity from official pages; others reported as unverified), performance probe (advisory), duration model, human-decision report, `store_url`.
 - **Languages:** Turkish, Spanish, German for hooks, CTAs and in-game strings (written by me, not reviewed by native speakers).
+- **Viewability (Unity's published requirement):** the game starts only when MRAID is ready and the ad is viewable, and pauses when it is not (a virtual clock freezes timers, animation frames, `performance.now`, `Date.now`, CSS animations and Web Audio; no time jump on resume). Tested on all 15 games with the stub's `viewableChange` events, not with a real ad SDK.
 - **Art packs:** artist asset packs, animated sprite strips (frames play after the first touch, reduced-motion aware).
 - **Experiments:** 001-011 (code generation, VLM judge, golden set, orchestrator, difficulty predictor, multilingual orchestrator and model comparison).
 - **Engineering:** 679 tests (parallel run about 25 minutes), `pyproject.toml`, ruff, GitHub Actions workflow (fast job on every push; browser job manual/weekly; not yet run on GitHub), `scripts/reproduce.py`, architecture decision records, security notes.
@@ -24,5 +25,4 @@ Format follows [Keep a Changelog](https://keepachangelog.com). The project is a 
 - No real-device testing (touch, haptics, drawing, performance).
 - Difficulty is simulated with bots, not tested with players; durations are model estimates (9 of 15 games exceed 10 s for a fast player under the model's assumptions).
 - The judge evaluation has one labeller and small samples; the 7-day test-retest is pending.
-- Unity's viewability requirement (start when visible, pause when hidden) is not implemented.
 - No licence has been chosen yet (all rights reserved by default).

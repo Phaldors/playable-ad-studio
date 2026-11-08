@@ -15,19 +15,20 @@ from PIL import Image
 
 MRAID_STUB = """
 (function(){
-  var L={}, state='loading'; window.__mraid={calls:[]};
+  var L={}, state='loading'; window.__mraid={calls:[]}; var viewable=(window.__viewableInit!==false);
   window.__audioStarts=0;   // G12: ilk dokunuştan önce başlatılan Web Audio kaynakları (osilatör / tampon kaynağı)
   try{ var _st=AudioScheduledSourceNode.prototype.start; AudioScheduledSourceNode.prototype.start=function(){ window.__audioStarts++; return _st.apply(this,arguments); }; }catch(e){}
   window.__mut=0; try{ new MutationObserver(function(l){window.__mut+=l.length;}).observe(document,{subtree:true,childList:true,attributes:true,characterData:true}); }catch(e){}
   window.mraid={
     getState:function(){return state;}, getVersion:function(){return '2.0';},
     addEventListener:function(e,f){(L[e]=L[e]||[]).push(f); if(e==='ready'&&state==='default'){setTimeout(f,0);}},
-    removeEventListener:function(){}, isViewable:function(){return true;}, getPlacementType:function(){return 'inline';},
+    removeEventListener:function(e,f){L[e]=(L[e]||[]).filter(function(x){return x!==f;});}, isViewable:function(){return viewable;}, getPlacementType:function(){return 'inline';},
     open:function(u){window.__mraid.calls.push({fn:'open',url:String(u)});}, close:function(){}, expand:function(){},
     useCustomClose:function(){}, getExpandProperties:function(){return {width:innerWidth,height:innerHeight};},
     setExpandProperties:function(){}, getScreenSize:function(){return {width:innerWidth,height:innerHeight};},
     getMaxSize:function(){return {width:innerWidth,height:innerHeight};}
   };
+  window.__mraid.fire=function(e){var a=Array.prototype.slice.call(arguments,1); if(e==='viewableChange'){viewable=!!a[0];} (L[e]||[]).slice().forEach(function(f){try{f.apply(null,a);}catch(x){}});};   // testler: görünürlük olayı tetikler
   setTimeout(function(){state='default';(L.ready||[]).forEach(function(f){try{f();}catch(e){}});},150);
 })();
 """

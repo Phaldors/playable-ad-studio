@@ -32,6 +32,7 @@ VW, VH = 390, 844
 PRE_MS = 500             # bir SONRAKİ eylemden hemen önce oyun saati bu kadar ilerler (zamanlayıcılar/kilitler çözülsün)
 OBS_MS = 300             # eylemden sonra ajanın göreceği ekran için saat bu kadar ilerler (geçici durumlar görünsün)
 START_MS = 400
+READY_REAL_MS = 300       # oyun MRAID hazır olunca başlar; taslak 150 ms (gerçek zaman) sonra hazır olur
 NO_REACTION_LIMIT = 4    # art arda bu kadar etkisiz eylem = "yanıtsız"
 
 PROMPT = """You are an automated QA tester playing a mobile game ad (a "playable") on a phone screen. The screenshot shows the current screen. Red numbered boxes mark elements that look interactive (the marks may be incomplete or missing, for example when the whole screen is the control).
@@ -106,6 +107,7 @@ class Session:
         self.page.clock.install(time=0)
         self.page.clock.pause_at(5000)
         self.page.goto(Path(html_path).resolve().as_uri(), wait_until="load")
+        self.page.wait_for_timeout(READY_REAL_MS)   # GERÇEK zaman: MRAID taslağının "hazır" zamanlayıcısı sahte saatten bağımsız; oyun hazır olunca başlar (AD.onReady)
         self.page.clock.run_for(START_MS)
         self.marks = []
         self._acted = False

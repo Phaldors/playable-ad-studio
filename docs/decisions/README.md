@@ -11,3 +11,4 @@ Short records of the decisions that shape the project: what was decided, why, wh
 | [0005](0005-single-axis-ab-rule.md) | A/B packages change exactly one axis per file |
 | [0006](0006-effects-must-not-blind-gates.md) | Visual effects must not blind the playability gate |
 | [0007](0007-no-mixed-languages.md) | Never mix languages: no translation, no change |
+| [0008](0008-virtual-clock-for-viewability.md) | A virtual clock pauses the whole game when the ad is not viewable |

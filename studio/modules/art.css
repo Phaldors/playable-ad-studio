@@ -168,3 +168,6 @@ body.jx-touched .spr{animation-play-state:running}
 #jx-coins{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1vmin;display:flex;align-items:center;gap:1vmin;padding:.5vmin 2vmin;border-radius:99px;background:rgba(8,12,30,.62);border:max(2px,.4vmin) solid rgba(255,255,255,.5);color:#fff;font-weight:800;font-size:min(3.8vmin,16px);line-height:1;pointer-events:none;z-index:3}
 #jx-coins svg{width:min(4.8vmin,22px);height:min(4.8vmin,22px)} #jx-coins.pop{animation:jxcoin .35s}
 @keyframes jxcoin{40%{transform:translateX(-50%) scale(1.18)}}
+
+/* Reklam görünmez (MRAID viewableChange=false): CSS animasyonları da durur */
+body.ad-paused *,body.ad-paused *::before,body.ad-paused *::after{animation-play-state:paused !important}
