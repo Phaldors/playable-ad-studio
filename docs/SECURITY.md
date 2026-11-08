@@ -23,7 +23,7 @@
 - **Generated playable:** texts are placed with `textContent` or `html.escape`, the config JSON escapes `</`, colours must be `#rrggbb`, the store URL must match a strict pattern (https, `market://`, `itms-apps://`; no quotes, spaces, `<`, `>` or backslashes) because it is embedded in a script string.
 - **Subprocesses:** the job manager builds an argument list (no shell); model names must match a regex; `--lang` is limited to two values.
 - **Brand-kit logo:** requires an explicit rights statement; the resolved path must stay inside the kit folder (symlinks resolve outside and are refused).
-- **Secrets:** none in the code or history that I found; `.env` is git-ignored; no cloud API keys exist by design (local Ollama).
+- **Secrets:** a pattern-based scan of all 21 commits (API-key, token and private-key shapes, secret-like file names such as `.env`, `.pem`) found nothing. It is not exhaustive (a secret with an unusual shape would be missed). `.env` is git-ignored and no cloud API keys exist by design (local Ollama). Non-secret personal data that *is* present: two absolute paths with the author's username in `experiments/009-style-lora/train*.json` (records of past runs), and the author's name and e-mail in git commit metadata.
 
 ## Residual risks and limits
 
