@@ -1,4 +1,4 @@
-"""Config + mekanik modülü + sabit SDK bloğu -> tek dosya HTML."""
+"""Config + game module + fixed SDK block -> single-file HTML."""
 import base64
 import html
 import json

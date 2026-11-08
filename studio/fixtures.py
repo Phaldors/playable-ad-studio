@@ -1,7 +1,6 @@
-"""Kapı denetleyicisini doğrulamak için el yazması playable ve kasıtlı bozuk sürümleri.
+"""Hand-written playable and deliberately broken versions to validate the gate checker.
 
-Her bozuk sürümün hangi kapıda kalması gerektiği VARIANTS'ta yazılı; tests/test_gate_fixtures.py bunu kontrol eder.
-"""
+Which gate each broken version must fail is written in VARIANTS; tests/test_gate_fixtures.py checks it."""
 
 GOOD = """<!DOCTYPE html>
 <html><head><meta charset="utf-8">

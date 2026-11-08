@@ -1,7 +1,8 @@
-"""Stüdyo sunucusu: menü (üretim formu, işler, üretimler) + M4 insan onayı arayüzü. Kullanım: python review/server.py [port=8767] [runs_dir=runs]
-Adres: / (menü), /review (insan onayı). Üretim işleri review/jobs.py ile kuyruğa alınır (tek hat aynı anda). Yalnız standart kütüphane; proje sanal ortamıyla çalıştırılırsa brief doğrulaması studio.brief ile yapılır.
-Orkestratör çıktılarını (runs/<oyun>-<özet>/) listeler, varyantları oynatır, uyarıları gösterir, kararları runs/<run>/decisions.jsonl'e EKLER (geçmiş korunur).
-Karar kaydı, o anda ekranda gösterilen uyarıları da içerir: hakemin ne kadar haklı çıktığı sonradan ölçülebilir (GET /api/export)."""
+"""Studio server: the menu (production form, jobs, runs) + the M4 human approval UI. Usage: python review/server.py [port=8767] [runs_dir=runs]
+Addresses: / (menu), /review (human approval). Production jobs are queued by review/jobs.py (one pipeline at a time). Standard library only; when run with the project's virtualenv the brief is validated with studio.brief.
+It lists orchestrator outputs (runs/<game>-<digest>/), plays variants, shows warnings, and APPENDS decisions to runs/<run>/decisions.jsonl (history is kept).
+A decision record also contains the warnings shown on screen at that moment, so how right the judge was can be measured afterwards (GET /api/export).
+Security: it listens on 127.0.0.1 only and checks Host/Origin (see docs/SECURITY.md)."""
 import hashlib
 import json
 import re

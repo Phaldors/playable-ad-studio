@@ -1,8 +1,7 @@
-"""Başarısız kapıyı düz dille açıklar: olası neden + önerilen düzeltme (deterministik tablo; LLM yok).
+"""Explains a failed gate in plain language: likely cause + suggested fix (a deterministic table; no LLM).
 
-Kapı anahtarları `studio/gates.py` ve `studio/checks.py` çıktısındaki adlardır (örn. "G6_kontrast[p]": köşeli parantez = yönelim).
-Açıklamalar KURALA dayanır, tahmin değildir; ayrıntı metninden (ör. "buton/çevre 2.1") sayılar çekilip cümleye konur.
-"""
+Gate keys are the names in the output of `studio/gates.py` and `studio/checks.py` (e.g. "G6_kontrast[p]": the bracket is the orientation).
+Explanations are based on the RULE, not on guesses; numbers from the detail text (e.g. "buton/çevre 2.1") are put into the sentence."""
 from __future__ import annotations
 
 import re

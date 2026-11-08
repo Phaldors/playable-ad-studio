@@ -1,9 +1,8 @@
-"""Şablonlu playable'lar için kapı paketi: spike 003'ün G1-G14 denetleyicisi + modüle özel G15 (dokunmatik sürükleme).
+"""Gate package for templated playables: spike 003's G1-G14 checker + the module-specific G15 (touch dragging).
 
-G15 = (1) sürüklenen öğelerde hesaplanmış touch-action:none, (2) CDP ile gerçek dokunma olayları sürüklemesi sonuç veriyor.
-G15 yalnızca sürükleme içeren şablonlarda (drag_drop, catch) uygulanır; bu modüller `window.__ad` arayüzünü sağlar
-(parça/yuva konumları). Serbest HTML için uygulanamaz: hangi öğenin sürüklenebilir olduğu bilinmez.
-"""
+G15 = (1) computed touch-action:none on draggable elements, (2) real touch-event dragging through CDP produces a result.
+G15 applies only to templates with dragging (drag_drop, catch); these modules provide the `window.__ad` interface (piece/slot positions).
+It cannot be applied to free-form HTML: which element is draggable is unknown."""
 import json
 import re
 from pathlib import Path

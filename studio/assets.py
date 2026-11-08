@@ -1,11 +1,11 @@
-"""Sanatçı varlık paketleri: firmalardaki sanatçıların kendi çizimlerini ve seslerini yükleyip ETİKETLEDİĞİ paketler; üretim bunları kullanır.
+"""Artist asset packs: packs in which a studio's artists upload and TAG their own drawings and sounds; generation uses them.
 
-Paket = assets/<paket-kimliği>/ (pack.json + işlenmiş dosyalar). Görsel roller: character (+ ifade etiketi idle/happy/sad/wow), item, hazard, obstacle, tile,
-background, logo. Ses olayları: tap, pop, coin, match, flip, error, win, jump, land, whoosh, pour, snap, bomb, music.
-Güvenlik: yükleme güvenilmez girdidir: görseller Pillow ile gerçekten çözülür, metadata atılır, WebP'ye yeniden kodlanır (SVG ve diğer biçimler reddedilir: betik taşıyabilir);
-ses dosyaları sihirli baytla doğrulanır; boyut ve adet sınırları; dosya adları yola ASLA girmez (üretilen kimlikler kullanılır); paket, hakların onaylandığı beyanı olmadan açılmaz.
-Çıktı tek dosya HTML'e gömülür: toplam bütçe sınırlıdır (load_for_render).
-"""
+A pack = assets/<pack-id>/ (pack.json + processed files). Image roles: character (+ expression tag idle/happy/sad/wow), item, hazard, obstacle, tile,
+background, logo. Sound events: tap, pop, coin, match, flip, error, win, jump, land, whoosh, pour, snap, bomb, music.
+Security: uploads are untrusted input: images are really decoded with Pillow, metadata is dropped, files are re-encoded to WebP (SVG and other formats are
+rejected because they can carry scripts); audio is verified by magic bytes; size and count limits; file names NEVER reach a path (generated ids are used);
+a pack cannot be created without a rights declaration. Image roles may be animated sprite strips (frames/fps).
+The output is embedded in the single-file HTML, so the total budget is limited (load_for_render)."""
 from __future__ import annotations
 
 import base64

@@ -1,12 +1,11 @@
-"""A/B sonuçlarını içe aktar: ağdan gelen sayıları (gösterim, oyun başlatma, CTA tıklaması, kurulum) A/B paketinin eksenlerine bağlar.
+"""Import A/B results: ties the numbers from a network (impressions, game starts, CTA clicks, installs) to the axes of an A/B package.
 
-CSV sütunları: id (A/B paketindeki dosya kimliği: control, cta, hook, ...), impressions, starts, clicks, installs  (starts/clicks/installs isteğe bağlı).
-Her kol KONTROLLE karşılaştırılır (iki oranlı z-testi, iki yönlü) ve karşılaştırma sayısına göre Bonferroni düzeltilir.
-Dürüstlük kuralları (koda yazılı, atlanamaz):
-  * Bir kolda gösterim < MIN_N ya da başarı/başarısızlık sayısı < MIN_SUCCESS ise HÜKÜM VERİLMEZ: "insufficient sample".
-  * Sonuç ölçütü önceden seçilmelidir (varsayılan: clicks/impressions). Ölçütü sonuca bakarak değiştirmek yanlış pozitifleri şişirir; rapor bunu söyler.
-  * Anlamlı fark ≠ önemli fark: mutlak ve göreli fark ayrı yazılır. Bu bir nedensellik ispatı değil, tek eksen kuralının verdiği karşılaştırmadır.
-"""
+CSV columns: id (the file id in the A/B package: control, cta, hook, ...), impressions, starts, clicks, installs (starts/clicks/installs optional).
+Every arm is compared with the CONTROL (two-proportion z-test, two-sided) and p-values are Bonferroni-adjusted for the number of comparisons.
+Honesty rules (in the code, not optional):
+  * If an arm has fewer than MIN_N impressions, or fewer than MIN_SUCCESS successes or non-successes, NO VERDICT is given: "insufficient sample".
+  * The outcome metric must be chosen beforehand (default: clicks/impressions). Changing it after seeing results inflates false positives; the report says so.
+  * Significant is not the same as important: absolute and relative differences are shown separately. This is not proof of causation, only the comparison the single-axis rule gives."""
 from __future__ import annotations
 
 import csv
@@ -130,9 +129,9 @@ def to_markdown(res: dict) -> str:
 def main():
     import argparse
     import json
-    ap = argparse.ArgumentParser(description="A/B sonuç CSV'sini analiz eder.")
+    ap = argparse.ArgumentParser(description="Analyse an A/B result CSV (id, impressions, clicks, ...) against the control.")
     ap.add_argument("csv")
-    ap.add_argument("--manifest", help="A/B paketinin manifest.json'u (eksen/hipotez eklenir)")
+    ap.add_argument("--manifest", help="manifest.json of the A/B package (adds axis and hypothesis)")
     ap.add_argument("--metric", default="ctr", choices=sorted(METRICS))
     a = ap.parse_args()
     man = json.loads(Path(a.manifest).read_text()) if a.manifest else None

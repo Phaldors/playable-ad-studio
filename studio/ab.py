@@ -1,10 +1,9 @@
-"""A/B dışa aktarım: tek eksen kuralı. Kontrol (ana config) + her varyant kontrolden YALNIZ BİR eksende farklı.
+"""A/B export: the single-axis rule. A control (the main config) plus variants that each differ from it in exactly ONE axis.
 
-Neden: `studio/variants.py` karışık (1-3 eksenli) varyantlar üretir; sonuç değişirse nedeni ayıramazsınız. Bu modül her eksen için ayrı bir
-hipotezli varyant üretir, hepsi aynı kapılardan geçer (isteğe bağlı), ve ağa yüklenecek bir zip paketi yazar:
-  control.html, <axis>.html ..., manifest.json (eksen, hipotez, config farkı, sha256, kapı sonucu), README.md.
-Sınır: trafik bölme, istatistiksel güç ve sonuç analizi ağın/kullanıcının işidir; bu paket yalnız karşılaştırılabilir dosyaları verir.
-"""
+Why: `studio/variants.py` makes mixed variants (1-3 axes at once); if one wins you cannot tell why. This module builds one variant per axis, each with a
+stated hypothesis, optionally runs every file through the gates, and writes a zip to upload to a network:
+  control.html, <axis>.html ..., manifest.json (axis, hypothesis, config diff, sha256, gate result, skipped axes), README.md.
+Limit: traffic split, statistical power and result analysis are the network's / the user's job; this package only provides comparable files."""
 from __future__ import annotations
 
 import copy
@@ -113,11 +112,11 @@ def export_ab(base: dict, out_zip: Path | str, *, axes: list[str] | None = None,
 
 def main():
     import argparse
-    ap = argparse.ArgumentParser(description="Bir run'ın ana config'inden tek-eksenli A/B paketi (zip) üretir.")
-    ap.add_argument("run", help="runs/<run> klasörü (manifest.json + brief.json içerir)")
-    ap.add_argument("--axes", nargs="*", help=f"eksenler (varsayılan: hepsi) {AXES}")
-    ap.add_argument("--check", action="store_true", help="her dosyayı kapılardan geçir (Chrome gerekir)")
-    ap.add_argument("--out", help="zip yolu (varsayılan: <run>/ab_package.zip)")
+    ap = argparse.ArgumentParser(description="Build a single-axis A/B package (zip) from a run's main config.")
+    ap.add_argument("run", help="runs/<run> folder (contains manifest.json + brief.json)")
+    ap.add_argument("--axes", nargs="*", help=f"axes to include (default: all) {AXES}")
+    ap.add_argument("--check", action="store_true", help="run every file through the gates (needs Chrome)")
+    ap.add_argument("--out", help="zip path (default: <run>/ab_package.zip)")
     a = ap.parse_args()
     run = Path(a.run)
     man = json.loads((run / "manifest.json").read_text())

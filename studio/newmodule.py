@@ -1,6 +1,6 @@
-"""Yeni oyun modülü iskeleti üretir: studio/ext_modules/<ad>/ (module.py, <ad>.js, <ad>.css, README.md).
-Üretilen iskelet çalışan küçük bir oyundur ("hepsine dokun"); kendi oyun mantığınla değiştir. Kullanım: python -m studio.newmodule <ad> "Menü etiketi"
-Ayrıntı: docs/ADDING_A_MODULE.md"""
+"""Generates a skeleton for a new game module: studio/ext_modules/<name>/ (module.py, <name>.js, <name>.css, README.md).
+The skeleton is a small working game ("tap everything"); replace it with your own game logic. Usage: python -m studio.newmodule <name> "Menu label"
+Details: docs/ADDING_A_MODULE.md"""
 import sys
 from pathlib import Path
 

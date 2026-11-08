@@ -20,6 +20,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com). The project is a 
 - A decorative effect that made dead games look playable (twice); G19 found a real overflow in a new game.
 - Eleven findings from a code review of the newest tools (language global state race, per-letter forbidden rules, orphan logo packs, sample-size and statistics edge cases, and others).
 
+### Language of the code base
+Module docstrings, command-line help and the default report language are English. Inline code comments, log tags such as `[modül]`, many test names, the gate keys (e.g. `G6_kontrast`) and some documents (study guide, plan, contract) are still Turkish; the log tags and gate keys are parsed by the UI and by recorded results, so they were not renamed.
+
 ### Known limits
 - MRAID is tested against a stub, not a real ad SDK; no ad-network preview tool has been run.
 - No real-device testing (touch, haptics, drawing, performance).

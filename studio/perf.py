@@ -1,9 +1,9 @@
-"""Performans sondası (DANIŞMA niteliğinde, kapı değil): CPU'yu yavaşlatılmış (varsayılan 4x) Chrome'da kare süreleri ve uzun görevler.
+"""Performance probe (ADVISORY, not a gate): frame times and long tasks in Chrome with the CPU slowed down (4x by default).
 
-Neden kapı değil: ölçüm masaüstü Chrome'da, CDP CPU kısıtlamasıyla yaklaşıktır; gerçek telefonun GPU'sunu, ısıl kısıtını, WebView'ını modellemez ve
-paralel test koşusunda zamanlama oynar. Bu yüzden `all_pass` / strict kapılara KATILMAZ; rapora uyarı olarak girer ve gerçek cihaz testinin yerini tutmaz.
-Eşikler (uyarı): kare süresi p95 > 50 ms (≈20 fps altı), tek uzun görev > 200 ms ya da yüklemede toplam uzun görev > 500 ms.
-Kullanım: python -m studio.perf dosya.html [--throttle 4]"""
+Why not a gate: the measurement is desktop Chrome with a CDP CPU throttle, so it is approximate; it does not model a real phone's GPU, thermal limits or WebView, and
+timing varies in a parallel test run. So it does NOT take part in `all_pass` / the strict gates; it appears in reports as a warning and does not replace a real-device test.
+Thresholds (warning): frame time p95 > 50 ms (below about 20 fps), a single long task > 200 ms, or more than 500 ms of long tasks in total while loading.
+Usage: python -m studio.perf file.html [--throttle 4]"""
 from __future__ import annotations
 
 import time

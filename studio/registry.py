@@ -1,9 +1,8 @@
-"""Oyun modülü kaydı: yerleşik modül bilgileri (menü etiketi, varsayılan mekanik tarifi) + harici modül eklentileri.
+"""Game module registry: built-in module information (menu label, default mechanic description) + external module plugins.
 
-Yeni modül eklemek: `python -m studio.newmodule <ad> "Etiket"` ile iskelet üret, studio/ext_modules/<ad>/ altında doldur (bkz. docs/ADDING_A_MODULE.md).
-Bir eklenti klasörü şunları içerir: module.py (SPEC = ModuleSpec(...)), <ad>.js, isteğe bağlı <ad>.css ve README.md.
-Keşfedilen modüller config.MODULES'e, LLM modül kataloğuna, varyant tablolarına, örnek config'lere (EXAMPLES) ve kapı testlerine otomatik eklenir.
-"""
+Adding a module: generate a skeleton with `python -m studio.newmodule <name> "Label"`, fill it in under studio/ext_modules/<name>/ (see docs/ADDING_A_MODULE.md).
+A plugin folder contains: module.py (SPEC = ModuleSpec(...)), <name>.js, an optional <name>.css and README.md.
+Discovered modules are added automatically to config.MODULES, the LLM module catalogue, the variant tables, the example configs (EXAMPLES) and the gate tests."""
 from __future__ import annotations
 
 import importlib.util

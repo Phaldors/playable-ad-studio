@@ -1,11 +1,11 @@
-"""Ağ profilleri: bir playable'ın belirli bir reklam ağının YAYIMLANMIŞ kurallarına uyup uymadığını statik olarak denetler.
+"""Network profiles: statically checks whether a playable follows a specific ad network's PUBLISHED rules.
 
-Dürüstlük kuralı: her kural bir KAYNAK ve bir GÜVEN düzeyi taşır.
-  official     ağın kendi belge sayfasında yazıyor (2026-11 itibarıyla web aramasıyla okundu; belgeler değişir, yayından önce yeniden doğrula)
-  third_party  yalnız üçüncü taraf özet/araç sayfalarında var, ağın kendi sayfasında doğrulanamadı: sonuç "unverified" olarak raporlanır, ASLA geçti/kaldı sayılmaz
-Çıktı satırı: {check, status: pass | fail | unverified, confidence (official | third_party | own), source, detail}. Statik analiz: HTML metnine bakar (gerçek ağ test aracı değildir; MRAID bizim stub'ımıza karşı da test ediliyor).
-Bu araç "ağ onaylar" demez; yalnız belgelenmiş kurallarla bilinen çelişkileri bulur.
-"""
+Honesty rule: every rule carries a SOURCE and a CONFIDENCE level.
+  official     written on the network's own documentation page (read by web search as of 2026-11; docs change, re-verify before shipping)
+  third_party  only on third-party summaries/tool pages, not confirmed on the network's own page: reported as "unverified", NEVER counted as pass/fail
+Output row: {check, status: pass | fail | unverified, confidence (official | third_party | own), source, detail}. Static analysis: it looks at the HTML text (it is not a real
+network test tool; MRAID is also tested against our own stub).
+This tool never says "the network approves"; it only finds known contradictions with the documented rules."""
 from __future__ import annotations
 
 import re

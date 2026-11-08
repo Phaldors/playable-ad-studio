@@ -1,4 +1,4 @@
-"""Orkestratörün deterministik araçları. LLM'in kafadan yapamadığı işler (kontrast oranı) burada hesaplanır."""
+"""The orchestrator's deterministic tools. Things an LLM cannot do in its head (contrast ratios) are computed here."""
 from .config import HEX, MIN_CTA_BG_CONTRAST, MIN_TEXT_CONTRAST, contrast
 
 

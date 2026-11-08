@@ -28,6 +28,12 @@ Licensed under the SIL Open Font License 1.1; the licence texts are in `studio/a
 
 Google Chrome and Ollama are required at runtime but not distributed here; the local models (gemma, qwen, gpt-oss and others) have their own terms.
 
+## Vendored code
+
+| Component | Where | Licence |
+| --- | --- | --- |
+| Three.js r160 (`three.module.js`, `RoundedBoxGeometry.js`) | `experiments/009-style-lora/render3d/vendor/` (used only to render training images for experiment 009; not part of the studio or the playables) | MIT (file header and `three.LICENSE` in the same folder) |
+
 ## Art packs in `assets/` and `test-assets/`
 
 All four packs list "Phaldors" (the author's account) as owner.

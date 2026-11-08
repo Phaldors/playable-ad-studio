@@ -1,4 +1,4 @@
-"""Ana config'ten JSON farkıyla varyant türetir (LLM yok, deterministik). Brief başına en fazla 15 varyant."""
+"""Derives variants from the main config with a JSON diff (no LLM, deterministic). At most 15 variants per brief."""
 from __future__ import annotations
 
 import copy

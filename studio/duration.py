@@ -1,12 +1,11 @@
-"""Süre tahmini: bir playable'ın başlangıçtan bitişe (kazanma) en az ne kadar sürdüğünü TAHMİN eder (ölçüm değil).
+"""Duration estimate: ESTIMATES the minimum time a playable takes from start to win (not a measurement).
 
-Neden tahmin: oyun süresi oyuncunun hızına bağlı ve 15 oyunun hepsi için gerçek çözücü bot yok. Model iki parçayı topluyor:
-  * eylem sayısı x eylem süresi   (bir dokunma/sürükleme: A_FAST = 0.6 sn çok hızlı oyuncu, A_TYP = 1.0 sn tipik oyuncu; İKİSİ DE VARSAYIM)
-  * oyunun kendi zorunlu beklemeleri (spawn aralığı, animasyonlar; config ve şablondaki sabitlerden)
-Çıktı bir ARALIK: (hızlı, tipik). Sektör gözlemi (Playable Factory'nin 2022 raporu, ikinci elden): 0-10 sn'lik playable'lar daha iyi performans veriyor; bu, bir hedef eşiği
-olarak kullanılır (TARGET_S = 10) ama KANITLANMIŞ bir kural değildir. Gerçek süre için en az 5 kişiyle ölçüm gerekir; tests/test_duration.py üç yeni oyunu gerçek botla
-karşılaştırır (tahmin >= botun alt sınırı olmalı).
-"""
+Why an estimate: game duration depends on the player's speed and there is no real solver bot for all 15 games. The model adds two parts:
+  * number of actions x time per action (one tap/drag: A_FAST = 0.6 s very fast player, A_TYP = 1.0 s typical player; BOTH ARE ASSUMPTIONS)
+  * the game's own forced waits (spawn intervals, animations; from the config and the template's constants)
+The output is a RANGE: (fast, typical). Industry observation (Playable Factory's 2022 report, second-hand): playables of 0-10 s perform better; this is used as a
+reference line (TARGET_S = 10) but is NOT A PROVEN RULE. For real durations at least 5 people must be timed; tests/test_duration.py compares three new games with a real bot
+(the estimate must stay within 20% of the bot's time)."""
 from __future__ import annotations
 
 import math

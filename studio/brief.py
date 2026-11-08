@@ -1,4 +1,4 @@
-"""Brief şeması (M0 sözleşmesi §1): orkestratörün girdisi."""
+"""Brief schema (M0 contract §1): the orchestrator's input."""
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator

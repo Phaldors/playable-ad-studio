@@ -1,14 +1,14 @@
-"""Marka kiti içe aktarma: renkler + yasaklı ifadeler + font + dil -> Brief alanları (deterministik, LLM yok).
+"""Brand-kit import: colours + forbidden phrases + font + language -> Brief fields (deterministic, no LLM).
 
-Kit JSON (hepsi isteğe bağlı, yalnız `colors` ya da `primary` gerekli):
-  {"name": "...", "colors": ["#1b2a49", "#ffb703", "#2ecc71"]        # sıra: ana, vurgu, CTA adayı (rol yoksa kural aşağıda)
-   "primary": "#..", "accent": "#..", "cta": "#..", "text": "#..",    # açık roller (colors'a üstün)
+Kit JSON (everything optional except `colors` or `primary`):
+  {"name": "...", "colors": ["#1b2a49", "#ffb703", "#2ecc71"]        # order: main, accent, CTA candidate (the rule below applies when no roles are given)
+   "primary": "#..", "accent": "#..", "cta": "#..", "text": "#..",    # explicit roles (override `colors`)
    "font": "rounded|chunky|fantasy|scifi|comic", "forbidden": ["..."], "tone": "...", "language": "en|tr|es|de", "cta_text": ".."}
-Roller verilmezse: arka plan = ana renk; yazı = beyaz/koyu (kontrasta göre); vurgu = ana renkten en uzak ton; CTA = kalan en doygun renk.
-Sonuç `auto_fix_theme` ile geçirilir: kontrast kuralları (yazı, CTA) HER ZAMAN sağlanır; bu yüzden marka rengi gerekirse hafifçe değişir ve `adjusted` listesi bunu söyler.
-Logo: kitte "logo" (dosya yolu, kit dosyasına göre), "owner" ve "rights_confirmed": true varsa logo ayrı bir varlık paketine `logo` rolüyle konur (bitiş ekranında gösterilir);
-hak beyanı kitte AÇIKÇA yoksa logo alınmaz. Desteklenmeyen (bilerek): marka fontu yükleme (yalnız 5 gömülü lisanslı font), logo dışında görsel içe aktarma (sanatçı paketi akışı).
-"""
+Without roles: background = main colour; text = white or dark (by contrast); accent = the colour farthest from the main one; CTA = the most saturated remaining colour.
+The result goes through `auto_fix_theme`: the contrast rules (text, CTA) ALWAYS hold, so a brand colour may shift slightly and the `adjusted` list says so.
+Logo: with "logo" (a file path relative to the kit file), "owner" and "rights_confirmed": true the logo goes into its own asset pack with the `logo` role (shown on the end
+screen); without an EXPLICIT rights statement in the kit the logo is refused. Unsupported on purpose: uploading a brand font (only the 5 embedded licensed fonts),
+importing images other than the logo (use the artist-pack flow)."""
 from __future__ import annotations
 
 import colorsys

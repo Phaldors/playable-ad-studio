@@ -1,10 +1,9 @@
-"""LangGraph orkestratörü: brief -> modül -> config (doğrulama geri bildirimli onarım) -> render -> kapılar -> varyantlar -> çıktı.
+"""LangGraph orchestrator: brief -> module -> config (repair with validation feedback) -> render -> gates -> variants -> output.
 
-Tek orkestratör + deterministik araçlar. LLM yalnızca iki şey yapar (modül seçimi, config yazımı); doğrulama, kontrast önerisi, render,
-kapılar ve varyant türetme koddur. Çıkış: runs/<oyun>-<özet>/ altında index.html, config.json, variants/, manifest.json.
+One orchestrator + deterministic tools. The LLM does only two things (module choice, writing the config); validation, contrast advice, rendering,
+gates and variant derivation are code. Output: index.html, config.json, variants/, manifest.json under runs/<game>-<digest>/.
 
-Kullanım:  python -m studio.orchestrator examples/gem_crush.json [--model gemma4:26b] [--variants 6] [--no-variant-checks]
-"""
+Usage:  python -m studio.orchestrator examples/gem_crush.json [--model gemma4:26b] [--variants 6] [--no-variant-checks]"""
 from __future__ import annotations
 
 import argparse
@@ -268,11 +267,11 @@ def run(brief: Brief, llm, out_root: Path | str = ROOT / "runs", *, checker: Cal
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("brief", help="brief JSON dosyası (studio/brief.py şeması)")
+    ap.add_argument("brief", help="brief JSON file (schema in studio/brief.py)")
     ap.add_argument("--model", default="gemma4:26b")
-    ap.add_argument("--variants", type=int, help="brief'teki max_variants değerini geçersiz kılar (1-15)")
+    ap.add_argument("--variants", type=int, help="overrides max_variants from the brief (1-15)")
     ap.add_argument("--repairs", type=int, default=2)
-    ap.add_argument("--no-variant-checks", action="store_true", help="varyantları kapılardan geçirme (daha hızlı)")
+    ap.add_argument("--no-variant-checks", action="store_true", help="do not run the variants through the gates (faster)")
     ap.add_argument("--out", default=str(ROOT / "runs"))
     a = ap.parse_args()
     data = json.loads(Path(a.brief).read_text())

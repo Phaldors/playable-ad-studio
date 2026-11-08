@@ -1,11 +1,11 @@
-"""M4 hazırlık: bir orkestratör çıktısı (runs/<oyun>-<özet>/) için inceleme verisi üretir -> <run>/review/review.json (+ review/frames/).
+"""M4 preparation: produces review data for an orchestrator output (runs/<game>-<digest>/) -> <run>/review/review.json (+ review/frames/).
 
-Her varyant için:
-  - kural tabanlı uyarılar (kesin): brief'teki yasaklı ifadeler başlık/hook/win/CTA'da geçiyor mu
-  - hook–oyun uyumu hakemi (yalnız UYARI; karar vermez): 4 kare (ilk kare + otomatik test oyuncusuyla 3 oyun karesi) + qwen3-vl:32b-instruct
-Hakem prompt'u spike 007 ablasyonunda (çok kare, cümlesiz) dondurulan prompt'un birebir aynısıdır; testi `tests/test_review.py`.
-Eski run uyarısı: HTML güncel şablondan üretilmemişse (G17: config'ten birebir yeniden üretilemiyor) `stale` işaretlenir; `--rerender` HTML'leri config'lerden yeniden yazar.
-Kullanım: python -m studio.review_prep runs/<oyun>-<özet> [--no-judge] [--rerender] [--model qwen3-vl:32b-instruct]"""
+For every variant:
+  - rule-based warnings (certain): do the brief's forbidden phrases appear in the title/hook/win/CTA
+  - hook-vs-game judge (WARNING only; it does not decide): 4 frames (first frame + 3 game frames from the automatic test player) + qwen3-vl:32b-instruct
+The judge prompt is exactly the prompt frozen in the spike 007 ablation (multi-frame, no sentence); its test is `tests/test_review.py`.
+Old-run warning: if the HTML was not produced from the current template (G17: it cannot be reproduced exactly from the config) it is marked `stale`; `--rerender` rewrites the HTML from the configs.
+Usage: python -m studio.review_prep runs/<game>-<digest> [--no-judge] [--rerender] [--model qwen3-vl:32b-instruct]"""
 import base64
 import json
 import re

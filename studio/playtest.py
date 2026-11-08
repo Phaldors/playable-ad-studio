@@ -1,16 +1,15 @@
-"""Playtest ajanı (MVP): bir VLM, başsız tarayıcıda playable'ı ekran görüntüsünden oynar; araçlar bulguları ölçer ve tekrar oynatarak doğrular.
+"""Playtest agent (MVP): a VLM plays the playable in a headless browser from screenshots; tools measure the findings and verify them by replaying.
 
-Tasarım (kararlar):
-- **Sahte saat** (Playwright clock): ajan düşünürken oyun donuk kalır, eylemden sonra sabit süre ilerler. Yavaş bir VLM gerçek zamanlı oyunları (runner, catch,
-  tap_score) böylece oynayabilir; aynı tohum + aynı eylemler = aynı oyun (deterministik tekrar oynatma). Ölçülmeyen şey: gerçek zamanlı refleks.
-- **Set-of-marks**: DOM'da tıklanabilir görünen öğeler numaralı kırmızı kutularla çizilir; ajan numara veya 0-1000 koordinatla dokunur/sürükler.
-  Ajan modül adını ve DOM'u görmez; yalnız ekran görüntüsü + önceki eylemlerin ÖLÇÜLMÜŞ etkisi.
-- **Bulgular iki türlü**: (1) araç ölçümü (JS hatası, yanıtsız ekran, CTA dışı dokunuşta mağaza açılması, kazanınca CTA'nın mağaza açmaması) — tekrar oynatmayla
-  doğrulanır; (2) ajan iddiası (ekranda gördüğü sorun) — DOĞRULANMAMIŞ olarak etiketlenir, hiçbir zaman araç bulgusu gibi sunulmaz.
-- Bütçe: en çok `max_steps` eylem ve `max_sec` saniye. Sonuç: won | finished | stuck | budget | error.
+Design (decisions):
+- **Fake clock** (Playwright clock): the game stays frozen while the agent thinks and advances a fixed time after an action. A slow VLM can thereby play real-time
+  games (runner, catch, tap_score); same seed + same actions = same game (deterministic replay). Not measured: real-time reflexes.
+- **Set-of-marks**: elements that look clickable in the DOM are drawn with numbered red boxes; the agent taps/drags by number or by 0-1000 coordinates.
+  The agent does not see the module name or the DOM; only the screenshot + the MEASURED effect of its previous actions.
+- **Two kinds of findings**: (1) tool measurements (JS error, unresponsive screen, store opening on a non-CTA tap, CTA not opening the store on win) - verified by
+  replay; (2) agent claims (a problem it saw on screen) - labelled UNVERIFIED and never presented as a tool finding.
+- Budget: at most `max_steps` actions and `max_sec` seconds. Outcome: won | finished | stuck | budget | error.
 
-Kullanım: python -m studio.playtest <playable.html> [--model qwen3-vl:8b-instruct] [--steps 12] [--out dizin]
-"""
+Usage: python -m studio.playtest <playable.html> [--model qwen3-vl:8b-instruct] [--steps 12] [--out dir]"""
 from __future__ import annotations
 
 import argparse
@@ -346,7 +345,7 @@ def main():
     ap.add_argument("html")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--steps", type=int, default=12)
-    ap.add_argument("--out", help="rapor ve kare klasörü (varsayılan: <html klasörü>/playtest)")
+    ap.add_argument("--out", help="report and frames folder (default: <html folder>/playtest)")
     ap.add_argument("--no-verify", action="store_true")
     a = ap.parse_args()
     from playwright.sync_api import sync_playwright

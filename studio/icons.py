@@ -1,6 +1,7 @@
-"""Çizilmiş (vektör) oyun ikonları: emoji yerine temaya uygun parlak çizim. Tek doğruluk kaynağı: ICONS (ad) + EMOJI (emoji -> ad).
-Her ikon 100x100 viewBox, dış çizgi `class="o"` ile (CSS: polished ince koyu, chunky kalın siyah çizgi). Yalnız config'te kullanılan ikonlar HTML'e gömülür (tek dosya, boyut küçük).
-Desteklenmeyen emoji config doğrulamasında reddedilir (LLM'e izin verilen liste verilir); çalışma zamanında yine de yedek olarak çizilmiş mücevher gösterilir, emoji asla çıkmaz."""
+"""Drawn (vector) game icons: glossy drawings that match the theme instead of emoji. Single source of truth: ICONS (name) + EMOJI (emoji -> name).
+Every icon has a 100x100 viewBox with the outline marked `class="o"` (CSS: polished = thin dark, chunky = thick black outline). Only the icons used in the config are
+embedded in the HTML (single file, small size).
+An unsupported emoji is rejected at config validation (the LLM is given the allowed list); at runtime a drawn gem is still shown as a fallback, an emoji never appears."""
 from __future__ import annotations
 
 

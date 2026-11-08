@@ -100,7 +100,7 @@ Verified: in a fresh virtual environment, `pip install -r requirements.txt` reso
 
 ## Project documents
 
-[Architecture decisions](docs/decisions/README.md) · [Security notes](docs/SECURITY.md) · [Changelog](CHANGELOG.md) · [Third-party components](THIRD_PARTY.md) · [Duration data](docs/DURATION.md) · [Study guide (Turkish)](docs/STUDY_GUIDE.md) · [Adding a game module](docs/ADDING_A_MODULE.md)
+[Architecture decisions](docs/decisions/README.md) · [Security notes](docs/SECURITY.md) · [Changelog](CHANGELOG.md) · [Third-party components](THIRD_PARTY.md) · [Release checklist](docs/RELEASE_CHECKLIST.md) · [Duration data](docs/DURATION.md) · [Study guide (Turkish)](docs/STUDY_GUIDE.md) · [Adding a game module](docs/ADDING_A_MODULE.md)
 
 **Licence:** none chosen yet; until the author picks one, all rights are reserved. Third-party components keep their own licences (see THIRD_PARTY.md).
 

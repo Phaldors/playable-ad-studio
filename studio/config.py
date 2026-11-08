@@ -1,7 +1,6 @@
-"""Playable config şeması (Pydantic) ve render öncesi kurallar.
+"""Playable config schema (Pydantic) and pre-render rules.
 
-Orkestratör (LLM) bu şemaya uyan JSON üretir; geçersiz config render edilmez, hata gerekçeleri geri beslenir.
-"""
+The orchestrator (LLM) produces JSON that matches this schema; an invalid config is not rendered and the reasons are fed back."""
 from __future__ import annotations
 
 import re

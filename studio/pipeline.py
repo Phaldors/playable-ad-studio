@@ -1,11 +1,10 @@
-"""Tek komutlu hat: brief -> orkestratör (modül, config, onarım, kapılar G1-G17, varyantlar) -> inceleme hazırlığı (yasaklı ifade uyarısı, 4 kareli hook hakemi) -> rapor.
+"""One-command pipeline: brief -> orchestrator (module, config, repair, gates G1-G17, variants) -> review preparation (forbidden-phrase warnings, 4-frame hook judge) -> report.
 
-Çıktı: runs/<oyun>-<özet>/ altında orkestratörün dosyaları + review/review.json (+ kareler) + report.md + report.json (parametreler, model kimlikleri, süreler).
-Sonra: `python3 review/server.py` ile insan onayı (Kabul/Revize/Ret), `python -m studio.revise runs/<run>` ile revizyon isteklerini uygula.
-Güvenlik: run klasöründe insan kararı (decisions.jsonl) veya revizyon kaydı varsa üzerine yazmayı REDDEDER (--force ile geçersiz kılınır; eski çıktı `.old-<zaman>` olarak yedeklenir).
+Output: under runs/<game>-<digest>/ the orchestrator's files + review/review.json (+ frames) + report.md + report.json (parameters, model identities, timings).
+Then: human approval with `python3 review/server.py` (Accept/Revise/Reject), apply revision requests with `python -m studio.revise runs/<run>`.
+Safety: it REFUSES to overwrite a run folder that has a human decision (decisions.jsonl) or revision record (overridden with --force; the old output is backed up as `.old-<time>`).
 
-Kullanım: python -m studio.pipeline examples/magic_sort.json [--variants 6] [--model gemma4:26b] [--judge-model qwen3-vl:32b-instruct] [--no-judge] [--force]
-"""
+Usage: python -m studio.pipeline examples/magic_sort.json [--variants 6] [--model gemma4:26b] [--judge-model qwen3-vl:32b-instruct] [--no-judge] [--force]"""
 from __future__ import annotations
 
 import argparse
@@ -149,13 +148,13 @@ def main():
     ap.add_argument("--judge-model", default=DEFAULT_JUDGE)
     ap.add_argument("--variants", type=int)
     ap.add_argument("--repairs", type=int, default=2)
-    ap.add_argument("--no-judge", action="store_true", help="hakemi çalıştırma (yalnız kural uyarıları; hızlı)")
+    ap.add_argument("--no-judge", action="store_true", help="do not run the judge (rule warnings only; fast)")
     ap.add_argument("--force", action="store_true")
-    ap.add_argument("--resume", action="store_true", help="aynı brief'in mevcut çıktısını kullan: orkestratör atlanır, yalnız inceleme hazırlığı sürdürülür (başarılı hakem sonuçları yeniden yapılmaz)")
-    ap.add_argument("--brand-kit", help="marka kiti JSON (renkler, yasaklı ifadeler, font, dil): studio/brandkit.py; brief'te açıkça yazılan alan kitten önce gelir")
-    ap.add_argument("--store-url", help="mağaza adresi (https://, market:// ya da itms-apps://); verilmezse yer tutucu kullanılır ve rapor bunu uyarır")
-    ap.add_argument("--language", choices=["en", "tr", "es", "de"], help="oyuncuya görünen metinlerin dili (brief.language'i ezer)")
-    ap.add_argument("--lang", choices=["tr", "en"], default="tr", help="rapor dili")
+    ap.add_argument("--resume", action="store_true", help="reuse the existing output of the same brief: the orchestrator is skipped and only review preparation continues (successful judge results are not redone)")
+    ap.add_argument("--brand-kit", help="brand-kit JSON (colours, forbidden phrases, font, language): studio/brandkit.py; a field written explicitly in the brief wins over the kit")
+    ap.add_argument("--store-url", help="store address (https://, market:// or itms-apps://); without it a placeholder is used and the report warns about it")
+    ap.add_argument("--language", choices=["en", "tr", "es", "de"], help="language of the player-facing texts (overrides brief.language)")
+    ap.add_argument("--lang", choices=["tr", "en"], default="en", help="report language (the studio UI passes its own language; the report is English by default)")
     ap.add_argument("--out", default=str(ROOT / "runs"))
     a = ap.parse_args()
     data = json.loads(Path(a.brief).read_text())

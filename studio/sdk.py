@@ -1,8 +1,7 @@
-"""Sabit MRAID/CTA bloğu: modelden bağımsız, her playable'a aynı kod eklenir.
+"""Fixed MRAID/CTA block: independent of the model, the same code is added to every playable.
 
-MRAID başlatma (ready beklemesi), mraid yoksa yedek nesne ve #cta tıklamasında mraid.open tek yerde durur.
-Model yalnızca oyunu yazar; isterse AD.onReady(fn) ile MRAID hazır olunca başlatabilir.
-"""
+MRAID start-up (waiting for ready and for viewability), a fallback object when there is no mraid, the virtual clock that pauses the whole game while the ad is hidden,
+and `mraid.open` on the CTA click all live in one place. The game module is wrapped in AD.onReady and starts only when MRAID is ready and the ad is viewable."""
 import re
 
 STORE_URL = "https://example.com/store"      # yer tutucu: gerçek reklamda config.store_url ile değiştirilir (profil denetimi yer tutucuyu raporlar)

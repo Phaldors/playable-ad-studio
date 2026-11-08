@@ -1,4 +1,4 @@
-"""Tema renklerinden türetilmiş tonlar (parlak/jöle sanat kiti için). Saf Python, deterministik: render sırasında CSS değişkeni olarak yazılır."""
+"""Tones derived from the theme colours (for the glossy/jelly art kit). Pure Python, deterministic: written as CSS variables at render time."""
 import colorsys
 
 

@@ -1,4 +1,4 @@
-"""Orkestratörün LLM istemcisi (Ollama). Arayüz: pick_module(brief), draft_config(brief, module, history) ve revise_config(brief, module, current, request, history) (M4 insan revizyonu)."""
+"""The orchestrator's LLM client (Ollama). Interface: pick_module(brief), draft_config(brief, module, history) and revise_config(brief, module, current, request, history) (M4 human revision)."""
 import json
 import os
 import time

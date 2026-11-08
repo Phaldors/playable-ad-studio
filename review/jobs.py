@@ -1,6 +1,6 @@
-"""Üretim işleri: kuyruk + arka plan süreci. Aynı anda tek iş çalışır (GPU/bellek tek hatta ayrılır), diğerleri sırada bekler.
-Her iş runs/_jobs/<id>/ altında: job.json (durum), brief.json, log.txt. Komut STUDIO_PIPELINE_CMD ile değiştirilebilir (testler sahte hat kullanır).
-Yalnız standart kütüphane."""
+"""Production jobs: a queue + a background process. Only one job runs at a time (GPU/memory go to a single pipeline), the others wait in line.
+Each job lives under runs/_jobs/<id>/: job.json (status), brief.json, log.txt. The command can be replaced with STUDIO_PIPELINE_CMD (tests use a fake pipeline).
+Standard library only."""
 import json
 import os
 import re

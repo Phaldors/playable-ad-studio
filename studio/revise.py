@@ -1,13 +1,12 @@
-"""M4 revizyon döngüsü: insanın "Revize" kararı + isteği orkestratöre geri döner.
+"""M4 revision loop: the human's "Revise" decision + request goes back to the orchestrator.
 
-review arayüzü kararları runs/<run>/decisions.jsonl'e yazar. Bu modül, işlenmemiş revizyon isteklerini (decision == "revize" ve istek metni dolu)
-okur ve her biri için: LLM isteği mevcut config'e uygular (modül sabit) -> doğrulama + onarım (orkestratörle aynı kurallar, en çok 2 onarım)
--> render -> kapılar G1-G17 -> geçerse YENİ varyant olarak run'a eklenir (manifest: parent, request, round). Başarısız/desteklenmeyen istekler
-yeni varyant üretmez; nedeniyle runs/<run>/revisions.jsonl'e yazılır. Bir istek (varyant, karar zamanı) çifti yalnız bir kez işlenir.
-Sınırlar: revizyon zinciri en çok 3 tur derin (PLAN: ≤3 revizyon). LLM yalnızca config alanlarını değiştirebilir; yeni oyun türü/sanat/kural isteği "desteklenmiyor" olarak kaydedilir.
+The review UI writes decisions to runs/<run>/decisions.jsonl. This module reads the unprocessed revision requests (decision == "revize" with a non-empty request text)
+and for each one: the LLM applies the request to the current config (module fixed) -> validation + repair (same rules as the orchestrator, at most 2 repairs)
+-> render -> gates G1-G17 -> if they pass it is added to the run as a NEW variant (manifest: parent, request, round). Failed/unsupported requests produce no new variant;
+they are written with their reason to runs/<run>/revisions.jsonl. A (variant, decision time) pair is processed only once.
+Limits: the revision chain is at most 3 rounds deep (PLAN: at most 3 revisions). The LLM may change config fields only; a request for a new game type, art or rules is recorded as "unsupported".
 
-Kullanım: python -m studio.revise runs/<oyun>-<özet> [--model gemma4:26b] [--no-checks] [--no-prepare]
-"""
+Usage: python -m studio.revise runs/<game>-<digest> [--model gemma4:26b] [--no-checks] [--no-prepare]"""
 from __future__ import annotations
 
 import argparse
@@ -160,9 +159,9 @@ def revise_run(run_dir: Path | str, llm, *, checker: Callable | None = None, max
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("run", help="runs/<oyun>-<özet>")
+    ap.add_argument("run", help="runs/<game>-<digest>")
     ap.add_argument("--model", default="gemma4:26b")
-    ap.add_argument("--no-prepare", action="store_true", help="yeni varyantlar için inceleme uyarılarını (hakem) hazırlama")
+    ap.add_argument("--no-prepare", action="store_true", help="do not prepare review warnings (judge) for the new variants")
     a = ap.parse_args()
     from .llm import OllamaLLM
     res = revise_run(a.run, OllamaLLM(a.model), model_name=a.model)

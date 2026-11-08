@@ -1,8 +1,8 @@
-"""İnsan kararı raporu: `runs/*/decisions.jsonl` -> uyarılar insan kararını ne kadar öngörüyor? (öğrenen model DEĞİL)
+"""Human-decision report: `runs/*/decisions.jsonl` -> how well do the warnings predict the human's decision? (NOT a learning model)
 
-Neden model değil: karar sayısı çok az (yazıldığı gün 21: 3 kabul / 9 ret / 9 revize). Rapor her tabloya n'yi ve %95 Wilson aralığını koyar ve
-MIN_FOR_LEARNING altında "öğrenmek için yetersiz veri" der. Eşik bir kural değil, kaba bir güvenlik payıdır (sınıf başına ≥ 30 örnek, en az 2 sınıf).
-Aynı varyant birden çok kez karara bağlandıysa YALNIZ SON karar sayılır (arayüzdeki gibi)."""
+Why not a model: there are very few decisions (21 on the day this was written: 3 accept / 9 reject / 9 revise). The report puts n and the 95% Wilson interval in
+every table and says "not enough data to learn from" below MIN_PER_CLASS. The threshold is a rough safety margin, not a rule (at least 30 examples per class, at least 2 classes).
+If a variant was decided more than once, ONLY THE LATEST decision counts (as in the UI)."""
 from __future__ import annotations
 
 import json

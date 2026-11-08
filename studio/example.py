@@ -1,4 +1,4 @@
-"""Elle yazılmış örnek config'ler (testler ve ilk doğrulama için)."""
+"""Hand-written example configs (for tests and first validation)."""
 _THEME = {"bg": "#1b2a49", "fg": "#ffffff", "accent": "#ffb703", "cta_bg": "#2ecc71", "cta_fg": "#08210f"}
 
 EXAMPLES = {

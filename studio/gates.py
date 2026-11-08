@@ -1,11 +1,12 @@
-"""Playable kapı denetleyicisi (G1-G14, bkz. docs/M0-contract.md). Playwright + sistem Chrome'u.
+"""Playable gate checker (G1-G14, see docs/M0-contract.md; later gates G15-G17 in checks.py and informational G18-G20 below). Playwright + system Chrome.
 
-Kanonik konum: studio/gates.py (spike 003'ten taşındı, 2026-11-04). experiments/003-codegen/gates.py ince bir yönlendirmedir.
-Taşıma sonrası değişenler (spike 003 sonuçlarından sonra): cursor:grab tıklanabilir sayılır; info_G3d_tek_cagri bilgi kapısı eklendi.
+Canonical location: studio/gates.py (moved from spike 003 on 2026-11-04). experiments/003-codegen/gates.py is a thin redirect.
+Changed after the move (after spike 003 results): cursor:grab counts as clickable; the info_G3d_tek_cagri informational gate was added.
 
-Sözleşmeye eklenen varsayım: CTA butonu id="cta" taşır (üretici istemine yazılı).
-Otomatik olmayan kapılar: G11 (zamanlayıcı ilk etkileşimden sonra) -> manuel; G13 yalnız WebGL varsa (oyunlarımız WebGL kullanmaz, kapı boş geçer). G12 artık Web Audio kaynaklarını da ölçer (2026-11-06).
-"""
+Assumption added to the contract: the CTA button carries id="cta" (written in the generator prompt).
+Non-automated gates: G11 (timer starts after the first interaction) -> manual; G13 only when WebGL is used (our games do not use WebGL, so the gate passes vacuously).
+G12 also measures Web Audio sources now (2026-11-06). Gate and detail keys are in Turkish for historical reasons (e.g. G6_kontrast = contrast); renaming them would break
+recorded results, so they stay as they are."""
 import io
 import re
 import time
