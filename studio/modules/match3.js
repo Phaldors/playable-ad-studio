@@ -36,7 +36,7 @@
     if(USEP){ c.el.firstChild.innerHTML = Assets.img(Assets.pick('tile', c.k)); } else { c.el.firstChild.innerHTML = Icons.html(P.kinds[c.k], c.k); } Art.jelly(c.el, USEP ? '#f2ead8' : GEM[c.k % GEM.length]);   // paket görseli kendi rengini taşır: nötr krem plaka (renk çatışması olmasın)
   }
   function mk(k){
-    var el = document.createElement("div"); el.className = "tile" + (GEMS ? " gemtile" : "") + (USEP ? " spr" : ""); el.style.width = el.style.height = (s - 4) + "px";
+    var el = document.createElement("div"); el.className = "tile" + (GEMS ? " gemtile" : "") + (USEP ? " ptile" : ""); el.style.width = el.style.height = (s - 4) + "px";
     if(!GEMS){ var gi = document.createElement("span"); gi.className = "gi"; gi.style.fontSize = s * 0.42 + "px"; el.appendChild(gi); }
     var c = { k: k, el: el, r: 0, c: 0 };
     paint(c);

@@ -221,3 +221,14 @@ def test_orchestrator_applies_pack_locks_variants_and_report(tmp_path):
         assert not ({"emojis", "character", "scene"} & set(v["axes"])), v
     rep = (Path(m["out"]) / "report.md").read_text()
     assert "Sanatçı varlık paketi: Acme Art (Acme Games)" in rep and "hak" in rep.lower()
+
+
+def test_match3_pack_tiles_are_clickable(browser, tmp_path):
+    """Regression: pack tiles used the sprite-strip class `.spr` (pointer-events:none), so with an artist pack nothing could be tapped; the playability gate caught it."""
+    pid = full_pack()
+    page, errs, _ = open_page(browser, tmp_path, cfg_for("match3", pid), "m3")
+    assert page.evaluate("[...document.querySelectorAll('.tile')].every(t => getComputedStyle(t).pointerEvents !== 'none')") and not errs
+    page.evaluate("document.querySelector('.tile').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}))")
+    page.mouse.click(60, 330); page.wait_for_timeout(300)
+    assert page.evaluate("document.querySelectorAll('.tile.sel').length") >= 1
+    page.context.close()

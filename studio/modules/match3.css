@@ -18,5 +18,5 @@
 @keyframes bstp{50%{transform:scale(1.14)}}
 @keyframes bornp{0%{transform:scale(.4)}100%{transform:scale(1)}}
 
-.tile.spr .gi{left:3%;top:3%;right:3%;bottom:3%;border-radius:0}
-.tile.spr .gi img{filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+.tile.ptile .gi{left:3%;top:3%;right:3%;bottom:3%;border-radius:0}
+.tile.ptile .gi img{filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
