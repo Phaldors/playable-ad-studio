@@ -4,7 +4,7 @@ By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable 
 
 > **Status: working prototype** (about a week of work, 3–9 Nov 2026). See [How it was built](#how-it-was-built). Written write-up: [docs/ARTICLE.md](docs/ARTICLE.md). Full state and honest gaps: [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md).
 
-**▶ Demo video (4 min): [youtu.be/ssCSqfaNVnQ](https://youtu.be/ssCSqfaNVnQ)**: brief in, playable ads out, tested in a real browser, approved by a human.
+**▶ Demo video (4 min): [youtu.be/ssCSqfaNVnQ](https://youtu.be/y-sEW1zoqYE)**: brief in, playable ads out, tested in a real browser, approved by a human.
 
 ![The 15 example games, first frame of each](docs/img/games.jpg)
 
