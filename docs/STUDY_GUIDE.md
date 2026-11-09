@@ -135,6 +135,10 @@ Standart kütüphane HTTP sunucusu, iş kuyruğu (aynı anda tek üretim), iki s
 
 ---
 
+### 2.8 Görsel katman: maskot, sahne, ikon (`scripts/mascots3d/`, `studio/modules/scenes.js`, `studio/icons.py`)
+
+**Ne:** maskotlar Three.js ile prosedürel 3D modelden WebP sprite'a çevrilir (stil başına ayrı set); sahneler katmanlı SVG olarak çizilir; ikonlar SVG, her şekle katmanlı "derinlik" verilir. **Neden:** tek dosya ve çevrimdışı kalmalı, bu yüzden sprite'lar `data:` olarak gömülür ve yalnız seçilen karakterin üç kare (~60 KB); hazır görsel kullanmamak lisans sorununu baştan kapatır. **Ne söylemelisin:** "Sanatçı kalitesi iddiam yok; prototip kalitesi, kendi kodumuz, kapılar görsel değişikliğin oyunu bozmadığını doğruluyor." **Sınır:** zevk kararları kullanıcıda test edilmedi.
+
 ## 3. Kritik tasarım kararları ("neden böyle" listesi)
 
 1. **LLM config yazıyor, kod yazmıyor:** kanıtı spike 003. Ödünleşim: yaratıcılık menüsü sınırlı (15 mekanik).
@@ -211,6 +215,8 @@ Her biri: **ne oldu → neden → nasıl yakalandı → ne değişti.** Rakamsı
 5. **Sahne kayması Gp'yi kör etti** (karar 10) ve **titreşim G4'ü kırdı** (karar 11): ikisi de süs eklerken kapıların gerçekten çalıştığını gösterdi.
 6. **Runner "üç bacaklı":** 🏃 emojisi hareket çizgileriyle üç bacak gibi görünüyordu; oyuncu kutusunu büyütünce hem görünüm hem çarpışma alanı değişti (hareketsiz oyuncu para toplamaya başladı). Ders: görseli büyütürken çarpışma alanından ayır.
 7. **Font harf kontrolü:** Türkçe harf kontrolünde karakterle kod noktasını karşılaştırdım; test yakaladı.
+8. **Sahneler G6'yı kırdı:** sahneleri temadan bağımsız sabit renklerle çizince 45 yapılandırmanın 19'u CTA kontrastından düştü. Gerçek sebep: buton ile boyalı zemin aynı parlaklıktaydı. Düzeltme: CTA'nın arkasına renk duyarlı plaka (0/45). Sonradan plaka oyun bitince yerinde kalıp siyah leke oldu, GIF çekerken fark ettim.
+9. **Match-3 paket taşları dokunulamaz oldu:** animasyonlu sprite desteği için eklenen `.spr` sınıfı `pointer-events:none` içeriyordu, paket taşları da bu sınıfı kullanıyordu. Testler yakalamamıştı; demo videosu çekerken oynanabilirlik kapısı (Gp) yakaladı. Düzeltme: sınıfı ayırdım, eski kodda düşen regresyon testi ekledim. Ders: "testler geçti" ile "her kombinasyon denendi" aynı şey değil.
 
 ## 5c. İlk teach-back oturumu (sen yapacaksın, ben dinleyeceğim)
 

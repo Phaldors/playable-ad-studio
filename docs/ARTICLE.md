@@ -79,6 +79,8 @@ I estimated the duration of the 15 example games with a simple model (actions ×
 4. Automate G11, and give G13 a real WebGL fixture.
 5. Test speed: the suite now runs in parallel with pytest-xdist (about 440 tests in 17 min 42 s with 12 workers, one measurement; it took about 80 minutes sequentially). The first full run after I added a decorative background shift on tap caught a real regression: the shift made the "playable" gate think a dead game reacted, so I removed the effect.
 
-## How the work was done
+## Scope
+
+Only own and CC0 material, and no training on any company's art. How far each result can be trusted, and its sample size, is stated in the experiment write-ups.
 
 I picked the theme by reading the AI Engineer postings of Turkish mobile-game studios, decided the quality bar by opening and playing every game, rejected or redirected results (unclear arrows, invisible ice, mismatched visual styles), and made the scope and ethics calls: only my own and CC0 material, and no training on any company's art. The code and experiments are in the repository; the judgement about which results to trust, and how much, is the part I want to be accountable for.

@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 LOGO = f"file://{ROOT}/review/logo.svg"
-GATES = ["G1 file size", "G2 single file", "G3 CTA call", "G4 loads clean", "G5 first frame", "G6 contrast", "G7 CTA size", "G8 not covered", "G9 orientation", "G10 first tap", "G11 timer|manual", "G12 sound", "G13 WebGL|n/a", "G14 load time", "G15 touch drag", "G16 one call", "G17 config"]
+GATES = ["G1 file size", "G2 single file", "G3 CTA call", "G4 loads clean", "G5 first frame", "G6 contrast", "G7 CTA size", "G8 not covered", "G9 orientation", "G10 first tap", "G11 timer|manual", "G12 sound", "G13 WebGL|n/a", "G14 load time", "G15 touch drag", "G16 one call", "G17 config", "Gp playable"]
+INFO = [("G18", "text fits"), ("G19", "3 more screens"), ("G20", "colour-blind sim")]
 CSS = """
 *{box-sizing:border-box}html,body{margin:0}body{width:1280px;height:720px;overflow:hidden;font-family:-apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif;color:#fff;position:relative;
 background:linear-gradient(135deg,#8fe0ff 0%,#3d8cff 52%,#2a54d8 100%)}
@@ -35,7 +36,7 @@ def cards(shots: dict) -> dict:
     s = lambda n: f"file://{shots[n]}"
     c["c00_title"] = page(BUB + f'''<div style="position:absolute;left:70px;top:90px;width:560px"><img src="{LOGO}" style="width:92px;margin-bottom:22px;filter:drop-shadow(0 6px 0 rgba(10,40,120,.45))">
 <h1 style="font-size:78px">Playable Ad<br>Studio</h1><h2>Brief in. Playable ads out.<br>Tested in a real browser,<br>approved by a human.</h2>
-<div style="margin-top:30px;display:flex;gap:12px"><span class=chip>Local LLM</span><span class=chip>20 checks</span><span class=chip>15 games</span></div><div style="margin-top:26px;font-size:26px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(10,40,120,.6)">by Yusuf Arda Kuş</div></div>
+<div style="margin-top:30px;display:flex;gap:12px"><span class=chip>Local LLM</span><span class=chip>21 checks</span><span class=chip>15 games</span></div><div style="margin-top:26px;font-size:26px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(10,40,120,.6)">by Yusuf Arda Kuş</div></div>
 <div class=ph style="position:absolute;left:690px;top:70px;width:270px;transform:rotate(-5deg)"><img src="{s('tube')}"></div>
 <div class=ph style="position:absolute;left:1000px;top:120px;width:270px;transform:rotate(6deg)"><img src="{s('park')}"></div>
 <div class=ph style="position:absolute;left:840px;top:40px;width:270px;z-index:3"><img src="{s('gleam')}"></div>''')
@@ -48,11 +49,13 @@ def cards(shots: dict) -> dict:
         '<div class=arrow>&rarr;</div>'.join(f'<div class=panel style="text-align:center;font-weight:800;font-size:25px;padding:22px 8px">{x}</div>' for x in steps) +
         '</div><h2 style="margin-top:40px">A rejected config is repaired up to twice. A revision may only change the config, and must pass every gate again.</h2></div>',
         "small{font-size:17px;font-weight:600;color:#5a6fa8}.arrow{flex:0 0 22px;font-size:30px}")
-    c["c03_gates"] = page(BUB + '<div class=tag>Quality gates</div><div class=wrap><h1>17 gates + 3 checks, run in real Chrome</h1><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:26px">' +
-        "".join((f'<div class=ok><b>&#10003;</b>{g}</div>' if "|" not in g else f'<div class=ok style="background:#fff4e0;border-color:#ffb703;color:#8a5200"><b style="color:#d98a00">&#9679;</b>{g.split("|")[0]}<br><span style="font-size:15px">{g.split("|")[1]}</span></div>') for g in GATES) +
-        '</div><h2 style="margin-top:24px">Real Chrome, portrait and landscape. G11 is checked by hand; G13 only applies to WebGL games, ours are not.</h2></div>')
-    cells = "".join(f'<div class=ph style="width:178px;height:262px;border-radius:16px;border-width:4px"><img src="{s(k)}"></div>' for k in shots if k.startswith("g_"))
-    c["c04_games"] = page(BUB + f'<div class=tag>15 game modules</div><div class=wrap style="top:100px"><h1 style="font-size:50px;margin-bottom:12px">One pipeline, twelve games</h1><div style="display:grid;grid-template-columns:repeat(6,178px);gap:14px 14px;justify-content:center">{cells}</div></div>')
+    info = "".join(f'<div class=ok style="background:#e8f1ff;border-color:#3d8cff;color:#1b4fb8"><b style="color:#2a6fe0">i</b>{a} {b}</div>' for a, b in INFO)
+    c["c03_gates"] = page(BUB + '<div class=tag>Quality gates</div><div class=wrap style="top:104px"><h1 style="font-size:54px;margin-bottom:6px">17 gates + playability + 3 checks</h1><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:16px">' +
+        "".join((f'<div class=ok style="padding:7px 4px"><b style="font-size:21px">&#10003;</b>{g}</div>' if "|" not in g else f'<div class=ok style="background:#fff4e0;border-color:#ffb703;color:#8a5200;padding:7px 4px"><b style="color:#d98a00;font-size:21px">&#9679;</b>{g.split("|")[0]}<br><span style="font-size:14px">{g.split("|")[1]}</span></div>') for g in GATES) +
+        info.replace('class=ok', 'class=ok style2').replace(' style2 style="', ' style="padding:7px 4px;') +
+        '</div><h2 style="margin-top:16px;font-size:23px">Real Chrome, portrait and landscape. G11 is checked by hand; G13 only applies to WebGL games. The blue checks are informational: G20 simulates three kinds of colour blindness with standard matrices, it is not a test with real people.</h2></div>')
+    cells = "".join(f'<div class=ph style="width:130px;height:192px;border-radius:12px;border-width:3px"><img src="{s(k)}"></div>' for k in shots if k.startswith("g_"))
+    c["c04_games"] = page(BUB + f'<div class=tag>15 game modules</div><div class=wrap style="top:100px"><h1 style="font-size:50px;margin-bottom:12px">One pipeline, fifteen games</h1><div style="display:grid;grid-template-columns:repeat(8,130px);gap:10px 10px;justify-content:center">{cells}</div></div>')
     c["c05_measure"] = page(BUB + '''<div class=tag>Measurement</div><div class=wrap><h1>What was actually measured</h1><div class=row style="margin-top:30px">
 <div class=panel><div class=big>77%</div><div class=sm>defect catch rate of the VLM judge on 294 real playable frames (spike 006). Code catches overlay, contrast, geometry.</div></div>
 <div class=panel><div class=big>5 / 6</div><div class=sm>problem ads flagged on 18 never-seen items, 1 false alarm in 12; pre-registered criteria, tiny sample (spike 007)</div></div>
@@ -71,6 +74,10 @@ def cards(shots: dict) -> dict:
     ph = lambda k, lab: f'<div style="text-align:center"><div class=chip style="margin-bottom:12px">{lab}</div><div class=ph style="width:210px"><img src="{s(k)}"></div></div>'
     c["c09_styles"] = page(BUB + f'''<div class=tag>Three styles, one engine</div><div class=wrap style="top:96px"><div class=row style="gap:34px;justify-content:center;align-items:flex-start">{ph('s_polished','polished')}{ph('s_chunky','chunky')}{ph('s_jelly','jelly')}</div></div>
 <div class=foot style="left:0;right:0;text-align:center;font-size:25px;bottom:16px;color:#fff;background:rgba(14,40,110,.7);padding:12px 0">Same game, same code. A style changes palette, panels and outlines. Tiles are painted SVG, no AI.</div>''')
+    c["c10_look"] = page(BUB + f'''<div class=tag>Own art</div><div class=wrap style="top:92px"><h1 style="font-size:46px;margin-bottom:14px">7 mascots, 7 scenes, 78 icons: all our own code</h1>
+<div style="text-align:center"><img src="{s('scenes')}" style="width:980px;border-radius:18px;border:5px solid #fff;box-shadow:0 8px 0 #17489f"></div>
+<div style="text-align:center;margin-top:14px"><img src="{s('mascots_row')}" style="width:900px;filter:drop-shadow(0 5px 0 rgba(10,40,120,.4))"></div></div>
+<div class=foot style="left:0;right:0;text-align:center;font-size:23px;bottom:14px;color:#fff;background:rgba(14,40,110,.7);padding:10px 0">Mascots: 3D models rendered with Three.js. Scenes and icons: painted SVG. No AI, no third-party art.</div>''')
     return c
 
 if __name__ == "__main__":
@@ -97,6 +104,12 @@ if __name__ == "__main__":
         for i, m in enumerate(EXAMPLES):
             shots[f"g_{i:02d}"] = shot(f"g_{m}", m)
         shots["before"] = shots["gleam"]
+        shots["scenes"] = str(ROOT / "docs" / "img" / "scenes.jpg")
+        from PIL import Image as _I
+        row = _I.new("RGBA", (7 * 150, 150), (0, 0, 0, 0))
+        for i_, n_ in enumerate(["fox", "cat", "robot", "bear", "alien", "knight", "blob"]):
+            im_ = _I.open(ROOT / "studio" / "assets" / "mascots" / n_ / "jelly" / "idle.webp").convert("RGBA"); im_.thumbnail((140, 140)); row.alpha_composite(im_, (i_ * 150 + (150 - im_.width) // 2, (150 - im_.height) // 2))
+        row.save(raw_dir / "mascot_row.png"); shots["mascots_row"] = str(raw_dir / "mascot_row.png")
         shots["after"] = shot("after", "match3", **{**gem, "theme": {"bg": "#7a2a10", "fg": "#ffffff", "accent": "#ffb703", "cta_bg": "#2ecc71", "cta_fg": "#08210f"}, "decor": "minimal"})
         for st in ("polished", "chunky", "jelly"):
             shots["s_" + st] = shot("s_" + st, "match3", **{**gem, "style": st})

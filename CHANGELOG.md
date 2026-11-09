@@ -2,6 +2,24 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com). The project is a working prototype built over about six days (3-8 November 2026); see the README ("How it was built").
 
+## [Unreleased] - 2026-11-09
+
+### Added
+- **Mascots:** seven characters × four moods, rendered from procedural Three.js models into WebP sprites (`scripts/mascots3d/`); three looks (flat cel-shaded for chunky, soft + navy outline + white sticker border for jelly, soft + violet outline for polished). Only the chosen character's three sprites go into a playable (~60 KB); the SVG drawings stay as fallback.
+- **Scenes:** the seven background scenes were repainted (sky gradients, rim-lit layered ridges, clouds, sun/moon glow, props; day or night from the theme). A soft plate behind the CTA (dark under a light button, white under a dark one) keeps the contrast gate green; it fades when the game ends.
+- **Royal look (polished):** gold-framed HUD, boards and slots, gold outer ring on the CTA; cartoon styling for Runner/Sort/Drag&Drop/Tap Score in chunky.
+- **Icons:** all 78 drawn icons are painted with depth (offset shade layers, bounce light, coloured outline); bike, runner, rock, plane, helicopter and frog redrawn.
+- **README showcase and videos:** play-through GIFs, style/scene/mascot/icon pictures (`scripts/readme_media.py`, `scripts/readme_media_more.py`), corrected counts (21 checks: 17 gates, playability, 3 informational; G11 by hand); demo cards (15 games, G18-G20 and the colour-vision limit, "Own art") and a 46 s LinkedIn cut (`scripts/demo_linkedin.py`).
+
+### Fixed
+- Match-3 tiles were not tappable with an artist asset pack: pack tiles carried the sprite-strip class `.spr` (pointer-events:none). Found by the playability gate while re-recording the demo; regression test added (fails on the old code).
+- Fixed scene palettes first broke gate G6 on 19 of 45 configurations (button too close to the painted ground); fixed with the CTA plate (0 of 45).
+- The CTA plate stayed behind as a dark patch after the game ended (found in a README GIF).
+
+### Known limits (this round)
+- Icons and mascots are good for a prototype, not artist-grade; the style choices (royal, jelly) are taste, not user-tested.
+- The full test suite takes about 40 minutes with 12 workers; there is no fast smoke subset and no screenshot-diff test (visual regressions were caught by the gates only).
+
 ## [0.1.0] - 2026-11-08
 
 ### Added

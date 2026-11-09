@@ -24,7 +24,7 @@ CALM, UPBEAT = OUT / "music" / "06_custom_calm.mp3", OUT / "music" / "05_custom_
 CAPTION_JS = """(t) => { let e = document.getElementById('__cap'); if(!e){ e = document.createElement('div'); e.id='__cap';
  e.style.cssText='position:fixed;left:50%;bottom:34px;transform:translateX(-50%);max-width:78%;z-index:2147483647;background:rgba(10,16,34,.9);color:#fff;font:600 24px/1.3 -apple-system,Helvetica,Arial,sans-serif;padding:14px 26px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);text-align:center;border:1px solid rgba(255,255,255,.18);transition:opacity .25s';
  document.body.appendChild(e); } e.textContent = t; e.style.opacity = t ? 1 : 0; }"""
-CARD_SECS = {"c00_title": 5, "c01_idea": 7, "c02_pipeline": 7, "c03_gates": 7, "c08_beforeafter": 8, "c09_styles": 6, "c04_games": 5, "c05_measure": 8, "c06_limits": 9, "c07_outro": 5}
+CARD_SECS = {"c00_title": 5, "c01_idea": 7, "c02_pipeline": 7, "c03_gates": 7, "c08_beforeafter": 8, "c09_styles": 6, "c10_look": 7, "c04_games": 5, "c05_measure": 8, "c06_limits": 9, "c07_outro": 5}
 
 
 def ff(*a):
@@ -97,7 +97,7 @@ def mux(video: Path, audio: Path, out: Path):
 
 def assemble():
     long_names = ["c00_title", "c01_idea", "c02_pipeline", "c03_gates", "s10_generate", "s20_play", "s30_review", "c08_beforeafter", "s40_pin_pull", "s40_tap_away", "s40_merge_up",
-                  "s40_block_blast", "s40_bottle_sort", "c09_styles", "c04_games", "s50_win", "c05_measure", "c06_limits", "c07_outro"]
+                  "s40_block_blast", "s40_bottle_sort", "c09_styles", "c10_look", "c04_games", "s50_win", "c05_measure", "c06_limits", "c07_outro"]
     concat(long_names, OUT / "long_silent.mp4")
     d = {n: duration(SEG / f"{n}.mp4") for n in long_names}
     t1 = sum(d[n] for n in long_names[:long_names.index("s20_play")])         # calm until the game starts

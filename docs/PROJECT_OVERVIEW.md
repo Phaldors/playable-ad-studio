@@ -53,6 +53,15 @@ All have behaviour tests; the Gp playability gate was extended (a score change c
 - **Style LoRA experiment (009):** FLUX.2-klein-base-4B + mflux on an M5 Pro. LoRA 1 trained on 20 of our own drawn sprites (600 steps ≈ 55 min); LoRA 2 trained on 40 renders from our own Three.js scenes (3D clay look). Held-out comparison (4 subjects, 1 seed, by eye): without a LoRA the subjects come out in inconsistent looks; with it consistent. A quality gate (background keying from the border, subject size, single component, no cast shadows) passed roughly 45% of ~50 generations; the gate thresholds were tuned after seeing results. A 22-sprite "Jelly 3D" pack ran through 7 games (gates pass, ~370 KB per game). Verdict by Arda and by me: the LoRA sprites look clearly weaker than the painted SVG tiles, so LoRA is an experiment, **not part of the main look and removed from the demo video**. Decision recorded: no training on any company's art (e.g. Royal Match): copyright/trademark risk and against the project's own CC0/self-made-data principle.
 - **Studio UI restyle (in progress):** the Create form, loading screen, review screen and revise box get the jelly look (prototype validated by injection; to be applied once the full test run finishes). Remaining UI screens are intentionally left for later.
 
+
+## 4c. Visual system v2 (2026-11-09)
+
+- **Mascots:** procedural Three.js models rendered to WebP sprites (`scripts/mascots3d/render.py`, three looks, `studio/mascots.py` embeds only the chosen one). Own code, no AI model, no third-party art.
+- **Scenes:** `studio/modules/scenes.js` paints seven layered SVG scenes (day/night from the theme). Fixed palettes broke gate G6 (button vs. painted ground) on 19 of 45 configurations; a soft plate behind the CTA fixed it (0 of 45).
+- **Icons:** `studio/icons.py` draws 78 icons; `Builder._vol` gives every outlined shape painted depth. Honest limit: prototype quality, not artist-grade.
+- **Styles:** polished = "royal" (gold frames), jelly (sky blue, white frames), chunky (thick dark outlines). Choices are taste, not user-tested.
+- **Real bug found on the way:** Match-3 pack tiles carried the sprite-strip class and could not be tapped; the playability gate caught it, a regression test now covers it.
+
 ## 5. Gates G1–G17 and tests
 
 Checks run in headless Chrome (portrait and landscape): G1 file size, G2 single file (no external requests), G3 CTA `mraid.open`, G4 loads cleanly, G5 CTA in first frame, G6 contrast, G7 CTA size, G8 not covered, G9 orientation, G10 first tap does not open the store, G11 timer starts after interaction, G12 silent until first interaction, G13 WebGL fallback, G14 load time, G15 touch drag, G16 exactly one `mraid.open`, G17 config valid/matches HTML. Playability (Gp): idle DOM/pixel baseline vs reaction to taps.

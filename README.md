@@ -12,7 +12,7 @@ By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable 
 
 | | | |
 | --- | --- | --- |
-| **15** game templates, hand-written and gate-tested | **20** automatic checks in real Chrome (17 gates + 3 informational) | **~775** tests, every game exercised in a browser |
+| **15** game templates, hand-written and gate-tested | **21** checks in real Chrome (17 gates + playability + 3 informational; G11 is checked by hand) | **~775** tests, every game exercised in a browser |
 | **3** visual styles (royal, jelly, chunky) | **7** mascots × 4 moods, **7** painted scenes, **78** drawn icons | **0** cloud calls: local LLMs through Ollama |
 
 ### See it play
