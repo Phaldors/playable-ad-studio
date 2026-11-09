@@ -9,14 +9,16 @@ const S = 512, R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveD
 R.setSize(S, S); R.setPixelRatio(1); R.setClearColor(0x000000, 0); R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.SRGBColorSpace;
 document.body.appendChild(R.domElement);
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 0.1, 100); cam.position.set(0, 0.35, 11); cam.lookAt(0, 0.1, 0);
-scene.add(new T.HemisphereLight(0xffffff, 0xffffff, 2.05));
+const hemi = new T.HemisphereLight(0xffffff, 0xffffff, 2.05); scene.add(hemi);
 const key = new T.DirectionalLight(0xffffff, 1.35); key.position.set(-3, 4.5, 6); scene.add(key);
 
 
 const ramp = (() => { const t = new T.DataTexture(new Uint8Array([0, 255]), 2, 1, T.RedFormat); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; })();   // 3-band cel shading
-const clay = (c) => new T.MeshToonMaterial({ color: c, gradientMap: ramp });
+let LOOK = 'flat';   // 'flat' = cel shading + black-purple ink (chunky/polished); 'jelly' = soft shading, navy outline, glossy highlight (jelly style)
+const clay = (c) => LOOK === 'jelly' ? new T.MeshLambertMaterial({ color: c }) : new T.MeshToonMaterial({ color: c, gradientMap: ramp });
 const gloss = clay;
-const INK = new T.Color(0x24112e), OUT = 0.13;
+const INK = new T.Color(0x24112e); let OUT = 0.13;
+window.setLook = (l) => { LOOK = l; INK.set(l === 'jelly' ? 0x15316d : 0x24112e); OUT = l === 'jelly' ? 0.15 : 0.13; hemi.intensity = l === 'jelly' ? 2.5 : 2.05; key.intensity = l === 'jelly' ? 0.8 : 1.35; };
 const hullMat = (t) => new T.ShaderMaterial({ side: T.BackSide, uniforms: { t: { value: t }, c: { value: INK } },
   vertexShader: 'uniform float t; void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normalize(normal) * t, 1.0); }', fragmentShader: 'uniform vec3 c; void main(){ gl_FragColor = vec4(c, 1.0); }' });
 const flat = c => new T.MeshBasicMaterial({ color: c });
@@ -106,7 +108,7 @@ const shine = (o) => { const g = o; const bb = new T.Box3().setFromObject(g); co
 window.NAMES = Object.keys(D);
 window.renderMascot = (name, mood, ry = -0.28, rx = 0.06) => {
   scene.children.filter(o => o.userData.obj).forEach(o => scene.remove(o));
-  const hold = new T.Group(), wrap = new T.Group(); wrap.userData.obj = true; const o = D[name](mood); hold.add(o); outline(hold);  wrap.add(hold);
+  const hold = new T.Group(), wrap = new T.Group(); wrap.userData.obj = true; const o = D[name](mood); hold.add(o); outline(hold); if (LOOK === 'jelly' && name !== 'robot') shine(o);  wrap.add(hold);
   hold.rotation.set(rx, ry, 0); wrap.updateMatrixWorld(true);
   const bb = new T.Box3().setFromObject(hold), sz = bb.getSize(new T.Vector3()), c = bb.getCenter(new T.Vector3());
   hold.position.sub(c); wrap.scale.setScalar(4.3 / Math.max(sz.x, sz.y));

@@ -40,7 +40,7 @@ def render_html(cfg: AdConfig) -> str:
     if icons:
         assets_json += '<script type="application/json" id="ad-icons">' + json.dumps(icons, ensure_ascii=False, sort_keys=True).replace("</", "<\\/") + "</script>"
     from .mascots import sprites_for
-    sp = sprites_for(cfg.character)
+    sp = sprites_for(cfg.character, cfg.style)
     if sp:
         assets_json += '<script type="application/json" id="ad-mascot">' + json.dumps(sp, sort_keys=True) + "</script>"
     out = base

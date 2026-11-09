@@ -10,7 +10,7 @@
   function win(){ hookEl.textContent = cfg.texts.win; cta.classList.add("pulse"); }
   var CH = cfg.character && cfg.character !== 'none';
   var vmin = Math.min(innerWidth, innerHeight) / 100;
-  var fw = field.clientWidth, fh = field.clientHeight, psize = 12 * vmin, groundY = fh * 0.82, px = fw * 0.15;
+  var fw = field.clientWidth, fh = field.clientHeight, psize = (CH ? 15 : 12) * vmin, groundY = fh * 0.82, px = fw * 0.15;
   // zemin bandı (başlayınca kayar), bulutlar (başlayınca süzülür), oyuncu gölgesi
   var ground = document.createElement('div'); ground.id = 'rground'; ground.style.top = groundY + 'px'; ground.style.height = Math.max(fh - groundY, 18) + 'px'; field.appendChild(ground);
   var clouds = [];

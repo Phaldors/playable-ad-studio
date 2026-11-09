@@ -50,7 +50,6 @@ body.st-chunky .cell{background:rgba(255,255,255,.22);box-shadow:inset 0 3px 0 r
 body.st-jelly #bg{background:linear-gradient(180deg,var(--jb1) 0%,var(--jb2) 48%,var(--jb3) 100%)}
 body.st-jelly #bg::before{background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.35) 0 6vmin,transparent 6.6vmin),radial-gradient(circle at 88% 30%,rgba(255,255,255,.28) 0 11vmin,transparent 11.6vmin),
  radial-gradient(circle at 18% 76%,rgba(255,255,255,.22) 0 8vmin,transparent 8.6vmin),radial-gradient(circle at 80% 88%,rgba(255,255,255,.3) 0 5vmin,transparent 5.6vmin)}
-body.st-jelly #bg svg{filter:saturate(1.55) brightness(1.55) hue-rotate(-12deg)}
 body.st-jelly #hud{background:linear-gradient(180deg,var(--jp1) 0%,var(--jp2) 100%);border:max(4px,1vmin) solid #fff;border-radius:28px;color:#fff;
  box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.18),0 6px 0 var(--jdeep),0 12px 18px rgba(0,0,0,.3)}
 body.st-jelly #title{color:#fff;-webkit-text-stroke:6px var(--jdk);paint-order:stroke fill;text-shadow:0 3px 0 rgba(0,0,0,.35);letter-spacing:.4px}
@@ -172,22 +171,30 @@ body.jx-touched .spr{animation-play-state:running}
 /* Reklam görünmez (MRAID viewableChange=false): CSS animasyonları da durur */
 body.ad-paused *,body.ad-paused *::before,body.ad-paused *::after{animation-play-state:paused !important}
 
-/* ---- Çizgi film maskot varken (yerleşik sprite): HUD, düğme, tahta ve sahne maskotla aynı dilde: kalın koyu kontur, düz renk, sert gölge (chunky kuralları polished stiline de uygulanır) ---- */
-body.has-sprite.st-polished #bg{background:linear-gradient(180deg,var(--bg-hi) 0%,var(--bg) 100%)}
-body.has-sprite.st-polished #bg::before{background:radial-gradient(rgba(255,255,255,.09) 2.4px,transparent 3px) 0 0/22px 22px}
-body.has-sprite.st-polished #hud{border:4px solid rgba(12,12,30,.78);border-radius:24px;background:var(--bg-hi);box-shadow:0 6px 0 rgba(12,12,30,.5)}
-body.has-sprite.st-polished #title{-webkit-text-stroke:5px var(--title-stroke,rgba(12,12,30,.7));paint-order:stroke fill;text-shadow:none;letter-spacing:.5px}
-body.has-sprite.st-polished #score{border:3px solid rgba(12,12,30,.78);background:var(--bg-hi);box-shadow:0 3px 0 rgba(12,12,30,.5)}
-body.has-sprite.st-polished #cta{border:4px solid rgba(12,12,30,.78);background:linear-gradient(180deg,var(--cta-hi),var(--cta-bg) 60%);box-shadow:0 7px 0 rgba(12,12,30,.55)}
-body.has-sprite.st-polished #cta::after{left:12%;right:auto;width:16%;top:14%;height:22%;border-radius:50%;background:rgba(255,255,255,.55)}
-body.has-sprite.st-polished .jelly{border:3px solid rgba(12,12,30,.78);background:linear-gradient(180deg,var(--hi,#fff) 0%,var(--c) 55%,var(--lo,#000) 100%);box-shadow:0 5px 0 rgba(12,12,30,.5)}
-body.has-sprite.st-polished .jelly::after{left:16%;top:12%;width:22%;height:18%;border-radius:50%;background:rgba(255,255,255,.7);transform:none}
-body.has-sprite.st-polished .plate{border:3px solid rgba(12,12,30,.78);box-shadow:0 3px 0 rgba(12,12,30,.4);background:#fff}
-body.has-sprite.st-polished .glass{background:rgba(255,255,255,.35);box-shadow:0 6px 0 rgba(12,12,30,.4);border:4px solid rgba(12,12,30,.78)}
-body.has-sprite.st-polished .board{background:rgba(255,255,255,.2);border:4px solid rgba(12,12,30,.78);box-shadow:0 6px 0 rgba(12,12,30,.5)}
-body.has-sprite.st-polished .cell{background:rgba(255,255,255,.22);box-shadow:inset 0 3px 0 rgba(12,12,30,.12)}
-body.has-sprite #bg svg path,body.has-sprite #bg svg rect,body.has-sprite #bg svg circle,body.has-sprite #bg svg ellipse{stroke:rgba(12,12,30,.5);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 #mascot.sprm{width:17vmin;height:17vmin;max-width:78px;max-height:78px;left:.6vmin;padding:0;border:0;background:none;box-shadow:none;overflow:visible;filter:drop-shadow(0 3px 0 rgba(12,12,30,.45))}
 body.has-sprite.has-mascot #hud{padding-left:min(19.5vmin,88px)}
 body.has-sprite #hero{filter:drop-shadow(0 7px 0 rgba(12,12,30,.35))}
 @media (orientation:landscape) and (max-height:560px){body.has-sprite.has-mascot #hud{padding-left:min(15vmin,66px)}#mascot.sprm{width:11vmin;height:11vmin;max-width:46px;max-height:46px}}
+
+/* ---- Çizgi film maskot varken: Runner / Sort / Drag&Drop / Tap Score ögeleri de aynı dilde (koyu kontur, düz renk, sert gölge) ---- */
+body.has-sprite.st-chunky #rground{border-top:max(4px,1vmin) solid rgba(12,12,30,.85);background:
+ linear-gradient(180deg,var(--acc-lo) 0 24%,rgba(12,12,30,.55) 24% 28%,transparent 28%),
+ radial-gradient(rgba(12,12,30,.22) 28%,transparent 30%) 0 0/26px 26px,linear-gradient(180deg,var(--bg-hi),var(--bg-lo));box-shadow:none}
+body.has-sprite.st-chunky .rcloud{background:#fff;opacity:.92;border:max(3px,.7vmin) solid rgba(12,12,30,.55);box-shadow:0 4px 0 rgba(12,12,30,.2)}
+body.has-sprite.st-chunky #rshadow{filter:none;background:rgba(12,12,30,.35)}
+body.has-sprite.st-chunky .robs{filter:drop-shadow(0 4px 0 rgba(12,12,30,.4))}
+body.has-sprite.st-chunky .rcoin{filter:drop-shadow(0 3px 0 rgba(12,12,30,.45));animation:none}
+body.has-sprite.st-chunky .sitem{background:#fff;border:max(3px,.7vmin) solid rgba(12,12,30,.85);box-shadow:0 4px 0 rgba(12,12,30,.5)}
+body.has-sprite.st-chunky .sitem.sel{box-shadow:0 0 0 4px var(--gc,var(--acc-hi)),0 6px 0 rgba(12,12,30,.55)}
+body.has-sprite.st-chunky .sbin{border:max(4px,.9vmin) solid rgba(12,12,30,.85);background:color-mix(in srgb,var(--gc,var(--acc-hi)) 38%,rgba(255,255,255,.1));box-shadow:0 6px 0 rgba(12,12,30,.5)}
+body.has-sprite.st-chunky .sbin-l{border:max(2px,.5vmin) solid rgba(12,12,30,.85)}
+body.has-sprite.st-chunky .sbin-e{background:#fff;border:max(3px,.6vmin) solid rgba(12,12,30,.85)}
+body.has-sprite.st-chunky .dpiece{background:#fff;border:max(3px,.7vmin) solid rgba(12,12,30,.85);box-shadow:0 4px 0 rgba(12,12,30,.5)}
+body.has-sprite.st-chunky .dpiece.drag{box-shadow:0 12px 0 rgba(12,12,30,.35)}
+body.has-sprite.st-chunky .dslot{border-color:rgba(12,12,30,.7);box-shadow:inset 0 4px 0 rgba(12,12,30,.25)}
+body.has-sprite.st-chunky .dslot.ok{border-color:rgba(12,12,30,.85);box-shadow:0 4px 0 rgba(12,12,30,.5)}
+body.has-sprite.st-chunky .dtray{background:rgba(255,255,255,.18);border:max(4px,.9vmin) solid rgba(12,12,30,.8);box-shadow:0 6px 0 rgba(12,12,30,.45)}
+body.has-sprite.st-chunky .dtimer,body.has-sprite.st-chunky .so-timer{border:2px solid rgba(12,12,30,.8);background:rgba(12,12,30,.35);box-shadow:none}
+body.has-sprite.st-chunky .target.sprite,body.has-sprite.st-chunky .target{filter:drop-shadow(0 4px 0 rgba(12,12,30,.45))}
+body.has-sprite.st-chunky .target.gold{filter:drop-shadow(0 4px 0 rgba(12,12,30,.45)) drop-shadow(0 0 8px #ffd23c)}
+body.has-sprite.st-chunky .target.bomb{filter:drop-shadow(0 4px 0 rgba(12,12,30,.45)) drop-shadow(0 0 5px rgba(255,80,60,.7))}

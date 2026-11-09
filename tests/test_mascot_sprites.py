@@ -39,3 +39,26 @@ def test_sprite_in_hud_and_svg_fallback(tmp_path):
         pg2 = b.new_page(viewport={"width": 390, "height": 844}); pg2.set_content(no_sprite); pg2.wait_for_timeout(500)
         assert pg2.evaluate("!!document.querySelector('#mascot svg') && !document.body.classList.contains('has-sprite')")
         b.close()
+
+
+def test_jelly_style_gets_its_own_sprite_set():
+    flat, jelly = sprites_for("fox", "chunky"), sprites_for("fox", "jelly")
+    assert set(jelly) == set(MOODS) and jelly["idle"] != flat["idle"]
+    assert sprites_for("fox", "polished") == flat and sprites_for("none", "jelly") == {}
+
+
+@pytest.mark.parametrize("scene", ["candy", "space", "forest", "ocean", "desert", "castle", "city"])
+@pytest.mark.parametrize("night", [False, True])
+def test_scenes_paint_sky_and_cta_plate_without_errors(scene, night):
+    from playwright.sync_api import sync_playwright
+    raw = copy.deepcopy(EXAMPLES["tap_score"]); raw["scene"] = scene
+    if not night:
+        raw["theme"] = dict(raw["theme"], bg="#f2ecff", fg="#1b1b3a", cta_bg="#0f7a3a", cta_fg="#ffffff")
+    cfg, err = validate_config(raw); assert not err, err
+    errs = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome", headless=True)
+        pg = b.new_page(viewport={"width": 390, "height": 844}); pg.on("pageerror", lambda e: errs.append(str(e))); pg.set_content(render_html(cfg)); pg.wait_for_timeout(300)
+        svg = pg.evaluate("document.querySelector('#bg svg').outerHTML")
+        b.close()
+    assert not errs and "linearGradient" in svg and 'id="scrimb"' in svg
