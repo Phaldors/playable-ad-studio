@@ -18,7 +18,7 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
                 ▼
         game template + config ─► single-file HTML playable (offline)
                 ▼
-   gates G1–G17 (headless Chrome, portrait + landscape)
+   gates G1–G17 + checks G18–G20 (headless Chrome, portrait + landscape)
                 ▼
    review prep: forbidden-phrase warnings, VLM "does the hook match the game" flagger
                 ▼
@@ -43,11 +43,18 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 
 ## Quality gates (honest status)
 
-17 gates (plus informational checks such as strict 3:1 contrast and text overflow) run in headless Chrome: file size, single file (no external requests), `mraid.open` on the CTA, clean load, CTA in the first frame, contrast, CTA size, not covered, orientation, no store opening on the first tap, timer after the first interaction, silence before the first interaction, WebGL fallback, load time, touch drag, exactly one `mraid.open`, config validity, plus a playability gate.
+17 blocking gates plus informational checks (strict 3:1 contrast, text overflow G18, three extra screen sizes G19, colour-vision simulation G20) run in headless Chrome: file size, single file (no external requests), `mraid.open` on the CTA, clean load, CTA in the first frame, contrast, CTA size, not covered, orientation, no store opening on the first tap, timer after the first interaction, silence before the first interaction, WebGL fallback, load time, touch drag, exactly one `mraid.open`, config validity, plus a playability gate.
 
 - **15 of 17 are fully automated.** G11 is checked by hand; G13 applies only to WebGL games (ours do not use WebGL).
 - Validated with 10 deliberately broken fixtures. Two thresholds (G6 contrast, playability) were tuned after seeing pilot results.
 - **MRAID is tested against a stub I wrote, not a real ad network SDK**, and the store link in `studio/sdk.py` is a placeholder. Treat the output as "MRAID-shaped and offline", not production-ready.
+
+## Look and art (all our own code)
+
+- **Mascots:** seven characters × four moods, rendered from procedural 3D models with Three.js (`scripts/mascots3d/`, no AI model, no third-party art) into small WebP sprites. Three looks: flat cel-shaded (chunky), soft with a navy outline and white sticker border (jelly), soft with a dark violet outline (polished / "royal"). Only the chosen character's three sprites (about 60 KB) go into a playable; the SVG drawings remain the fallback.
+- **Backgrounds:** seven painted-layer SVG scenes (candy, space, forest, ocean, desert, castle, city), day or night from the theme, with a soft plate behind the CTA so the button always separates from the scene (found by gate G6 when the scenes first used fixed palettes: 19 of 45 configurations failed before the plate, 0 after).
+- **Icons:** 78 drawn SVG icons with painted depth (offset shading layers, bounce light, coloured outline). Honest limit: they are good for a prototype, not artist-grade.
+- **Styles:** polished ("royal": gold-framed panels, jewel tiles), jelly (sky blue, white frames) and chunky (thick dark outlines).
 
 ## The games (15)
 
@@ -87,7 +94,7 @@ One-shot pipeline from the command line (brief → variants → gates → review
 .venv/bin/python -m studio.pipeline examples/gem_crush.json --variants 4
 ```
 
-Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (about 440; every game is exercised in a real browser, so the sequential run takes ~80 minutes; with 12 parallel workers it took 17 min 42 s on an 18-core Mac, measured once):
+Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (about 775; every game is exercised in a real browser, so the sequential run takes well over an hour; with 12 parallel workers the full suite took about 40 minutes on an 18-core Mac, last measured 2026-11-09):
 
 ```bash
 .venv/bin/python -m pytest tests -q -n 8 --timeout=1800   # parallel (pytest-xdist); the per-module "15 variants" gate sweeps take ~4 minutes each, so do not use a short timeout

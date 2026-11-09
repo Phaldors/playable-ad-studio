@@ -11,11 +11,12 @@ MOODS = ("idle", "happy", "sad")
 
 
 def sprites_for(name: str, style: str = "") -> dict[str, str]:
-    """{mood: data URI} for a built-in mascot; the jelly style gets the soft-shaded set with a navy outline (assets/mascots/<name>/jelly), every other style the flat
-    cel-shaded set. {} for 'none', 'pack' or an unknown name (the SVG fallback is used)."""
+    """{mood: data URI} for a built-in mascot; jelly gets the soft-shaded set with a navy outline and white sticker border (assets/mascots/<name>/jelly), polished the same soft shading with a dark violet
+    outline (assets/mascots/<name>/royal), chunky the flat cel-shaded set. {} for 'none', 'pack' or an unknown name (the SVG fallback is used)."""
     d = DIR / name
-    if style == "jelly" and (d / "jelly").is_dir():
-        d = d / "jelly"
+    look = {"jelly": "jelly", "polished": "royal"}.get(style)       # polished = the royal look (soft shading, dark violet outline, no sticker border)
+    if look and (d / look).is_dir():
+        d = d / look
     if not name or "/" in name or not d.is_dir():
         return {}
     out = {}

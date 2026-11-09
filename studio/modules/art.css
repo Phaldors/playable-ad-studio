@@ -83,7 +83,7 @@ body.st-chunky #mascot{border-color:rgba(12,12,30,.8);box-shadow:0 4px 0 rgba(12
 body.st-chunky #mute{border-color:rgba(12,12,30,.8);box-shadow:0 3px 0 rgba(12,12,30,.5)}
 
 /* çizilmiş ikonlar (studio/icons.py): dış çizgi stile göre */
-:root{--ol:rgba(46,22,74,.6);--ow:2.6}
+:root{--ol:rgba(22,14,60,.88);--ow:3.6}
 body.st-chunky{--ol:#0c0c1e;--ow:5}
 .ic{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.15em;overflow:visible;pointer-events:none}
 .ic .o{stroke:var(--ol);stroke-width:var(--ow);stroke-linejoin:round}
@@ -198,3 +198,14 @@ body.has-sprite.st-chunky .dtimer,body.has-sprite.st-chunky .so-timer{border:2px
 body.has-sprite.st-chunky .target.sprite,body.has-sprite.st-chunky .target{filter:drop-shadow(0 4px 0 rgba(12,12,30,.45))}
 body.has-sprite.st-chunky .target.gold{filter:drop-shadow(0 4px 0 rgba(12,12,30,.45)) drop-shadow(0 0 8px #ffd23c)}
 body.has-sprite.st-chunky .target.bomb{filter:drop-shadow(0 4px 0 rgba(12,12,30,.45)) drop-shadow(0 0 5px rgba(255,80,60,.7))}
+
+/* ================= POLISHED = "royal": gold-framed dark panels, bevelled slots, gold-rimmed CTA (one frame language for every game) ================= */
+body.st-polished #hud{border:3px solid #e9bb55;box-shadow:inset 0 2px 0 rgba(255,236,176,.38),inset 0 -3px 0 rgba(0,0,0,.28),0 0 0 2px #6b4411,0 6px 0 #45290a,0 14px 18px rgba(0,0,0,.4)}
+body.st-polished #score{border:2px solid #e9bb55;box-shadow:inset 0 1px 0 rgba(255,236,176,.4),0 0 0 1.5px #6b4411,0 3px 0 #45290a}
+body.st-polished #cta{box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.16),0 0 0 2px #ffe08a,0 0 0 3.5px #6b4411,0 6px 0 3.5px var(--cta-deep),0 12px 18px rgba(0,0,0,.38)}   /* gold rim as an outer ring: the contrast gate reads the button just inside its edge */
+body.st-polished .board,body.st-polished .bb-board,body.st-polished .mu-board,body.st-polished .od-board,body.st-polished .ta-board,body.st-polished .dtray{border:3px solid #e9bb55;
+ box-shadow:inset 0 0 0 2px rgba(255,236,176,.28),inset 0 0 22px rgba(0,0,0,.5),0 0 0 2px #6b4411,0 6px 0 #45290a,0 14px 22px rgba(0,0,0,.4)}
+body.st-polished .cell,body.st-polished .bb-c:not(.on),body.st-polished .mu-slot:not(.has){background:rgba(10,6,40,.38);box-shadow:inset 0 3px 5px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,236,176,.12)}
+body.st-polished .sbin{border-color:#e9bb55;box-shadow:inset 0 0 0 2px rgba(255,236,176,.25),inset 0 0 18px rgba(0,0,0,.35),0 0 0 2px #6b4411,0 6px 0 #45290a}
+body.st-polished .pp-tube,body.st-polished .btube{border-color:rgba(255,226,150,.85)}
+body.st-polished .jelly::after{background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.04))}

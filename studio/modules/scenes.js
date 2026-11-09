@@ -133,8 +133,8 @@ var Scenes = (function(){
       function crenel(x, y, w, n){ var t = ''; for(var k = 0; k < n; k++){ t += rect(x + k * w / n + w * 0.03, y - u * 1.3, w / n * 0.62, u * 1.4, wl, u * 0.2); } return t; }
       function tower(x, w, h){ return rect(x, by - h, w, h, wl) + crenel(x, by - h, w, 4) + windw(x + w * 0.38, by - h * 0.62, w * 0.24, h * 0.22) + rect(x, by - h, w * 0.16, h, 'rgba(255,255,255,.22)') + rect(x + w * 0.84, by - h, w * 0.16, h, 'rgba(0,0,0,.18)'); }
       function spire(x, w, h){ var rg = D.lg([[0, sh(roof, 0.12)], [1, sh(roof, -0.18)]]); return rect(x, by - h, w, h, wl) + rect(x, by - h, w * 0.16, h, 'rgba(255,255,255,.22)') + rect(x + w * 0.84, by - h, w * 0.16, h, 'rgba(0,0,0,.18)') + poly([[x - w * 0.2, by - h], [x + w * 1.2, by - h], [x + w / 2, by - h - w * 1.7]], rg) + windw(x + w * 0.38, by - h * 0.62, w * 0.24, h * 0.2) + rect(x + w / 2 - 0.8, by - h - w * 2.6, 1.6, w * 1.0, '#e8dca0') + poly([[x + w / 2 + 0.8, by - h - w * 2.6], [x + w / 2 + w * 0.85, by - h - w * 2.3], [x + w / 2 + 0.8, by - h - w * 2.0]], '#ff5c8a'); }
-      o += tower(W * 0.04, u * 9, u * 13) + spire(W * 0.24, u * 6.5, u * 19) + tower(W * 0.4, u * 15, u * 10.5) + spire(W * 0.64, u * 7.5, u * 23) + tower(W * 0.8, u * 9.5, u * 14);
-      o += rect(W * 0.36, by - u * 5, u * 8, u * 5, wl, 0) + rect(W * 0.395, by - u * 3.6, u * 3.4, u * 3.6, '#2a1a4a', u * 1.7);
+      o += tower(W * 0.0, u * 11, u * 17) + spire(W * 0.2, u * 8, u * 26) + tower(W * 0.38, u * 19, u * 14) + spire(W * 0.66, u * 9.5, u * 31) + tower(W * 0.84, u * 12, u * 18);
+      o += rect(W * 0.34, by - u * 7, u * 10, u * 7, wl, 0) + rect(W * 0.385, by - u * 4.8, u * 4.2, u * 4.8, '#2a1a4a', u * 2.1);
       o += ridge(D, W, H, H * 0.94, u * 2.2, 9, c.g[0], c.g[1], r, 3, 'rgba(255,255,255,.4)');
       return o + sparkles(W, H, u, r, 14, 0.3, 0.8, '#ffe9b0') + foreground(D, W, H);
     },
@@ -157,8 +157,8 @@ var Scenes = (function(){
     var c = document.getElementById('cta'); if(!c){ return ''; }
     var rc = c.getBoundingClientRect(); if(!rc.width || !rc.height){ return ''; }
     var L = rl(getComputedStyle(document.documentElement).getPropertyValue('--cta-bg')); if(L == null){ L = 0.3; }
-    var dark = (L + 0.05) / 0.06 >= 1.05 / (L + 0.05), col = dark ? '#070a1f' : '#ffffff', m = Math.max(12, Math.min(rc.width, rc.height) * 0.2);
-    return '<defs><filter id="scrimb" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><rect x="' + f(rc.left - m) + '" y="' + f(rc.top - m) + '" width="' + f(rc.width + 2 * m) + '" height="' + f(rc.height + 2 * m) + '" rx="' + f(m + 14) + '" fill="' + col + '" opacity="' + (dark ? 0.9 : 0.92) + '" filter="url(#scrimb)"/>';
+    var dark = (L + 0.05) / 0.06 >= 1.05 / (L + 0.05), col = dark ? '#070a1f' : '#ffffff', m = Math.max(16, Math.min(rc.width, rc.height) * 0.3);
+    return '<defs><filter id="scrimb" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs><rect x="' + f(rc.left - m) + '" y="' + f(rc.top - m) + '" width="' + f(rc.width + 2 * m) + '" height="' + f(rc.height + 2 * m) + '" rx="' + f(m + 10) + '" fill="' + col + '" opacity="' + (dark ? 0.9 : 0.92) + '" filter="url(#scrimb)"/>';
   }
   function draw(){
     var name = cfg.scene, bg = document.getElementById('bg');

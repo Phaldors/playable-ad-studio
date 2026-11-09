@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MOODS = ["idle", "happy", "sad", "wow"]
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 WRITE = "--write" in sys.argv
-LOOK = "jelly" if "--look=jelly" in sys.argv else "flat"
+LOOK = next((a.split("=")[1] for a in sys.argv if a.startswith("--look=")), "flat")   # flat | jelly | royal
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8797", "--directory", str(ROOT)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 sprites = {}
@@ -48,7 +48,7 @@ for r, n in enumerate(names):
         im = sprites[(n, m)].copy(); im.thumbnail((cell - 20, cell - 20), Image.LANCZOS)
         sheet.alpha_composite(im, (c * cell + (cell - im.width) // 2, r * cell + (cell - im.height) // 2))
 (ROOT / "runs" / "audit").mkdir(parents=True, exist_ok=True)
-sheet.convert("RGB").save(ROOT / "runs" / "audit" / ("mascots_sheet.png" if LOOK == "flat" else "mascots_sheet_jelly.png"))
+sheet.convert("RGB").save(ROOT / "runs" / "audit" / ("mascots_sheet.png" if LOOK == "flat" else f"mascots_sheet_{LOOK}.png"))
 if WRITE:
     for (n, m), im in sprites.items():
         d = ROOT / "studio" / "assets" / "mascots" / n / ("" if LOOK == "flat" else LOOK); d.mkdir(parents=True, exist_ok=True)

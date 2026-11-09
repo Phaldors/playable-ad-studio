@@ -18,8 +18,13 @@ OUT.mkdir(parents=True, exist_ok=True)
 W, H, S = 390, 844, 0.5
 
 
+CHARS = ["fox", "cat", "robot", "bear", "alien", "knight", "blob"]
+SCENES = {"tap_score": "candy", "memory": "forest", "catch": "space", "sort": "forest", "runner": "desert", "drag_drop": "candy", "match3": "space", "bottle_sort": "ocean",
+          "block_blast": "city", "draw_shield": "castle", "gate_rush": "castle", "merge_up": "candy", "odd_one": "forest", "pin_pull": "castle", "tap_away": "city"}
+
+
 def page(b, module, juice_off=True):
-    raw = copy.deepcopy(EXAMPLES[module])
+    raw = copy.deepcopy(EXAMPLES[module]); raw["style"] = "polished"; raw["scene"] = SCENES.get(module, raw.get("scene", "none")); raw["character"] = CHARS[list(EXAMPLES).index(module) % 7]
     if juice_off:
         raw["juice"] = {"hand": False}
     pg = b.new_page(viewport={"width": W, "height": H}); pg.set_content(render_html(validate_config(raw)[0])); pg.wait_for_timeout(700)

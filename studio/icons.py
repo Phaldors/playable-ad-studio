@@ -4,19 +4,40 @@ embedded in the HTML (single file, small size).
 An unsupported emoji is rejected at config validation (the LLM is given the allowed list); at runtime a drawn gem is still shown as a fallback, an emoji never appears."""
 from __future__ import annotations
 
+import colorsys
+import re
+
+
+def _rgb(h):
+    h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def shade(c, dl, ds=0.0):
+    """Lighten (dl > 0) or darken a #rrggbb colour in HSL; ds shifts saturation."""
+    h, l, sat = colorsys.rgb_to_hls(*_rgb(c))
+    r, g, b = colorsys.hls_to_rgb(h, max(0.0, min(1.0, l + dl)), max(0.0, min(1.0, sat + ds)))
+    return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
+
+
+def mix(a, b, t):
+    ra, rb = _rgb(a), _rgb(b)
+    return "#%02x%02x%02x" % tuple(round((x + (y - x) * t) * 255) for x, y in zip(ra, rb))
+
 
 class B:
     def __init__(self, name: str):
-        self.n, self.defs, self.body = name, [], []
+        self.n, self.defs, self.body, self.gc = name, [], [], {}
 
     def g(self, k: str, hi: str, lo: str, cx=0.35, cy=0.28, r=0.85) -> str:
         i = f"{self.n}_{k}"
         self.defs.append(f'<radialGradient id="{i}" cx="{cx}" cy="{cy}" r="{r}"><stop offset="0" stop-color="{hi}"/><stop offset="1" stop-color="{lo}"/></radialGradient>')
+        self.gc[f"url(#{i})"] = (hi, lo)
         return f"url(#{i})"
 
     def lg(self, k: str, hi: str, lo: str) -> str:
         i = f"{self.n}_{k}"
         self.defs.append(f'<linearGradient id="{i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{hi}"/><stop offset="1" stop-color="{lo}"/></linearGradient>')
+        self.gc[f"url(#{i})"] = (hi, lo)
         return f"url(#{i})"
 
     def p(self, d, fill, o=True, extra=""):
@@ -41,9 +62,53 @@ class B:
     def raw(self, s):
         self.body.append(s); return self
 
-    def svg(self) -> str:
-        return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + (f"<defs>{''.join(self.defs)}</defs>" if self.defs else "") + "".join(self.body) + "</svg>"
+    def _vol(self, el: str, k: int):
+        """Paint one outlined shape with painted depth: a deep shadow core, a mid tone and a light zone built from offset copies of the shape (clipped to it, softly
+        blurred), a thin bounce light on the lower-right inner edge, then the coloured outline on top. Returns None for shapes that stay flat (no fill, unknown fill)."""
+        m = re.match(r"<(path|circle|ellipse|rect)\b(.*?)/>$", el, re.S)
+        if not m or 'class="o"' not in el:
+            return None
+        tag, attrs = m.group(1), m.group(2)
+        fm = re.search(r'\sfill="([^"]*)"', attrs)
+        fill = fm.group(1) if fm else None
+        if not fill or fill == "none":
+            return None
+        hexre = r"#[0-9a-fA-F]{6}"
+        if fill in self.gc:
+            hi, lo = self.gc[fill]
+            if not (re.fullmatch(hexre, hi) and re.fullmatch(hexre, lo)):
+                return None
+            base = mix(hi, lo, 0.4)
+        elif re.fullmatch(r"#[0-9a-fA-F]{6}", fill):
+            base = fill; hi = shade(fill, 0.2, -0.04); lo = shade(fill, -0.2, 0.05)
+        else:
+            return None
+        tm = re.search(r'\stransform="([^"]*)"', attrs)
+        if tm:           # rotated or scaled shapes stay flat: the offset copies would be clipped wrongly
+            return None
+        rest = re.sub(r'\s(?:fill|transform|class)="[^"]*"', "", attrs)
+        cid = f"{self.n}_c{k}"
 
+        def mk(fillv, style="", extra=""):
+            return f'<{tag}{rest} fill="{fillv}"{extra}' + (f' style="transform-box:fill-box;transform-origin:50% 50%;transform:{style}"' if style else "") + "/>"
+        deep = shade(lo, -0.1, 0.1)
+        out = (f'<clipPath id="{cid}">{mk("#000")}</clipPath>' + mk(deep) + f'<g clip-path="url(#{cid})"><g filter="url(#{self.n}_vb)">'
+               + mk(lo, "translate(-2.5px,-3.5px) scale(.97)") + mk(base, "translate(-5px,-7px) scale(.88)") + "</g>"
+               + f'<g filter="url(#{self.n}_vh)">' + mk(hi, "translate(-9px,-12px) scale(.6)") + "</g>"
+               + mk("none", "translate(-3.2px,-3.6px)", f' stroke="{shade(base, 0.26, -0.05)}" stroke-width="3.6" opacity=".5"') + "</g>"
+               + f'<{tag}{rest} class="o" fill="none"/>')
+        return f'<g transform="{tm.group(1)}">{out}</g>' if tm else out
+
+    def svg(self, depth: bool = False) -> str:
+        if not depth:
+            return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + (f"<defs>{''.join(self.defs)}</defs>" if self.defs else "") + "".join(self.body) + "</svg>"
+        flt = (f'<filter id="{self.n}_vb" filterUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><feGaussianBlur stdDeviation="2.4"/></filter>'
+               f'<filter id="{self.n}_vh" filterUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><feGaussianBlur stdDeviation="3.6"/></filter>')
+        body, k = [], 0
+        for el in self.body:
+            v = self._vol(el, k)
+            body.append(v if v else el); k += 1 if v else 0
+        return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + f"<defs>{''.join(self.defs)}{flt}</defs>" + "".join(body) + "</svg>"
 
 def leaf(b, x, y, s=1.0, rot=0, fill="#44c24f"):
     b.body.append(f'<path class="o" fill="{fill}" transform="translate({x} {y}) rotate({rot}) scale({s})" d="M0,0 C6,-16 24,-16 30,-6 C24,10 8,10 0,0z"/>')
@@ -284,8 +349,16 @@ def panda():
 
 
 def frog():
-    return _face("frog", "#9ff06a", "#3fae2a", lambda b, f: (b.c(28, 22, 13, f), b.c(72, 22, 13, f), b.c(28, 22, 8, "#fff", False), b.c(72, 22, 8, "#fff", False), b.c(28, 22, 4, "#1b1b2a", False), b.c(72, 22, 4, "#1b1b2a", False)),
-                 eyes="#3fae2a", nose="#2f8a1f", muzzle="#d6ffb8")
+    """A wide, flat-topped head with two big eyes bulging on top, a very wide smile and nostrils: reads as a frog, not a bear."""
+    b = B("frog"); g = b.g("a", "#a8f070", "#35a82a"); belly = b.g("m", "#f4ffd0", "#c4ec8c")
+    b.p("M8,60 C8,38 26,30 50,30 C74,30 92,38 92,60 C92,82 72,92 50,92 C28,92 8,82 8,60z", g)
+    b.e(50, 80, 28, 11, belly, False)
+    for x in (28, 72):
+        b.c(x, 28, 16, g); b.c(x, 28, 11.5, "#ffffff"); b.c(x + (2 if x < 50 else -2), 30, 6, "#1b1b2a", False); b.c(x + (4 if x < 50 else 0), 27, 2.2, "#fff", False)
+    b.raw('<path d="M18,64 Q50,90 82,64" fill="#7a1f3d" stroke="#2a1a1a" stroke-width="3" stroke-linejoin="round"/><path d="M30,72 Q50,84 70,72 Q50,78 30,72z" fill="#ff8fa3" opacity=".85"/>')
+    b.raw('<path d="M18,64 Q50,90 82,64" fill="none" stroke="#1f5f1a" stroke-width="3" stroke-linecap="round"/>')
+    b.c(43, 50, 2.2, "#1f5f1a", False); b.c(57, 50, 2.2, "#1f5f1a", False)
+    b.e(20, 62, 6, 3.6, "#ff8fa3", False); b.e(80, 62, 6, 3.6, "#ff8fa3", False); b.gl(30, 44, 10, 4, -20, .5); return b
 
 
 def fox():
@@ -325,7 +398,9 @@ def clover():
 
 
 def rock():
-    b = B("rock"); b.p("M10,76 L20,40 L40,22 L66,26 L88,48 L92,76 C80,88 24,90 10,76z", b.g("a", "#c3c8d2", "#6e7482")); b.raw('<path d="M40,22 L44,50 L20,40 M44,50 L70,60 L66,26 M70,60 L92,76" fill="none" stroke="#fff" opacity=".3" stroke-width="2.5"/>'); return b
+    b = B("rock"); b.p("M8,78 L16,44 L36,22 L64,24 L88,46 L94,78 C82,90 22,92 8,78z", b.g("a", "#d4d9e3", "#6a7080"))
+    b.raw('<path d="M36,22 L44,50 L16,44z" fill="#fff" opacity=".42"/><path d="M44,50 L64,24 L72,58z" fill="#fff" opacity=".2"/><path d="M44,50 L72,58 L94,78 C80,88 40,90 24,84z" fill="#2a3050" opacity=".22"/><path d="M36,22 L44,50 L72,58 L64,24 M44,50 L24,84 M72,58 L88,46" fill="none" stroke="#fff" opacity=".35" stroke-width="2"/>')
+    b.raw('<path d="M18,78 C30,66 40,72 50,70" fill="none" stroke="#5bd46a" stroke-width="5" stroke-linecap="round" opacity=".9"/>'); return b
 
 
 def log():
@@ -372,15 +447,33 @@ def bus():
 
 
 def bike():
-    b = B("bike"); b.raw('<g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="68" r="17" stroke="#2b2f3a" stroke-width="6"/><circle cx="76" cy="68" r="17" stroke="#2b2f3a" stroke-width="6"/><path d="M24,68 L42,38 H66 L76,68 M42,38 L52,68 H24 M66,38 L60,26 H70 M42,38 L38,28 H30" stroke="#e0263f" stroke-width="6"/></g>'); return b
+    b = B("bike"); tire = "#2f3446"; red = "#e0263f"
+
+    def stroke(d, col, w, ol="#16103c"):
+        b.body.append(f'<path d="{d}" fill="none" stroke="{ol}" stroke-width="{w + 4.5}" stroke-linecap="round" stroke-linejoin="round"/><path d="{d}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>')
+    for cx in (24, 76):
+        b.body.append(f'<path class="o" fill-rule="evenodd" fill="{tire}" d="M{cx - 19},68 a19,19 0 1,0 38,0 a19,19 0 1,0 -38,0 z M{cx - 12.5},68 a12.5,12.5 0 1,0 25,0 a12.5,12.5 0 1,0 -25,0 z"/>')
+        b.body.append(f'<path d="M{cx - 11},68 H{cx + 11} M{cx},57 V79 M{cx - 8},60 L{cx + 8},76 M{cx + 8},60 L{cx - 8},76" stroke="#aab2c8" stroke-width="1.3" fill="none"/>')
+        b.c(cx, 68, 3.6, "#cfd6e8")
+    stroke("M24,68 L40,40 H64 L76,68", red, 5.4); stroke("M40,40 L50,68 H24", red, 5.4); stroke("M64,40 L58,28 M52,28 H66", "#3a3f52", 4); stroke("M40,40 L36,30 M29,30 H43", "#3a3f52", 4)
+    b.c(50, 68, 4.4, "#cfd6e8"); b.gl(44, 42, 8, 1.6, -18, .7); return b
 
 
 def heli():
-    b = B("heli"); b.raw('<path d="M14,12 H86" stroke="#6a7080" stroke-width="5" stroke-linecap="round"/><path d="M50,12 V28" stroke="#6a7080" stroke-width="5"/>'); b.e(46, 50, 32, 22, b.g("a", "#7ec4ff", "#2a7de1")); b.p("M72,46 L96,42 V52 L72,58z", "#2a7de1"); b.p("M26,50 C26,38 38,34 48,36 V56 H26z", "#e6f6ff", False); b.l("M22,78 H66 M32,70 V78 M56,70 V78", "#6a7080", 4); return b
+    b = B("heli"); b.raw('<path d="M10,14 H90" stroke="#4a5068" stroke-width="5" stroke-linecap="round"/><path d="M50,14 V30" stroke="#4a5068" stroke-width="5"/>')
+    b.p("M68,48 L96,40 L98,50 L70,60z", b.lg("t", "#6fb6ff", "#2a62d6")); b.raw('<path d="M94,30 L100,30 L99,56 L94,52z" fill="#ff5c6a" class="o"/>')
+    b.e(46, 52, 34, 24, b.g("a", "#8cd0ff", "#2a62d6")); b.p("M22,52 C22,40 34,34 48,36 V62 C34,64 22,62 22,52z", "#e8f8ff")
+    b.p("M22,52 C22,40 34,34 48,36 V50 C38,50 28,52 22,52z", "#ffffff", False); b.l("M20,80 H72 M32,72 V80 M58,72 V80", "#4a5068", 5); b.gl(52, 38, 14, 4, 0, .55); return b
 
 
 def plane():
-    b = B("plane"); b.p("M92,50 C92,56 80,58 64,58 L46,92 L34,92 L42,58 H22 L12,72 H4 L10,50 L4,28 H12 L22,42 H42 L34,8 H46 L64,42 C80,42 92,44 92,50z", b.lg("a", "#ffffff", "#bcc6dc")); return b
+    b = B("plane"); body = b.lg("a", "#ffffff", "#b9c4dd"); wing = b.lg("w", "#6fb6ff", "#2a62d6")
+    b.p("M60,40 L88,16 L96,16 L82,50z", wing); b.p("M60,60 L88,84 L96,84 L82,50z", wing)
+    b.p("M18,50 C18,40 30,36 50,36 H80 C92,36 98,44 98,50 C98,56 92,64 80,64 H50 C30,64 18,60 18,50z", body)
+    b.p("M18,50 L8,34 H20 L32,44z", "#ff5c6a"); b.p("M18,50 L8,66 H20 L32,56z", "#e0364a")
+    for x in (40, 52, 64):
+        b.raw(f'<rect x="{x}" y="43" width="7" height="8" rx="3" fill="#5aa8ff" stroke="#2a62d6" stroke-width="1.2"/>')
+    b.p("M80,38 C90,38 95,43 96,48 C90,45 84,45 78,46z", "#8cd0ff", False); b.gl(52, 41, 14, 3, 0, .6); return b
 
 
 def trophy():
@@ -388,9 +481,13 @@ def trophy():
 
 
 def runner_fig():
-    b = B("runner"); b.l("M44,52 L30,66 L14,60", "#2a3a6a", 9); b.l("M52,64 L66,80 L58,94", "#2a3a6a", 9); b.l("M50,62 L36,82 L18,80", "#2a3a6a", 9)
-    b.p("M40,34 C48,28 62,30 66,40 L62,66 C56,70 46,70 40,64z", b.lg("a", "#7fb8ff", "#2a62d6")); b.l("M62,40 L78,52 L90,46", "#f2c08a", 8); b.l("M44,42 L30,34 L22,24", "#f2c08a", 8)
-    b.c(60, 20, 13, b.g("h", "#ffd9a8", "#e9a86a")); b.p("M48,18 C50,6 70,6 74,18 C66,14 56,14 48,18z", "#5a3a22", False); return b
+    b = B("runner"); skin = b.g("s", "#ffe0bd", "#e8a46a"); shirt = b.lg("h", "#8cc4ff", "#2a62d6"); pants = b.lg("p", "#3a4a8a", "#1b2450")
+    b.raw(f'<rect class="o" x="34" y="62" width="14" height="30" rx="7" fill="{pants}" transform="rotate(34 41 64)"/><rect class="o" x="52" y="62" width="14" height="30" rx="7" fill="{pants}" transform="rotate(-24 59 64)"/>')
+    b.e(22, 90, 11, 6, "#ff5c6a", True, 10); b.e(78, 88, 11, 6, "#ff5c6a", True, -12)
+    b.raw(f'<rect class="o" x="62" y="38" width="12" height="28" rx="6" fill="{skin}" transform="rotate(-52 68 40)"/><rect class="o" x="24" y="36" width="12" height="28" rx="6" fill="{skin}" transform="rotate(48 30 38)"/>')
+    b.r(36, 34, 32, 36, 15, shirt); b.raw('<path d="M44,34 H60 L58,44 H46z" fill="#fff" opacity=".35"/>')
+    b.c(52, 22, 16, skin); b.p("M36,20 C36,6 68,6 68,20 C60,14 46,14 36,20z", "#5a3a22"); b.c(58, 24, 2.4, "#1b1b2a", False); b.c(46, 24, 2.4, "#1b1b2a", False)
+    b.raw('<path d="M47,31 Q52,35 57,31" fill="none" stroke="#a8421e" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="42" cy="29" rx="3.4" ry="2" fill="#ff8fa3" opacity=".7"/><ellipse cx="62" cy="29" rx="3.4" ry="2" fill="#ff8fa3" opacity=".7"/>'); b.gl(44, 14, 6, 3, -20, .55); return b
 
 
 def orbs():
@@ -409,8 +506,8 @@ _BUILD = {
     "tree": tree, "cactus": cactus, "clover": clover, "rock": rock, "log": log, "flame": flame, "snowflake": snowflake, "snowman": snowman, "sun": sun, "moon": moon, "planet": planet, "rocket": rocket,
     "runner": runner_fig, "car": car, "bus": bus, "bike": bike, "heli": heli, "plane": plane, "trophy": trophy,
 }
-ICONS = {k: v().svg() for k, v in _BUILD.items()}
-ICONS.update({k: v.svg() for k, v in orbs().items()})
+ICONS = {k: v().svg(depth=True) for k, v in _BUILD.items()}      # every icon is painted with depth (Builder._vol)
+ICONS.update({k: v.svg(depth=True) for k, v in orbs().items()})
 
 _E = {
     "🍎": "apple", "🍏": "apple", "🍊": "orange", "🍋": "lemon", "🍌": "banana", "🍇": "grapes", "🍉": "watermelon", "🍓": "strawberry", "🍒": "cherry", "🥝": "kiwi",

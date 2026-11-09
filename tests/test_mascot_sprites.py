@@ -41,10 +41,11 @@ def test_sprite_in_hud_and_svg_fallback(tmp_path):
         b.close()
 
 
-def test_jelly_style_gets_its_own_sprite_set():
-    flat, jelly = sprites_for("fox", "chunky"), sprites_for("fox", "jelly")
-    assert set(jelly) == set(MOODS) and jelly["idle"] != flat["idle"]
-    assert sprites_for("fox", "polished") == flat and sprites_for("none", "jelly") == {}
+def test_each_style_gets_its_own_sprite_set():
+    flat, jelly, royal = sprites_for("fox", "chunky"), sprites_for("fox", "jelly"), sprites_for("fox", "polished")
+    assert all(set(x) == set(MOODS) for x in (flat, jelly, royal))
+    assert len({flat["idle"], jelly["idle"], royal["idle"]}) == 3          # three different looks
+    assert sprites_for("fox", "") == flat and sprites_for("none", "jelly") == {}
 
 
 @pytest.mark.parametrize("scene", ["candy", "space", "forest", "ocean", "desert", "castle", "city"])

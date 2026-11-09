@@ -32,7 +32,7 @@ Google Chrome and Ollama are required at runtime but not distributed here; the l
 
 | Component | Where | Licence |
 | --- | --- | --- |
-| Three.js r160 (`three.module.js`, `RoundedBoxGeometry.js`) | `experiments/009-style-lora/render3d/vendor/` (used only to render training images for experiment 009; not part of the studio or the playables) | MIT (file header and `three.LICENSE` in the same folder) |
+| Three.js r160 (`three.module.js`, `RoundedBoxGeometry.js`) | `experiments/009-style-lora/render3d/vendor/` (renders training images for experiment 009 and the mascot sprites in `scripts/mascots3d/`; the library itself is not shipped inside the playables, only the rendered WebP sprites) | MIT (file header and `three.LICENSE` in the same folder) |
 
 ## Art packs in `assets/` and `test-assets/`
 

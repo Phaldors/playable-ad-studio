@@ -35,24 +35,24 @@ def cards(shots: dict) -> dict:
     s = lambda n: f"file://{shots[n]}"
     c["c00_title"] = page(BUB + f'''<div style="position:absolute;left:70px;top:90px;width:560px"><img src="{LOGO}" style="width:92px;margin-bottom:22px;filter:drop-shadow(0 6px 0 rgba(10,40,120,.45))">
 <h1 style="font-size:78px">Playable Ad<br>Studio</h1><h2>Brief in. Playable ads out.<br>Tested in a real browser,<br>approved by a human.</h2>
-<div style="margin-top:30px;display:flex;gap:12px"><span class=chip>Local LLM</span><span class=chip>17 gates</span><span class=chip>12 games</span></div><div style="margin-top:26px;font-size:26px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(10,40,120,.6)">by Yusuf Arda Kuş</div></div>
+<div style="margin-top:30px;display:flex;gap:12px"><span class=chip>Local LLM</span><span class=chip>20 checks</span><span class=chip>15 games</span></div><div style="margin-top:26px;font-size:26px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(10,40,120,.6)">by Yusuf Arda Kuş</div></div>
 <div class=ph style="position:absolute;left:690px;top:70px;width:270px;transform:rotate(-5deg)"><img src="{s('tube')}"></div>
 <div class=ph style="position:absolute;left:1000px;top:120px;width:270px;transform:rotate(6deg)"><img src="{s('park')}"></div>
 <div class=ph style="position:absolute;left:840px;top:40px;width:270px;z-index:3"><img src="{s('gleam')}"></div>''')
     c["c01_idea"] = page(BUB + '''<div class=tag>The idea</div><div class=wrap><h1>The LLM does not write game code</h1>
 <div class=row style="margin-top:28px"><div class=panel><div class=big style="color:#e8453c;text-shadow:0 4px 0 #ffb3ad">6 / 10</div><div class=sm>best result when a model writes the whole playable and every gate must pass (4 models, 10 briefs; 2/10 under a strict 3:1 contrast rule)</div></div>
 <div class=arrow>&rarr;</div><div class=panel><div class=big style="color:#1fa85a;text-shadow:0 4px 0 #a6e8c4">100%</div><div class=sm>valid configs after repair when the LLM only fills a validated config (gemma4:26b, 20 briefs)</div></div></div>
-<h2 style="margin-top:26px">So: 12 hand-built, gate-tested game templates. The LLM picks theme, texts, difficulty and music.</h2></div>''')
+<h2 style="margin-top:26px">So: 15 hand-built, gate-tested game templates. The LLM picks theme, texts, difficulty and music.</h2></div>''')
     steps = ["Brief", "Orchestrator<br><small>LangGraph + gemma4</small>", "Config<br><small>validated JSON</small>", "Playable<br><small>one HTML file</small>", "17 gates<br><small>real browser</small>", "Human review<br><small>approve / revise</small>"]
     c["c02_pipeline"] = page(BUB + '<div class=tag>The pipeline</div><div class=wrap><h1>From brief to approved variant</h1><div class=row style="margin-top:40px;gap:10px">' +
         '<div class=arrow>&rarr;</div>'.join(f'<div class=panel style="text-align:center;font-weight:800;font-size:25px;padding:22px 8px">{x}</div>' for x in steps) +
         '</div><h2 style="margin-top:40px">A rejected config is repaired up to twice. A revision may only change the config, and must pass every gate again.</h2></div>',
         "small{font-size:17px;font-weight:600;color:#5a6fa8}.arrow{flex:0 0 22px;font-size:30px}")
-    c["c03_gates"] = page(BUB + '<div class=tag>Quality gates</div><div class=wrap><h1>17 gates, 15 fully automated</h1><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:26px">' +
+    c["c03_gates"] = page(BUB + '<div class=tag>Quality gates</div><div class=wrap><h1>17 gates + 3 checks, run in real Chrome</h1><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:26px">' +
         "".join((f'<div class=ok><b>&#10003;</b>{g}</div>' if "|" not in g else f'<div class=ok style="background:#fff4e0;border-color:#ffb703;color:#8a5200"><b style="color:#d98a00">&#9679;</b>{g.split("|")[0]}<br><span style="font-size:15px">{g.split("|")[1]}</span></div>') for g in GATES) +
         '</div><h2 style="margin-top:24px">Real Chrome, portrait and landscape. G11 is checked by hand; G13 only applies to WebGL games, ours are not.</h2></div>')
     cells = "".join(f'<div class=ph style="width:178px;height:262px;border-radius:16px;border-width:4px"><img src="{s(k)}"></div>' for k in shots if k.startswith("g_"))
-    c["c04_games"] = page(BUB + f'<div class=tag>12 game modules</div><div class=wrap style="top:100px"><h1 style="font-size:50px;margin-bottom:12px">One pipeline, twelve games</h1><div style="display:grid;grid-template-columns:repeat(6,178px);gap:14px 14px;justify-content:center">{cells}</div></div>')
+    c["c04_games"] = page(BUB + f'<div class=tag>15 game modules</div><div class=wrap style="top:100px"><h1 style="font-size:50px;margin-bottom:12px">One pipeline, twelve games</h1><div style="display:grid;grid-template-columns:repeat(6,178px);gap:14px 14px;justify-content:center">{cells}</div></div>')
     c["c05_measure"] = page(BUB + '''<div class=tag>Measurement</div><div class=wrap><h1>What was actually measured</h1><div class=row style="margin-top:30px">
 <div class=panel><div class=big>77%</div><div class=sm>defect catch rate of the VLM judge on 294 real playable frames (spike 006). Code catches overlay, contrast, geometry.</div></div>
 <div class=panel><div class=big>5 / 6</div><div class=sm>problem ads flagged on 18 never-seen items, 1 false alarm in 12; pre-registered criteria, tiny sample (spike 007)</div></div>
