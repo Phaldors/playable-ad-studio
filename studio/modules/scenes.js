@@ -158,7 +158,7 @@ var Scenes = (function(){
     var rc = c.getBoundingClientRect(); if(!rc.width || !rc.height){ return ''; }
     var L = rl(getComputedStyle(document.documentElement).getPropertyValue('--cta-bg')); if(L == null){ L = 0.3; }
     var dark = (L + 0.05) / 0.06 >= 1.05 / (L + 0.05), col = dark ? '#070a1f' : '#ffffff', m = Math.max(16, Math.min(rc.width, rc.height) * 0.3);
-    return '<defs><filter id="scrimb" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs><rect x="' + f(rc.left - m) + '" y="' + f(rc.top - m) + '" width="' + f(rc.width + 2 * m) + '" height="' + f(rc.height + 2 * m) + '" rx="' + f(m + 10) + '" fill="' + col + '" opacity="' + (dark ? 0.9 : 0.92) + '" filter="url(#scrimb)"/>';
+    return '<defs><filter id="scrimb" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs><rect class="scrim" x="' + f(rc.left - m) + '" y="' + f(rc.top - m) + '" width="' + f(rc.width + 2 * m) + '" height="' + f(rc.height + 2 * m) + '" rx="' + f(m + 10) + '" fill="' + col + '" opacity="' + (dark ? 0.9 : 0.92) + '" filter="url(#scrimb)"/>';
   }
   function draw(){
     var name = cfg.scene, bg = document.getElementById('bg');
