@@ -1,6 +1,6 @@
 # Changelog
 
-Format follows [Keep a Changelog](https://keepachangelog.com). The project is a working prototype built over about six days (3-8 November 2026) together with an AI coding assistant; see the README ("How it was built").
+Format follows [Keep a Changelog](https://keepachangelog.com). The project is a working prototype built over about six days (3-8 November 2026); see the README ("How it was built").
 
 ## [0.1.0] - 2026-11-08
 

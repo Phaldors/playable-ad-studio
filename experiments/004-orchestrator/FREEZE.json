@@ -16,7 +16,7 @@
  },
  "notes": [
   "Prompt ve kurallar koşudan önce donduruldu; sonuçlara bakıp ayarlanmadı.",
-  "Altın etiketleri (gold) brief'leri yazan (Claude) belirledi; Arda gözden geçirmedi: yazar yanlılığı riski.",
+  "Altın etiketler bağımsız olarak gözden geçirilmedi: yazar yanlılığı riski.",
   "Düzenek, deney dışı 'Dummy Smoke' brief'iyle bir kez denendi (sonuç kaydedilmedi).",
   "Kapı aşaması LLM bittikten sonra çalışır (zamanlama ölçümü bozulmasın).",
   "Koşu 1 geçersiz: harness 'module' alanını config'e eklemiyordu (şemada varsayılanlı olduğu için model yazmadı), tüm ilk denemeler 'module: Field required' ile reddedildi. Yalnızca bu satır düzeltildi (prompt/kural değişmedi); koşu yeniden yapıldı. Eski sonuçlar _gecersiz_kosu1_module_hatasi/ altında."

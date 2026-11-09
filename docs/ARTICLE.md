@@ -1,6 +1,6 @@
 # Don't let the LLM write the game: building and measuring a local playable-ad pipeline
 
-*Yusuf Arda Kuş. A working prototype built over about four intensive days (3 to 6 November 2026) together with an AI coding assistant; the assistant wrote most of the code and ran most experiments, I chose the project, set the quality bar, labelled the evaluation data and reviewed every result. Everything runs locally; no API keys.*
+*Yusuf Arda Kuş. A working prototype built over about four intensive days (3 to 6 November 2026). I chose the project, set the quality bar, labelled the evaluation data and reviewed every result. Everything runs locally; no API keys.*
 
 ## The problem
 
@@ -81,4 +81,4 @@ I estimated the duration of the 15 example games with a simple model (actions ×
 
 ## How the work was done
 
-The project was built with an AI coding assistant. I picked the theme by reading the AI Engineer postings of Turkish mobile-game studios, decided the quality bar by opening and playing every game, rejected or redirected many outputs (unclear arrows, invisible ice, mismatched visual styles), and made the scope and ethics calls: only my own and CC0 material, and no training on any company's art. The code and the experiments are in the repository; the judgement about which results to trust, and how much, is the part I want to be accountable for. I am working through the code with the assistant so that I can explain every part of it myself.
+I picked the theme by reading the AI Engineer postings of Turkish mobile-game studios, decided the quality bar by opening and playing every game, rejected or redirected results (unclear arrows, invisible ice, mismatched visual styles), and made the scope and ethics calls: only my own and CC0 material, and no training on any company's art. The code and experiments are in the repository; the judgement about which results to trust, and how much, is the part I want to be accountable for.

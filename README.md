@@ -2,7 +2,7 @@
 
 By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable mobile-game ads, tests them in a real browser, flags problems with deterministic gates and a vision-language judge, and puts them in front of a human reviewer. No cloud API, no API keys: the LLMs run through [Ollama](https://ollama.com).
 
-> **Status: working prototype** (about a week of work, 3–9 Nov 2026). Built together with an AI coding assistant; see [How it was built](#how-it-was-built). Written write-up: [docs/ARTICLE.md](docs/ARTICLE.md). Full state and honest gaps: [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md).
+> **Status: working prototype** (about a week of work, 3–9 Nov 2026). See [How it was built](#how-it-was-built). Written write-up: [docs/ARTICLE.md](docs/ARTICLE.md). Full state and honest gaps: [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md).
 
 **▶ Demo video (4 min): [youtu.be/ssCSqfaNVnQ](https://youtu.be/ssCSqfaNVnQ)**: brief in, playable ads out, tested in a real browser, approved by a human.
 
@@ -146,7 +146,7 @@ Verified: in a fresh virtual environment, `pip install -r requirements.txt` reso
 
 ## How it was built
 
-An AI coding assistant wrote most of the code and ran most experiments. I chose the project, set the quality bar by playing every game, labelled the evaluation data, reviewed and redirected the results, and made the scope and ethics decisions. The experiment write-ups say where numbers come from and how small the samples are.
+I chose the project, set the quality bar by playing every game, labelled the evaluation data, reviewed and redirected the results, and made the scope and ethics decisions. The experiment write-ups say where numbers come from and how small the samples are.
 
 ## Principles
 

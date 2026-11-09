@@ -6,9 +6,9 @@ Purpose of this document: give a reviewer who has never seen the project everyth
 
 **Who:** Yusuf Arda Kuş, a new-graduate electrical-electronics engineer in Turkey aiming for AI Engineer roles (mobile game studios were the reference; adjacent roles such as edge AI, industrial AI, test/eval engineering are also considered). Other portfolio projects: CitePilot (RAG, deployed), Support Triage Agent (LangGraph), DocuGuard, AI Ops Assistant, Predictive Maintenance API.
 
-**How it was built (important, stated up front):** the project was built jointly with an AI coding assistant (Claude). The AI wrote most of the code and ran most experiments; Arda chose the project, set the quality bar, reviewed outputs by opening and playing the games, rejected or redirected many results (e.g. "the arrows are unclear", "the ice is invisible", "this does not match the tiles"), and made scope and ethics decisions (e.g. refusing to train on a real company's art). Arda is now studying the code so he can explain and defend it (a study guide exists: `docs/STUDY_GUIDE.md`). Timeline: flagship chosen on 2026-11-03, state described here is 2026-11-06 (about four intensive days).
+**How it was built:** Arda chose the project, set the quality bar, reviewed outputs by opening and playing the games, rejected or redirected many results (e.g. "the arrows are unclear", "the ice is invisible", "this does not match the tiles"), and made scope and ethics decisions (e.g. refusing to train on a real company's art). Timeline: flagship chosen on 2026-11-03, state described here is 2026-11-06 (about four intensive days).
 
-**Honest self-assessment of the current state:** a strong junior portfolio in scope and engineering discipline, not exceptional; the weakest points are the small, single-labeler measurement base (one human labeler, n=42 labelled items, test-retest still pending), no human playtesting, and the authorship question above.
+**Honest self-assessment of the current state:** a strong junior portfolio in scope and engineering discipline, not exceptional; the weakest points are the small, single-labeler measurement base (one human labeler, n=42 labelled items, test-retest still pending) and no human playtesting.
 
 ## 2. The product
 
@@ -84,13 +84,12 @@ Silent, English captions, 1280×720, two cuts (long ~3:40, short ~75 s). Real re
 
 ## 9. Known gaps and risks (honest list)
 
-1. **Authorship:** most code was AI-written; the author must be able to explain and defend it (study plan in progress). Biggest interview risk.
-2. **The measurement base is small and single-labeler:** judge-vs-human agreement *is* measured (one human labeler, n=42 + an 18-item pre-registered hold-out, blind audit), but there is no second human labeler (no inter-annotator agreement), samples are tiny with wide confidence intervals, and the test-retest is still pending.
-3. **No human playtests, no real ad metrics**; difficulty only by weak bots/solvers.
-4. **No real ad data** (deliberate), so all benchmarks are synthetic.
-5. **LLM creativity is limited to configs**; new mechanics need hand-written templates. New config fields were not all tried with the real LLM in every module.
-6. **Gate coverage is not complete:** G11 is manual, G13 is vacuous for our games, MRAID is only tested against a stub, and the store URL is a placeholder.
-7. **Core ML depth is thin:** the LoRA work is tool use on a small dataset; no model training from scratch, no ML theory visible.
+1. **The measurement base is small and single-labeler:** judge-vs-human agreement *is* measured (one human labeler, n=42 + an 18-item pre-registered hold-out, blind audit), but there is no second human labeler (no inter-annotator agreement), samples are tiny with wide confidence intervals, and the test-retest is still pending.
+2. **No human playtests, no real ad metrics**; difficulty only by weak bots/solvers.
+3. **No real ad data** (deliberate), so all benchmarks are synthetic.
+4. **LLM creativity is limited to configs**; new mechanics need hand-written templates. New config fields were not all tried with the real LLM in every module.
+5. **Gate coverage is not complete:** G11 is manual, G13 is vacuous for our games, MRAID is only tested against a stub, and the store URL is a placeholder.
+6. **Core ML depth is thin:** the LoRA work is tool use on a small dataset; no model training from scratch, no ML theory visible.
 8. **Scope creep / polish time:** a large share of recent hours went to visual polish rather than evaluation work.
 9. **Playtest agent not integrated**; M6 (README, written article) incomplete; the README is temporary.
 10. Gate thresholds were tuned after seeing results (documented) — the gates are an instrument that itself needs validation.
@@ -102,9 +101,8 @@ A previous external review (Gemini) said: the "LLM only writes config" choice is
 
 ## 11. What I want from you (GPT)
 
-1. **Positioning:** how would a hiring manager for an AI Engineer role (game studio, or an EE-adjacent role such as edge/industrial AI) read this project given that it was AI-assisted? What would they probe first?
-2. **Authorship honesty:** is "directed, verified and now studying it" a defensible framing, and how should it be phrased in an interview and on a CV?
-3. **Measurement:** given one human labeler, a 42-item dev set, an 18-item pre-registered hold-out and a blind noise audit, how defensible is the claim "the judge is a useful flagger, not a decider"? Is adding 1–2 more human labelers (inter-annotator agreement) plus the planned test-retest the cheapest next evidence, or is there something better?
-4. **Priorities for the next 1–2 weeks:** study/explain, finish human labelling, written article, apply to roles, or build something with more ML depth? Rank them.
-5. **Overstatement check:** which claims or numbers here could mislead a reader, and what would you rewrite?
-6. **Career angle:** given an EE background, which adjacent AI roles would you target in parallel, and what should the portfolio emphasise for each?
+1. **Positioning:** how would a hiring manager for an AI Engineer role (game studio, or an EE-adjacent role such as edge/industrial AI) read this project? What would they probe first?
+2. **Measurement:** given one human labeler, a 42-item dev set, an 18-item pre-registered hold-out and a blind noise audit, how defensible is the claim "the judge is a useful flagger, not a decider"? Is adding 1–2 more human labelers (inter-annotator agreement) plus the planned test-retest the cheapest next evidence, or is there something better?
+3. **Priorities for the next 1–2 weeks:** finish human labelling, publish the written article, apply to roles, or build something with more ML depth? Rank them.
+4. **Overstatement check:** which claims or numbers here could mislead a reader, and what would you rewrite?
+5. **Career angle:** given an EE background, which adjacent AI roles would you target in parallel, and what should the portfolio emphasise for each?

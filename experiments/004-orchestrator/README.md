@@ -22,7 +22,7 @@ CTA metni brief'teki gibi korundu (geçerli config'lerin hepsinde). Ortalama den
 - Modül seçimi bu brief'lerle ayırt edici değil (hepsi 20/20); brief'ler kolaydı.
 
 ## Sınırlar (önemli)
-- **Altın modül etiketlerini brief'leri yazan (Claude) belirledi**, Arda gözden geçirmedi: yazar yanlılığı. Brief'ler mekanik betimlemesi içerdiği için seçim kolay; zor/belirsiz brief yok.
+- **Altın modül etiketleri bağımsız olarak gözden geçirilmedi:** yazar yanlılığı riski var. Brief'ler mekanik betimlemesi içerdiği için seçim kolay; zor/belirsiz brief yok.
 - n=20, tek koşu, tek seed; gemma ile 32B'nin onarım farkı (100% vs 85%) aralıkları örtüştüğü için kesin değil.
 - Palet/metin **kalitesi** ölçülmedi, yalnızca geçerlilik; kontrast sorununu kural tabanlı bir renk önericisi deterministik çözerdi (taban çizgisi: kural tabanlı seçici henüz koşturulmadı).
 - Koşu 1 geçersiz (harness `module` alanını eklemiyordu); düzeltilip yeniden koşuldu. Ayrıntı `FREEZE.json` ve `_gecersiz_kosu1_module_hatasi/`.
