@@ -34,7 +34,9 @@ var Art = (function(){
       }
       p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
       cx.globalAlpha = Math.max(0, 1 - k * k); cx.fillStyle = p.color; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
-      if(p.kind === 'star'){ star(cx, p.size); } else if(p.kind === 'rect'){ cx.fillRect(-p.size, -p.size * 0.5, p.size * 2, p.size); }
+      if(p.kind === 'star'){ star(cx, p.size); } else if(p.kind === 'rect'){ cx.fillRect(-p.size, -p.size * 0.5, p.size * 2, p.size); if(p.outline){ cx.lineWidth = 2; cx.strokeStyle = '#0c0c1e'; cx.strokeRect(-p.size, -p.size * 0.5, p.size * 2, p.size); } }
+      else if(p.kind === 'glint'){ var gr = p.size * 1.6 * (1 - k * 0.4); cx.beginPath(); cx.moveTo(0, -gr); cx.lineTo(gr * 0.2, 0); cx.lineTo(0, gr); cx.lineTo(-gr * 0.2, 0); cx.closePath(); cx.moveTo(-gr, 0); cx.lineTo(0, -gr * 0.2); cx.lineTo(gr, 0); cx.lineTo(0, gr * 0.2); cx.closePath(); cx.fill(); }
+      else if(p.kind === 'drop'){ var dr = p.size * (1 - k * 0.35); cx.rotate(-p.rot + Math.atan2(p.vy, p.vx) + Math.PI / 2); cx.beginPath(); cx.ellipse(0, 0, dr * 0.85, dr * (1 + Math.min(0.55, Math.abs(p.vy) / 900)), 0, 0, 7); cx.fill(); cx.fillStyle = 'rgba(255,255,255,.75)'; cx.beginPath(); cx.arc(-dr * 0.25, -dr * 0.3, dr * 0.28, 0, 7); cx.fill(); }
       else { cx.beginPath(); cx.arc(0, 0, p.size * (1 - k * 0.5), 0, 7); cx.fill(); }
       cx.restore();
     }
@@ -48,14 +50,20 @@ var Art = (function(){
     return '#' + c.map(function(x){ var n = Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16); return n.length < 2 ? '0' + n : n; }).join(''); }
   function shade(hex, dl, ds){ var a = h2l(hex); return l2h(a[0], Math.max(0, Math.min(1, a[1] + (ds || 0))), Math.max(0, Math.min(1, a[2] + dl))); }
   // Çizilmiş mücevher/şekil. polished: yontulmuş facet'ler (ışık sol üstten), chunky: kalın konturlu tombul şekil + parlama noktası.
-  var CHUNKY = document.body.classList.contains('st-chunky');
+  var CHUNKY = document.body.classList.contains('st-chunky'), JELLY = document.body.classList.contains('st-jelly');
   function poly(pts, fill, stroke, sw){ return '<polygon points="' + pts.map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"' : '') + '/>'; }
   function ngon(n, r, rot){ var o = []; for(var i = 0; i < n; i++){ var a = rot + i * 2 * Math.PI / n; o.push([50 + r * Math.cos(a), 50 + r * Math.sin(a)]); } return o; }
   function gem(i, c, px){
     var kind = i % 5, out = '', dk = shade(c, -0.34), CH = CHUNKY;
     var N = [6, 0, 8, 5, 4][kind], pts;
     if(kind === 1){ pts = [[50, 4], [95, 38], [50, 96], [5, 38]]; } else { pts = ngon(N, 44, kind === 4 ? Math.PI / 4 : -Math.PI / 2); }
-    if(CH){
+    if(JELLY){
+      // jelly: same five silhouettes (colour-blind safe) but soft: rounded corners via a thick round-joined stroke, radial body, big wet highlight, warm rim glow
+      var gid = 'jg' + kind, jhi = shade(c, 0.4, -0.04), jlo = shade(c, -0.2);
+      out = '<defs><radialGradient id="' + gid + '" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="' + jhi + '"/><stop offset=".5" stop-color="' + c + '"/><stop offset="1" stop-color="' + jlo + '"/></radialGradient></defs>' +
+        '<g transform="translate(50 50) scale(.86) translate(-50 -50)">' + poly(pts, 'url(#' + gid + ')', 'url(#' + gid + ')', 14) +
+        '<ellipse cx="36" cy="27" rx="16" ry="8.5" fill="#fff" opacity=".72" transform="rotate(-30 36 27)"/><ellipse cx="66" cy="72" rx="9" ry="4.5" fill="#fff" opacity=".28" transform="rotate(-30 66 72)"/><circle cx="62" cy="30" r="3.2" fill="#fff" opacity=".85"/></g>';
+    } else if(CH){
       var body = poly(pts, 'url(#g' + kind + ')', '#0c0c1e', 7);
       out = '<defs><linearGradient id="g' + kind + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + shade(c, 0.2, -0.05) + '"/><stop offset=".55" stop-color="' + c + '"/><stop offset="1" stop-color="' + shade(c, -0.16) + '"/></linearGradient></defs>' + body +
         '<ellipse cx="34" cy="30" rx="11" ry="7" fill="#fff" opacity=".75" transform="rotate(-28 34 30)"/>';
@@ -88,13 +96,16 @@ var Art = (function(){
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); })();
   (function(){ var sc = document.getElementById('score'); if(sc && window.MutationObserver){ var lastTxt = sc.textContent; new MutationObserver(function(){ if(sc.textContent !== lastTxt){ lastTxt = sc.textContent; sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop'); } }).observe(sc, { childList: true, characterData: true, subtree: true }); } })();
   return {
-    pal: PAL, rnd: rnd, shade: shade, gem: gem, chunky: CHUNKY, hsl: function(h, s2, l){ return l2h(((h % 360) + 360) % 360 / 360, Math.max(0, Math.min(1, s2)), Math.max(0, Math.min(1, l))); }, hslOf: h2l,
+    pal: PAL, rnd: rnd, shade: shade, gem: gem, chunky: CHUNKY, isJelly: JELLY, hsl: function(h, s2, l){ return l2h(((h % 360) + 360) % 360 / 360, Math.max(0, Math.min(1, s2)), Math.max(0, Math.min(1, l))); }, hslOf: h2l,
     jelly: function(el, c){ el.classList.add('jelly'); el.style.setProperty('--c', c); el.style.setProperty('--hi', shade(c, 0.22, -0.05)); el.style.setProperty('--lo', shade(c, -0.16)); el.style.setProperty('--deep', shade(c, -0.3)); },
     at: function(el){ var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; },
     burst: function(x, y, o){
       o = o || {}; var n = o.count || 14, cols = o.colors || PAL, sp = o.speed || 220;
+      var fv = o.flavor ? (JELLY ? 'jelly' : CHUNKY ? 'chunky' : 'royal') : '';
+      if(fv){ n = Math.round(n * 1.5); }   // opt-in: jelly drops, royal gold glints, chunky outlined confetti
       for(var i = 0; i < n; i++){ var a = rnd() * 6.2832, s = sp * (0.4 + rnd() * 0.8);
-        add({ kind: rnd() < 0.35 ? 'star' : 'dot', x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, g: 520, t: 0, life: 0.45 + rnd() * 0.35, size: (o.size || 5) * (0.6 + rnd() * 0.8), color: pick(cols), rot: rnd() * 6, vr: (rnd() - 0.5) * 12 }); }
+        var kd = fv === 'jelly' ? 'drop' : fv === 'chunky' ? 'rect' : fv === 'royal' ? (rnd() < 0.6 ? 'glint' : 'dot') : (rnd() < 0.35 ? 'star' : 'dot');
+        add({ kind: kd, outline: fv === 'chunky', x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, g: fv === 'jelly' ? 700 : 520, t: 0, life: (fv === 'jelly' ? 0.6 : 0.45) + rnd() * 0.35, size: (o.size || 5) * (fv === 'jelly' ? 2.1 : fv === 'royal' ? 1.7 : fv === 'chunky' ? 1.5 : 1) * (0.6 + rnd() * 0.8), color: pick(cols), rot: rnd() * 6, vr: (rnd() - 0.5) * 12 }); }
       add({ kind: 'ring', x: x, y: y, t: 0, life: 0.35, r0: 4, r1: (o.ring || 34), color: cols[0] });
     },
     text: function(x, y, str, color, sz){ add({ kind: 'text', x: x, y: y, vy: -70, t: 0, life: 0.9, text: I18n.t(str), color: color || '#fff', size: sz || 26 }); },

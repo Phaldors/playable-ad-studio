@@ -8,7 +8,7 @@
 
 /* buz: donmuş kare. Yarı saydam ama net okunur: beyaz çerçeve, don dokusu, parlak yansıma (başka süs yok) */
 .ice{position:absolute;pointer-events:none;z-index:3;transition:opacity .3s,transform .3s;
- background:repeating-linear-gradient(135deg,rgba(255,255,255,0) 0 7px,rgba(255,255,255,.22) 7px 9px),linear-gradient(145deg,rgba(240,252,255,.74),rgba(150,214,255,.56) 55%,rgba(110,190,250,.64));
+ background:repeating-linear-gradient(135deg,rgba(255,255,255,0) 0 7px,rgba(255,255,255,.2) 7px 9px),linear-gradient(145deg,rgba(240,252,255,.5),rgba(150,214,255,.26) 55%,rgba(110,190,250,.4));
  border:3px solid #fff;border-radius:22%;box-shadow:inset 0 0 0 2px rgba(120,200,255,.9),inset 0 0 14px rgba(255,255,255,.95),0 0 9px rgba(140,215,255,.95),0 3px 0 rgba(30,100,190,.55)}
 .ice::before{content:"";position:absolute;left:8%;top:6%;width:56%;height:22%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.1));transform:rotate(-18deg)}
 .ice.off{opacity:0;transform:scale(1.25)}

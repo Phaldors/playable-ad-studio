@@ -5,7 +5,7 @@ var Sound = (function(){
   if(!on){ return { play: function(){}, muted: function(){ return true; }, count: function(){ return 0; }, music: function(){ return false; }, musicSpec: function(){ return null; }, enabled: false }; }
   function init(){
     if(ctx){ return; }
-    try{ var AC = window.AudioContext || window.webkitAudioContext; if(!AC){ return; } ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.55;
+    try{ var AC = window.AudioContext || window.webkitAudioContext; if(!AC){ return; } ctx = new AC(); ctx.onstatechange = function(){ if(ctx && ctx.state === 'running'){ startMusic(); needCheck(); } }; master = ctx.createGain(); master.gain.value = 0.55;
       var comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination); }catch(e){ ctx = null; }
   }
   var BUF = {}, musicSrc = null;
@@ -77,9 +77,10 @@ var Sound = (function(){
     if(!(Assets.audio && Assets.audio.music && Assets.audio.music.length)){ startSynth(); }   // paket müziği çözülene kadar bekle
   }
   function stopMusic(){ if(musicSrc){ try{ musicSrc.stop(); }catch(e){} musicSrc = null; } stopSynth(); }
+  function needCheck(){ if(!btn){ return; } if(ctx && ctx.state !== 'running' && !muted && gestured){ btn.classList.add('need'); } else { btn.classList.remove('need'); } }   // iOS Safari: kaydırma ses kilidini açmaz; hoparlör düğmesi "Sound?" diye uyarır, bir dokunuş açar
   var gestured = false;   // ilk gerçek kullanıcı dokunuşuna kadar HİÇ ses yok (tarayıcı ve reklam ağı kuralı; G12). Sound.play() kendi başına kilidi açmaz.
-  function unlock(){ if(!gestured){ return; } init(); if(ctx && ctx.state === 'suspended'){ try{ ctx.resume(); }catch(e){} } loadPack(); startMusic(); }
-  ['pointerdown', 'touchstart', 'keydown', 'mousedown', 'click'].forEach(function(ev){ window.addEventListener(ev, function(){ gestured = true; unlock(); }, { passive: true, capture: true }); });
+  function unlock(){ if(!gestured){ return; } init(); if(ctx && ctx.state !== 'running'){ try{ var rp = ctx.resume(); if(rp && rp.then){ rp.then(function(){ startMusic(); }, function(){}); } }catch(e){} try{ var sb = ctx.createBufferSource(); sb.buffer = ctx.createBuffer(1, 1, 22050); sb.connect(ctx.destination); sb.start(0); }catch(e){} } loadPack(); startMusic(); if(ctx){ setTimeout(needCheck, 400); } }   // iOS Safari: sessiz tampon + resume, dokunuşun içinde (touchend/pointerup); 'suspended' dışındaki durumlar da (interrupted) denenir
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'keydown', 'mousedown', 'mouseup', 'click'].forEach(function(ev){ window.addEventListener(ev, function(){ gestured = true; unlock(); }, { passive: true, capture: true }); });
   /* efekt setleri (cfg.sfx): dalga biçimi, perde çarpanı, ses seviyesi, süre çarpanı. arcade = varsayılan */
   var SFX_SETS = { arcade: { wave: null, f: 1, v: 1, d: 1 }, soft: { wave: 'sine', f: 0.8, v: 0.75, d: 1.25 }, retro: { wave: 'square', f: 1.25, v: 0.7, d: 0.75 }, bubble: { wave: 'sine', f: 1.5, v: 0.9, d: 0.9, bend: 1.5 } };
   var SS = SFX_SETS[cfg.sfx] || SFX_SETS.arcade;
@@ -128,7 +129,8 @@ var Sound = (function(){
   function icon(){ btn.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#fff"/>' + (muted ? '<path d="M15 9l6 6M21 9l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>' : '<path d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>') + '</svg>'; }
   icon();
   ['pointerdown', 'click', 'touchstart'].forEach(function(ev){ btn.addEventListener(ev, function(e){ e.stopPropagation(); }); });   // oyun girdilerini tetiklemesin
-  btn.addEventListener('click', function(){ muted = !muted; icon(); if(muted){ stopMusic(); } else { startMusic(); play('tap'); } });
+  btn.addEventListener('click', function(){ if(!muted && ctx && ctx.state !== 'running'){ try{ ctx.resume().then(function(){ startMusic(); needCheck(); }, function(){}); }catch(e){} startMusic(); play('tap'); needCheck(); return; }   // ses engelliyse bu dokunuş kapatmaz, açar
+    muted = !muted; icon(); if(muted){ stopMusic(); } else { startMusic(); play('tap'); } });
   document.getElementById('hud').appendChild(btn);
   return { play: play, muted: function(){ return muted; }, count: function(){ return played; }, music: function(){ return !!(synth || musicSrc); }, musicSpec: function(){ return synth ? synth.spec : null; }, enabled: true };
 })();

@@ -158,3 +158,35 @@ def test_music_is_generated_from_spec_scene_and_seed_not_from_presets(browser, t
     exp = _spec(browser, tmp_path, "e", scene="candy", music={"mood": "calm", "tempo": 72, "mode": "lydian", "root": 3, "lead": "sine", "groove": "sparse", "drums": 0.1, "melody_density": 0.3})
     assert exp["tempo"] == 72 and exp["mode"] == "lydian" and exp["groove"] == "sparse" and exp["lead"] == "sine"
     assert _spec(browser, tmp_path, "off", music="off") is None
+
+
+@pytest.mark.parametrize("ev", ["touchend", "pointerup"])
+def test_a_swipe_alone_unlocks_audio_on_phones(browser, ev):
+    """Match-3'te kaydırma 'click' üretmez: telefonda ses yalnızca dokunuşun BİTİŞİNDE (touchend/pointerup) açılabilir. Önceden yalnızca click/pointerdown dinleniyordu, müzik ses düğmesine basılana dek çalmıyordu."""
+    raw = copy.deepcopy(EXAMPLES["match3"])
+    cfg, err = validate_config(raw)
+    assert not err, err
+    pg = browser.new_page(viewport={"width": 390, "height": 844})
+    pg.add_init_script("""(function(){ window.__resumed = 0; var AC = window.AudioContext || window.webkitAudioContext; var r = AC.prototype.resume; AC.prototype.resume = function(){ window.__resumed++; return r.apply(this, arguments); }; })();""")
+    pg.set_content(render_html(cfg)); pg.wait_for_timeout(300)
+    pg.evaluate(f"window.dispatchEvent(new Event('{ev}'))"); pg.wait_for_timeout(300)
+    assert pg.evaluate("Sound.music()")                          # tek başına bu olay sesi/müziği başlatır
+    pg.close()
+
+
+def test_when_a_swipe_cannot_unlock_audio_the_speaker_button_asks_for_one_tap_and_that_tap_turns_sound_on(browser, tmp_path):
+    """iPhone Safari: kaydırmayla biten dokunuş ses kilidini açmıyor. Düğme 'Tap for sound' diye titreşir; o dokunuş sesi KAPATMAZ, AÇAR (önceden iki kez basmak gerekiyordu)."""
+    cfg, err = validate_config(copy.deepcopy(EXAMPLES["match3"]))
+    assert not err, err
+    pg = browser.new_page(viewport={"width": 390, "height": 844})
+    pg.add_init_script("""(function(){ var AC = window.AudioContext || window.webkitAudioContext; window.__allow = false;
+      Object.defineProperty(AC.prototype, 'state', { get: function(){ return window.__allow ? 'running' : 'suspended'; } });
+      AC.prototype.resume = function(){ var c = this; if(window.__tapClick){ setTimeout(function(){ window.__allow = true; c.dispatchEvent(new Event('statechange')); }, 0); } return Promise.resolve(); }; })();""")
+    f = tmp_path / 'm3.html'; f.write_text(render_html(cfg)); pg.goto(f.as_uri()); pg.wait_for_timeout(300)
+    assert not pg.evaluate("document.getElementById('mute').classList.contains('need')")      # açılışta uyarı yok
+    pg.evaluate("window.dispatchEvent(new Event('touchend'))"); pg.wait_for_timeout(600)       # kaydırma bitti ama tarayıcı kilidi açmadı
+    assert pg.evaluate("document.getElementById('mute').classList.contains('need')")
+    pg.evaluate("window.__tapClick = true"); pg.click("#mute"); pg.wait_for_timeout(300)        # gerçek tıklama
+    assert pg.evaluate("Sound.muted()") is False                                              # kapatmadı
+    assert not pg.evaluate("document.getElementById('mute').classList.contains('need')")
+    pg.close()

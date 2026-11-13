@@ -157,8 +157,8 @@ var Scenes = (function(){
     var c = document.getElementById('cta'); if(!c){ return ''; }
     var rc = c.getBoundingClientRect(); if(!rc.width || !rc.height){ return ''; }
     var L = rl(getComputedStyle(document.documentElement).getPropertyValue('--cta-bg')); if(L == null){ L = 0.3; }
-    var dark = (L + 0.05) / 0.06 >= 1.05 / (L + 0.05), col = dark ? '#070a1f' : '#ffffff', m = Math.max(16, Math.min(rc.width, rc.height) * 0.3);
-    return '<defs><filter id="scrimb" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs><rect class="scrim" x="' + f(rc.left - m) + '" y="' + f(rc.top - m) + '" width="' + f(rc.width + 2 * m) + '" height="' + f(rc.height + 2 * m) + '" rx="' + f(m + 10) + '" fill="' + col + '" opacity="' + (dark ? 0.9 : 0.92) + '" filter="url(#scrimb)"/>';
+    var dark = L >= 0.1,   /* mid-light and light buttons get a dark plate; only very dark buttons get a white one (white plate + jelly/gold rim rings confused the G6 ring sample on orange) */ col = dark ? '#070a1f' : '#ffffff', m = Math.max(22, Math.min(rc.width, rc.height) * 0.3);
+    return '<defs><filter id="scrimb" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="4"/></filter></defs><rect class="scrim" x="' + f(rc.left - m) + '" y="' + f(rc.top - m) + '" width="' + f(rc.width + 2 * m) + '" height="' + f(rc.height + 2 * m) + '" rx="' + f(m + 10) + '" fill="' + col + '" opacity="' + (dark ? 0.8 : 0.85) + '" filter="url(#scrimb)"/>';
   }
   function draw(){
     var name = cfg.scene, bg = document.getElementById('bg');
@@ -168,12 +168,16 @@ var Scenes = (function(){
       return;
     }
     if(!bg || !name || name === 'none' || !S[name]){ return; }
+    if(document.body.classList.contains('st-jelly')){   // jelly keeps its own soft pastel sky with white blobs (see art.css): no painted scene, but the CTA plate stays so G6 still has a clear ring around the button
+      bg.innerHTML = '<svg width="' + innerWidth + '" height="' + innerHeight + '" viewBox="0 0 ' + innerWidth + ' ' + innerHeight + '" style="display:block">' + scrim() + '</svg>'; return;
+    }
     document.body.classList.add('has-scene');
     var W = innerWidth, H = innerHeight, u = Math.min(W, H) / 100, r = mk((cfg.seed >>> 0) ^ 0x5CE4E), D = Defs();
-    var L = Art.hslOf(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())[2], N = name === 'space' ? true : L < 0.5;
+    var L = Art.hslOf(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())[2], N = name === 'space' ? true : (document.body.classList.contains('st-chunky') ? false : L < 0.5);   // chunky is always a daytime scene, polished follows the theme
     var body = S[name](W, H, u, r, N, D);
     bg.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="display:block">' + D.out() + body + scrim() + '</svg>';
   }
   draw(); window.addEventListener('resize', draw);
+  window.addEventListener('load', draw);   // the game may restyle the CTA once it has built its board: redraw so the plate follows the final button size
   return { draw: draw, names: Object.keys(S) };
 })();

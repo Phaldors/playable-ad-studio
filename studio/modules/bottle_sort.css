@@ -26,3 +26,8 @@ body.st-chunky #undo{border-color:rgba(12,12,30,.8);box-shadow:0 3px 0 rgba(12,1
 .bcap.on{opacity:1;animation:bcapdrop .46s cubic-bezier(.3,1.7,.5,1)}
 @keyframes bcapdrop{0%{transform:translateY(-46px) rotate(-8deg);opacity:0}25%{opacity:1}100%{transform:translateY(0) rotate(0)}}
 body.st-chunky .bcap{border-color:rgba(12,12,30,.85);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 rgba(12,12,30,.5)}
+
+/* stage panel: the tubes are the content, the panel never takes taps */
+.bstage{pointer-events:none;box-sizing:border-box}   /* border-box: the frame (3-7px, per style) must not add to the panel width */
+/* jelly liquid: soft, rounded, glossy blocks instead of flat bars */
+body.st-jelly .blayer{width:calc(100% - 6px);margin:0 3px;border-radius:12px;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 7px rgba(0,0,0,.25),0 1px 0 rgba(0,0,0,.25)}

@@ -9,9 +9,11 @@
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   var fw = field.clientWidth, fh = field.clientHeight, s = Math.floor(Math.min((fw - 24) / N, (fh - 24) / N)), ox = (fw - s * N) / 2, oy = (fh - s * N) / 2;
   var grid = [], sel = null, busy = false, score = 0, moves = P.moves, over = false;
+  var drag = null, dragAt = 0;   // kaydırarak takas: basılan taş + son kaydırma zamanı
+  field.style.touchAction = "none";   // kaydırırken sayfa kaymasın
   var ice = {}, iceLeft = 0;   // buzlu (donmuş) kareler: üstündeki taş eşleşince kırılır; hedef: tüm buz + puan
 
-  var JEWEL = Art.chunky ? ['#ff5a7a', '#3ec6f5', '#6edc82', '#ffc93c', '#b48cff'] : ['#e0245e', '#2f7bff', '#1fbf6e', '#ffb81c', '#a855f7'];
+  var JEWEL = (Art.chunky || Art.isJelly) ? ['#ff5a7a', '#3ec6f5', '#6edc82', '#ffc93c', '#b48cff'] : ['#e0245e', '#2f7bff', '#1fbf6e', '#ffb81c', '#a855f7'];
   var GEM = JEWEL;
   var USEP = Assets.count('tile') >= KN;
   var GEMS = !USEP && P.kinds.every(function(k){ return /^[\u{1F7E0}-\u{1F7EB}\u{1F534}\u{1F535}\u26AA\u26AB]/u.test(k); });  // renk-daire emojileri: çizilmiş mücevher; diğer emojiler: jöle taş + emoji (tema korunur)
@@ -40,7 +42,21 @@
     if(!GEMS){ var gi = document.createElement("span"); gi.className = "gi"; gi.style.fontSize = s * 0.42 + "px"; el.appendChild(gi); }
     var c = { k: k, el: el, r: 0, c: 0 };
     paint(c);
-    el.addEventListener("click", function(){ tap(c); });
+    el.addEventListener("click", function(){ if(Date.now() - dragAt < 450){ return; } tap(c); });   // kaydırma sonrası gelen sahte click'i yut
+    el.addEventListener("pointerdown", function(e){ if(busy || over || (e.button || 0) > 0){ return; } drag = { c: c, x: e.clientX, y: e.clientY }; try{ el.setPointerCapture(e.pointerId); }catch(_){} });
+    el.addEventListener("pointermove", function(e){
+      if(!drag || drag.c !== c){ return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y, ax = Math.abs(dx), ay = Math.abs(dy);
+      if(Math.max(ax, ay) < s * 0.3){ return; }   // eşik: taşın ~üçte biri
+      drag = null; dragAt = Date.now();
+      if(busy || over){ return; }
+      var r2 = c.r + (ay > ax ? (dy > 0 ? 1 : -1) : 0), c2 = c.c + (ay > ax ? 0 : (dx > 0 ? 1 : -1));
+      if(r2 < 0 || r2 >= N || c2 < 0 || c2 >= N || !grid[r2][c2]){ return; }   // tahta kenarı: hamle yok
+      if(sel){ sel.el.classList.remove("sel"); sel = null; }
+      doSwap(c, grid[r2][c2]);
+    });
+    el.addEventListener("pointerup", function(){ drag = null; });
+    el.addEventListener("pointercancel", function(){ drag = null; });
     field.appendChild(el); return c;
   }
   function place(c, r, col, animate){
@@ -131,8 +147,9 @@
     gone.concat(Object.keys(made).map(function(k){ return made[k].c; })).forEach(function(c){ if(ice[key(c)]){ var e = ice[key(c)]; delete ice[key(c)]; iceLeft--; score += 20; e.classList.add("off"); setTimeout(function(){ if(e.parentNode){ e.parentNode.removeChild(e); } }, 350); var pi = Art.at(c.el); Art.burst(pi.x, pi.y, { colors: ["#bfe9ff", "#ffffff", "#7fd0ff"], count: 8, size: 3, ring: s * 0.4, speed: 150 }); } });
     hud(); Sound.play(out.length >= 6 ? "combo" : (out.length >= 4 ? "match" : "pop"));
     Object.keys(made).forEach(function(k){ var mk_ = made[k]; mk_.c.b = mk_.b; mk_.c.target = null; decorate(mk_.c); mk_.c.el.classList.add("born"); setTimeout(function(){ mk_.c.el.classList.remove("born"); }, 500); });
-    gone.forEach(function(cell){ cell.el.classList.add("pop"); var p = Art.at(cell.el); Art.burst(p.x, p.y, { colors: [GEM[cell.k % GEM.length], "#ffffff", Art.shade(GEM[cell.k % GEM.length], 0.2)], count: cell.b ? 14 : 9, size: 4, ring: s * 0.5, speed: cell.b ? 240 : 170 }); });
+    gone.forEach(function(cell){ cell.el.classList.add("pop"); var p = Art.at(cell.el); Art.burst(p.x, p.y, { colors: [GEM[cell.k % GEM.length], "#ffffff", Art.shade(GEM[cell.k % GEM.length], 0.2)], count: (cell.b ? 14 : 9) + (out.length >= 5 ? 5 : 0), size: 4, ring: s * 0.5, speed: cell.b ? 240 : 170, flavor: true }); });
     if(out.length >= 4){ var q0 = Art.at(gone.length ? gone[0].el : out[0].el); Art.text(q0.x, q0.y - 10, "+" + out.length * 10, "#ffffff", 26); }
+    if(window.Juice){ var big = Object.keys(made).length > 0 || forced.length > 0; if(big){ Juice.say('Amazing!', 34); Juice.impact(out.length); } else if(out.length >= 5){ Juice.say('Awesome!', 32); } }   // boosters and 5+ matches get their own praise and a short screen shake
     setTimeout(function(){
       gone.forEach(function(cell){ if(cell.el.parentNode){ cell.el.parentNode.removeChild(cell.el); } grid[cell.r][cell.c] = null; });
       for(var c = 0; c < N; c++){
@@ -153,7 +170,11 @@
     if(sel === cell){ cell.el.classList.remove("sel"); sel = null; return; }
     var adj = Math.abs(sel.r - cell.r) + Math.abs(sel.c - cell.c) === 1;
     if(!adj){ sel.el.classList.remove("sel"); sel = cell; cell.el.classList.add("sel"); return; }
-    var a = sel, b = cell; sel = null; a.el.classList.remove("sel"); busy = true; Sound.play("whoosh");
+    var a = sel; sel = null; a.el.classList.remove("sel");
+    doSwap(a, cell);
+  }
+  function doSwap(a, b){
+    busy = true; Sound.play("whoosh");
     swapCells(a, b);
     setTimeout(function(){
       var forced = [];
@@ -190,12 +211,12 @@
   };
   if(window.Juice){ Juice.hint(function(){
     if(over || busy){ return null; }
-    for(var br = 0; br < N; br++){ for(var bc = 0; bc < N; bc++){ if(grid[br][bc] && grid[br][bc].b){ var nb = grid[br][bc + 1] || grid[br + 1] && grid[br + 1][bc] || grid[br][bc - 1]; if(nb){ return { kind: 'drag', from: grid[br][bc].el, to: nb.el }; } } } }
+    for(var br = 0; br < N; br++){ for(var bc = 0; bc < N; bc++){ if(grid[br][bc] && grid[br][bc].b){ var nb = grid[br][bc + 1] || grid[br + 1] && grid[br + 1][bc] || grid[br][bc - 1]; if(nb){ return { kind: 'drag', from: grid[br][bc].el, to: nb.el, glow: true }; } } } }
     function K(r, c){ return kindAt(r, c); }
     function line(r, c, k){ var a = 1, i; for(i = c - 1; i >= 0 && K(r, i) === k; i--){ a++; } for(i = c + 1; i < N && K(r, i) === k; i++){ a++; } var b = 1; for(i = r - 1; i >= 0 && K(i, c) === k; i--){ b++; } for(i = r + 1; i < N && K(i, c) === k; i++){ b++; } return a >= 3 || b >= 3; }
     for(var r = 0; r < N; r++){ for(var c = 0; c < N; c++){ var ds = [[0, 1], [1, 0]]; for(var q = 0; q < 2; q++){ var r2 = r + ds[q][0], c2 = c + ds[q][1]; if(r2 >= N || c2 >= N || !grid[r][c] || !grid[r2][c2]){ continue; }
       var a1 = grid[r][c], b1 = grid[r2][c2], ka = a1.k, kb = b1.k; a1.k = kb; b1.k = ka; var ok = line(r, c, kb) || line(r2, c2, ka); a1.k = ka; b1.k = kb;
-      if(ok){ return { kind: 'drag', from: a1.el, to: b1.el }; } } } }
+      if(ok){ return { kind: 'drag', from: a1.el, to: b1.el, glow: true }; } } } }
     return null;
   }); }
 })();

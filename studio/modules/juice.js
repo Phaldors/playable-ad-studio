@@ -13,7 +13,10 @@ var Juice = (function(){
     hand.innerHTML = '<span class="hd-ring"></span><svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M22 6c3 0 5 2 5 5v18l3-1c3-1 6 1 6 4l3-1c3-1 6 1 6 4l2-1c3-1 6 1 6 4v12c0 9-7 16-16 16h-8c-6 0-10-3-13-8L8 38c-1-3 1-6 4-6 2 0 3 1 4 2l2 3V11c0-3 2-5 5-5z" fill="#fff" stroke="#1b1b2a" stroke-width="3" stroke-linejoin="round"/></svg>';
     document.body.appendChild(hand); return hand;
   }
-  function hide(){ clearTimeout(timer); cycle++; if(hand){ hand.classList.remove('show', 'tap', 'drag'); hand.style.opacity = 0; } }
+  var rings = [];
+  function unglow(){ rings.forEach(function(r){ if(r.parentNode){ r.parentNode.removeChild(r); } }); rings = []; }
+  function glow(el){ var c = centre(el); if(!c || !el.getBoundingClientRect){ return; } var b = el.getBoundingClientRect(), d = document.createElement('div'); d.className = 'jx-hintring'; var w = b.width * 1.1, h = b.height * 1.06; d.style.left = (c.x - w / 2) + 'px'; d.style.top = (c.y - h / 2) + 'px'; d.style.width = w + 'px'; d.style.height = h + 'px'; var br = getComputedStyle(el).borderRadius; d.style.borderRadius = (br && !/^0(px)?( 0(px)?)*$/.test(br)) ? br : Math.round(Math.min(b.width, b.height) * 0.3) + 'px'; document.body.appendChild(d); rings.push(d); }   // the ring follows the element's own box (square gems, tall tubes)
+  function hide(){ clearTimeout(timer); cycle++; unglow(); if(hand){ hand.classList.remove('show', 'tap', 'drag'); hand.style.opacity = 0; } }
   function stop(){ hide(); ended = true; }
   function put(p, tx){ var h = makeHand(); h.style.left = (p.x - 10) + 'px'; h.style.top = (p.y - 4) + 'px'; h.style.transform = tx || ''; }
   function play(){
@@ -21,10 +24,11 @@ var Juice = (function(){
     var t = null; try{ t = hintFn(); }catch(e){}
     if(!t || !t.from){ timer = setTimeout(play, 1500); return; }
     var a = centre(t.from), b = t.to ? centre(t.to) : (t.then ? centre(t.then) : null), h = makeHand(); h.className = ''; h.style.opacity = 1; put(a); void h.offsetWidth; h.classList.add('show');
+    if(t.glow){ glow(t.from); var gt = t.to || t.then; if(gt){ glow(gt); } }   // pulsing rings on the two gems of the hinted swap
     if(t.kind === 'drag' && b){ h.classList.add('drag'); setTimeout(function(){ if(my !== cycle){ return; } h.style.transition = 'left .9s ease-in-out, top .9s ease-in-out'; h.style.left = (b.x - 10) + 'px'; h.style.top = (b.y - 4) + 'px'; }, 450);
       setTimeout(function(){ if(my !== cycle){ return; } h.style.transition = ''; h.classList.remove('drag'); }, 1500); }
     else { h.classList.add('tap'); if(b){ setTimeout(function(){ if(my !== cycle){ return; } h.classList.remove('tap'); put(b); void h.offsetWidth; h.classList.add('tap'); }, 1000); } }
-    timer = setTimeout(function(){ if(my !== cycle){ return; } h.style.opacity = 0; h.style.transition = ''; timer = setTimeout(play, 500); }, b ? 2300 : 1500);
+    timer = setTimeout(function(){ if(my !== cycle){ return; } h.style.opacity = 0; h.style.transition = ''; unglow(); timer = setTimeout(play, 500); }, b ? 2300 : 1500);
   }
   function arm(ms){ clearTimeout(timer); if(!handOn || ended){ return; } timer = setTimeout(play, ms); }
   var sayAt = 0, sayN = 0;

@@ -149,7 +149,7 @@ def test_coin_chip_appears_after_first_score_and_counts_ten_per_point(browser):
 
 
 def test_coin_chip_does_not_overlap_score_or_lives(browser):
-    for module, vw, vh in (("tap_score", 390, 844), ("tap_score", 844, 390), ("memory", 390, 844), ("memory", 320, 568), ("catch", 390, 844)):
+    for module, vw, vh in (("tap_score", 390, 844), ("tap_score", 844, 390), ("memory", 390, 844), ("memory", 320, 568), ("catch", 390, 844), ("catch", 320, 568), ("tap_score", 320, 568), ("sort", 390, 844), ("sort", 320, 568), ("tap_away", 390, 844), ("odd_one", 390, 844), ("odd_one", 320, 568), ("odd_one", 844, 390)):
         pg = browser.new_page(viewport={"width": vw, "height": vh})
         raw = copy.deepcopy(EXAMPLES[module]); raw["juice"] = {"hand": False}
         pg.set_content(render_html(validate_config(raw)[0])); pg.wait_for_timeout(300)
