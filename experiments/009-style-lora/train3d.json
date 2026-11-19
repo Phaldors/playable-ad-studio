@@ -10,7 +10,7 @@
   "max_resolution": 512,
   "training_loop": { "num_epochs": 15, "batch_size": 1, "timestep_low": 0, "timestep_high": 30 },
   "optimizer": { "name": "AdamW", "learning_rate": 1e-4 },
-  "checkpoint": { "output_path": "/Users/arda/pa_lora/train3d", "save_frequency": 100 },
+  "checkpoint": { "output_path": "pa_lora/train3d", "save_frequency": 100 },
   "monitoring": { "plot_frequency": 50, "generate_image_frequency": 100 },
   "lora_layers": {
     "targets": [

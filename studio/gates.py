@@ -1,4 +1,4 @@
-"""Playable gate checker (G1-G14, see docs/M0-contract.md; later gates G15-G17 in checks.py and informational G18-G20 below). Playwright + system Chrome.
+"""Playable gate checker (G1-G14; later gates G15-G17 in checks.py and informational G18-G20 below). Playwright + system Chrome.
 
 Canonical location: studio/gates.py (moved from spike 003 on 2026-11-04). experiments/003-codegen/gates.py is a thin redirect.
 Changed after the move (after spike 003 results): cursor:grab counts as clickable; the info_G3d_tek_cagri informational gate was added.
