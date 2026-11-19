@@ -18,3 +18,8 @@ experiments/011-multilingual-orchestrator/out/runs/
 reproduce_report.md
 build/
 *.egg-info/
+
+# personal study material (kept locally, not published)
+docs/STUDY_GUIDE.md
+docs/PROJECT_OVERVIEW.md
+docs/pdf/
