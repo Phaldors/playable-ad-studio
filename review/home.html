@@ -493,8 +493,14 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
  <div class="ana-pane" id="ap-ua" style="display:none">
   <div class="card">
    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-    <div><h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">📊 UA Creative Telemetry &amp; Bayesian A/B Attribution <span class="chip warn" title="Deterministic telemetry modulated by real Chrome gate + VLM judge signals; swap ingestion for AppsFlyer/Adjust/BigQuery in production">Simulated UA Feed · MMP/BigQuery Schema</span></h2><p class="s" style="margin:0">Star-Schema warehouse (<code>fact_ad_events</code> JOIN <code>dim_creatives</code> JOIN <code>dim_networks</code>) with Monte Carlo Beta-Binomial win probabilities.</p></div>
-    <button class="primary" id="uaPromBtn" onclick="promoteUa()">🚀 Promote Top UA Winners → RAG Memory</button>
+    <div><h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">📊 UA Creative Telemetry &amp; Bayesian A/B Attribution <span id="uaSrcBadge" class="chip warn" title="Deterministic telemetry modulated by real Chrome gate + VLM judge signals; upload AppsFlyer/Adjust/BigQuery CSV for live data">Simulated UA Feed · MMP/BigQuery Schema</span></h2><p class="s" style="margin:0">Star-Schema warehouse (<code>fact_ad_events</code> JOIN <code>dim_creatives</code> JOIN <code>dim_networks</code>) with Monte Carlo Beta-Binomial win probabilities.</p></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+     <input type="file" id="uaCsvFile" accept=".csv,text/csv" style="display:none" onchange="uploadUaCsv(this)">
+     <button class="sec sm" onclick="$('uaCsvFile').click()">⬆ Upload MMP CSV</button>
+     <a href="/api/analytics/ua/sample.csv" download><button class="sec sm">⬇ Sample CSV</button></a>
+     <button class="sec sm" id="uaResetBtn" style="display:none" onclick="resetUaCsv()">↺ Simulated</button>
+     <button class="primary" id="uaPromBtn" onclick="promoteUa()">🚀 Promote Top UA Winners → RAG Memory</button>
+    </div>
    </div>
    <div id="uaMeta" class="hint" style="margin-top:8px"></div>
    <div class="grid2" style="grid-template-columns:1fr 1.4fr;margin-top:10px">
@@ -1388,7 +1394,14 @@ function runSql(){
 }
 function loadUa(){
   api('/api/analytics/ua').then(function(u){
-    $('uaMeta').textContent = 'Portfolio Baseline IPM: ' + (u.baseline_ipm || 0) + ' · Promoted UA Winners in RAG: ' + (u.promoted_to_rag || 0);
+    var isCsv = u.source === 'csv_upload';
+    var badge = $('uaSrcBadge');
+    if(badge){
+      badge.className = 'chip ' + (isCsv ? 'ok' : 'warn');
+      badge.textContent = isCsv ? '● LIVE CSV FEED (Uploaded MMP/BigQuery)' : 'Simulated UA Feed · MMP/BigQuery Schema';
+    }
+    if($('uaResetBtn')){ $('uaResetBtn').style.display = isCsv ? '' : 'none'; }
+    $('uaMeta').textContent = 'Source: ' + (isCsv ? 'Uploaded CSV' : 'Simulated') + ' · Portfolio Baseline IPM: ' + (u.baseline_ipm || 0) + ' · Promoted UA Winners in RAG: ' + (u.promoted_to_rag || 0);
     $('uaNet').innerHTML = (u.by_network && u.by_network.length) ? ('<table class="atbl"><tr><th>Network</th><th>Imps</th><th>CTR</th><th>IPM</th><th>CPI</th><th>D7 ROAS</th></tr>' +
       u.by_network.map(function(n){
         return '<tr><td><b>' + esc(n.name) + '</b></td><td>' + n.impressions + '</td><td>' + n.ctr_pct + '%</td><td><b>' + n.ipm + '</b></td><td>$' + n.cpi_usd + '</td><td>' + n.d7_roas_pct + '%</td></tr>';
@@ -1408,6 +1421,20 @@ function promoteUa(){
     $('uaMeta').textContent = '✓ Promoted ' + r.promoted + ' Bayesian UA winners into Hybrid RRF RAG Creative Memory!';
     loadUa(); runRag();
   }).catch(function(e){ b.disabled = false; $('uaMeta').textContent = String(e); });
+}
+function uploadUaCsv(inp){
+  var f = inp.files && inp.files[0]; if(!f){ return; }
+  f.text().then(function(txt){
+    return fetch('/api/analytics/ua/upload', { method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: txt }).then(function(r){ return r.json(); });
+  }).then(function(r){
+    inp.value = '';
+    if(r.error){ $('uaMeta').textContent = 'CSV Error: ' + r.error; return; }
+    $('uaMeta').textContent = '✓ Ingested ' + r.rows_ingested + ' live UA event rows from CSV into Star Schema!';
+    loadUa(); runSql();
+  }).catch(function(e){ inp.value = ''; $('uaMeta').textContent = String(e); });
+}
+function resetUaCsv(){
+  api('/api/analytics/ua/reset', { method: 'POST' }).then(function(){ loadUa(); runSql(); });
 }
 function onSimGame(){
   var g = $('simGame') ? $('simGame').value : 'match3';

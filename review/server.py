@@ -256,6 +256,15 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/analytics/ua":
             from studio import analytics as AN
             return self._send(200, AN.compute_ua_attribution(RUNS))
+        if p == "/api/analytics/ua/sample.csv":
+            from studio import analytics as AN
+            raw = AN.sample_ua_csv(RUNS).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Disposition", 'attachment; filename="ua_events_sample.csv"')
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            return self.wfile.write(raw)
         if p == "/api/rag/search":
             from studio import rag as RG
             q = parse_qs(urlparse(self.path).query).get("q", [""])[0]
@@ -522,6 +531,21 @@ class H(BaseHTTPRequestHandler):
             try:
                 from studio import analytics as AN
                 return self._send(200, AN.promote_ua_winners(RUNS))
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
+        if self.path == "/api/analytics/ua/upload":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 2_000_000
+                csv_text = self.rfile.read(n).decode("utf-8", errors="replace")
+                from studio import analytics as AN
+                return self._send(200, AN.ingest_ua_csv(RUNS, csv_text))
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
+        if self.path == "/api/analytics/ua/reset":
+            try:
+                from studio import analytics as AN
+                return self._send(200, AN.reset_ua_csv(RUNS))
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:260]})
         if self.path == "/api/tweak/render":

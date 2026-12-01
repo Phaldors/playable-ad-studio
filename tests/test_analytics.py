@@ -100,6 +100,22 @@ def test_analytics_http_endpoints(tmp_path, monkeypatch):
         from studio import rag
         docs = rag.load_winners(runs)
         assert any(d["source"] == "ua_winner" for d in docs)
+
+        # Upload real MMP CSV -> switches source to csv_upload and updates Star Schema
+        sample_csv = urllib.request.urlopen(f"http://127.0.0.1:{port}/api/analytics/ua/sample.csv").read().decode()
+        assert "creative_id,network_id,impressions" in sample_csv
+        csv_body = "creative_id,network_id,impressions,clicks,installs,spend_usd,d7_revenue_usd\nrun_m3:v00,applovin,20000,1400,600,250.0,900.0\n"
+        req_u = urllib.request.Request(f"http://127.0.0.1:{port}/api/analytics/ua/upload", data=csv_body.encode(), headers={"Content-Type": "text/csv"}, method="POST")
+        with urllib.request.urlopen(req_u) as resp:
+            up = json.loads(resp.read().decode())
+            assert up["ok"] is True and up["rows_ingested"] == 1
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/analytics/ua") as resp:
+            ua_live = json.loads(resp.read().decode())
+            assert ua_live["source"] == "csv_upload"
+            assert ua_live["baseline_ipm"] == 30.0
+        req_r = urllib.request.Request(f"http://127.0.0.1:{port}/api/analytics/ua/reset", data=b"{}", method="POST")
+        with urllib.request.urlopen(req_r) as resp:
+            assert json.loads(resp.read().decode())["source"] == "simulated"
     finally:
         srv.shutdown()
         srv.server_close()

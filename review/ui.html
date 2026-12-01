@@ -114,7 +114,7 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
 </style></head><body>
 <div class="bgfx"><i></i><i></i><i></i></div>
 <header><a class="brand" href="/"><img src="/logo.svg" alt=""><div>Playable Ad <span>Studio</span></div></a>
-<nav><a href="/" data-i="studio"></a><a href="/#runs" data-i="runs"></a><a href="/#ai">✨ AI Studio</a><a class="on" href="/review" data-i="review"></a></nav>
+<nav><a href="/" data-i="studio"></a><a href="/#runs" data-i="runs"></a><a href="/#ai">✨ AI Studio</a><a href="/#ana">📊 Analytics</a><a class="on" href="/review" data-i="review"></a></nav>
 <select id="runs"></select><select id="dev" onchange="setDev(this.value)"></select><div class="bar"><i id="prog"></i></div><span id="count"></span>
 <button id="exp" data-i="export" data-t="export_t"></button><button id="del" class="danger" data-i="delrun"></button>
 <div class="lang"><button id="l-en" onclick="setLang('en')">EN</button><button id="l-tr" onclick="setLang('tr')">TR</button></div>
@@ -246,7 +246,9 @@ function card(v){
     '<span class="chip ' + (v.ok ? 'ok' : 'bad') + '">' + (v.ok ? t('gates_ok') : t('gates_bad', esc((v.failed || []).join(',')))) + '</span>' +
    (v.review && v.review.rl_sim ? '<span class="chip" title="' + esc(v.review.rl_sim.verdict || '') + '">🎮 RL: ' + v.review.rl_sim.win_rate_pct + '% Win · ' + v.review.rl_sim.near_miss_rate_pct + '% Near-Miss</span>' : '') + '</div>' +
     '<div class="stage"><div class="phone" id="ph-' + v.id + '"><div class="skel"></div></div>' +
-    '<div class="row" style="justify-content:center"><button onclick="play(\'' + v.id + '\')" id="pb-' + v.id + '">' + t('replay') + '</button></div></div>' +
+    '<div class="row" style="justify-content:center"><button onclick="play(\'' + v.id + '\')" id="pb-' + v.id + '">' + t('replay') + '</button>' +
+    '<button onclick="quickVideo(\'' + v.id + '\')" id="vb-' + v.id + '" title="Render 9:16 MP4 Video Ad">🎬 Video</button>' +
+    '<a href="/api/run/' + encodeURIComponent(RUN.id) + '/export/' + encodeURIComponent(v.id) + '/all" download style="text-decoration:none"><button type="button" title="Download all 6 Ad Network bundles">📦 Export</button></a></div></div>' +
     '<div style="margin:8px 0"><b>' + esc(tx.title) + '</b> · <small class="m">hook:</small> ' + esc(tx.hook) + '<br><small class="m">win:</small> ' + esc(tx.win) + ' · <small class="m">CTA:</small> ' + esc(tx.cta) + '</div>' +
     (diff ? '<div class="row">' + diff + '</div>' : '') + revBox + warnings(v) +
     '<div class="opts" style="margin-top:8px">' + [['kabul', 'accept'], ['revize', 'revise'], ['ret', 'reject']].map(function(o){
@@ -286,6 +288,17 @@ function mount(id){
   ph.innerHTML = '<iframe sandbox="allow-scripts"></iframe>'; setFrame(ph.querySelector('iframe'), '/run/' + RUN.id + '/variants/' + id + '.html?t=' + Date.now()); fit(ph);
 }
 function play(id){ mount(id); }
+function quickVideo(id){
+  var b = document.getElementById('vb-' + id);
+  if(b){ b.disabled = true; b.textContent = '⏳ MP4…'; }
+  api('/api/run/' + encodeURIComponent(RUN.id) + '/video', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ variant: id, aspect: '9:16', duration: 10, autoplay: true, music: 'royal_harp' })
+  }).then(function(r){
+    if(b){ b.disabled = false; b.textContent = r.ok ? '⬇ MP4' : '🎬 Video'; }
+    if(r.ok && r.url){ window.open(r.url + '?dl=1', '_blank'); } else if(r.error){ alert(r.error); }
+  }).catch(function(e){ if(b){ b.disabled = false; b.textContent = '🎬 Video'; } alert(String(e)); });
+}
 function revBoxHtml(){ return RUN.pending_revisions ? '<div class="warnbox info" style="margin-bottom:12px" id="revbox">' + t('pending', RUN.pending_revisions) + '<button class="primary" id="revgo" style="margin-left:8px" onclick="applyRev()">' + t('apply_rev') + '</button><div id="revload" class="rvload" style="display:none"><span class="sp"></span><span id="revmsg"></span></div><div class="rvbar" id="revbar" style="display:none"><i></i></div><pre id="revlog" style="display:none;margin:8px 0 0;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:160px;overflow:auto"></pre></div>' : ''; }
 function onDec(id){
   var c = document.querySelector('input[name="d-' + id + '"]:checked');

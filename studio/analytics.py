@@ -8,7 +8,9 @@ functions). Also exposes a safe read-only SQL query runner for ad-hoc exploratio
 """
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import json
 import random
 import re
@@ -177,6 +179,8 @@ def build_db(runs_dir: Path) -> sqlite3.Connection:
                 )
 
         # Populate Star Schema (dim_creatives + fact_ad_events) for UA Telemetry & Attribution
+        ua_csv = runs_dir / "_ua_events.csv"
+        use_sim = not ua_csv.exists()
         for v in m.get("variants") or []:
             vid = v.get("id") or ""
             if not vid:
@@ -197,26 +201,67 @@ def build_db(runs_dir: Path) -> sqlite3.Connection:
                     str(texts.get("hook") or ""), 1 if v.get("ok") else 0,
                 ),
             )
-            rv = v.get("review") or {}
-            hm_ok = str((rv.get("judge") or {}).get("hook_match") or "") == "yes"
-            quality = 1.0 + (0.35 if v.get("ok") else -0.35) + (0.25 if hm_ok else 0.0) - (0.2 if rv.get("brand_hits") else 0.0)
-            for net_id, _, _, base_cpm in UA_NETWORKS:
-                h_int = int(hashlib.sha256(f"{cid}|{net_id}".encode()).hexdigest()[:8], 16)
-                rng = random.Random(h_int)
-                imps = rng.randint(4000, 14000)
-                ctr = max(0.012, min(0.14, rng.uniform(0.028, 0.068) * quality))
-                cvr = max(0.08, min(0.45, rng.uniform(0.16, 0.30) * quality))
-                clicks = int(imps * ctr)
-                installs = max(1, int(clicks * cvr))
-                spend = round((imps / 1000.0) * base_cpm * rng.uniform(0.88, 1.15), 2)
-                ltv = rng.uniform(1.1, 2.4) * (1.15 if v.get("ok") else 0.7)
-                rev = round(installs * ltv, 2)
-                con.execute(
-                    "INSERT OR REPLACE INTO fact_ad_events VALUES (?,?,?,?,?,?,?)",
-                    (cid, net_id, imps, clicks, installs, spend, rev),
-                )
+            if use_sim:
+                rv = v.get("review") or {}
+                hm_ok = str((rv.get("judge") or {}).get("hook_match") or "") == "yes"
+                quality = 1.0 + (0.35 if v.get("ok") else -0.35) + (0.25 if hm_ok else 0.0) - (0.2 if rv.get("brand_hits") else 0.0)
+                for net_id, _, _, base_cpm in UA_NETWORKS:
+                    h_int = int(hashlib.sha256(f"{cid}|{net_id}".encode()).hexdigest()[:8], 16)
+                    rng = random.Random(h_int)
+                    imps = rng.randint(4000, 14000)
+                    ctr = max(0.012, min(0.14, rng.uniform(0.028, 0.068) * quality))
+                    cvr = max(0.08, min(0.45, rng.uniform(0.16, 0.30) * quality))
+                    clicks = int(imps * ctr)
+                    installs = max(1, int(clicks * cvr))
+                    spend = round((imps / 1000.0) * base_cpm * rng.uniform(0.88, 1.15), 2)
+                    ltv = rng.uniform(1.1, 2.4) * (1.15 if v.get("ok") else 0.7)
+                    rev = round(installs * ltv, 2)
+                    con.execute(
+                        "INSERT OR REPLACE INTO fact_ad_events VALUES (?,?,?,?,?,?,?)",
+                        (cid, net_id, imps, clicks, installs, spend, rev),
+                    )
+
+    ua_csv = runs_dir / "_ua_events.csv"
+    if ua_csv.exists():
+        _load_ua_csv_into_db(con, ua_csv)
     con.commit()
     return con
+
+
+def _load_ua_csv_into_db(con: sqlite3.Connection, csv_path: Path) -> int:
+    """Load real MMP/BigQuery CSV rows into fact_ad_events (auto-registering dims if missing)."""
+    count = 0
+    with open(csv_path, encoding="utf-8", errors="replace", newline="") as f:
+        for row in csv.DictReader(f):
+            cid = (row.get("creative_id") or "").strip()
+            if not cid and row.get("run_id") and row.get("variant_id"):
+                cid = f"{row['run_id'].strip()}:{row['variant_id'].strip()}"
+            net = (row.get("network_id") or row.get("network") or "").strip().lower()
+            if not cid or not net:
+                continue
+            try:
+                imps = max(0, int(float(row.get("impressions") or 0)))
+                clicks = max(0, int(float(row.get("clicks") or 0)))
+                installs = max(0, int(float(row.get("installs") or 0)))
+                spend = max(0.0, float(row.get("spend_usd") or 0.0))
+                rev = max(0.0, float(row.get("d7_revenue_usd") or 0.0))
+            except ValueError:
+                continue
+            con.execute(
+                "INSERT OR IGNORE INTO dim_networks VALUES (?,?,?,?)",
+                (net, row.get("network_name") or net.title(), row.get("format") or "playable", 12.0),
+            )
+            run_id, _, vid = cid.partition(":")
+            con.execute(
+                "INSERT OR IGNORE INTO dim_creatives VALUES (?,?,?,?,?,?,?,?,?)",
+                (cid, run_id, vid or "v00", row.get("game_name") or run_id, row.get("module") or "unknown", "", "", row.get("hook") or "", 1),
+            )
+            con.execute(
+                "INSERT OR REPLACE INTO fact_ad_events VALUES (?,?,?,?,?,?,?)",
+                (cid, net, imps, clicks, installs, round(spend, 2), round(rev, 2)),
+            )
+            count += 1
+    return count
 
 
 def compute_dashboard(runs_dir: Path) -> dict:
@@ -417,6 +462,7 @@ def compute_ua_attribution(runs_dir: Path) -> dict:
             except Exception:  # noqa: BLE001
                 promoted_cnt = 0
         return {
+            "source": "csv_upload" if (runs_dir / "_ua_events.csv").exists() else "simulated",
             "baseline_ipm": round(1000.0 * base_ins / max(1, base_imps), 2) if base_imps else 0.0,
             "by_network": by_network,
             "top_creatives": creatives,
@@ -424,6 +470,52 @@ def compute_ua_attribution(runs_dir: Path) -> dict:
         }
     finally:
         con.close()
+
+
+def ingest_ua_csv(runs_dir: Path, csv_text: str) -> dict:
+    """Validate and save an uploaded MMP / BigQuery UA events CSV to runs_dir/_ua_events.csv."""
+    if not (csv_text or "").strip():
+        raise ValueError("Empty CSV file.")
+    reader = csv.DictReader(io.StringIO(csv_text))
+    cols = set(reader.fieldnames or [])
+    if not ({"creative_id", "network_id"} <= cols or {"run_id", "variant_id", "network_id"} <= cols):
+        raise ValueError("CSV must include columns: creative_id (or run_id,variant_id), network_id, impressions, clicks, installs, spend_usd, d7_revenue_usd.")
+    rows = [r for r in reader if (r.get("creative_id") or r.get("run_id"))]
+    if not rows:
+        raise ValueError("No valid data rows found in CSV.")
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    out_p = runs_dir / "_ua_events.csv"
+    out_p.write_text(csv_text, encoding="utf-8")
+    return {"ok": True, "rows_ingested": len(rows), "source": "csv_upload"}
+
+
+def reset_ua_csv(runs_dir: Path) -> dict:
+    p = runs_dir / "_ua_events.csv"
+    if p.exists():
+        p.unlink()
+    return {"ok": True, "source": "simulated"}
+
+
+def sample_ua_csv(runs_dir: Path) -> str:
+    """Generate a ready-to-upload sample MMP/BigQuery CSV matching current runs."""
+    con = build_db(runs_dir)
+    try:
+        rows = con.execute("""
+            SELECT creative_id, network_id, impressions, clicks, installs, spend_usd, d7_revenue_usd
+            FROM fact_ad_events ORDER BY impressions DESC LIMIT 25
+        """).fetchall()
+    finally:
+        con.close()
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["creative_id", "network_id", "impressions", "clicks", "installs", "spend_usd", "d7_revenue_usd"])
+    if rows:
+        for r in rows:
+            w.writerow(list(r))
+    else:
+        w.writerow(["demo-run:v00", "applovin", 12000, 620, 290, 174.0, 520.0])
+        w.writerow(["demo-run:v01", "tiktok", 15000, 910, 380, 171.0, 645.0])
+    return buf.getvalue()
 
 
 def promote_ua_winners(runs_dir: Path, top_k: int = 5) -> dict:
