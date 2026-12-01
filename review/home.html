@@ -992,7 +992,7 @@ function openTweaker(runId){
       '<div class="row2"><div><label>Title</label><input id="twTitle" oninput="twDeb()"></div><div><label>CTA</label><input id="twCta" oninput="twDeb()"></div></div>' +
       '<div class="row2"><div><label>Hook</label><input id="twHook" oninput="twDeb()"></div><div><label>Win text</label><input id="twWin" oninput="twDeb()"></div></div>' +
       '<div class="row2"><div><label>AI Asset Pack (2D Art &amp; Mascot)</label><select id="twPack" onchange="twOnPack()"></select></div>' +
-      '<div><label>Character / Mascot</label><select id="twChar" onchange="twRender()"><option value="pack">✨ AI Pack Mascot</option><option value="fox">fox (built-in)</option><option value="cat">cat (built-in)</option><option value="bear">bear (built-in)</option><option value="knight">knight (built-in)</option><option value="robot">robot (built-in)</option><option value="alien">alien (built-in)</option><option value="blob">blob (built-in)</option><option value="none">none</option></select></div></div>' +
+      '<div><label>Character / Mascot (2D AI)</label><select id="twChar" onchange="twRender()"><option value="pack">✨ AI Pack Mascot</option><option value="fox">🦊 Fox (AI)</option><option value="cat">🐱 Cat (AI)</option><option value="bear">🐻 Bear (AI)</option><option value="knight">⚔️ Knight (AI)</option><option value="robot">🤖 Robot (AI)</option><option value="alien">👽 Alien (AI)</option><option value="blob">🫧 Blob (AI)</option><option value="none">None</option></select></div></div>' +
       '<div class="row3"><div><label>Style</label><select id="twStyle" onchange="twRender()"><option value="polished">polished</option><option value="jelly">jelly</option><option value="chunky">chunky</option></select></div>' +
       '<div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (by scene)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
       '<div><label>Sound</label><select id="twSound" onchange="twRender()"><option value="1">On</option><option value="0">Off</option></select></div></div>' +
@@ -1054,8 +1054,7 @@ function twRender(){
   c.style = $('twStyle').value || c.style;
   if($('twPack')){ c.asset_pack = $('twPack').value || null; }
   var ch = $('twChar').value;
-  if(ch === 'pack'){ c.character = c.asset_pack ? (TW_CFG.character || 'fox') : 'fox'; }
-  else { c.character = ch; if(ch !== 'pack'){ c.asset_pack = $('twPack') && $('twPack').value ? $('twPack').value : null; } }
+  c.character = (ch === 'pack' && !c.asset_pack) ? 'fox' : (ch || 'fox');
   c.sound = $('twSound').value === '1';
   if($('twMusic') && $('twMusic').value){ c.music = $('twMusic').value; }
   if($('twScene') && $('twScene').value){ c.scene = $('twScene').value; }

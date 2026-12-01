@@ -85,7 +85,7 @@ var Chars = (function(){
 /* Maskot: başlık kutusunda rozet (skor artınca mutlu/şaşkın, azalınca üzgün), oyun bitince CTA üstünde büyük kutlama. Skor metnini genel olarak izler: modüllere özel kod gerekmez. */
 var Mascot = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), name = cfg.character, noop = { mood: function(){}, name: 'none' };
-  if(name !== 'none' && Assets.has('character')){ name = 'pack'; }
+  if(name === 'pack' && !Assets.has('character')){ name = 'fox'; }
   if(!name || name === 'none' || Chars.names.indexOf(name) < 0){ return noop; }
   var hud = document.getElementById('hud'), score = document.getElementById('score'), cur = 'idle', timer = null;
   document.body.classList.add('has-mascot');
