@@ -18,7 +18,7 @@ import wave
 from pathlib import Path
 
 VIDEO_PRESETS: dict[str, dict] = {
-    "9:16": {"label": "9:16 Portrait (TikTok / Reels / Shorts)", "slug": "9x16", "vw": 360, "vh": 640, "scale": 2, "out_w": 720, "out_h": 1280},
+    "9:16": {"label": "9:16 Portrait (TikTok / Reels / Shorts)", "slug": "9x16", "vw": 390, "vh": 694, "scale": 2, "out_w": 720, "out_h": 1280},
     "1:1": {"label": "1:1 Square (Meta / IG Feed)", "slug": "1x1", "vw": 450, "vh": 450, "scale": 2, "out_w": 900, "out_h": 900},
     "16:9": {"label": "16:9 Landscape (YouTube / AppLovin)", "slug": "16x9", "vw": 640, "vh": 360, "scale": 2, "out_w": 1280, "out_h": 720},
 }
