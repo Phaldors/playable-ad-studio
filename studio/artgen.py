@@ -1,18 +1,21 @@
-"""Art generation: a style LoRA (FLUX.2 klein base 4B, trained on our own drawn pack) makes sprites on a flat grey backdrop; this module
-keys the backdrop out (soft alpha), runs a quality gate and imports the sprites into an artist asset pack, so every game module can use them.
+"""Art generation: local FLUX.2 klein base 4B (mflux + optional style LoRA) generates 2D painterly game sprites and scenes;
+this module keys out the flat backdrop for foreground roles (soft alpha), runs a deterministic quality + contrast gate,
+and imports passing assets into an artist asset pack so every game module can use them.
 
 Generation runs in a separate venv (~/pa_lora/venv, mflux) as a subprocess; the studio venv needs no ML packages.
-Quality gate per sprite (all must hold): subject covers 25-90% of the frame, not touching the border, alpha has a clean hole-free silhouette (>= 85% of the
-subject's bounding area filled), and the keyed image has no leftover backdrop halo (mean border alpha ~ 0).
+No cloud calls, no silent downloads.
 """
 from __future__ import annotations
 
+import argparse
 import io
+import json
 import os
 import subprocess
+import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageStat
 
 ROOT = Path(__file__).resolve().parent.parent
 LAB = ROOT / "experiments" / "009-style-lora"
@@ -20,15 +23,74 @@ VENV = Path(os.environ.get("PA_LORA_VENV") or Path.home() / "pa_lora" / "venv") 
 TRIGGER = "jellycrit"
 STYLE_TAIL = "glossy jelly look, soft rounded shapes, bold outline, centered with a wide empty margin around it, plain light grey background"
 
-
 STYLES = {
+    "royal2d": lambda subj: (
+        f"{subj}, hand-painted 2D mobile game sprite, rich layered shading, warm rim light, "
+        f"soft dark violet outline, painterly depth, no 3D render, no glossy plastic, "
+        f"centered with a wide empty margin around it, plain light grey background"
+    ),
+    "jelly2d": lambda subj: (
+        f"{TRIGGER} style 2D mobile game sprite, {subj}, soft painterly shading, warm bounce light, "
+        f"clean navy outline, cohesive hand-drawn depth, no 3D plastic, "
+        f"centered with a wide empty margin around it, plain light grey background"
+    ),
     "2d": lambda subj: f"{TRIGGER} style game sprite, {subj}, {STYLE_TAIL}",
     "3d": lambda subj: f"jelly3d style game asset, 3d rendered, {subj}, glossy clay look, soft studio lighting, centered with a wide empty margin around it, plain light grey background",
 }
 
+BG_STYLES = {
+    "royal2d": lambda subj: (
+        f"hand-painted 2D mobile game background scene, {subj}, rich layered atmospheric depth, "
+        f"warm painterly lighting, uncluttered top and bottom edges for UI, no text, no watermark, no 3D plastic"
+    ),
+    "jelly2d": lambda subj: (
+        f"{TRIGGER} style hand-painted 2D mobile game background scene, {subj}, soft pastel atmospheric layers, "
+        f"warm sky light, uncluttered top and bottom edges for UI, no text, no watermark, no 3D plastic"
+    ),
+}
 
-def prompt_for(subject: str, style: str = "2d") -> str:
+
+def prompt_for(subject: str, style: str = "royal2d", role: str = "tile") -> str:
+    if style not in STYLES:
+        raise ValueError(f"unknown style '{style}' (choose from: {', '.join(STYLES)})")
+    if role == "background":
+        fn = BG_STYLES.get(style, BG_STYLES["royal2d"])
+        return fn(subject)
     return STYLES[style](subject)
+
+
+def mflux_ready() -> tuple[bool, str]:
+    """Check whether the local mflux generator binary is available (never downloads anything)."""
+    bin_path = VENV / "bin" / "mflux-generate-flux2"
+    if bin_path.exists():
+        return True, str(bin_path)
+    return False, f"mflux binary not found at {bin_path} (install mflux in {VENV} or set PA_LORA_VENV)"
+
+
+def _rel_lum(r: float, g: float, b: float) -> float:
+    def lin(c: float) -> float:
+        c = max(0.0, min(1.0, c))
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def sprite_contrast(img_rgba: Image.Image, bg_hex: str) -> float:
+    """WCAG contrast ratio between the opaque foreground sprite pixels and a target hex background/tile colour."""
+    h = bg_hex.lstrip("#")
+    if len(h) != 6:
+        raise ValueError(f"invalid hex colour: {bg_hex}")
+    br, bg_c, bb = (int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    bg_l = _rel_lum(br, bg_c, bb)
+    rgba = img_rgba.convert("RGBA").resize((64, 64), Image.BILINEAR)
+    pts = [(r / 255.0, g / 255.0, b / 255.0) for r, g, b, a in rgba.getdata() if a > 120]
+    if not pts:
+        return 1.0
+    mr = sum(p[0] for p in pts) / len(pts)
+    mg = sum(p[1] for p in pts) / len(pts)
+    mb = sum(p[2] for p in pts) / len(pts)
+    fg_l = _rel_lum(mr, mg, mb)
+    hi, lo = max(fg_l, bg_l), min(fg_l, bg_l)
+    return round((hi + 0.05) / (lo + 0.05), 2)
 
 
 def _bg_color(rgb: Image.Image) -> tuple:
@@ -112,9 +174,15 @@ def _components(mask: Image.Image, n: int = 96):
     return sorted(sizes, reverse=True)
 
 
-def quality(img_rgba: Image.Image) -> tuple[bool, dict]:
-    """Gate: subject size, margin, one connected subject (no stray fragments), clean keyed border. Thin / branching shapes (keys, mushrooms) are fine:
-    bounding-box fill is NOT a criterion (it wrongly rejected them)."""
+def quality(img_rgba: Image.Image, role: str = "tile", bg_hex: str | None = None, min_contrast: float = 2.0) -> tuple[bool, dict]:
+    """Gate: for foreground roles check subject size, margin, one connected subject, clean keyed border, and optional
+    per-sprite contrast against target tile/background hex. For `background`, check dimensions and non-flat variance."""
+    if role == "background":
+        rgb = img_rgba.convert("RGB")
+        w, h = rgb.size
+        std = sum(ImageStat.Stat(rgb).stddev) / 3.0
+        stats = {"width": w, "height": h, "std": round(std, 1)}
+        return (w >= 256 and h >= 256 and std >= 12.0), stats
     a = img_rgba.getchannel("A")
     w, h = a.size
     mask = a.point(lambda v: 255 if v > 40 else 0)
@@ -130,36 +198,114 @@ def quality(img_rgba: Image.Image) -> tuple[bool, dict]:
     main = comps[0] / max(1, sum(comps))
     stats = {"cover": round(cover, 2), "border_alpha": round(border_alpha, 1), "main_component": round(main, 2), "fragments": len([c for c in comps if c > 12]), "soft": round(soft_ratio, 3)}
     ok = 0.25 <= cover <= 0.97 and border_alpha < 4 and main >= 0.9 and soft_ratio < 0.02 and bbox[0] > 0 and bbox[1] > 0 and bbox[2] < w and bbox[3] < h
+    if bg_hex:
+        cr = sprite_contrast(img_rgba, bg_hex)
+        stats["contrast"] = cr
+        ok = ok and cr >= min_contrast
     return ok, stats
 
 
-def generate(subject: str, out: Path, lora: Path | None = None, seed: int = 1, steps: int = 30, size: int = 512, guidance: float = 3.0, style: str = "2d") -> Path:
-    cmd = [str(VENV / "bin" / "mflux-generate-flux2"), "--model", "flux2-klein-base-4b", "--prompt", prompt_for(subject, style), "--seed", str(seed),
-           "--steps", str(steps), "--width", str(size), "--height", str(size), "--guidance", str(guidance), "--output", str(out)]
+def generate(subject: str, out: Path, lora: Path | None = None, seed: int = 1, steps: int = 30, size: int = 512, guidance: float = 3.0, style: str = "royal2d", role: str = "tile") -> Path:
+    ready, info = mflux_ready()
+    if not ready:
+        raise RuntimeError(info)
+    w, h = (768, 512) if role == "background" else (size, size)
+    cmd = [info, "--model", "flux2-klein-base-4b", "--prompt", prompt_for(subject, style, role=role), "--seed", str(seed),
+           "--steps", str(steps), "--width", str(w), "--height", str(h), "--guidance", str(guidance), "--output", str(out)]
     if lora:
         cmd += ["--lora-paths", str(lora), "--lora-scales", "1.0"]
     subprocess.run(cmd, check=True)
     return out
 
 
-def import_into_pack(pack_id: str, subjects: dict[str, str], lora: Path | None, workdir: Path, seeds=(1, 2, 3), log=print, style: str = "2d") -> dict:
-    """subjects: {role: subject text} (role = character | item | hazard | obstacle | tile). Best passing sprite per subject goes into the pack."""
+def subjects_for_brief(brief, module: str | None = None) -> dict[str, str]:
+    """Derive a compact, cohesive role -> subject prompt map from a Brief so pipeline --generate-assets needs no manual JSON."""
+    name = (getattr(brief, "game_name", "") or "casual game").strip()
+    genre = (getattr(brief, "genre", "") or "puzzle").strip().lower()
+    mech = (getattr(brief, "core_mechanic", "") or "").strip()
+    ctx = f"{name} ({genre})"
+    if module in ("match3", "memory", "merge_up", "block_blast") or "match" in genre or "puzzle" in genre:
+        return {
+            "tile:0": f"ruby heart gem for {ctx}",
+            "tile:1": f"emerald diamond gem for {ctx}",
+            "tile:2": f"bright sky-blue cyan star crystal for {ctx}",
+            "tile:3": f"amber sun coin for {ctx}",
+            "character:idle": f"friendly mascot hero for {ctx}, calm smile, front view",
+            "character:happy": f"friendly mascot hero for {ctx}, joyful cheering smile, starry eyes, front view",
+            "character:sad": f"friendly mascot hero for {ctx}, worried sad expression, drooping ears, front view",
+            "background": f"storybook backdrop for {ctx}, {mech[:60]}".rstrip(", "),
+        }
+    return {
+        "character:idle": f"friendly mascot hero for {ctx}, calm smile, front view",
+        "character:happy": f"friendly mascot hero for {ctx}, joyful cheering smile, front view",
+        "character:sad": f"friendly mascot hero for {ctx}, worried sad expression, front view",
+        "item": f"collectible golden star reward for {ctx}",
+        "hazard": f"cartoon spiky bomb hazard for {ctx}",
+        "obstacle": f"wooden crate obstacle for {ctx}",
+        "background": f"storybook backdrop for {ctx}, {mech[:60]}".rstrip(", "),
+    }
+
+
+def import_into_pack(pack_id: str, subjects: dict[str, str], lora: Path | None = None, workdir: Path | None = None, seeds=(1, 2, 3), log=print,
+                     style: str = "royal2d", bg_hex: str | None = None, min_contrast: float = 2.0, generator=None) -> dict:
+    """subjects: {role[:tag]: subject text} (role = character | item | hazard | obstacle | tile | background).
+    Best passing image per subject goes into the pack via studio.assets.add_image."""
     from . import assets
-    workdir.mkdir(parents=True, exist_ok=True)
+    gen = generator or generate
+    wd = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="pa_artgen_"))
+    wd.mkdir(parents=True, exist_ok=True)
     report = {}
     for i, (role_label, subject) in enumerate(subjects.items()):
         role = role_label.split(":")[0]
         got = None
+        last_stats = {}
         for seed in seeds:
-            p = generate(subject, workdir / f"{i:02d}_{seed}.png", lora, seed=seed, style=style)
-            rgba = key_out(Image.open(p))
-            ok, st = quality(rgba)
+            raw_path = gen(subject, wd / f"{i:02d}_{seed}.png", lora, seed=seed, style=style, role=role)
+            img = Image.open(raw_path)
+            processed = img.convert("RGB") if role == "background" else key_out(img)
+            ok, st = quality(processed, role=role, bg_hex=bg_hex if role != "background" else None, min_contrast=min_contrast)
+            last_stats = st
             log(f"{role_label} seed {seed}: {'ok' if ok else 'rejected'} {st}")
             if ok:
-                buf = io.BytesIO(); rgba.save(buf, "PNG")
-                got = (buf.getvalue(), st); break
+                buf = io.BytesIO()
+                processed.save(buf, "PNG")
+                got = (buf.getvalue(), st)
+                break
         if got:
-            tag = role_label.split(":")[1] if (role == "character" and ":" in role_label) else None
+            raw_tag = role_label.split(":", 1)[1] if ":" in role_label else ""
+            tag = raw_tag if (raw_tag and not raw_tag.isdigit()) else None
             assets.add_image(pack_id, got[0], role, tags=[tag] if tag else [], label=subject[:30])
-        report[role_label] = {"imported": bool(got), **(got[1] if got else {})}
+        report[role_label] = {"imported": bool(got), **(got[1] if got else last_stats)}
     return report
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Generate local AI sprites/scenes into a Playable Ad Studio asset pack.")
+    ap.add_argument("--pack", required=True, help="Existing asset pack id")
+    ap.add_argument("--spec", help="JSON file with {role[:tag]: subject} mapping")
+    ap.add_argument("--brief", help="Brief JSON file to derive default subjects from")
+    ap.add_argument("--style", default="royal2d", choices=list(STYLES))
+    ap.add_argument("--lora", help="Optional LoRA adapter path")
+    ap.add_argument("--bg-hex", help="Optional hex colour to enforce per-sprite contrast against (e.g. #4a2c8a)")
+    ap.add_argument("--seeds", default="1,2,3", help="Comma-separated seed attempts per subject")
+    ap.add_argument("--workdir", help="Optional directory for intermediate PNGs")
+    a = ap.parse_args()
+    if a.spec:
+        subjects = json.loads(Path(a.spec).read_text(encoding="utf-8"))
+    elif a.brief:
+        from .brief import Brief
+        b = Brief.model_validate(json.loads(Path(a.brief).read_text(encoding="utf-8")))
+        subjects = subjects_for_brief(b)
+    else:
+        ap.error("provide either --spec or --brief")
+    seeds = tuple(int(s.strip()) for s in a.seeds.split(",") if s.strip())
+    lora = Path(a.lora) if a.lora else None
+    rep = import_into_pack(a.pack, subjects, lora=lora, workdir=Path(a.workdir) if a.workdir else None,
+                           seeds=seeds, style=a.style, bg_hex=a.bg_hex)
+    ok_n = sum(1 for v in rep.values() if v.get("imported"))
+    print(f"Artgen complete: {ok_n}/{len(rep)} imported into pack {a.pack}")
+    return 0 if ok_n > 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

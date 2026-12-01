@@ -1,11 +1,20 @@
-.bb-board{position:absolute;border-radius:16px;background:rgba(0,0,0,.34);border:3px solid var(--acc-hi);box-shadow:inset 0 0 14px rgba(0,0,0,.45),0 5px 0 var(--acc-deep),0 12px 18px rgba(0,0,0,.3)}
-body.st-chunky .bb-board{background:rgba(255,255,255,.22);border:4px solid rgba(12,12,30,.8);box-shadow:0 6px 0 rgba(12,12,30,.5)}
-.bb-c{position:absolute;border-radius:22%}
-.bb-c:not(.on){background:rgba(255,255,255,.08);box-shadow:inset 0 2px 2px rgba(0,0,0,.25)}      /* boş hücre; dolu hücre jöle stilinden (polished/chunky) boyanır */
-.bb-c.pre{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 2px #fff}
-.bb-tray{position:absolute;touch-action:none}
-.bb-slot{position:absolute;top:0;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
-.bb-slot.lift{opacity:.35} .bb-slot.used{pointer-events:none;cursor:default}
-.bb-pc{position:relative} .bb-pc i{position:absolute;border-radius:22%;box-shadow:inset 0 2px 2px rgba(255,255,255,.55),inset 0 -3px 3px rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.3)}
-.bb-drag{position:fixed;z-index:12;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.4))}
-.bb-info{position:absolute;top:-2px;font-size:min(4vmin,16px);color:var(--fg);text-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none}
+.bb-board{position:absolute;box-sizing:border-box;border-radius:18px;background:linear-gradient(180deg,rgba(22,18,46,.88),rgba(14,11,32,.94));border:3px solid #f6c95a;box-shadow:inset 0 2px 10px rgba(0,0,0,.6),0 0 0 2px rgba(90,52,12,.75),0 6px 0 #7a4b12,0 14px 22px rgba(0,0,0,.42)}
+body.st-jelly .bb-board{background:linear-gradient(180deg,rgba(45,62,145,.82),rgba(28,40,108,.9));border:3px solid rgba(255,255,255,.92);box-shadow:inset 0 2px 10px rgba(12,18,64,.45),0 5px 0 rgba(22,38,110,.55),0 12px 20px rgba(12,18,64,.3)}
+body.st-chunky .bb-board{background:rgba(20,24,52,.82);border:4px solid #0c0c1e;box-shadow:0 6px 0 rgba(12,12,30,.65)}
+.bb-c{position:absolute;border-radius:20%;box-sizing:border-box}
+.bb-c:not(.on){background:rgba(255,255,255,.07);box-shadow:inset 0 2px 3px rgba(0,0,0,.38),inset 0 -1px 0 rgba(255,255,255,.06)}
+.bb-c.alt:not(.on){background:rgba(255,255,255,.11)}
+.bb-c.on{border:1.5px solid rgba(16,12,36,.42)}
+.bb-c.on::after,.bb-pc i::after{content:"";position:absolute;inset:15%;border-radius:18%;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 55%,rgba(0,0,0,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.45);pointer-events:none}
+.bb-c.pre{background:rgba(255,255,255,.36);box-shadow:inset 0 0 0 2px #fff,0 0 8px rgba(255,255,255,.45)}
+.bb-tray{position:absolute;box-sizing:border-box;touch-action:none;border-radius:16px;background:linear-gradient(180deg,rgba(22,18,46,.72),rgba(14,11,32,.84));border:2px solid rgba(246,201,90,.65);box-shadow:inset 0 2px 8px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.3)}
+body.st-jelly .bb-tray{background:rgba(255,255,255,.22);border:2.5px solid rgba(255,255,255,.85);box-shadow:inset 0 2px 6px rgba(18,30,90,.2),0 4px 10px rgba(18,30,90,.22)}
+body.st-chunky .bb-tray{background:rgba(20,24,52,.72);border:3px solid #0c0c1e;box-shadow:0 4px 0 rgba(12,12,30,.55)}
+.bb-slot{position:absolute;top:0;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;border-radius:12px}
+.bb-slot.lift{opacity:.32} .bb-slot.used{pointer-events:none;cursor:default}
+.bb-pc{position:relative}
+.bb-pc i{position:absolute;border-radius:20%;border:1.5px solid rgba(16,12,36,.42);box-sizing:border-box;box-shadow:inset 0 2px 2px rgba(255,255,255,.45),inset 0 -3px 3px rgba(0,0,0,.28),0 3px 0 rgba(12,10,28,.4)}
+.bb-drag{position:fixed;z-index:12;pointer-events:none;filter:drop-shadow(0 10px 8px rgba(0,0,0,.48))}
+.bb-info{position:absolute;padding:2px 10px;border-radius:99px;font-size:min(3.5vmin,13px);font-weight:700;letter-spacing:.02em;color:#fff;background:linear-gradient(180deg,rgba(32,26,64,.92),rgba(18,14,42,.95));border:2px solid #f6c95a;box-shadow:0 2px 6px rgba(0,0,0,.38);pointer-events:none;line-height:1.25}
+body.st-jelly .bb-info{background:rgba(36,56,142,.88);border-color:#fff}
+body.st-chunky .bb-info{background:#1b2042;border:2.5px solid #0c0c1e}

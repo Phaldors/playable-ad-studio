@@ -79,28 +79,30 @@ var Chars = (function(){
     return '<svg viewBox="' + (crop ? '8 0 84 84' : '0 0 100 100') + '" width="' + px + '" height="' + px + '" style="display:block;overflow:visible"><defs>' + defs(id, base) + '</defs>' + body + '</svg>';
   }
   var NAMES = Object.keys(D); if(Assets.has('character')){ NAMES.push('pack'); }
-  return { svg: svg, names: NAMES, sprite: function(n){ var sp = sprites(); return !!(sp && D[n] && sp.idle); } };
+  return { svg: svg, names: NAMES, sprite: function(n){ if(n === 'pack'){ return Assets.has('character'); } var sp = sprites(); return !!(sp && D[n] && sp.idle); } };
 })();
 
-/* Maskot: başlık kutusunda rozet (skor artınca mutlu, azalınca üzgün), oyun bitince CTA üstünde büyük kutlama. Skor metnini genel olarak izler: modüllere özel kod gerekmez. */
+/* Maskot: başlık kutusunda rozet (skor artınca mutlu/şaşkın, azalınca üzgün), oyun bitince CTA üstünde büyük kutlama. Skor metnini genel olarak izler: modüllere özel kod gerekmez. */
 var Mascot = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), name = cfg.character, noop = { mood: function(){}, name: 'none' };
+  if(name !== 'none' && Assets.has('character')){ name = 'pack'; }
   if(!name || name === 'none' || Chars.names.indexOf(name) < 0){ return noop; }
   var hud = document.getElementById('hud'), score = document.getElementById('score'), cur = 'idle', timer = null;
   document.body.classList.add('has-mascot');
   var spr = Chars.sprite(name); if(spr){ document.body.classList.add('has-sprite'); }
   var av = document.createElement('div'); av.id = 'mascot'; if(spr){ av.className = 'sprm'; } av.innerHTML = Chars.svg(name, 'idle', '100%', true); hud.appendChild(av);
   function set(m, ms){
-    cur = m; av.innerHTML = Chars.svg(name, m, '100%', true); av.classList.remove('mx-happy', 'mx-sad'); void av.offsetWidth; if(m === 'happy' || m === 'sad'){ av.classList.add('mx-' + m); }
+    cur = m; av.innerHTML = Chars.svg(name, m, '100%', true); av.classList.remove('mx-happy', 'mx-sad', 'mx-wow'); void av.offsetWidth;
+    if(m === 'happy' || m === 'sad' || m === 'wow'){ av.classList.add('mx-' + (m === 'wow' ? 'happy' : m)); }
     if(timer){ clearTimeout(timer); timer = null; }
     if(ms){ timer = setTimeout(function(){ cur = 'idle'; av.innerHTML = Chars.svg(name, 'idle', '100%', true); }, ms); }
   }
   function num(t){ var m = /\d+/.exec(t || ''); return m ? parseInt(m[0], 10) : 0; }
   var last = num(score && score.textContent);
-  if(score){ new MutationObserver(function(){ var n = num(score.textContent); if(n > last){ set('happy', 900); } else if(n < last){ set('sad', 900); } last = n; }).observe(score, { childList: true, characterData: true, subtree: true }); }
+  if(score){ new MutationObserver(function(){ var n = num(score.textContent), d = n - last; if(d >= 80 && (name !== 'pack' || Assets.byTag('character', 'wow').length)){ set('wow', 1000); } else if(d > 0){ set('happy', 900); } else if(d < 0){ set('sad', 900); } last = n; }).observe(score, { childList: true, characterData: true, subtree: true }); }
   var hero = null;
   new MutationObserver(function(){
-    if(document.body.classList.contains('ended') && !hero){
+    if(document.body.classList.contains('ended') && !hero && !document.getElementById('hero')){
       var lost = document.body.classList.contains('lost');      // kaybetme: üzgün/ağlayan maskot (gözyaşı damlaları CSS), kazanma: mutlu
       hero = document.createElement('div'); hero.id = 'hero'; if(lost){ hero.className = 'sad'; }
       hero.innerHTML = Chars.svg(name, lost ? 'sad' : 'happy', '100%', false) + (lost ? '<i class="tear t1"></i><i class="tear t2"></i>' : ''); document.body.appendChild(hero); set(lost ? 'sad' : 'happy');

@@ -8,7 +8,7 @@
   var seed = cfg.seed >>> 0;
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   function win(){ hookEl.textContent = cfg.texts.win; cta.classList.add("pulse"); }
-  var CH = cfg.character && cfg.character !== 'none';
+  var CH = cfg.character && cfg.character !== 'none', CHN = (CH && Assets.has('character')) ? 'pack' : cfg.character;
   var vmin = Math.min(innerWidth, innerHeight) / 100;
   var fw = field.clientWidth, fh = field.clientHeight, psize = (CH ? 15 : 12) * vmin, groundY = fh * 0.82, px = fw * 0.15;
   // zemin bandı (başlayınca kayar), bulutlar (başlayınca süzülür), oyuncu gölgesi
@@ -19,8 +19,8 @@
   var shadow = document.createElement('div'); shadow.id = 'rshadow'; shadow.style.width = psize * 0.8 + 'px'; shadow.style.left = (px + psize * 0.1) + 'px'; shadow.style.top = (groundY - 4) + 'px'; field.appendChild(shadow);
   var player = document.createElement('div'); player.id = 'rplayer';
   var pv = document.createElement('div'); pv.className = 'pv'; player.appendChild(pv);
-  if(CH){ pv.innerHTML = Chars.svg(cfg.character, 'idle', '100%', false); } else { pv.innerHTML = Icons.html(P.player, 1); pv.style.fontSize = psize * 0.8 + 'px'; pv.style.lineHeight = psize + 'px'; }
-  function mood(m, ms){ if(CH){ pv.innerHTML = Chars.svg(cfg.character, m, '100%', false); if(ms){ setTimeout(function(){ pv.innerHTML = Chars.svg(cfg.character, 'idle', '100%', false); }, ms); } } }
+  if(CH){ pv.innerHTML = Chars.svg(CHN, 'idle', '100%', false); } else { pv.innerHTML = Icons.html(P.player, 1); pv.style.fontSize = psize * 0.8 + 'px'; pv.style.lineHeight = psize + 'px'; }
+  function mood(m, ms){ if(CH){ pv.innerHTML = Chars.svg(CHN, m, '100%', false); if(ms){ setTimeout(function(){ pv.innerHTML = Chars.svg(CHN, 'idle', '100%', false); }, ms); } } }
   var FLIP = '';   // emoji çoğunlukla sola bakar, oyuncu sağa koşar; çizili karakterler öne bakar
   player.style.width = player.style.height = psize + 'px';
   player.style.left = px + 'px'; player.style.top = (groundY - psize) + 'px'; player.style.transform = FLIP.trim() || 'none'; field.appendChild(player);

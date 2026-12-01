@@ -26,6 +26,14 @@ def revise_cmd():
     return [str(py if py.exists() else "python3"), "-m", "studio.revise"]
 
 
+def artgen_cmd():
+    env = os.environ.get("STUDIO_ARTGEN_CMD")
+    if env:
+        return shlex.split(env)
+    py = ROOT / ".venv" / "bin" / "python"
+    return [str(py if py.exists() else "python3"), "-m", "studio.artgen"]
+
+
 def default_cmd():
     env = os.environ.get("STUDIO_PIPELINE_CMD")
     if env:
@@ -109,6 +117,28 @@ class JobManager:
             self.cv.notify()
         return job
 
+    def submit_artgen(self, pack_id: str, subjects: dict[str, str], style: str = "royal2d", bg_hex: str | None = None, seeds: int = 3) -> dict:
+        """Yerel AI sprite/sahne üretimi (python -m studio.artgen); tek GPU kuyruğunda sırayla çalışır."""
+        if not subjects or not isinstance(subjects, dict) or len(subjects) > 12:
+            raise ValueError("1–12 arası geçerli rol/konu çifti gerekli")
+        if style not in ("royal2d", "jelly2d", "2d", "3d"):
+            raise ValueError(f"geçersiz stil: {style}")
+        if bg_hex and not re.match(r"^#[0-9a-fA-F]{6}$", bg_hex):
+            raise ValueError("geçersiz hex renk (#RRGGBB)")
+        seeds = max(1, min(5, int(seeds)))
+        jid = uuid.uuid4().hex[:10]
+        (self.dir / jid).mkdir(parents=True)
+        (self.dir / jid / "spec.json").write_text(json.dumps(subjects, ensure_ascii=False, indent=1), encoding="utf-8")
+        job = {"id": jid, "kind": "artgen", "status": "queued", "created": time.time(),
+               "brief": {"game_name": f"AI Assets · {pack_id}", "genre": style, "max_variants": len(subjects)},
+               "options": {"pack_id": pack_id, "style": style, "bg_hex": bg_hex, "seeds": seeds}, "run_id": pack_id, "error": None}
+        with self.wlock:
+            self._write(jid, job)
+        with self.cv:
+            self.queue.append(jid)
+            self.cv.notify()
+        return job
+
     def list(self) -> list:
         out = []
         for d in self.dir.iterdir() if self.dir.exists() else []:
@@ -173,6 +203,8 @@ class JobManager:
         o = j["options"]
         if j.get("kind") == "revise":
             return self._run_revise(jid, j)
+        if j.get("kind") == "artgen":
+            return self._run_artgen(jid, j)
         cmd = self.cmd + [str(self.dir / jid / "brief.json"), "--out", str(self.runs)]
         if o.get("model"):
             cmd += ["--model", o["model"]]
@@ -213,6 +245,28 @@ class JobManager:
         cmd = revise_cmd() + [str(self.runs / j["run_id"])]
         if (j.get("options") or {}).get("model"):
             cmd += ["--model", j["options"]["model"]]
+        self._update(jid, status="running", started=time.time(), cmd=" ".join(shlex.quote(c) for c in cmd))
+        logf = open(self.dir / jid / "log.txt", "wb")
+        self.proc = subprocess.Popen(cmd, cwd=ROOT, stdout=logf, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONUNBUFFERED": "1"}, start_new_session=True)
+        code = self.proc.wait()
+        logf.close()
+        text = (self.dir / jid / "log.txt").read_text(encoding="utf-8", errors="replace")
+        if self._read(jid)["status"] == "cancelled":
+            self._update(jid, finished=time.time(), exit_code=code)
+        elif code == 0:
+            self._update(jid, status="done", finished=time.time(), exit_code=code)
+        else:
+            tail = [ln for ln in text.strip().splitlines() if ln.strip()][-1:] or [""]
+            self._update(jid, status="failed", finished=time.time(), exit_code=code, error=tail[0][:300])
+
+    def _run_artgen(self, jid, j):
+        o = j.get("options") or {}
+        seeds_str = ",".join(str(i) for i in range(1, int(o.get("seeds") or 3) + 1))
+        cmd = artgen_cmd() + ["--pack", o["pack_id"], "--spec", str(self.dir / jid / "spec.json"),
+                              "--style", o.get("style", "royal2d"), "--seeds", seeds_str,
+                              "--workdir", str(self.dir / jid / "art")]
+        if o.get("bg_hex"):
+            cmd += ["--bg-hex", o["bg_hex"]]
         self._update(jid, status="running", started=time.time(), cmd=" ".join(shlex.quote(c) for c in cmd))
         logf = open(self.dir / jid / "log.txt", "wb")
         self.proc = subprocess.Popen(cmd, cwd=ROOT, stdout=logf, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONUNBUFFERED": "1"}, start_new_session=True)

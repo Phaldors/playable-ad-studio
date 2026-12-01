@@ -57,9 +57,18 @@
   }
   var hero = document.createElement('div'); hero.className = 'pp-hero'; hero.style.cssText = 'left:' + ((fw - heroH) / 2) + 'px;top:' + (tubeH + 6) + 'px;width:' + heroH + 'px;height:' + heroH + 'px'; field.appendChild(hero);
   var badge = document.createElement('div'); badge.className = 'pp-shield'; badge.style.cssText = 'left:' + ((fw + heroH) / 2 - 6) + 'px;top:' + (tubeH + 10) + 'px'; field.appendChild(badge);
-  var heroName = (cfg.character && cfg.character !== 'none' && cfg.character !== 'pack') ? cfg.character : 'blob';
+  var heroName = (window.Assets && Assets.has('character')) ? 'pack' : ((cfg.character && cfg.character !== 'none' && cfg.character !== 'pack') ? cfg.character : 'blob');
   function setHero(m){ if(window.Chars){ hero.innerHTML = Chars.svg(heroName, m, '100%', false); } }
-  function ico(it, sz){ var e = it === 'c' ? P.coin : (it === 'f' ? P.danger : P.helper); return '<span class="pp-ic" style="width:' + sz + 'px;height:' + sz + 'px">' + Icons.html(e, it === 'c' ? 0 : (it === 'f' ? 1 : 2)) + '</span>'; }
+  function ico(it, sz){
+    var h = '';
+    if(window.Assets){
+      if(it === 'c' && Assets.has('item')){ h = Assets.img(Assets.pick('item', 0)); }
+      else if(it === 'f' && Assets.has('hazard')){ h = Assets.img(Assets.pick('hazard', 0)); }
+      else if(it !== 'c' && it !== 'f' && Assets.has('item')){ h = Assets.img(Assets.pick('item', 1)); }
+    }
+    if(!h){ var e = it === 'c' ? P.coin : (it === 'f' ? P.danger : P.helper); h = Icons.html(e, it === 'c' ? 0 : (it === 'f' ? 1 : 2)); }
+    return '<span class="pp-ic" style="width:' + sz + 'px;height:' + sz + 'px">' + h + '</span>';
+  }
   function itemsHtml(list, sz){ return list.slice().reverse().map(function(it){ return ico(it, sz); }).join(''); }
   function draw(){
     for(var i = 0; i < N; i++){ var n = S.piles[i].length, sz = Math.min(rowH * 0.62, 38, (tubeW - 20) / Math.max(1, n) * 0.95); rows[i].firstChild.innerHTML = itemsHtml(S.piles[i], sz); rows[i].classList.toggle('open', S.pulled[i]); pins[i].classList.toggle('out', S.pulled[i]); }

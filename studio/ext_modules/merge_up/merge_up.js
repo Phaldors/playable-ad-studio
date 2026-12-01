@@ -54,7 +54,7 @@
     for(var i = 0; i < CELLS; i++){
       var s = els[i], l = board[i]; s.className = 'mu-slot' + (l ? ' has' : '') + (sel === i ? ' sel' : '');
       if(!l){ s.innerHTML = ''; s.style.background = ''; continue; }
-      s.innerHTML = '<span class="mu-ic">' + Icons.html(P.chain[l - 1], l) + '</span><span class="mu-lv">' + l + '</span>'; Art.jelly(s, lvlColor(l));
+      s.innerHTML = '<span class="mu-ic">' + (window.Assets && Assets.has('tile') ? Assets.img(Assets.pick('tile', l - 1)) : Icons.html(P.chain[l - 1], l)) + '</span><span class="mu-lv">' + l + '</span>'; Art.jelly(s, lvlColor(l));
     }
     info.innerHTML = '<span>' + (movesLeft) + ' ⟲</span><span>★ ' + T + '</span>'; scoreEl.textContent = top + ' / ' + T;
   }

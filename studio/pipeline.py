@@ -110,7 +110,8 @@ def build_report(run_dir: Path, lang: str = "tr") -> str:
 
 
 def run_pipeline(brief: Brief, llm, out_root: Path | str = ROOT / "runs", *, judge: bool = True, judge_model: str = DEFAULT_JUDGE, force: bool = False,
-                 model_name: str = "?", checker=None, max_repairs: int = 2, check_variants: bool = True, komut: str = "", lang: str = "tr", resume: bool = False, log=print) -> dict:
+                 model_name: str = "?", checker=None, max_repairs: int = 2, check_variants: bool = True, komut: str = "", lang: str = "tr", resume: bool = False,
+                 generate_assets: bool = False, asset_style: str = "royal2d", asset_lora: Path | None = None, asset_generator=None, log=print) -> dict:
     t0 = time.time()
     out = Path(out_root) / _slug(brief)
     resumed = False
@@ -124,6 +125,14 @@ def run_pipeline(brief: Brief, llm, out_root: Path | str = ROOT / "runs", *, jud
         if out.exists() and force:
             shutil.move(str(out), str(out) + time.strftime(".old-%Y%m%d-%H%M%S"))
             log(f"[hat] eski çıktı yedeklendi: {out.name}.old-*")
+        if generate_assets and not brief.asset_pack:
+            from . import artgen, assets
+            log(f"[hat] yerel AI varlık paketi üretiliyor (stil: {asset_style})…")
+            pk = assets.create_pack(f"{brief.game_name} AI", "local-artgen", True, note=f"auto-generated style={asset_style}")
+            bg_hex = (brief.brand_theme or {}).get("bg") if isinstance(brief.brand_theme, dict) else None
+            artgen.import_into_pack(pk["id"], artgen.subjects_for_brief(brief), lora=asset_lora,
+                                    style=asset_style, bg_hex=bg_hex, log=log, generator=asset_generator)
+            brief = brief.model_copy(update={"asset_pack": pk["id"]})
         man = orchestrate(brief, llm, out_root, checker=checker, max_repairs=max_repairs, check_variants=check_variants, model_name=model_name, log=log)
     t1 = time.time()
     if man["status"] == "ok":
@@ -155,6 +164,9 @@ def main():
     ap.add_argument("--store-url", help="store address (https://, market:// or itms-apps://); without it a placeholder is used and the report warns about it")
     ap.add_argument("--language", choices=["en", "tr", "es", "de"], help="language of the player-facing texts (overrides brief.language)")
     ap.add_argument("--lang", choices=["tr", "en"], default="en", help="report language (the studio UI passes its own language; the report is English by default)")
+    ap.add_argument("--generate-assets", action="store_true", help="generate a local AI asset pack (studio.artgen) from the brief before rendering")
+    ap.add_argument("--asset-style", default="royal2d", choices=["royal2d", "jelly2d", "2d", "3d"], help="style preset for --generate-assets")
+    ap.add_argument("--asset-lora", help="optional LoRA adapter path for --generate-assets")
     ap.add_argument("--out", default=str(ROOT / "runs"))
     a = ap.parse_args()
     data = json.loads(Path(a.brief).read_text())
@@ -173,7 +185,8 @@ def main():
     else:
         brief = Brief.model_validate(data)
     m = run_pipeline(brief, OllamaLLM(a.model), a.out, judge=not a.no_judge, judge_model=a.judge_model, force=a.force, resume=a.resume, model_name=a.model,
-                     max_repairs=a.repairs, komut=komut, lang=a.lang)
+                     max_repairs=a.repairs, komut=komut, lang=a.lang, generate_assets=a.generate_assets, asset_style=a.asset_style,
+                     asset_lora=Path(a.asset_lora) if a.asset_lora else None)
     print(f"\nDurum: {m['status']}  modül: {m['module']}  toplam: {m['pipeline']['sure_sn']['toplam']} sn\nRapor: {m['out']}/report.md")
     if m["status"] == "ok":
         print("İnsan incelemesi: python3 review/server.py  (http://localhost:8767)")

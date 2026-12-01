@@ -1,12 +1,14 @@
-.tile{position:absolute;border-radius:26%;text-align:center;cursor:pointer;box-sizing:border-box;transition:left .22s cubic-bezier(.3,1.3,.5,1),top .22s cubic-bezier(.3,1.3,.5,1),transform .2s,opacity .2s}
+.tile{position:absolute;border-radius:26%;text-align:center;cursor:pointer;box-sizing:border-box;transition:left .22s cubic-bezier(.3,1.3,.5,1),top .26s cubic-bezier(.25,1.28,.45,1),transform .2s,opacity .2s}
 .tile.gemtile{border-radius:0}
 .tile .gi{position:absolute;left:17%;top:17%;right:17%;bottom:17%;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1}
 .tile.sel{transform:scale(1.12);z-index:2}
 .tile.gemtile.sel{filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 12px var(--acc-hi))}
 .tile.jelly.sel{box-shadow:inset 0 3px 3px rgba(255,255,255,.55),inset 0 -5px 7px rgba(0,0,0,.28),0 0 0 4px #fff,0 0 18px 4px var(--acc-hi),0 8px 12px rgba(0,0,0,.3)}
 .tile.pop{transform:scale(1.5);opacity:0}
+.tile.land{animation:m3land .24s cubic-bezier(.25,1.35,.5,1)}
+@keyframes m3land{0%{transform:scale(1.1,.88)}55%{transform:scale(.95,1.06)}100%{transform:scale(1)}}
 
-/* buz: donmuş kare. Yarı saydam ama net okunur: beyaz çerçeve, don dokusu, parlak yansıma (başka süs yok) */
+/* buz: donmuş kare. Yarı saydam ama net okunur: beyaz çerçeve, don dokusu, parlak yansıma */
 .ice{position:absolute;pointer-events:none;z-index:3;transition:opacity .3s,transform .3s;
  background:repeating-linear-gradient(135deg,rgba(255,255,255,0) 0 7px,rgba(255,255,255,.2) 7px 9px),linear-gradient(145deg,rgba(240,252,255,.5),rgba(150,214,255,.26) 55%,rgba(110,190,250,.4));
  border:3px solid #fff;border-radius:22%;box-shadow:inset 0 0 0 2px rgba(120,200,255,.9),inset 0 0 14px rgba(255,255,255,.95),0 0 9px rgba(140,215,255,.95),0 3px 0 rgba(30,100,190,.55)}
@@ -14,9 +16,56 @@
 .ice.off{opacity:0;transform:scale(1.25)}
 .bst{position:absolute;left:12%;top:12%;right:12%;bottom:12%;pointer-events:none;z-index:2;animation:bstp 1s ease-in-out infinite;filter:drop-shadow(0 0 5px #fff)}
 .bst.color{border-radius:50%;padding:12%;background:conic-gradient(#ff5a7a,#ffc93c,#6edc82,#3ec6f5,#b48cff,#ff5a7a)}
+.bst.spr{left:2%;top:2%;right:2%;bottom:2%;padding:0;background:none;border-radius:0;filter:drop-shadow(0 0 6px rgba(255,224,102,.95)) drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.tile.has-bst .gi{opacity:0}
 .tile.born{animation:bornp .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bstp{50%{transform:scale(1.14)}}
 @keyframes bornp{0%{transform:scale(.4)}100%{transform:scale(1)}}
 
 .tile.ptile .gi{left:3%;top:3%;right:3%;bottom:3%;border-radius:0}
 .tile.ptile .gi img{filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+
+/* P0 Görsel Hedef Barı (tahtanın hemen üstünde, çakışmasız) */
+.m3-hud{position:absolute;height:38px;display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box;border-radius:16px;z-index:5;
+ background:linear-gradient(180deg,rgba(24,32,68,.92),rgba(13,18,42,.95));border:2.5px solid #e6b84c;
+ box-shadow:inset 0 2px 0 rgba(255,244,200,.35),0 4px 10px rgba(0,0,0,.38);color:#fff;font-weight:800;pointer-events:none}
+.m3-mv{min-width:44px;height:28px;padding:0 8px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:3px;
+ background:linear-gradient(180deg,#ffe066,#f59e0b);color:#2b1500;font-size:15px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 2px 0 #9a5800;transition:transform .18s}
+.m3-mv.low{background:linear-gradient(180deg,#ff6b6b,#d91b3a);color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 2px 0 #7a091d;animation:m3low .65s ease-in-out infinite}
+@keyframes m3low{50%{transform:scale(1.1)}}
+.m3-prog{flex:1;position:relative;height:22px;border-radius:11px;background:rgba(0,0,0,.48);border:1.5px solid rgba(255,255,255,.22);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.m3-prog i{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:10px;background:linear-gradient(90deg,#34d399,#fbbf24);box-shadow:inset 0 2px 0 rgba(255,255,255,.5);transition:width .28s cubic-bezier(.25,1.2,.5,1)}
+.m3-prog b{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;letter-spacing:.2px;text-shadow:0 1.5px 2px rgba(0,0,0,.85)}
+.m3-iceb{min-width:46px;height:28px;padding:0 8px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;
+ background:linear-gradient(180deg,#67e8f9,#0284c7);color:#fff;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 2px 0 #075985;transition:transform .18s}
+.m3-iceb.done{background:linear-gradient(180deg,#4ade80,#16a34a);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 2px 0 #14532d}
+.m3-crateb{min-width:46px;height:28px;padding:0 8px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;
+ background:linear-gradient(180deg,#d97706,#92400e);color:#fff;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:inset 0 1.5px 0 rgba(255,235,180,.55),0 2px 0 #451a03;transition:transform .18s}
+.m3-crateb.done{background:linear-gradient(180deg,#4ade80,#16a34a);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 2px 0 #14532d}
+.m3-bump{animation:m3bump .26s cubic-bezier(.3,1.6,.5,1)}
+@keyframes m3bump{50%{transform:scale(1.22)}}
+
+/* P2 Çift Katmanlı 2D Ahşap Sandık (Crate) Engeli */
+.tile.crate{cursor:default;border-radius:20%;background:linear-gradient(180deg,#d48c3e,#9c581c 65%,#713b0f);border:2.5px solid #4a2307;
+ box-shadow:inset 0 3px 0 rgba(255,230,170,.45),inset 0 -4px 0 rgba(48,20,4,.5),0 3px 5px rgba(0,0,0,.4)}
+.tile.crate.hp1{filter:brightness(.94) contrast(1.08)}
+.tile.crate .cr-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.m3-fly.crate{background:radial-gradient(circle at 35% 35%,#fde68a,#d97706 65%,#78350f);box-shadow:0 0 10px 2px rgba(217,119,6,.9)}
+
+/* P0 Rocket Beam, Bomb Shockwave & Fly-to-HUD Parçacıkları */
+.m3-beam{position:absolute;pointer-events:none;z-index:6;border-radius:99px;
+ background:linear-gradient(90deg,rgba(255,220,90,0),#fff 35%,#ffe066 50%,#fff 65%,rgba(255,220,90,0));
+ box-shadow:0 0 18px 4px rgba(255,215,64,.85),0 0 8px #fff;animation:m3beam .3s ease-out forwards}
+.m3-beam.v{background:linear-gradient(180deg,rgba(255,220,90,0),#fff 35%,#ffe066 50%,#fff 65%,rgba(255,220,90,0))}
+@keyframes m3beam{0%{opacity:1;transform:scale(.6)}40%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1.35,.2)}}
+.m3-beam.v{animation-name:m3beamv}
+@keyframes m3beamv{0%{opacity:1;transform:scale(.6)}40%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(.2,1.35)}}
+
+.m3-shock{position:absolute;pointer-events:none;z-index:6;border-radius:50%;border:4px solid #ffe066;
+ box-shadow:0 0 22px rgba(255,200,40,.9),inset 0 0 18px rgba(255,255,255,.7);animation:m3shock .38s ease-out forwards}
+@keyframes m3shock{0%{opacity:1;transform:translate(-50%,-50%) scale(.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}}
+
+.m3-fly{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;z-index:7;
+ background:radial-gradient(circle at 35% 35%,#fff,#ffe066 60%,#f59e0b);box-shadow:0 0 10px 2px rgba(255,224,102,.9);
+ transition:left .44s cubic-bezier(.25,.05,.35,1),top .44s cubic-bezier(.15,.85,.35,1),transform .44s,opacity .44s}
+.m3-fly.ice{background:radial-gradient(circle at 35% 35%,#fff,#67e8f9 60%,#0284c7);box-shadow:0 0 10px 2px rgba(103,232,249,.95)}

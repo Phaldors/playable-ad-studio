@@ -48,21 +48,21 @@
   var piecesLeft = need + slack;
   var cleared = 0, won = false, over = false, busy = false;
 
-  var fw = field.clientWidth, fh = field.clientHeight, side = fw > fh * 1.25, gap = 3;      // yatay ekranda parça tepsisi tahtanın yanında (dikey yığın)
-  var trayH = side ? fh : Math.min(fh * 0.24, 110), trayW = side ? Math.min(fw * 0.3, 190) : fw;
-  var cell = Math.floor(side ? Math.min((fh - 8 - gap * (N + 1)) / N, (fw - trayW - 40 - gap * (N + 1)) / N) : Math.min((fw - 14 - gap * (N + 1)) / N, (fh - trayH - 16 - gap * (N + 1)) / N)), bw = N * cell + (N + 1) * gap;
-  var bLeft = side ? Math.max(6, (fw - bw - trayW - 24) / 2) : (fw - bw) / 2, trayLeft = side ? bLeft + bw + 24 : 0;
-  var bd = document.createElement('div'); bd.className = 'bb-board'; bd.style.cssText = 'left:' + bLeft + 'px;top:' + (side ? Math.max(2, (fh - bw) / 2) : 4) + 'px;width:' + bw + 'px;height:' + bw + 'px'; field.appendChild(bd);
-  var cells = []; for(r = 0; r < N; r++){ cells.push([]); for(c = 0; c < N; c++){ var d = document.createElement('div'); d.className = 'bb-c'; d.style.cssText = 'width:' + cell + 'px;height:' + cell + 'px;left:' + (gap + c * (cell + gap)) + 'px;top:' + (gap + r * (cell + gap)) + 'px'; bd.appendChild(d); cells[r].push(d); } }
-  var infoEl = document.createElement('div'); infoEl.className = 'bb-info'; infoEl.style.cssText = 'left:' + bLeft + 'px;top:' + (side ? Math.max(-6, (fh - bw) / 2 - 14) : -2) + 'px'; field.appendChild(infoEl);
-  var trayEl = document.createElement('div'); trayEl.className = 'bb-tray'; trayEl.style.cssText = side ? ('left:' + trayLeft + 'px;top:0;width:' + trayW + 'px;height:' + fh + 'px') : ('left:0;right:0;top:' + (bw + 14) + 'px;height:' + trayH + 'px'); field.appendChild(trayEl);
-  var mini = side ? Math.max(12, Math.floor(Math.min((fh / 3 - 10) / 4, (trayW - 12) / 4))) : Math.max(14, Math.floor(Math.min(trayH / 4.2, (fw / 3 - 16) / 4)));
-  function paint(){ for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ var v = grid[r2][c2], el = cells[r2][c2]; el.className = 'bb-c' + (v ? ' on' : ''); if(v){ Art.jelly(el, COLS[(v - 1) % COLS.length]); } else { el.style.removeProperty('--c'); el.style.background = ''; el.style.boxShadow = ''; } } }
+  var fw = field.clientWidth, fh = field.clientHeight, side = fw > fh * 1.25, gap = 3, topPad = side ? 4 : 26;      // yatay ekranda parça tepsisi tahtanın yanında (dikey yığın); dikeyde üstte rozet payı
+  var trayH = side ? Math.max(120, fh - 8) : Math.min(fh * 0.23, 108), trayW = side ? Math.min(fw * 0.3, 186) : Math.min(fw - 16, 360);
+  var cell = Math.floor(side ? Math.min((fh - 10 - gap * (N + 1)) / N, (fw - trayW - 40 - gap * (N + 1)) / N) : Math.min((fw - 18 - gap * (N + 1)) / N, (fh - trayH - topPad - 22 - gap * (N + 1)) / N)), bw = N * cell + (N + 1) * gap;
+  var bLeft = side ? Math.max(6, (fw - bw - trayW - 24) / 2) : (fw - bw) / 2, bTop = side ? Math.max(4, (fh - bw) / 2) : topPad, trayLeft = side ? bLeft + bw + 22 : (fw - trayW) / 2;
+  var bd = document.createElement('div'); bd.className = 'bb-board'; bd.style.cssText = 'left:' + bLeft + 'px;top:' + bTop + 'px;width:' + bw + 'px;height:' + bw + 'px'; field.appendChild(bd);
+  var cells = []; for(r = 0; r < N; r++){ cells.push([]); for(c = 0; c < N; c++){ var d = document.createElement('div'); d.className = 'bb-c' + ((r + c) % 2 ? ' alt' : ''); d.style.cssText = 'width:' + cell + 'px;height:' + cell + 'px;left:' + (gap + c * (cell + gap)) + 'px;top:' + (gap + r * (cell + gap)) + 'px'; bd.appendChild(d); cells[r].push(d); } }
+  var infoEl = document.createElement('div'); infoEl.className = 'bb-info'; infoEl.style.cssText = 'left:' + bLeft + 'px;top:' + (side ? Math.max(0, bTop - 2) : 0) + 'px'; field.appendChild(infoEl);
+  var trayEl = document.createElement('div'); trayEl.className = 'bb-tray'; trayEl.style.cssText = side ? ('left:' + trayLeft + 'px;top:4px;width:' + trayW + 'px;height:' + trayH + 'px') : ('left:' + trayLeft + 'px;top:' + (bTop + bw + 14) + 'px;width:' + trayW + 'px;height:' + trayH + 'px'); field.appendChild(trayEl);
+  var mini = side ? Math.max(12, Math.floor(Math.min((trayH / 3 - 10) / 4, (trayW - 14) / 4))) : Math.max(14, Math.floor(Math.min((trayH - 12) / 4.2, (trayW / 3 - 14) / 4)));
+  function paint(){ for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ var v = grid[r2][c2], el = cells[r2][c2]; el.className = 'bb-c' + ((r2 + c2) % 2 ? ' alt' : '') + (v ? ' on' : ''); if(v){ Art.jelly(el, COLS[(v - 1) % COLS.length]); } else { el.style.removeProperty('--c'); el.style.background = ''; el.style.boxShadow = ''; } } }
     scoreEl.textContent = cleared + ' / ' + P.goal_lines; if(infoEl){ infoEl.textContent = '▣ ' + piecesLeft; } }
   function pieceHtml(p, sz){ var dm = dims(p.sh), h = '<div class="bb-pc" style="width:' + (dm[0] * sz) + 'px;height:' + (dm[1] * sz) + 'px">'; p.sh.forEach(function(q){ h += '<i style="left:' + (q[0] * sz) + 'px;top:' + (q[1] * sz) + 'px;width:' + (sz - 2) + 'px;height:' + (sz - 2) + 'px;background:linear-gradient(180deg,' + Art.shade(COLS[(p.col - 1) % COLS.length], 0.18) + ',' + COLS[(p.col - 1) % COLS.length] + ' 60%,' + Art.shade(COLS[(p.col - 1) % COLS.length], -0.16) + ')"></i>'; }); return h + '</div>'; }
   var slots = [];
   function drawTray(){ trayEl.innerHTML = ''; slots = []; tray.forEach(function(p, i){
-    var s = document.createElement('div'); s.className = 'bb-slot' + (p.used ? ' used' : ''); s.style.cssText = side ? ('left:0;width:' + trayW + 'px;top:' + (i * fh / 3) + 'px;height:' + (fh / 3 - 4) + 'px') : ('left:' + (fw / 6 * (1 + 2 * i) - fw / 6 + 4) + 'px;width:' + (fw / 3 - 8) + 'px;height:' + trayH + 'px'); if(!p.used){ var dm = dims(p.sh), sw = side ? trayW : (fw / 3 - 8), sh2 = side ? (fh / 3 - 4) : trayH, sz = Math.max(mini, Math.floor(Math.min((sw - 12) / dm[0], (sh2 - 10) / dm[1], cell))); s.innerHTML = pieceHtml(p, sz); (function(ix){ s.addEventListener('pointerdown', function(e){ startDrag(ix, e); }); })(i); } trayEl.appendChild(s); slots.push(s); }); }
+    var s = document.createElement('div'); s.className = 'bb-slot' + (p.used ? ' used' : ''); s.style.cssText = side ? ('left:4px;width:' + (trayW - 8) + 'px;top:' + (i * trayH / 3 + 2) + 'px;height:' + (trayH / 3 - 4) + 'px') : ('left:' + (i * trayW / 3 + 4) + 'px;width:' + (trayW / 3 - 8) + 'px;height:' + (trayH - 4) + 'px;top:2px'); if(!p.used){ var dm = dims(p.sh), sw = side ? (trayW - 12) : (trayW / 3 - 12), sh2 = side ? (trayH / 3 - 8) : (trayH - 12), sz = Math.max(mini, Math.floor(Math.min((sw - 8) / dm[0], (sh2 - 8) / dm[1], cell))); s.innerHTML = pieceHtml(p, sz); (function(ix){ s.addEventListener('pointerdown', function(e){ startDrag(ix, e); }); })(i); } trayEl.appendChild(s); slots.push(s); }); }
   var drag = null;
   function startDrag(i, e){
     if(busy || over || won || tray[i].used){ return; } e.preventDefault(); Sound.play('tap');
@@ -84,8 +84,8 @@
     p.sh.forEach(function(q){ Art.pop(cells[y + q[1]][x + q[0]]); });
     var fl = fullLines(grid), n = fl.rows.length + fl.cols.length;
     if(n){ var tot = 0; fl.rows.forEach(function(rr){ for(var cc2 = 0; cc2 < N; cc2++){ grid[rr][cc2] = 0; } }); fl.cols.forEach(function(cc2){ for(var rr = 0; rr < N; rr++){ grid[rr][cc2] = 0; } });
-      var q0 = Art.at(cells[Math.min(N - 1, y)][Math.min(N - 1, x)]); Art.burst(q0.x, q0.y, { colors: ['#ffffff', '#ffd23f', '#ff5d8f'], count: 22, size: 6, ring: cell * 2 }); Sound.play('match'); Art.text(q0.x, q0.y - 12, n > 1 ? I18n.t('Combo x{n}!', n) : 'Clear!', '#ffffff', 26);
-      cleared += n; if(n > 1 && window.Juice){ Juice.impact(n); } setTimeout(paint, 120); }
+      var q0 = Art.at(cells[Math.min(N - 1, y)][Math.min(N - 1, x)]); Art.burst(q0.x, q0.y, { colors: ['#ffffff', '#ffd23f', '#ff5d8f'], count: 24, size: 6, ring: cell * 2, flavor: true }); Sound.play('match'); Art.text(q0.x, q0.y - 12, n > 1 ? I18n.t('Combo x{n}!', n) : 'Clear!', '#ffffff', 26);
+      cleared += n; if(n > 1){ Art.shake(bd); if(window.Juice){ Juice.impact(n); } } setTimeout(paint, 120); }
     setTimeout(function(){
       busy = false;
       if(cleared >= P.goal_lines && !won){ won = true; over = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); return; }

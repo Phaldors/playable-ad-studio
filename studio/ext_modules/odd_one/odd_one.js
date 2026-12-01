@@ -26,7 +26,7 @@
     cells = [];
     for(var y = 0; y < side; y++){ cells.push([]); for(var x = 0; x < side; x++){
       var el = document.createElement('div'), isOdd = (y === odd[0] && x === odd[1]); el.className = 'od-c plate'; el.style.fontSize = (cell * 0.62) + 'px';
-      el.innerHTML = Icons.html(isOdd ? pl.odd : pl.base, y * side + x);
+      el.innerHTML = (window.Assets && Assets.has('tile')) ? Assets.img(Assets.pick('tile', round * 2 + (isOdd ? 1 : 0))) : Icons.html(isOdd ? pl.odd : pl.base, y * side + x);
       (function(e, yy, xx){ e.addEventListener('click', function(){ tap(yy, xx); }); })(el, y, x); board.appendChild(el); cells[y].push(el); } }
     field.appendChild(board);
   }

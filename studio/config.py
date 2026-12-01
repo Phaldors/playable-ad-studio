@@ -248,6 +248,8 @@ class Match3Params(BaseModel):
     moves: int = Field(ge=5, le=20)
     goal: int = Field(ge=90, le=600)
     ice: int = Field(default=0, ge=0, le=12)        # buzlu kare sayısı: hepsi kırılmadan oyun kazanılmaz
+    size: int = Field(default=5, ge=5, le=6)        # ızgara boyutu (5x5 veya 6x6)
+    crates: int = Field(default=0, ge=0, le=8)      # çift katmanlı ahşap sandık engeli (2 vuruşta kırılır)
     boosters: bool = True                           # 4'lü = satır/sütun, 5'li = renk bombası, L/T = 3x3 bomba
     _k = field_validator("kinds")(lambda cls, v: _check_emojis(v))
 
@@ -259,6 +261,8 @@ class Match3Params(BaseModel):
             raise ValueError(f"goal ({self.goal}) must be reachable at >= 3 tiles per move (30 points): goal <= moves*30 = {self.moves * 30}")
         if self.ice > self.moves * 2:
             raise ValueError(f"ice ({self.ice}) must be breakable in the available moves: ice <= moves*2 = {self.moves * 2}")
+        if self.crates > self.moves:
+            raise ValueError(f"crates ({self.crates}) must be breakable in the available moves: crates <= moves = {self.moves}")
         return self
 
 

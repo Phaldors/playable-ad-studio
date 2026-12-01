@@ -193,11 +193,21 @@ body .stage::after{content:"";position:absolute;right:-24px;bottom:50px;width:90
 body .stage .phone{border:5px solid #fff !important;box-shadow:0 8px 0 #17489f,0 16px 22px rgba(10,30,100,.4);position:relative;z-index:1}
 body .stage .row{position:relative;z-index:1}
 
+ .ai-presets{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+ .ai-presets button{font-size:12px;padding:6px 10px;border-radius:999px}
+ .ai-q{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px;max-height:220px;overflow:auto}
+ .ai-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px}
+ .ai-row b{font-family:monospace;font-size:12px;padding:2px 7px;border-radius:6px;background:rgba(127,184,255,.18);color:#93c5fd;white-space:nowrap}
+ .ai-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ai-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:10px}
+ .ai-tile{border:1px solid var(--line);border-radius:12px;padding:8px;background:rgba(255,255,255,.04);text-align:center}
+ .ai-tile img{width:100%;height:88px;object-fit:contain;border-radius:8px;background:rgba(0,0,0,.22)}
+ .ai-tile small{display:block;margin-top:5px;font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body>
 <div class="bgfx"><i></i><i></i><i></i></div>
 <header>
  <div class="brand"><img src="/logo.svg" alt=""><div class="wm">Playable Ad <span>Studio</span><small data-i="tagline"></small></div></div>
- <nav><button id="t-gen" class="on" onclick="tab('gen')" data-i="tab_gen"></button><button id="t-runs" onclick="tab('runs')" data-i="tab_runs"></button><button id="t-assets" onclick="tab('assets')" data-i="tab_assets"></button><a href="/review" data-i="tab_review"></a></nav>
+ <nav><button id="t-gen" class="on" onclick="tab('gen')" data-i="tab_gen"></button><button id="t-runs" onclick="tab('runs')" data-i="tab_runs"></button><button id="t-assets" onclick="tab('assets')" data-i="tab_assets"></button><button id="t-ai" onclick="tab('ai')" data-i="tab_ai"></button><a href="/review" data-i="tab_review"></a></nav>
  <div class="lang" id="lang"><button id="l-en" onclick="setLang('en')">EN</button><button id="l-tr" onclick="setLang('tr')">TR</button></div>
  <div class="chips" id="chips"></div>
 </header>
@@ -265,6 +275,87 @@ body .stage .row{position:relative;z-index:1}
   <div class="card" id="packView"></div>
  </div>
 </section>
+<section id="p-ai" style="display:none">
+ <div class="grid2" style="grid-template-columns:1.15fr .85fr">
+  <div class="card">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <div><h2 data-i="ai_t" style="margin-bottom:2px"></h2><p class="s" data-i="ai_s" style="margin:0"></p></div>
+    <span id="aiStat" class="chip">…</span>
+   </div>
+   <h3 data-i="ai_pack_l"></h3>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <select id="aiPack" style="flex:1;min-width:180px" onchange="aiLoadGallery()"></select>
+    <input id="aiNewName" maxlength="50" style="width:170px" placeholder="My New Pack">
+    <button class="sec" onclick="aiQuickPack()" data-i="ai_newpack"></button>
+   </div>
+   <h3 data-i="ai_add_t"></h3>
+   <div class="row2">
+    <div><label data-i="ai_role_l"></label>
+     <select id="aiRole" onchange="aiOnRole()">
+      <option value="tile">tile (Gem / Card / Piece)</option>
+      <option value="character">character (Mascot / Hero)</option>
+      <option value="booster">booster (Rocket / Bomb / Color)</option>
+      <option value="item">item (Collectible / Coin)</option>
+      <option value="hazard">hazard (Bomb / Fireball)</option>
+      <option value="obstacle">obstacle (Boss / Crate)</option>
+      <option value="background">background (Full Scene)</option>
+     </select>
+    </div>
+    <div><label data-i="ai_tag_l"></label><input id="aiTag" placeholder="auto (0,1,2) or idle / row / bomb"></div>
+   </div>
+   <div style="margin-top:8px"><label data-i="ai_prompt_l"></label>
+    <div style="display:flex;gap:8px">
+     <input id="aiPrompt" style="flex:1" placeholder="glowing golden dragon egg with emerald gems" onkeydown="if(event.key==='Enter'){event.preventDefault();aiAddItem();}">
+     <button class="sec" onclick="aiAddItem()" data-i="ai_add_btn"></button>
+    </div>
+   </div>
+   <div class="hint" style="margin-top:10px" data-i="ai_presets_l"></div>
+   <div class="ai-presets">
+    <button class="sec sm" onclick="aiPreset('royal_tiles')">💎 Match-3 Royal (4 Tiles + BG)</button>
+    <button class="sec sm" onclick="aiPreset('boosters')">🚀 Match-3 Boosters (4)</button>
+    <button class="sec sm" onclick="aiPreset('mascot')">🦊 Reactive Mascot (3 Moods)</button>
+    <button class="sec sm" onclick="aiPreset('dungeon')">⚔️ Dungeon Rescue Pack</button>
+    <button class="sec sm" onclick="aiPreset('bakery')">🧁 Cozy Bakery Merge (6)</button>
+   </div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+    <h3 style="margin:0"><span data-i="ai_queue_l"></span> (<span id="aiCount">0</span>)</h3>
+    <button class="sec sm" onclick="aiClear()" data-i="ai_clear"></button>
+   </div>
+   <div class="ai-q" id="aiQueue"></div>
+   <div class="row2">
+    <div><label data-i="ag_style"></label>
+     <select id="aiStyle">
+      <option value="royal2d">royal2d (Hand-painted 2D Royal)</option>
+      <option value="jelly2d">jelly2d (Soft 2D Jelly)</option>
+      <option value="2d">2d (Classic 2D)</option>
+      <option value="3d">3d (3D Toy)</option>
+     </select>
+    </div>
+    <div><label data-i="ag_bg"></label>
+     <div style="display:flex;gap:6px;align-items:center">
+      <input type="color" id="aiBgPick" value="#18162b" style="width:46px;padding:2px" oninput="$('aiBg').value=this.value">
+      <input id="aiBg" value="#18162b" placeholder="#18162b" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value)){$('aiBgPick').value=this.value}">
+     </div>
+    </div>
+   </div>
+   <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button class="primary" id="aiGo" onclick="aiGenerate()" data-i="ai_gen_btn"></button>
+    <span id="aiMsg" class="hint" style="margin:0"></span>
+   </div>
+   <pre id="aiLog" style="display:none;max-height:170px;overflow:auto;font-size:11px;margin-top:10px;padding:10px;background:rgba(0,0,0,.35);border-radius:8px;white-space:pre-wrap"></pre>
+  </div>
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <div><h2 data-i="ai_gal_t" style="margin-bottom:2px"></h2><p class="s" id="aiGalSub" data-i="ai_gal_s" style="margin:0"></p></div>
+    <div style="display:flex;gap:6px">
+     <button class="sec sm" onclick="aiUseInCreate()" data-i="ai_use_btn"></button>
+     <button class="sec sm" onclick="if($('aiPack').value){tab('assets');openPack($('aiPack').value);}" data-i="ai_open_btn"></button>
+    </div>
+   </div>
+   <div class="ai-gal" id="aiGal"></div>
+  </div>
+ </div>
+</section>
 </main>
 
 <div id="loading"><div class="lbox" id="lbox">
@@ -281,7 +372,7 @@ body .stage .row{position:relative;z-index:1}
 <script>
 /* ---------------- i18n: varsayılan İngilizce, isteğe bağlı Türkçe ---------------- */
 var I = {
- tagline:['AI-made playable ads','Yapay zekâyla playable reklam'], tab_gen:['Create','Üret'], tab_runs:['Runs','Üretimler'], tab_assets:['Assets','Varlıklar'], tab_review:['Review →','İnceleme →'],
+ tagline:['AI-made playable ads','Yapay zekâyla playable reklam'], tab_gen:['Create','Üret'], tab_runs:['Runs','Üretimler'], tab_assets:['Assets','Varlıklar'], tab_ai:['✨ AI Studio','✨ AI Üretim'], tab_review:['Review →','İnceleme →'],
  new_title:['New production','Yeni üretim'], new_sub:['Fill in the brief; you can lock a game type or describe your own. The system writes the game, runs it through the gates and builds its variants.','Brief\'i doldur; oyun türünü kilitleyebilir ya da kendin tarif edebilirsin. Sistem oyunu yazar, kapılardan geçirir ve varyantlarını üretir.'],
  preset_l:['Start from a ready brief','Hazır brief ile başla'], fill:['Fill','Doldur'], gname_l:['Game name (fictional, max 40 chars)','Oyun adı (kurgusal, en çok 40 karakter)'], cta_l:['CTA text (max 20)','CTA metni (en çok 20)'],
  genre_l:['Genre','Tür'], aud_l:['Audience','Kitle'], tone_l:['Tone','Ton'], h_type:['Game type','Oyun türü'], mod_l:['Module (locked choice)','Modül (kilitli seçim)'],
@@ -323,7 +414,17 @@ var I = {
  delpack:['Delete pack','Paketi sil'], rights_ok:['rights declared','haklar beyanı yapıldı'], budget:['The ad is a single HTML file, so pack size is limited: {0} / {1} KB','Reklam tek dosya HTML olduğu için paket boyutu sınırlı: {0} / {1} KB'],
  dropt:['<b>Drag files here</b> or click<br><small>Images: PNG, JPEG, WebP, GIF (SVG not accepted) · Audio: MP3, OGG, WAV, M4A (max {0} KB). Give each file a role and tags.</small>','<b>Dosyaları buraya sürükle</b> ya da tıkla<br><small>Görsel: PNG, JPEG, WebP, GIF (SVG kabul edilmez) · Ses: MP3, OGG, WAV, M4A (en çok {0} KB). Her dosyaya rol ve etiket ver.</small>'],
  roles:['Roles','Roller'], noassets:['No assets in this pack yet.','Bu pakette henüz varlık yok.'], tags_ph:['tags (comma separated)','etiketler (virgülle)'], name_ph:['name (e.g. Fox)','ad (örn. Tilki)'], del:['Delete','Sil'],
- confirm_asset:['Delete this asset?','Bu varlık silinsin mi?'], confirm_pack:['Delete the pack and all its assets?','Paket ve içindeki tüm varlıklar silinsin mi?'], packdel:['Pack deleted.','Paket silindi.'], upload:['Upload','Yükle'], uploaded:['uploaded','yüklendi'], tags_s:['tags','etiketler'], name_s:['name','ad']
+ confirm_asset:['Delete this asset?','Bu varlık silinsin mi?'], confirm_pack:['Delete the pack and all its assets?','Paket ve içindeki tüm varlıklar silinsin mi?'], packdel:['Pack deleted.','Paket silindi.'], upload:['Upload','Yükle'], uploaded:['uploaded','yüklendi'], tags_s:['tags','etiketler'], name_s:['name','ad'],
+ ag_title:['Generate with local AI (FLUX.2)','Yerel AI ile varlık üret (FLUX.2)'], ag_style:['Style','Stil'], ag_bg:['Contrast check hex (optional)','Kontrast kontrol rengi (isteğe bağlı)'], ag_lines:['One item per line: role = prompt (e.g. tile:0 = ruby heart gem, character:idle = friendly fox mascot, background = sunlit meadow)','Her satıra bir varlık: rol = açıklama (örn. tile:0 = ruby heart gem, character:idle = friendly fox mascot, background = sunlit meadow)'], ag_btn:['Generate into pack','Pakete üret'], ag_preset:['Fill 4-tile sample','4 taş örneği doldur'], ag_ready:['Local mflux ready','Yerel mflux hazır'], ag_missing:['Local mflux not installed','Yerel mflux kurulu değil'], ag_queued:['Queued AI asset job…','AI varlık üretimi kuyruğa alındı…'], ag_done:['Done! Assets imported.','Tamamlandı! Varlıklar pakete eklendi.'],
+ ai_t:['Local AI Asset Studio (FLUX.2)','Yerel AI Varlık Stüdyosu (FLUX.2)'], ai_s:['Generate any 2D game sprite, reactive mascot, booster, or scene locally — zero cloud calls.','İstediğin 2D oyun taşını, tepki veren maskotu, booster veya sahneyi tamamen yerelde üret — 0 bulut çağrısı.'],
+ ai_pack_l:['Target Asset Pack','Hedef Varlık Paketi'], ai_newpack:['+ New Pack','+ Yeni Paket'], ai_add_t:['Add Custom Asset','Özel Varlık Ekle'],
+ ai_role_l:['Role','Rol'], ai_tag_l:['Tag / Mood (optional)','Etiket / İfade (isteğe bağlı)'], ai_prompt_l:['Describe what to generate (English recommended)','Ne üretmek istediğini yaz (İngilizce önerilir)'],
+ ai_add_btn:['+ Add to Queue','+ Kuyruğa Ekle'], ai_presets_l:['Or start from a 1-click hyper-casual preset:','Ya da tek tıkla hazır hyper-casual seti ekle:'],
+ ai_queue_l:['Generation Queue','Üretim Kuyruğu'], ai_clear:['Clear','Temizle'], ai_gen_btn:['✨ Generate with Local AI','✨ Yerel AI ile Üret'],
+ ai_gal_t:['Pack Preview Gallery','Paket Önizleme Galerisi'], ai_gal_s:['Generated assets appear here automatically.','Üretilen varlıklar burada otomatik görünür.'],
+ ai_use_btn:['Use in Create →','Üret\'te Kullan →'], ai_open_btn:['Open in Assets','Varlıklarda Aç'],
+ ai_empty_q:['Queue is empty. Type any prompt above or pick a preset.','Kuyruk boş. Yukarıdan istediğini yaz ya da hazır bir set seç.'],
+ ai_no_pack:['Select or create a target pack first.','Önce hedef bir paket seç veya oluştur.']
 };
 var LANG = 'en';
 try { var q = /[?&]lang=(en|tr)/.exec(location.search); LANG = q ? q[1] : (localStorage.getItem('pas_lang') || 'en'); } catch(e){}
@@ -341,7 +442,7 @@ var OPT = null, TIMER = null, OFFS = {}, JOBLOG = {}, FINAL = {}, PACKS = [], CU
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s == null ? '' : s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function api(p, o){return fetch(p, o).then(function(r){return r.json()})}
-function tab(x){ ['gen','runs','assets'].forEach(function(y){ $('p-'+y).style.display = y === x ? '' : 'none'; $('t-'+y).classList.toggle('on', y === x); }); if(x === 'runs'){ skel(); refresh(); } if(x === 'assets'){ loadPacks(); } location.hash = x; }
+function tab(x){ ['gen','runs','assets','ai'].forEach(function(y){ $('p-'+y).style.display = y === x ? '' : 'none'; $('t-'+y).classList.toggle('on', y === x); }); if(x === 'runs'){ skel(); refresh(); } if(x === 'assets'){ loadPacks(); } if(x === 'ai'){ initAiTab(); } location.hash = x; }
 function skel(){ if(!$('jobs').innerHTML){ $('jobs').innerHTML = '<div class="skel"></div>'; } if(!$('runs').innerHTML){ $('runs').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; } }
 function mlabel(m){ return LANG === 'tr' ? m.label : (m.label_en || m.label); }
 function fillSel(id, vals, keep){ var cur = $(id).value; $(id).innerHTML = '<option value="">' + t('auto') + '</option>' + vals.map(function(v){ return '<option value="' + v + '">' + v + '</option>'; }).join(''); $(id).value = keep ? cur : ''; $(id).onchange = locks; }
@@ -360,7 +461,7 @@ function init(){
   window.fillPresets = function(){ var ps = window.PRESETS || []; $('preset').innerHTML = ps.map(function(p, i){ return '<option value="' + i + '">' + esc(LANG === 'tr' ? p.name : p.name.replace(/\s*\(.*\)\s*$/, '')) + '</option>'; }).join(''); };
   api('/api/presets').then(function(ps){ window.PRESETS = ps; fillPresets(); });
   loadPacks(true); est(); status(); setInterval(status, 6000);
-  if(location.hash === '#runs'){ tab('runs'); } else if(location.hash === '#assets'){ tab('assets'); }
+  if(location.hash === '#runs'){ tab('runs'); } else if(location.hash === '#assets'){ tab('assets'); } else if(location.hash === '#ai'){ tab('ai'); }
 }
 function modInfo(id){ return (OPT.module || []).filter(function(m){ return m.id === id; })[0]; }
 function onModule(quiet){
@@ -593,7 +694,15 @@ function openPack(id, keep){
     $('packView').innerHTML = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">' + esc(p.name) + '</h2><span class="chip">' + esc(p.owner) + '</span><span class="chip ok">' + t('rights_ok') + '</span><button class="sec sm danger" style="margin-left:auto" onclick="delPack(\'' + id + '\')">' + t('delpack') + '</button></div>' +
       '<div class="hint">' + t('budget', Math.round(used / 1000), Math.round(lim / 1000)) + '</div><div class="mbud"><i class="' + (used > lim * .8 ? 'hi' : '') + '" style="width:' + Math.min(100, 100 * used / lim) + '%"></i></div>' +
       '<div class="drop" id="drop" onclick="$(\'fileIn\').click()">' + t('dropt', Math.round(ROLES.limits.audio_bytes / 1000)) + '</div><input type="file" id="fileIn" multiple style="display:none" accept="image/*,audio/*">' +
+      '<details id="agBox" style="margin-top:10px;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;background:var(--bg2)"><summary style="cursor:pointer;font-weight:600">' + t('ag_title') + ' <span id="agStat" class="chip" style="margin-left:8px">…</span></summary>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><label style="font-size:12px">' + t('ag_style') + '<select id="agStyle"><option value="royal2d">royal2d (2D painterly)</option><option value="jelly2d">jelly2d (2D soft)</option><option value="2d">2d (legacy)</option><option value="3d">3d (legacy)</option></select></label>' +
+      '<label style="font-size:12px">' + t('ag_bg') + '<input id="agBg" placeholder="#2c1d4d"></label></div>' +
+      '<div class="hint" style="margin:8px 0 4px">' + t('ag_lines') + '</div>' +
+      '<textarea id="agSpec" rows="4" style="width:100%;font-family:monospace;font-size:12px" placeholder="tile:0 = ruby heart gem\ntile:1 = emerald leaf crystal\ncharacter:idle = friendly fox hero\nbackground = sunlit fantasy meadow"></textarea>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="sm" onclick="runArtgen(\'' + id + '\')">' + t('ag_btn') + '</button><button class="sec sm" onclick="fillAgSample()">' + t('ag_preset') + '</button><span id="agMsg" class="hint" style="margin:0"></span></div>' +
+      '<pre id="agLog" style="display:none;max-height:140px;overflow:auto;font-size:11px;margin-top:8px;padding:8px;background:var(--bg);border-radius:6px"></pre></details>' +
       '<div id="staged"></div><div class="hint" style="margin-top:10px">' + t('roles') + ': ' + roleHelp + '</div><div class="agrid" id="agrid">' + (p.assets.length ? p.assets.map(function(a){ return assetCard(id, a); }).join('') : '<div class="empty" style="grid-column:1/-1">' + t('noassets') + '</div>') + '</div>';
+    api('/api/artgen/status').then(function(st){ var el = $('agStat'); if(!el){ return; } el.textContent = st.ready ? t('ag_ready') : t('ag_missing'); el.classList.toggle('ok', !!st.ready); el.title = st.info || ''; });
     var d = $('drop'); ['dragover', 'dragenter'].forEach(function(e){ d.addEventListener(e, function(ev){ ev.preventDefault(); d.classList.add('over'); }); }); ['dragleave', 'drop'].forEach(function(e){ d.addEventListener(e, function(ev){ ev.preventDefault(); d.classList.remove('over'); }); });
     d.addEventListener('drop', function(ev){ stage(ev.dataTransfer.files); }); $('fileIn').onchange = function(){ stage(this.files); this.value = ''; };
     document.querySelectorAll('.pk').forEach(function(x){ x.classList.toggle('on', x.getAttribute('onclick').indexOf(id) >= 0); });
@@ -613,6 +722,183 @@ function saveAsset(pid, aid, box){
 function addTag(pid, aid, tag){ api('/api/pack/' + pid).then(function(p){ var a = p.assets.filter(function(x){ return x.id === aid; })[0]; var tags = a.tags.slice(); if(tags.indexOf(tag) < 0){ tags.push(tag); } api('/api/pack/' + pid + '/asset/' + aid, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tags: tags }) }).then(function(){ openPack(pid, true); }); }); }
 function delAsset(pid, aid){ if(confirm(t('confirm_asset'))){ api('/api/pack/' + pid + '/asset/' + aid + '/delete', { method: 'POST' }).then(function(){ openPack(pid, true); loadPacks(true); }); } }
 function delPack(id){ if(confirm(t('confirm_pack'))){ api('/api/pack/' + id + '/delete', { method: 'POST' }).then(function(){ CUR_PACK = null; $('packView').innerHTML = '<div class="empty">' + t('packdel') + '</div>'; loadPacks(); }); } }
+function fillAgSample(){ $('agSpec').value = 'tile:0 = ruby heart gem\ntile:1 = emerald leaf crystal\ntile:2 = sapphire star gem\ntile:3 = amber sun coin'; }
+function runArtgen(pid){
+  var subjects = {};
+  ($('agSpec').value || '').split('\n').forEach(function(ln){
+    var m = ln.match(/^\s*([a-z0-9:_-]+)\s*=\s*(.+?)\s*$/i);
+    if(m){ subjects[m[1].toLowerCase()] = m[2]; }
+  });
+  if(!Object.keys(subjects).length){ $('agMsg').textContent = t('ag_lines'); return; }
+  $('agMsg').textContent = t('ag_queued'); $('agLog').style.display = 'block'; $('agLog').textContent = '';
+  api('/api/pack/' + pid + '/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ subjects: subjects, style: $('agStyle').value, bg_hex: ($('agBg').value || '').trim() || null })
+  }).then(function(r){
+    if(r.error){ $('agMsg').textContent = r.error; return; }
+    var jid = r.id, off = 0;
+    function poll(){
+      api('/api/job/' + jid + '?offset=' + off).then(function(j){
+        if(!j || j.error && !j.status){ return; }
+        if(j.log){ $('agLog').textContent += j.log; off = j.offset || off; }
+        if(j.status === 'done'){ $('agMsg').textContent = t('ag_done'); openPack(pid, true); loadPacks(true); }
+        else if(j.status === 'failed' || j.status === 'cancelled'){ $('agMsg').textContent = j.status + ': ' + (j.error || ''); }
+        else { setTimeout(poll, 1200); }
+      });
+    }
+    poll();
+  });
+}
+var AI_Q = [];
+var AI_PRESETS = {
+  royal_tiles: [
+    ['tile:0', 'bright ruby red faceted heart gem with golden trim'],
+    ['tile:1', 'bright emerald green faceted diamond gem with soft highlights'],
+    ['tile:2', 'bright sky-blue cyan star crystal gem'],
+    ['tile:3', 'bright golden royal crown jewel with ruby accents'],
+    ['background', 'hand-painted 2D sunlit fantasy castle meadow with warm golden light, clean open center']
+  ],
+  boosters: [
+    ['booster:row', 'bright crimson and gold double-ended horizontal rocket firework pointing left and right'],
+    ['booster:col', 'bright royal blue and gold double-ended vertical rocket firework pointing up and down'],
+    ['booster:bomb', 'bright red wooden royal TNT bomb barrel with golden bands and sparkling lit fuse'],
+    ['booster:color', 'bright radiant rainbow crystal magic disco orb with golden royal rings']
+  ],
+  mascot: [
+    ['character:idle', 'cute friendly orange fox hero smiling warmly, portrait bust, vibrant highlights'],
+    ['character:happy', 'cute friendly orange fox hero cheering joyfully with big grin and sparkles, portrait bust'],
+    ['character:sad', 'cute friendly orange fox hero looking worried with sad puppy eyes, portrait bust']
+  ],
+  dungeon: [
+    ['character:idle', 'cute brave blue-armored chibi knight hero smiling with golden shield, portrait bust'],
+    ['item:0', 'gleaming golden treasure chest overflowing with bright gold coins'],
+    ['hazard:0', 'bright blazing orange-red fiery lava fireball with fierce eyes'],
+    ['obstacle:0', 'bright emerald green goblin king boss warrior wearing shiny golden crown'],
+    ['background', 'hand-painted 2D dark stone castle dungeon courtyard with warm glowing torches, clean center']
+  ],
+  bakery: [
+    ['tile:0', 'bright golden wheat sheaf tied with red ribbon'],
+    ['tile:1', 'warm crispy golden butter croissant pastry'],
+    ['tile:2', 'bright pink strawberry frosted cupcake with cherry on top'],
+    ['tile:3', 'bright glazed chocolate donut with colorful sprinkles'],
+    ['tile:4', 'bright tiered festive birthday cake with glowing candle'],
+    ['tile:5', 'bright golden master chef crown trophy cake with ruby gem']
+  ]
+};
+function initAiTab(){
+  api('/api/artgen/status').then(function(st){
+    var el = $('aiStat'); if(!el){ return; }
+    el.textContent = st.ready ? t('ag_ready') : t('ag_missing');
+    el.classList.toggle('ok', !!st.ready);
+    el.title = st.info || '';
+  });
+  aiRefreshPacks();
+  aiRenderQueue();
+  aiOnRole();
+}
+function aiRefreshPacks(selectId){
+  api('/api/packs').then(function(ps){
+    PACKS = ps;
+    var sel = $('aiPack'), cur = selectId || sel.value;
+    sel.innerHTML = ps.length ? ps.map(function(p){ var n = (p.counts && p.counts.total != null) ? p.counts.total : ((p.images || 0) + (p.audio || 0)); return '<option value="' + esc(p.id) + '">' + esc(p.name) + (n ? ' (' + n + ')' : '') + '</option>'; }).join('') : '<option value="">—</option>';
+    if(cur && ps.some(function(p){ return p.id === cur; })){ sel.value = cur; }
+    aiLoadGallery();
+  });
+}
+function aiLoadGallery(){
+  var pid = $('aiPack').value, host = $('aiGal');
+  if(!pid){ host.innerHTML = '<div class="empty" style="grid-column:1/-1">' + t('ai_no_pack') + '</div>'; return; }
+  api('/api/pack/' + pid).then(function(p){
+    var imgs = (p.assets || []).filter(function(a){ return a.kind === 'image'; });
+    $('aiGalSub').textContent = p.name + ' · ' + imgs.length + ' assets';
+    host.innerHTML = imgs.length ? imgs.map(function(a){
+      var tag = a.tags && a.tags.length ? (':' + a.tags[0]) : '';
+      return '<div class="ai-tile"><img src="/asset/' + pid + '/' + a.id + '" alt=""><small><b>' + esc(a.role + tag) + '</b> ' + esc(a.label || '') + '</small></div>';
+    }).join('') : '<div class="empty" style="grid-column:1/-1">' + t('noassets') + '</div>';
+  });
+}
+function aiQuickPack(){
+  var name = ($('aiNewName').value || '').trim();
+  if(!name){ $('aiMsg').textContent = t('ai_no_pack'); return; }
+  api('/api/packs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: name, owner: 'Local AI', rights_confirmed: true, note: 'Generated with local FLUX.2' })
+  }).then(function(r){
+    if(r.error){ $('aiMsg').textContent = r.error; return; }
+    $('aiNewName').value = ''; $('aiMsg').textContent = '✓ ' + r.name;
+    loadPacks(true); aiRefreshPacks(r.id);
+  });
+}
+function aiOnRole(){
+  var r = $('aiRole').value, ph = 'auto (0, 1, 2)';
+  if(r === 'character'){ ph = 'idle / happy / sad / wow'; }
+  else if(r === 'booster'){ ph = 'row / col / bomb / color'; }
+  else if(r === 'background'){ ph = '(none needed)'; }
+  $('aiTag').placeholder = ph;
+}
+function aiNextKey(role, tag){
+  var clean = (tag || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  if(role === 'background'){ return 'background'; }
+  if(clean){ return role + ':' + clean; }
+  var used = {}; AI_Q.forEach(function(x){ used[x.key] = 1; });
+  for(var i = 0; i < 30; i++){ var k = role + ':' + i; if(!used[k]){ return k; } }
+  return role + ':' + Date.now();
+}
+function aiAddItem(){
+  var prompt = ($('aiPrompt').value || '').trim();
+  if(!prompt){ $('aiPrompt').focus(); return; }
+  var key = aiNextKey($('aiRole').value, $('aiTag').value);
+  AI_Q = AI_Q.filter(function(x){ return x.key !== key; });
+  AI_Q.push({ key: key, prompt: prompt });
+  $('aiPrompt').value = ''; $('aiTag').value = '';
+  aiRenderQueue();
+}
+function aiPreset(name){
+  var list = AI_PRESETS[name] || [];
+  list.forEach(function(pair){
+    AI_Q = AI_Q.filter(function(x){ return x.key !== pair[0]; });
+    AI_Q.push({ key: pair[0], prompt: pair[1] });
+  });
+  aiRenderQueue();
+}
+function aiRemove(i){ AI_Q.splice(i, 1); aiRenderQueue(); }
+function aiClear(){ AI_Q = []; aiRenderQueue(); }
+function aiRenderQueue(){
+  $('aiCount').textContent = AI_Q.length;
+  var host = $('aiQueue');
+  if(!AI_Q.length){ host.innerHTML = '<div class="empty" style="padding:14px">' + t('ai_empty_q') + '</div>'; return; }
+  host.innerHTML = AI_Q.map(function(x, i){
+    return '<div class="ai-row"><b>' + esc(x.key) + '</b><span title="' + esc(x.prompt) + '">' + esc(x.prompt) + '</span><button class="sec sm danger" onclick="aiRemove(' + i + ')">×</button></div>';
+  }).join('');
+}
+function aiGenerate(){
+  var pid = $('aiPack').value;
+  if(!pid){ $('aiMsg').textContent = t('ai_no_pack'); return; }
+  if(!AI_Q.length){ $('aiMsg').textContent = t('ai_empty_q'); return; }
+  var subjects = {}; AI_Q.forEach(function(x){ subjects[x.key] = x.prompt; });
+  $('aiGo').disabled = true; $('aiMsg').textContent = t('ag_queued');
+  $('aiLog').style.display = 'block'; $('aiLog').textContent = '';
+  api('/api/pack/' + pid + '/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ subjects: subjects, style: $('aiStyle').value, bg_hex: ($('aiBg').value || '').trim() || null })
+  }).then(function(r){
+    if(r.error){ $('aiGo').disabled = false; $('aiMsg').textContent = r.error; return; }
+    var jid = r.id, off = 0;
+    function poll(){
+      api('/api/job/' + jid + '?offset=' + off).then(function(j){
+        if(!j || j.error && !j.status){ $('aiGo').disabled = false; return; }
+        if(j.log){ $('aiLog').textContent += j.log; $('aiLog').scrollTop = $('aiLog').scrollHeight; off = j.offset || off; }
+        if(j.status === 'done'){ $('aiGo').disabled = false; $('aiMsg').textContent = t('ag_done'); aiRefreshPacks(pid); loadPacks(true); }
+        else if(j.status === 'failed' || j.status === 'cancelled'){ $('aiGo').disabled = false; $('aiMsg').textContent = j.status + ': ' + (j.error || ''); }
+        else { setTimeout(poll, 1200); }
+      });
+    }
+    poll();
+  });
+}
+function aiUseInCreate(){
+  var pid = $('aiPack').value;
+  if(!pid){ return; }
+  tab('gen');
+  setTimeout(function(){ if($('asset_pack')){ $('asset_pack').value = pid; onPack(); } }, 120);
+}
 function guessFromName(name, kind){
   var base = name.replace(/\.[^.]+$/, '').toLowerCase(), parts = base.split('__');
   if(kind === 'audio'){ return ROLES.audio_events.indexOf(parts[0]) >= 0 ? { role: parts[0], tags: '', label: '' } : {}; }

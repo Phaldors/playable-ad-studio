@@ -32,10 +32,10 @@
   // ---- görünüm
   var wrap = document.createElement('div'); wrap.className = 'gr-wrap'; field.appendChild(wrap); var lane = document.createElement('div'); lane.className = 'gr-lane'; wrap.appendChild(lane);
   var bossEl = document.createElement('div'); bossEl.className = 'gr-boss'; var bossIcon = (P.boss_emoji && P.boss_emoji[0]) || '🐻';
-  bossEl.innerHTML = '<div class="gr-bi">' + Icons.html(bossIcon, 90) + '</div><div class="gr-bn">' + BOSS + '</div>'; wrap.appendChild(bossEl);
+  bossEl.innerHTML = '<div class="gr-bi">' + ((window.Assets && Assets.has('obstacle')) ? Assets.img(Assets.pick('obstacle', 0)) : Icons.html(bossIcon, 90)) + '</div><div class="gr-bn">' + BOSS + '</div>'; wrap.appendChild(bossEl);
   var rowEl = document.createElement('div'); rowEl.className = 'gr-row'; wrap.appendChild(rowEl);
   var crowdEl = document.createElement('div'); crowdEl.className = 'gr-crowd'; crowdEl.innerHTML = '<div class="gr-figs"></div><div class="gr-n"></div>'; wrap.appendChild(crowdEl);
-  function showCrowd(){ var f = crowdEl.querySelector('.gr-figs'), n = Math.min(crowd, 18), h = ''; for(var i = 0; i < n; i++){ h += '<i>' + Icons.html(P.emoji[0], i) + '</i>'; } f.innerHTML = h; crowdEl.querySelector('.gr-n').textContent = String(crowd); }
+  function showCrowd(){ var f = crowdEl.querySelector('.gr-figs'), n = Math.min(crowd, 18), h = ''; for(var i = 0; i < n; i++){ h += '<i>' + ((window.Assets && Assets.has('tile')) ? Assets.img(Assets.pick('tile', 0)) : Icons.html(P.emoji[0], i)) + '</i>'; } f.innerHTML = h; crowdEl.querySelector('.gr-n').textContent = String(crowd); }
   var gates = [];
   function showRow(){
     rowEl.innerHTML = ''; gates = [];

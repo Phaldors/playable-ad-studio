@@ -18,8 +18,10 @@
   var ink = document.createElement('canvas'); ink.className = 'ds-ink'; ink.width = W; ink.height = H; ink.style.touchAction = 'none'; field.appendChild(ink);
   var cx = ink.getContext('2d');
   var gr = document.createElement('div'); gr.className = 'ds-ground'; gr.style.cssText = 'width:' + (heroR * 3.2) + 'px;height:' + (heroR * 0.9) + 'px;left:' + (heroX - heroR * 1.6) + 'px;top:' + (heroY + heroR * 0.55) + 'px'; field.appendChild(gr);
-  var hero = document.createElement('div'); hero.className = 'ds-hero'; hero.style.cssText = 'width:' + (heroR * 2) + 'px;height:' + (heroR * 2) + 'px;left:' + (heroX - heroR) + 'px;top:' + (heroY - heroR) + 'px'; hero.innerHTML = Icons.html(P.hero[0], 1); field.appendChild(hero);
-  HZ.forEach(function(h, k){ var e = document.createElement('div'); e.className = 'ds-hz'; e.style.cssText = 'width:' + (hr * 2) + 'px;height:' + (hr * 2) + 'px;left:0;top:0;visibility:hidden'; e.innerHTML = Icons.html(P.hazard[0], 10 + k); field.appendChild(e); h.el = e; });
+  var hero = document.createElement('div'); hero.className = 'ds-hero'; hero.style.cssText = 'width:' + (heroR * 2) + 'px;height:' + (heroR * 2) + 'px;left:' + (heroX - heroR) + 'px;top:' + (heroY - heroR) + 'px';
+  function setHero(m){ hero.innerHTML = (window.Assets && Assets.has('character') && window.Chars) ? Chars.svg('pack', m, '100%', false) : Icons.html(P.hero[0], 1); }
+  setHero('idle'); field.appendChild(hero);
+  HZ.forEach(function(h, k){ var e = document.createElement('div'); e.className = 'ds-hz'; e.style.cssText = 'width:' + (hr * 2) + 'px;height:' + (hr * 2) + 'px;left:0;top:0;visibility:hidden'; e.innerHTML = (window.Assets && Assets.has('hazard')) ? Assets.img(Assets.pick('hazard', k)) : Icons.html(P.hazard[0], 10 + k); field.appendChild(e); h.el = e; });
   var bar = document.createElement('div'); bar.className = 'ds-bar'; bar.innerHTML = '<i></i>'; field.appendChild(bar); var barI = bar.firstChild;
   // öğretici el için görünmez uç noktalar (çatı çizimi): yalnızca ilk çizgiden önce
   function anchor(x, y){ var a = document.createElement('div'); a.style.cssText = 'position:absolute;width:6px;height:6px;pointer-events:none;left:' + (x - 3) + 'px;top:' + (y - 3) + 'px'; field.appendChild(a); return a; }
@@ -68,8 +70,8 @@
     if(!over && safe >= P.count){ win(); }
     else if(!over && simT > MAXT){ safe = P.count; scoreEl.textContent = safe + ' / ' + P.count; win(); }     // süre doldu: kalan tehlikeler çizgide takılı, kahraman sağ
   }
-  function lose(){ if(over){ return; } over = true; hero.classList.add('hit'); Sound.play('error'); Art.shake(hero); setTimeout(function(){ Art.lose('Hero got hit!'); }, 350); }
-  function win(){ if(over){ return; } over = true; won = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); }
+  function lose(){ if(over){ return; } over = true; setHero('sad'); hero.classList.add('hit'); Sound.play('error'); Art.shake(hero); setTimeout(function(){ Art.lose('Hero got hit!'); }, 350); }
+  function win(){ if(over){ return; } over = true; won = true; setHero('happy'); hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); }
   function render(){ HZ.forEach(function(h){ if(h.st === 'fall'){ h.el.style.visibility = 'visible'; h.el.style.transform = 'translate(' + (h.x - hr) + 'px,' + (h.y - hr) + 'px) rotate(' + (h.rot + h.x * 0.02 + h.y * 0.015).toFixed(2) + 'rad)'; } }); }
   function frame(t){
     if(over || manual){ raf = 0; render(); return; }

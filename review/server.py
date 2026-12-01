@@ -246,6 +246,10 @@ class H(BaseHTTPRequestHandler):
                     return self._send(200, f.read_bytes(), mime)
             except A.AssetError as e:
                 return self._send(404, {"error": str(e)})
+        if p == "/api/artgen/status":
+            from studio import artgen
+            ready, info = artgen.mflux_ready()
+            return self._send(200, {"ready": ready, "info": info, "styles": list(artgen.STYLES)})
         if p in ("/logo.svg", "/favicon.svg"):
             return self._send(200, (HERE / "logo.svg").read_bytes(), "image/svg+xml")
         mf = re.match(r"^/font/(rounded|chunky|fantasy|scifi|comic)\.woff2$", p)
@@ -348,6 +352,13 @@ class H(BaseHTTPRequestHandler):
                 if m:
                     A.delete_pack(m.group(1))
                     return self._send(200, {"ok": True})
+                m = re.match(r"^/api/pack/([a-z0-9-]+)/generate$", u.path)
+                if m:
+                    A.get_pack(m.group(1))
+                    r = json.loads(body)
+                    job = manager().submit_artgen(m.group(1), r.get("subjects"), style=r.get("style") or "royal2d",
+                                                  bg_hex=r.get("bg_hex") or None, seeds=int(r.get("seeds") or 3))
+                    return self._send(200, {"ok": True, "id": job["id"]})
             except A.AssetError as e:
                 return self._send(400, {"error": str(e)})
             except Exception as e:  # noqa: BLE001

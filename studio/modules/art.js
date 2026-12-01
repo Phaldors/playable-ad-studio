@@ -88,9 +88,9 @@ var Art = (function(){
   /* kaybedince üzgün maskot (ağlayan): çizili karakter -> paket 'sad' görseli -> varsayılan blob */
   (function(){ if(!window.MutationObserver){ return; }
     new MutationObserver(function(){
-      if(!document.body.classList.contains('ended') || !document.body.classList.contains('lost') || document.getElementById('hero')){ return; }
+      if(!document.body.classList.contains('ended') || !document.body.classList.contains('lost') || document.body.classList.contains('has-mascot') || document.getElementById('hero')){ return; }
       var h = document.createElement('div'); h.id = 'hero'; h.className = 'sad'; var nm = cfg.character && cfg.character !== 'none' && cfg.character !== 'pack' ? cfg.character : 'blob', html = '';
-      if(cfg.character === 'pack' && window.Assets && Assets.has('character')){ var sad = Assets.byTag('character', 'sad'); html = Assets.img((sad[0] || Assets.pick('character', 0)), '100%'); }
+      if(cfg.character !== 'none' && window.Assets && Assets.has('character')){ var sad = Assets.byTag('character', 'sad'); html = Assets.img((sad[0] || Assets.pick('character', 0)), '100%'); }
       else if(window.Chars){ html = Chars.svg(nm, 'sad', '100%', false); }
       h.innerHTML = html + '<i class="tear t1"></i><i class="tear t2"></i>'; document.body.appendChild(h);
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); })();

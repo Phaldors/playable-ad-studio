@@ -12,7 +12,7 @@ By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable 
 
 | | | |
 | --- | --- | --- |
-| **15** game templates, hand-written and gate-tested | **21** checks in real Chrome (17 gates + playability + 3 informational; G11 is checked by hand) | **~775** tests, every game exercised in a browser |
+| **15** game templates, hand-written and gate-tested | **21** checks in real Chrome (17 gates + playability + 3 informational; G11 is checked by hand) | **790** tests, every game exercised in a browser |
 | **3** visual styles (royal, jelly, chunky) | **7** mascots × 4 moods, **7** painted scenes, **78** drawn icons | **0** cloud calls: local LLMs through Ollama |
 
 ### See it play
@@ -121,7 +121,7 @@ One-shot pipeline from the command line (brief → variants → gates → review
 .venv/bin/python -m studio.pipeline examples/gem_crush.json --variants 4
 ```
 
-Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (about 775; every game is exercised in a real browser, so the sequential run takes well over an hour; with 12 parallel workers the full suite took about 40 minutes on an 18-core Mac, last measured 2026-11-09):
+Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (790; every game is exercised in a real browser, so the sequential run takes well over an hour; with 8 parallel workers the full suite took ~42 minutes on an 18-core Mac, last measured 2026-11-13):
 
 ```bash
 .venv/bin/python -m pytest tests -q -n 8 --timeout=1800   # parallel (pytest-xdist); the per-module "15 variants" gate sweeps take ~4 minutes each, so do not use a short timeout
@@ -134,7 +134,7 @@ Verified: in a fresh virtual environment, `pip install -r requirements.txt` reso
 - `studio/`: config schema, game templates (`modules/`, `ext_modules/`), gates, orchestrator, revision loop, pipeline
 - `review/`: studio server and UI (create, runs, assets, human review)
 - `experiments/`: numbered spikes with raw results (VLM judge, code generation, orchestrator, golden set, playtest agent, style LoRA)
-- `docs/`: contract, article, overview, module guide, study guide
+- `docs/`: architecture decisions, article, security notes, duration data, module guide
 - `scripts/`: gallery, test asset pack, demo video builder
 - `tests/`: gates, game logic, orchestrator with a fake LLM, studio server
 
