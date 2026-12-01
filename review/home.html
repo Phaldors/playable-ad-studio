@@ -670,7 +670,7 @@ function init(){
   applyTheme(savedT ? savedT === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
   applyLang(); $('packView').innerHTML = '<div class="empty">' + t('pick_pack') + '</div>';
   api('/api/options').then(function(o){ OPT = o; fillOptions(); $('sound').onchange = locks; onStyle(); });
-  window.fillPresets = function(){ var ps = window.PRESETS || []; $('preset').innerHTML = ps.map(function(p, i){ return '<option value="' + i + '">' + esc(LANG === 'tr' ? p.name : p.name.replace(/\s*\(.*\)\s*$/, '')) + '</option>'; }).join(''); };
+  window.fillPresets = function(){ var ps = window.PRESETS || []; $('preset').innerHTML = ps.map(function(p, i){ var lbl = LANG === 'tr' ? p.name : (p.name_en || (p.name.replace(/\s*\(.*\)\s*$/, '') + (p.brief && p.brief.genre ? ' (' + p.brief.genre + ')' : ''))); return '<option value="' + i + '">' + esc(lbl) + '</option>'; }).join(''); };
   api('/api/presets').then(function(ps){ window.PRESETS = ps; fillPresets(); });
   loadPacks(true); est(); status(); setInterval(status, 6000);
   if(location.hash === '#runs'){ tab('runs'); } else if(location.hash === '#assets'){ tab('assets'); } else if(location.hash === '#ai'){ tab('ai'); } else if(location.hash === '#ana'){ tab('ana'); }

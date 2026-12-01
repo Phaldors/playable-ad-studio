@@ -1,6 +1,7 @@
 [
  {
   "name": "Magic Sort (tüp ayıklama)",
+  "name_en": "Magic Sort (Bottle Sort Puzzle)",
   "brief": {
    "game_name": "Magic Sort",
    "genre": "puzzle",
@@ -17,6 +18,7 @@
  },
  {
   "name": "Gem Rush (match-3)",
+  "name_en": "Gem Rush (Match-3 Puzzle)",
   "brief": {
    "game_name": "Gem Rush",
    "genre": "match-3 puzzle",
@@ -33,6 +35,7 @@
  },
  {
   "name": "Dash Dino (runner)",
+  "name_en": "Dash Dino (Endless Runner)",
   "brief": {
    "game_name": "Dash Dino",
    "genre": "endless runner",
@@ -49,6 +52,7 @@
  },
  {
   "name": "Pet Pairs (hafıza)",
+  "name_en": "Pet Pairs (Memory Puzzle)",
   "brief": {
    "game_name": "Pet Pairs",
    "genre": "memory puzzle",
@@ -63,6 +67,7 @@
  },
  {
   "name": "Star Catcher (yakalama)",
+  "name_en": "Star Catcher (Arcade Catch)",
   "brief": {
    "game_name": "Star Catcher",
    "genre": "casual arcade",
@@ -77,6 +82,7 @@
  },
  {
   "name": "Sweet Sorter (ayıklama)",
+  "name_en": "Sweet Sorter (Color Sorting)",
   "brief": {
    "game_name": "Sweet Sorter",
    "genre": "casual sorting",
@@ -93,6 +99,7 @@
  },
  {
   "name": "Pop Party (dokun)",
+  "name_en": "Pop Party (Tap Arcade)",
   "brief": {
    "game_name": "Pop Party",
    "genre": "hyper-casual tapper",
@@ -109,6 +116,7 @@
  },
  {
   "name": "Shape Fit (sürükle-bırak)",
+  "name_en": "Shape Fit (Drag & Drop Puzzle)",
   "brief": {
    "game_name": "Shape Fit",
    "genre": "casual puzzle",
@@ -123,6 +131,7 @@
  },
  {
   "name": "Pin Rescue (pim çek)",
+  "name_en": "Pin Rescue (Pin Pull Puzzle)",
   "brief": {
    "game_name": "Pin Rescue",
    "genre": "puzzle",
@@ -140,6 +149,7 @@
  },
  {
   "name": "Parking Jam (dokun ve çıkar)",
+  "name_en": "Parking Jam (Tap Away Puzzle)",
   "brief": {
    "game_name": "Parking Jam",
    "genre": "puzzle",
@@ -155,6 +165,7 @@
  },
  {
   "name": "Merge Garden (birleştir)",
+  "name_en": "Merge Garden (Merge Puzzle)",
   "brief": {
    "game_name": "Merge Garden",
    "genre": "merge puzzle",
@@ -170,6 +181,7 @@
  },
  {
   "name": "Block Blast (blok yerleştir)",
+  "name_en": "Block Blast (Block Puzzle)",
   "brief": {
    "game_name": "Block Blast",
    "genre": "block puzzle",
