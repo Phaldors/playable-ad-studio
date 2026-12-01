@@ -143,7 +143,20 @@ def build_graph(brief: Brief, llm, out: Path, checker: Callable, *, max_repairs:
         return {"module": r["module"], "reason": r.get("reason", ""), "history": [], "attempts": []}
 
     def draft(state: State) -> State:
-        r = llm.draft_config(brief, state["module"], state["history"])
+        rag_ctx = ""
+        if not state["history"]:
+            try:
+                import inspect
+                if "rag_context" in inspect.signature(llm.draft_config).parameters:
+                    from . import rag as _rag
+                    q = f"{brief.game_name} {brief.genre} {brief.tone} {brief.visual_style} {state['module']}"
+                    hits = _rag.retrieve_winners(q, out.parent, top_k=3)
+                    if hits:
+                        rag_ctx = _rag.format_rag_context(hits)
+                        log(f"[rag] retrieved {len(hits)} winning creative(s) (top sim={hits[0]['score']})")
+            except Exception:  # noqa: BLE001
+                rag_ctx = ""
+        r = llm.draft_config(brief, state["module"], state["history"], rag_context=rag_ctx) if rag_ctx else llm.draft_config(brief, state["module"], state["history"])
         raw = r.get("raw")
         if raw is None:
             cfg, errors = None, [f"could not parse JSON: {r.get('parse_error', '')}"]

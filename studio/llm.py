@@ -113,12 +113,13 @@ class OllamaLLM:
             r["module"], r["reason"] = None, ""
         return r
 
-    def draft_config(self, brief: Brief, module: str, history: list[tuple[str, str]]) -> dict:
+    def draft_config(self, brief: Brief, module: str, history: list[tuple[str, str]], rag_context: str = "") -> dict:
         """history: [(önceki yanıt metni, geri bildirim)] ; boşsa ilk deneme."""
         schema = config_model(module).model_json_schema()
         system = (f"You configure a playable ad using the '{module}' mechanic ({MODULE_DOC[module]}).\n"
                   f"Produce a JSON config matching this JSON schema:\n{json.dumps(schema)}\n\n{RULES}")
-        msgs = [{"role": "system", "content": system}, {"role": "user", "content": brief_text(brief)}]
+        user_msg = brief_text(brief) + (f"\n\n{rag_context}" if rag_context else "")
+        msgs = [{"role": "system", "content": system}, {"role": "user", "content": user_msg}]
         for text, feedback in history:
             msgs += [{"role": "assistant", "content": text}, {"role": "user", "content": feedback}]
         r = _call(self.model, msgs, schema, num_predict=int(os.environ.get("STUDIO_DRAFT_TOKENS", 3000)))     # muhakeme modelleri (gpt-oss) düşünme token'larıyla sınırı doldurabilir: deneylerde artırılır

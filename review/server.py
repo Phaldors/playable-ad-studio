@@ -253,6 +253,12 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/analytics":
             from studio import analytics as AN
             return self._send(200, AN.compute_dashboard(RUNS))
+        if p == "/api/rag/search":
+            from studio import rag as RG
+            q = parse_qs(urlparse(self.path).query).get("q", [""])[0]
+            docs = RG.load_winners(RUNS)
+            hits = RG.CreativeMemory(docs).search(q, top_k=5) if q.strip() else []
+            return self._send(200, {"indexed": len(docs), "hits": hits})
         mc = re.match(r"^/api/run/([A-Za-z0-9_-]+)/compliance/([A-Za-z0-9_-]+)$", p)
         if mc:
             d = run_dir(mc.group(1))

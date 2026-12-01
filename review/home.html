@@ -471,6 +471,16 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
   </div>
   <div id="simOut" style="margin-top:12px;overflow:auto"></div>
  </div>
+ <div class="card" style="margin-top:18px">
+  <h2>🧠 RAG Creative Memory (Vector Retrieval)</h2>
+  <p class="s">TF-IDF L2-normalized cosine retrieval over past human-approved &amp; gate-passing creatives. Top matches are automatically injected as context into new LLM briefs.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <input id="ragQ" style="flex:1;min-width:220px" value="royal gem match-3 golden crown" placeholder="e.g. dungeon knight rescue, cozy bakery merge..." onkeydown="if(event.key==='Enter'){event.preventDefault();runRag();}">
+   <button class="primary" onclick="runRag()">🔍 Retrieve Top Winners</button>
+  </div>
+  <div id="ragMeta" class="hint" style="margin-top:8px"></div>
+  <div id="ragOut" style="margin-top:8px;overflow:auto"></div>
+ </div>
 </section>
 </main>
 
@@ -1234,6 +1244,17 @@ function runSim(){
         return '<tr><td><b>' + esc(p.policy) + '</b></td><td>' + p.episodes + '</td><td><b>' + p.win_rate_pct + '%</b></td><td>' + p.near_miss_rate_pct + '%</td><td>' + p.avg_moves + '</td><td>' + p.avg_score + '</td></tr>';
       }).join('') + '</table>';
   }).catch(function(e){ $('simGo').disabled = false; $('simVerdict').textContent = String(e); });
+}
+function runRag(){
+  var q = ($('ragQ').value || '').trim();
+  if(!q){ return; }
+  api('/api/rag/search?q=' + encodeURIComponent(q)).then(function(r){
+    $('ragMeta').textContent = 'Indexed creatives: ' + (r.indexed || 0) + ' · Top matches returned: ' + ((r.hits || []).length);
+    $('ragOut').innerHTML = (r.hits && r.hits.length) ? ('<table class="atbl"><tr><th>Cosine Sim</th><th>Source</th><th>Game</th><th>Module</th><th>Style / Scene</th><th>Winning Hook</th></tr>' +
+      r.hits.map(function(h){
+        return '<tr><td><b>' + h.score + '</b></td><td><span class="chip ' + (h.source === 'human_approved' ? 'ok' : 'acc') + '">' + esc(h.source) + '</span></td><td>' + esc(h.game_name) + '</td><td>' + esc(h.module) + '</td><td>' + esc(h.style + ' / ' + h.scene) + '</td><td>' + esc(h.hook) + '</td></tr>';
+      }).join('') + '</table>') : '<div class="empty">No matching winners found for this query yet.</div>';
+  });
 }
 function guessFromName(name, kind){
   var base = name.replace(/\.[^.]+$/, '').toLowerCase(), parts = base.split('__');
