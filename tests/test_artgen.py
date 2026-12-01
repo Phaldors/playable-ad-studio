@@ -165,3 +165,26 @@ def test_server_artgen_status_and_job_submit(tmp_path, monkeypatch):
         assert exc.value.code == 400
     finally:
         httpd.shutdown()
+
+
+def test_job_manager_passes_generate_assets_flag(tmp_path):
+    """JobManager._run forwards generate_assets and asset_style to the pipeline CLI."""
+    import sys
+    import time
+    from review.jobs import JobManager
+
+    echo = tmp_path / "echo_args.py"
+    echo.write_text("import sys; print('ARGS:', ' '.join(sys.argv[1:]))\n", encoding="utf-8")
+    mgr = JobManager(tmp_path / "runs", cmd=[sys.executable, str(echo)])
+    brief = {"game_name": "Viking Match", "genre": "match-3", "audience": "adults",
+             "tone": "epic", "cta_text": "PLAY", "max_variants": 2,
+             "preferred_module": "match3", "core_mechanic": "Swap gems"}
+    job = mgr.submit(brief, {"generate_assets": True, "asset_style": "royal2d", "no_judge": True})
+    for _ in range(50):
+        cur = mgr.get(job["id"])
+        if cur["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    log = (mgr.dir / job["id"] / "log.txt").read_text(encoding="utf-8")
+    assert "--generate-assets" in log
+    assert "--asset-style royal2d" in log

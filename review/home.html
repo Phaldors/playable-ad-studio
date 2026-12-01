@@ -234,6 +234,10 @@ body .stage .row{position:relative;z-index:1}
    <h3 data-i="h_assets"></h3>
    <label data-i="pack_l"></label><select id="asset_pack" onchange="onPack()"></select>
    <div class="hint" id="pkhint"></div>
+   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px">
+    <div class="check" style="margin:0"><input type="checkbox" id="gen_ai_art" onchange="$('gen_ai_style').style.display=this.checked?'':'none';est()"><span data-i="gen_ai_art"></span></div>
+    <select id="gen_ai_style" style="display:none;width:auto;padding:4px 8px;font-size:12px"><option value="royal2d">royal2d (2D Royal)</option><option value="jelly2d">jelly2d (2D Jelly)</option></select>
+   </div>
    <div class="row2" style="margin-top:6px"><div><label data-i="rules_l"></label><input id="brand_rules" placeholder="gambling, violence"></div><div><label><span data-i="nvar_l"></span>: <b id="nv">6</b></label><input id="max_variants" type="range" min="1" max="15" value="6" oninput="nv.textContent=this.value;est()"></div></div>
    <details><summary data-i="adv"></summary>
     <p class="s" style="margin-top:6px" data-i="adv_s"></p>
@@ -424,7 +428,8 @@ var I = {
  ai_gal_t:['Pack Preview Gallery','Paket Önizleme Galerisi'], ai_gal_s:['Generated assets appear here automatically.','Üretilen varlıklar burada otomatik görünür.'],
  ai_use_btn:['Use in Create →','Üret\'te Kullan →'], ai_open_btn:['Open in Assets','Varlıklarda Aç'],
  ai_empty_q:['Queue is empty. Type any prompt above or pick a preset.','Kuyruk boş. Yukarıdan istediğini yaz ya da hazır bir set seç.'],
- ai_no_pack:['Select or create a target pack first.','Önce hedef bir paket seç veya oluştur.']
+ ai_no_pack:['Select or create a target pack first.','Önce hedef bir paket seç veya oluştur.'],
+ gen_ai_art:['✨ Auto-generate custom 2D AI art for this brief (local FLUX.2)','✨ Bu brief için özel 2D AI varlıkları otomatik üret (yerel FLUX.2)']
 };
 var LANG = 'en';
 try { var q = /[?&]lang=(en|tr)/.exec(location.search); LANG = q ? q[1] : (localStorage.getItem('pas_lang') || 'en'); } catch(e){}
@@ -514,7 +519,7 @@ function briefFromForm(){
 }
 function generate(){
   $('err').textContent = ''; $('okmsg').textContent = ''; $('go').disabled = true;
-  var brief = briefFromForm(), opts = { no_judge: $('no_judge').checked, model: $('model').value.trim() || null, judge_model: $('judge_model').value.trim() || null, lang: LANG };
+  var brief = briefFromForm(), opts = { no_judge: $('no_judge').checked, model: $('model').value.trim() || null, judge_model: $('judge_model').value.trim() || null, lang: LANG, generate_assets: $('gen_ai_art').checked, asset_style: $('gen_ai_style').value };
   var kit = $('use_brand').checked ? api('/api/brandkit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ primary: $('bk_primary').value, accent: $('bk_accent').value, cta: $('bk_cta').value }) }) : Promise.resolve(null);
   kit.then(function(k){
     if(k && k.error){ throw new Error(k.error); }

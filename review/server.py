@@ -382,7 +382,7 @@ class H(BaseHTTPRequestHandler):
                 brief, errs = validate_brief(r.get("brief"))
                 if errs:
                     return self._send(400, {"error": "brief geçersiz", "details": errs})
-                job = manager().submit(brief, {k: (r.get("options") or {}).get(k) for k in ("model", "judge_model", "no_judge", "lang")})
+                job = manager().submit(brief, {k: (r.get("options") or {}).get(k) for k in ("model", "judge_model", "no_judge", "lang", "generate_assets", "asset_style")})
             except ValueError as e:
                 return self._send(400, {"error": str(e)})
             except Exception as e:  # noqa: BLE001

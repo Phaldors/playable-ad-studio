@@ -94,7 +94,7 @@ class JobManager:
         jid = uuid.uuid4().hex[:10]
         (self.dir / jid).mkdir(parents=True)
         (self.dir / jid / "brief.json").write_text(json.dumps(brief, ensure_ascii=False, indent=1), encoding="utf-8")
-        job = {"id": jid, "status": "queued", "created": time.time(), "brief": brief, "options": {k: o.get(k) for k in ("model", "judge_model", "no_judge", "lang")}, "run_id": None, "error": None}
+        job = {"id": jid, "status": "queued", "created": time.time(), "brief": brief, "options": {k: o.get(k) for k in ("model", "judge_model", "no_judge", "lang", "generate_assets", "asset_style")}, "run_id": None, "error": None}
         with self.wlock:
             self._write(jid, job)
         with self.cv:
@@ -214,6 +214,10 @@ class JobManager:
             cmd += ["--no-judge"]
         elif o.get("judge_model"):
             cmd += ["--judge-model", o["judge_model"]]
+        if o.get("generate_assets"):
+            cmd += ["--generate-assets"]
+            if o.get("asset_style") in ("royal2d", "jelly2d", "2d", "3d"):
+                cmd += ["--asset-style", o["asset_style"]]
         self._update(jid, status="running", started=time.time(), cmd=" ".join(shlex.quote(c) for c in cmd))
         logf = open(self.dir / jid / "log.txt", "wb")
         env = {**os.environ, "PYTHONUNBUFFERED": "1"}
