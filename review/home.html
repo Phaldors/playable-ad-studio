@@ -452,6 +452,25 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
   <div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button class="primary" onclick="runSql()">▶ Run SQL</button><span id="anaSqlErr" class="err" style="margin:0"></span></div>
   <div id="anaSqlOut" style="overflow:auto;margin-top:10px"></div>
  </div>
+ <div class="card" style="margin-top:18px">
+  <h2>🎮 Match-3 RL Gameplay Simulator (Random vs. Greedy vs. Q-Learning)</h2>
+  <p class="s">Simulate human gameplay policies on any Match-3 level config to measure Win Rate %, Near-Miss conversion tension, and difficulty balance.</p>
+  <div class="row3">
+   <div><label>Grid Size</label><select id="simSize"><option value="5">5×5</option><option value="6">6×6</option></select></div>
+   <div><label>Moves</label><input id="simMoves" type="number" min="5" max="20" value="10"></div>
+   <div><label>Goal Score</label><input id="simGoal" type="number" min="90" max="600" value="300"></div>
+  </div>
+  <div class="row3">
+   <div><label>Ice Blockers</label><input id="simIce" type="number" min="0" max="12" value="4"></div>
+   <div><label>2-HP Crates</label><input id="simCrates" type="number" min="0" max="8" value="2"></div>
+   <div><label>Episodes / Policy</label><select id="simEps"><option value="80">80</option><option value="150" selected>150</option><option value="300">300</option></select></div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+   <button class="primary" id="simGo" onclick="runSim()">▶ Run RL Simulation</button>
+   <span id="simVerdict" class="hint" style="margin:0;font-weight:600"></span>
+  </div>
+  <div id="simOut" style="margin-top:12px;overflow:auto"></div>
+ </div>
 </section>
 </main>
 
@@ -1198,6 +1217,23 @@ function runSql(){
     $('anaSqlOut').innerHTML = '<table class="atbl"><tr>' + r.columns.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' +
       r.rows.map(function(row){ return '<tr>' + row.map(function(v){ return '<td>' + esc(v == null ? '' : v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
   });
+}
+function runSim(){
+  $('simGo').disabled = true; $('simVerdict').textContent = 'Training Q-Learning policy & simulating episodes…';
+  api('/api/sim/match3', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      size: +$('simSize').value, moves: +$('simMoves').value, goal: +$('simGoal').value,
+      ice: +$('simIce').value, crates: +$('simCrates').value, episodes: +$('simEps').value
+    })
+  }).then(function(r){
+    $('simGo').disabled = false;
+    if(r.error){ $('simVerdict').textContent = r.error; return; }
+    $('simVerdict').textContent = '✓ ' + r.verdict + ' (Q-table: ' + r.learned_states + ' states)';
+    $('simOut').innerHTML = '<table class="atbl"><tr><th>Policy</th><th>Episodes</th><th>Win Rate</th><th>Near-Miss Rate</th><th>Avg Moves</th><th>Avg Score</th></tr>' +
+      (r.policies || []).map(function(p){
+        return '<tr><td><b>' + esc(p.policy) + '</b></td><td>' + p.episodes + '</td><td><b>' + p.win_rate_pct + '%</b></td><td>' + p.near_miss_rate_pct + '%</td><td>' + p.avg_moves + '</td><td>' + p.avg_score + '</td></tr>';
+      }).join('') + '</table>';
+  }).catch(function(e){ $('simGo').disabled = false; $('simVerdict').textContent = String(e); });
 }
 function guessFromName(name, kind){
   var base = name.replace(/\.[^.]+$/, '').toLowerCase(), parts = base.split('__');

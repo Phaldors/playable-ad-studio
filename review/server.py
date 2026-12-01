@@ -418,6 +418,24 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {"brand_theme": f["brand_theme"], "adjusted": f["adjusted"]})
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:200] or repr(e)[:150]})
+        if self.path == "/api/sim/match3":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000
+                body = json.loads(self.rfile.read(n))
+                from studio import sim_agent as SA
+                spec = SA.LevelSpec(
+                    size=max(5, min(6, int(body.get("size", 5)))),
+                    kinds=max(3, min(5, int(body.get("kinds", 4)))),
+                    moves=max(5, min(20, int(body.get("moves", 10)))),
+                    goal=max(90, min(600, int(body.get("goal", 300)))),
+                    ice=max(0, min(12, int(body.get("ice", 4)))),
+                    crates=max(0, min(8, int(body.get("crates", 0)))),
+                )
+                episodes = max(20, min(400, int(body.get("episodes", 120))))
+                return self._send(200, SA.simulate_level(spec, episodes=episodes))
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:240]})
         if self.path == "/api/analytics/sql":
             try:
                 n = int(self.headers.get("Content-Length", 0))
