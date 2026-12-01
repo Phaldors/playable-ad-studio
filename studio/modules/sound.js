@@ -28,10 +28,16 @@ var Sound = (function(){
     return { tempo: Math.round(sc[0][0] + r() * (sc[0][1] - sc[0][0])), mode: pick(sc[1]), root: Math.floor(r() * 12), lead: pick(sc[2]), bass: pick(['triangle', 'sine']), groove: pick(sc[3]),
       melody_density: 0.45 + r() * 0.4, drums: 0.35 + r() * 0.5, progression: pick(progs) };
   }
+  var MUSIC_PRESETS = {
+    royal_harp: { tempo: 104, mode: 'lydian', root: 7, lead: 'pluck', bass: 'triangle', groove: 'straight', melody_density: 0.72, drums: 0.25, progression: [0, 3, 4, 0] },
+    cozy_ukulele: { tempo: 114, mode: 'major_pent', root: 0, lead: 'pluck', bass: 'sine', groove: 'swing', melody_density: 0.68, drums: 0.35, progression: [0, 5, 3, 4] },
+    dungeon_tension: { tempo: 118, mode: 'harmonic_minor', root: 2, lead: 'saw', bass: 'triangle', groove: 'driving', melody_density: 0.58, drums: 0.75, progression: [0, 5, 3, 4] },
+    arcade_rush: { tempo: 128, mode: 'major_pent', root: 5, lead: 'bell', bass: 'triangle', groove: 'syncopated', melody_density: 0.78, drums: 0.65, progression: [0, 3, 4, 5] }
+  };
   var synth = null;
   function startSynth(){
     if(synth || !ctx || muted || cfg.music === 'off'){ return; }
-    var sp = (cfg.music && typeof cfg.music === 'object') ? cfg.music : autoSpec();
+    var sp = (cfg.music && typeof cfg.music === 'object') ? cfg.music : (MUSIC_PRESETS[cfg.music] || autoSpec());
     var sc = MODES[sp.mode] || MODES.major_pent, bpm = Math.max(60, Math.min(160, +sp.tempo || 110)), step = 60 / bpm / 4, root = 48 + ((+sp.root || 0) % 12);
     var dens = Math.max(0, Math.min(1, sp.melody_density == null ? 0.6 : +sp.melody_density)), drm = Math.max(0, Math.min(1, sp.drums == null ? 0.5 : +sp.drums)), groove = sp.groove || 'straight';
     var prog = (sp.progression && sp.progression.length === 4 ? sp.progression : [0, 3, 4, 2]).map(function(d){ return (+d || 0) % sc.length; });

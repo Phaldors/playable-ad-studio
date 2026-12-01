@@ -37,7 +37,7 @@ class MusicSpec(BaseModel):
         return v
 
 
-MusicName = Literal["auto", "off"] | MusicSpec   # auto = sahneden ve tohumdan üretilir; off = müzik yok (efektler kalır); nesne = açık tarif
+MusicName = Literal["auto", "off", "royal_harp", "cozy_ukulele", "dungeon_tension", "arcade_rush"] | MusicSpec   # auto = sahneden ve tohumdan üretilir; off = müzik yok; hazır tema presetleri veya açık tarif
 DecorName = Literal["full", "minimal"]   # arka plan süsleri: minimal = güneş/ay/gezegen/bulut/baloncuk yok
 SfxName = Literal["arcade", "soft", "retro", "bubble"]   # ses efekti seti (studio/modules/sound.js)
 CharacterName = Literal["none", "blob", "cat", "bear", "fox", "robot", "alien", "knight", "pack"]  # pack = sanatçı paketindeki karakter görselleri  # özgün maskot (studio/modules/characters.js)

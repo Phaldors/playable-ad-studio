@@ -250,6 +250,47 @@ class H(BaseHTTPRequestHandler):
             from studio import artgen
             ready, info = artgen.mflux_ready()
             return self._send(200, {"ready": ready, "info": info, "styles": list(artgen.STYLES)})
+        mc = re.match(r"^/api/run/([A-Za-z0-9_-]+)/compliance/([A-Za-z0-9_-]+)$", p)
+        if mc:
+            d = run_dir(mc.group(1))
+            fp = d and (d / "variants" / f"{mc.group(2)}.html")
+            if not fp or not fp.exists():
+                return self._send(404, {"error": "variant not found"})
+            from studio import export as EX
+            store_url = parse_qs(urlparse(self.path).query).get("store_url", [None])[0]
+            return self._send(200, {"networks": EX.check_all_networks(fp.read_text(encoding="utf-8", errors="replace"), store_url=store_url)})
+        me = re.match(r"^/api/run/([A-Za-z0-9_-]+)/export/([A-Za-z0-9_-]+)/([a-z0-9_]+)$", p)
+        if me:
+            d = run_dir(me.group(1))
+            fp = d and (d / "variants" / f"{me.group(2)}.html")
+            if not fp or not fp.exists():
+                return self._send(404, {"error": "variant not found"})
+            from studio import export as EX
+            net = me.group(3)
+            store_url = parse_qs(urlparse(self.path).query).get("store_url", [None])[0]
+            raw_html = fp.read_text(encoding="utf-8", errors="replace")
+            stem = f"{d.name}_{me.group(2)}"
+            try:
+                if net == "all":
+                    data, _ = EX.export_all_zip(raw_html, stem=stem, store_url=store_url)
+                    fname, mime = f"{stem}_ad_networks.zip", "application/zip"
+                else:
+                    data, fname, mime, _ = EX.export_bundle(raw_html, net, stem=stem, store_url=store_url)
+            except ValueError as e:
+                return self._send(400, {"error": str(e)})
+            self.send_response(200)
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            return self.wfile.write(data)
+        mcfg = re.match(r"^/api/run/([A-Za-z0-9_-]+)/config/([A-Za-z0-9_-]+)$", p)
+        if mcfg:
+            d = run_dir(mcfg.group(1))
+            fp = d and (d / "variants" / f"{mcfg.group(2)}.config.json")
+            if not fp or not fp.exists():
+                return self._send(404, {"error": "config not found"})
+            return self._send(200, json.loads(fp.read_text(encoding="utf-8")))
         if p in ("/logo.svg", "/favicon.svg"):
             return self._send(200, (HERE / "logo.svg").read_bytes(), "image/svg+xml")
         mf = re.match(r"^/font/(rounded|chunky|fantasy|scifi|comic)\.woff2$", p)
@@ -290,7 +331,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, f.read_bytes(), "text/plain") if f.exists() else self._send(404, b"", "text/plain")
         if p == "/api/runs":
             out = []
-            for d in sorted(RUNS.iterdir(), reverse=True) if RUNS.exists() else []:
+            for d in sorted((x for x in RUNS.iterdir() if x.is_dir()), key=lambda x: (x / "manifest.json").stat().st_mtime if (x / "manifest.json").exists() else x.stat().st_mtime, reverse=True) if RUNS.exists() else []:
                 if (d / "manifest.json").exists():
                     m = json.loads((d / "manifest.json").read_text())
                     cfg = m.get("config") or {}
@@ -374,6 +415,21 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {"brand_theme": f["brand_theme"], "adjusted": f["adjusted"]})
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:200] or repr(e)[:150]})
+        if self.path == "/api/tweak/render":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 80000
+                body = json.loads(self.rfile.read(n))
+                from studio import export as EX, render as R
+                from studio.config import AdConfig
+                cfg = AdConfig.model_validate(body.get("config") or {})
+                html = R.render_html(cfg)
+                net = body.get("network")
+                if net and net != "raw":
+                    html = EX.wrap_html(html, net, store_url=body.get("store_url"))
+                return self._send(200, {"ok": True, "html": html, "size_kb": round(len(html.encode("utf-8")) / 1024, 1)})
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260] or repr(e)[:200]})
         if self.path == "/api/generate":
             try:
                 n = int(self.headers.get("Content-Length", 0))

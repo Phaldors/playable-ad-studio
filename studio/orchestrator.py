@@ -58,6 +58,8 @@ def validate_draft(brief: Brief, module: str, raw: dict):
     raw["store_url"] = brief.store_url
     if brief.brand_theme:                              # marka renkleri LLM temasını ezer (kontrast yine auto_fix_theme ile garanti)
         raw["theme"], _ = auto_fix_theme(dict(brief.brand_theme))
+    if raw.get("module") == "match3" and raw.get("music", "auto") == "auto":
+        raw["music"] = "royal_harp"
     if brief.asset_pack:                               # sanatçı paketi: config'e bağlanır; karakter görseli varsa karakter 'pack' olur
         from . import assets as _assets
         raw["asset_pack"], raw["asset_sha"] = brief.asset_pack, _assets.pack_sha(brief.asset_pack)
