@@ -301,6 +301,20 @@ class H(BaseHTTPRequestHandler):
             if not fp or not fp.exists():
                 return self._send(404, {"error": "config not found"})
             return self._send(200, json.loads(fp.read_text(encoding="utf-8")))
+        mvid = re.match(r"^/api/run/([A-Za-z0-9_-]+)/video/([A-Za-z0-9_.-]+\.mp4)$", p)
+        if mvid:
+            d = run_dir(mvid.group(1))
+            fp = d and (d / "videos" / mvid.group(2))
+            if not fp or not fp.exists():
+                return self._send(404, {"error": "video not found"})
+            data = fp.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "video/mp4")
+            if parse_qs(urlparse(self.path).query).get("dl") == ["1"]:
+                self.send_header("Content-Disposition", f'attachment; filename="{fp.name}"')
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            return self.wfile.write(data)
         if p in ("/logo.svg", "/favicon.svg"):
             return self._send(200, (HERE / "logo.svg").read_bytes(), "image/svg+xml")
         mf = re.match(r"^/font/(rounded|chunky|fantasy|scifi|comic)\.woff2$", p)
@@ -530,6 +544,32 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": repr(e)[:150]})
             return self._send(200, {"ok": True, "id": job["id"]})
+        mvg = re.match(r"^/api/run/([A-Za-z0-9_-]+)/video$", self.path)
+        if mvg:
+            d = run_dir(mvg.group(1))
+            if not d:
+                return self._send(404, {"error": "run not found"})
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 <= n <= 4000
+                body = json.loads(self.rfile.read(n)) if n > 0 else {}
+                vid = re.sub(r"[^A-Za-z0-9_-]", "", str(body.get("variant") or "v00"))
+                fp = d / "variants" / f"{vid}.html"
+                if not fp.exists():
+                    return self._send(404, {"error": f"variant {vid} not found"})
+                from studio import videogen as VG
+                aspect = str(body.get("aspect") or "9:16")
+                if aspect not in VG.VIDEO_PRESETS:
+                    aspect = "9:16"
+                dur = max(5, min(20, int(body.get("duration") or 10)))
+                autoplay = body.get("autoplay", True) is not False
+                slug = VG.VIDEO_PRESETS[aspect]["slug"]
+                out_mp4 = d / "videos" / f"{vid}_{slug}_{dur}s.mp4"
+                res = VG.render_video_ad(fp, out_mp4, aspect=aspect, duration_sec=dur, autoplay=autoplay)
+                res["url"] = f"/api/run/{d.name}/video/{out_mp4.name}"
+                return self._send(200, res)
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260] or repr(e)[:200]})
         mr = re.match(r"^/api/run/([A-Za-z0-9_-]+)/revise$", self.path)
         if mr:
             d = run_dir(mr.group(1))

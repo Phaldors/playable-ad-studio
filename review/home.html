@@ -759,7 +759,7 @@ function jobHtml(j){
   var dur = j.finished && j.started ? Math.round(j.finished - j.started) + ' ' + t('sec') : (j.started ? Math.round(Date.now() / 1000 - j.started) + ' ' + t('sec') : '');
   var btns = '';
   if(j.status === 'running' || j.status === 'queued'){ btns += '<button class="sec danger" onclick="cancelJob(\'' + j.id + '\')">' + t('cancel') + '</button>'; }
-  if(j.status === 'done' && j.run_id && j.kind !== 'artgen'){ btns += '<button class="sec" onclick="preview(\'' + j.run_id + '\')">' + t('preview') + '</button> <button class="sec" onclick="openTweaker(\'' + j.run_id + '\')">🎛️ Tweaker</button> <button class="sec" onclick="openExport(\'' + j.run_id + '\')">📦 Ad Export</button> <a href="/review?run=' + esc(j.run_id) + '"><button class="sec">' + t('review') + '</button></a> <button class="sec" onclick="report(\'' + j.run_id + '\')">' + t('report') + '</button>'; }
+  if(j.status === 'done' && j.run_id && j.kind !== 'artgen'){ btns += '<button class="sec" onclick="preview(\'' + j.run_id + '\')">' + t('preview') + '</button> <button class="sec" onclick="openTweaker(\'' + j.run_id + '\')">🎛️ Tweaker</button> <button class="sec" onclick="openExport(\'' + j.run_id + '\')">📦 Ad Export</button> <button class="sec" onclick="openVideo(\'' + j.run_id + '\')">🎬 Video Ad</button> <a href="/review?run=' + esc(j.run_id) + '"><button class="sec">' + t('review') + '</button></a> <button class="sec" onclick="report(\'' + j.run_id + '\')">' + t('report') + '</button>'; }
   return '<div class="job" id="job-' + j.id + '"><div class="top"><b>' + esc(b.game_name) + '</b><span class="chip ' + cls + '">' + st + (j.position ? ' (#' + j.position + ')' : '') + '</span><span class="chip">' + esc(b.genre) + '</span><span class="chip">' + (b.max_variants || '') + ' ' + t('ld_variants') + '</span><span class="chip">' + dur + '</span><span style="margin-left:auto;display:flex;gap:8px">' + btns + '</span></div>' +
     (j.status !== 'queued' ? '<div class="stages">' + stages + '</div><div class="bar"><i style="width:' + pct + '%"></i></div><pre class="log" id="log-' + j.id + '">' + esc(trLog(log)) + '</pre>' : '') +
     (j.error && j.status !== 'done' ? '<div class="err">' + esc(j.error) + '</div>' : '') + '</div>';
@@ -782,7 +782,7 @@ function refresh(){
       return '<div class="run"><h4>' + (m ? (m.emoji || '') + ' ' : '') + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:12px">' + esc(r.id) + '</div><div class="chips2">' +
         '<span class="chip acc">' + esc(r.module || '?') + '</span>' + [r.style, r.scene, r.font, r.character].filter(Boolean).map(function(x){ return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div>' +
         '<div style="font-size:13px;color:var(--mut)">' + t('passed', r.passed, r.variants, r.decided) + (r.pending ? t('pendrev', r.pending) : '') + (r.prepared ? '' : t('notprep')) + '</div>' +
-        '<div class="btns"><button class="sec" onclick="preview(\'' + r.id + '\')">' + t('preview') + '</button><button class="sec" onclick="openTweaker(\'' + r.id + '\')">🎛️ Tweaker</button><button class="sec" onclick="openExport(\'' + r.id + '\')">📦 Ad Export</button><a href="/review?run=' + encodeURIComponent(r.id) + '"><button class="sec">' + t('review') + '</button></a><button class="sec" onclick="report(\'' + r.id + '\')">' + t('report') + '</button><a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec" title="one file per axis, each differing from the control in one thing">' + t('ab_btn') + '</button></a><button class="sec" onclick="reuse(\'' + r.id + '\')">' + t('loadbrief') + '</button><button class="sec danger" onclick="delRun(\'' + r.id + '\')">' + t('delrun') + '</button></div></div>';
+        '<div class="btns"><button class="sec" onclick="preview(\'' + r.id + '\')">' + t('preview') + '</button><button class="sec" onclick="openTweaker(\'' + r.id + '\')">🎛️ Tweaker</button><button class="sec" onclick="openExport(\'' + r.id + '\')">📦 Ad Export</button><button class="sec" onclick="openVideo(\'' + r.id + '\')">🎬 Video Ad</button><a href="/review?run=' + encodeURIComponent(r.id) + '"><button class="sec">' + t('review') + '</button></a><button class="sec" onclick="report(\'' + r.id + '\')">' + t('report') + '</button><a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec" title="one file per axis, each differing from the control in one thing">' + t('ab_btn') + '</button></a><button class="sec" onclick="reuse(\'' + r.id + '\')">' + t('loadbrief') + '</button><button class="sec danger" onclick="delRun(\'' + r.id + '\')">' + t('delrun') + '</button></div></div>';
     }).join('') : '<div class="empty">' + t('noruns') + '</div>';
   });
 }
@@ -823,6 +823,39 @@ function dlExport(runId, net){
   var vid = $('expVar').value, url = ($('expUrl').value || '').trim();
   var qs = url ? ('?store_url=' + encodeURIComponent(url)) : '';
   location.href = '/api/run/' + encodeURIComponent(runId) + '/export/' + encodeURIComponent(vid) + '/' + encodeURIComponent(net) + qs;
+}
+/* ---- Playable-to-Video Ad Generator (MP4) ---- */
+function openVideo(runId){
+  api('/api/run/' + runId).then(function(r){
+    var vs = r.variants || [];
+    if(!vs.length){ modal('<h2>🎬 Video Ad Generator</h2><p class="s">No variants found in this run.</p>'); return; }
+    var opts = vs.map(function(v){ return '<option value="' + esc(v.id) + '">' + esc(v.id) + (v.ok ? ' ✓' : ' ✗') + '</option>'; }).join('');
+    modal('<div style="width:min(760px,92vw)"><h2>🎬 Video Ad Generator (MP4) — ' + esc((r.brief || {}).game_name || runId) + '</h2>' +
+      '<p class="s">Record live automated gameplay of any variant directly into a social-ready H.264 MP4 (TikTok, Reels, Shorts, Meta, YouTube).</p>' +
+      '<div class="row3"><div><label>Variant</label><select id="vidVar">' + opts + '</select></div>' +
+      '<div><label>Aspect Ratio</label><select id="vidAsp"><option value="9:16">9:16 Portrait (TikTok / Reels)</option><option value="1:1">1:1 Square (Meta Feed)</option><option value="16:9">16:9 Landscape (YouTube)</option></select></div>' +
+      '<div><label>Duration</label><select id="vidDur"><option value="8">8 seconds</option><option value="10" selected>10 seconds</option><option value="15">15 seconds</option></select></div></div>' +
+      '<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:500"><input type="checkbox" id="vidAuto" checked style="width:auto"> Auto-play real game moves &amp; capture End-Card CTA</label>' +
+      '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+      '<button class="primary" id="vidGo" onclick="genVideo(\'' + runId + '\')">🎬 Render MP4 Video Ad</button>' +
+      '<span id="vidSt" class="hint" style="margin:0"></span></div>' +
+      '<div id="vidOut" style="margin-top:14px"></div></div>');
+  });
+}
+function genVideo(runId){
+  var b = $('vidGo'), st = $('vidSt'), out = $('vidOut');
+  b.disabled = true; st.textContent = 'Recording headless Chrome gameplay & encoding H.264 MP4…'; out.innerHTML = '';
+  api('/api/run/' + encodeURIComponent(runId) + '/video', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ variant: $('vidVar').value, aspect: $('vidAsp').value, duration: +$('vidDur').value, autoplay: $('vidAuto').checked })
+  }).then(function(res){
+    b.disabled = false;
+    if(res.error){ st.textContent = 'Error: ' + res.error; return; }
+    st.textContent = '✓ Ready · ' + res.width + '×' + res.height + ' · ' + res.size_kb + ' KB · ' + res.frames + ' frames (' + res.elapsed_sec + 's)';
+    out.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)">' +
+      '<video src="' + esc(res.url) + '?t=' + Date.now() + '" controls autoplay loop muted playsinline style="max-height:420px;max-width:100%;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)"></video>' +
+      '<a href="' + esc(res.url) + '?dl=1" download="' + esc(res.filename) + '"><button class="primary">⬇ Download ' + esc(res.filename) + ' (' + res.size_kb + ' KB)</button></a></div>';
+  }).catch(function(e){ b.disabled = false; st.textContent = 'Error: ' + e; });
 }
 /* ---- Live No-Code Polish Tweaker ---- */
 var TW_CFG = null, TW_HTML = '', TW_RUN = '', TW_VID = '';
