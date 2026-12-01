@@ -242,6 +242,37 @@ html.dark .chip.acc{border-color:rgba(96,165,250,.35)}
 html.dark .stage{background:#1f2a40;color:#cbd5e1}
 html.dark .bar,html.dark .lbar,html.dark .mbud{background:#1f2a40}
 html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#172033 70%) 0 0/300% 100%}
+/* ---- Upgraded Studio UI: Topbar Popover, Runs Filter & More Menu, Analytics Sub-tabs, Sticky Create ---- */
+.st-wrap{position:relative;margin-left:auto}
+.st-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:700;border:1px solid var(--line2);background:var(--surf);color:var(--fg);cursor:pointer;white-space:nowrap}
+.st-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.st-pill.warn .dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.st-pill.bad .dot{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.st-pop{display:none;position:absolute;right:0;top:calc(100% + 8px);width:260px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line2);box-shadow:0 12px 32px rgba(0,0,0,.32);z-index:80}
+.st-wrap.open .st-pop{display:block}
+.st-pop .sr{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12.5px;border-bottom:1px solid var(--line)}
+.st-pop .sr:last-child{border-bottom:none}
+.runs-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.runs-bar #runSearch{flex:1;min-width:190px;max-width:300px}
+.runs-bar select{width:auto;min-width:155px}
+.run-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.run-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.run-acts .primary{padding:6px 12px;font-size:12.5px}
+.run-acts .sec{padding:6px 10px;font-size:12.5px}
+.rmore{position:relative;display:inline-block;border:none!important;padding:0!important;margin:0!important;background:transparent!important}
+.rmore summary{list-style:none;cursor:pointer;padding:6px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--surf);color:var(--fg);font-size:13px;font-weight:800;line-height:1.15;user-select:none}
+.rmore summary::-webkit-details-marker{display:none}
+.rmore[open] .rmenu{display:flex}
+.rmenu{display:none;position:absolute;right:0;top:calc(100% + 5px);min-width:155px;flex-direction:column;gap:4px;padding:6px;border-radius:10px;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 26px rgba(0,0,0,.35);z-index:40}
+.rmenu button,.rmenu a{width:100%;text-align:left;text-decoration:none}
+.rmenu button{justify-content:flex-start;border:none;background:transparent;padding:7px 10px;font-size:12.5px;border-radius:7px}
+.rmenu button:hover{background:var(--surf)}
+.ana-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--surf);border:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.ana-tabs button{border:none;background:transparent;color:var(--mut);padding:7px 14px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
+.ana-tabs button:hover{color:var(--fg)}
+.ana-tabs button.on{background:var(--card);color:var(--acc2);box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.sticky-card{position:sticky;top:76px;align-self:start}
+@media(max-width:960px){.sticky-card{position:static}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 </style></head><body>
 <div class="bgfx"><i></i><i></i><i></i></div>
@@ -306,17 +337,29 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
    <div style="margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="primary" id="go" onclick="generate()" data-i="go"></button><span id="est" style="color:var(--mut);font-size:13px"></span></div>
    <div class="err" id="err"></div><div class="okmsg" id="okmsg"></div>
   </div>
-  <div class="card">
+  <div class="card sticky-card">
    <h2 data-i="what_t"></h2><p class="s" data-i="what_s"></p>
    <ol style="padding-left:18px;color:var(--mut);margin:0" id="steps"></ol>
    <h3 data-i="h_sum"></h3><div id="lockchips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+   <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px">
+    <button class="primary" style="width:100%" onclick="generate()" id="goSticky" data-i="go"></button>
+    <span id="estSticky" style="color:var(--mut);font-size:12.5px;text-align:center"></span>
+   </div>
    <h3 data-i="h_notes"></h3><p class="s" style="margin:0" data-h="1" data-i="notes"></p>
   </div>
  </div>
 </section>
 <section id="p-runs" style="display:none">
  <div class="card" style="margin-bottom:18px"><h2 data-i="jobs_t"></h2><p class="s" data-i="jobs_s"></p><div id="jobs"></div></div>
- <div class="card"><h2 data-i="runs_t"></h2><p class="s" data-i="runs_s"></p><div id="runs" class="runs"></div></div>
+ <div class="card">
+  <h2 data-i="runs_t"></h2><p class="s" data-i="runs_s"></p>
+  <div class="runs-bar">
+   <input id="runSearch" placeholder="Search productions…" oninput="renderRuns()">
+   <select id="runModFilter" onchange="renderRuns()"><option value="">All modules</option></select>
+   <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600;cursor:pointer"><input type="checkbox" id="runHideFail" onchange="renderRuns()" style="width:auto"> Hide failed</label>
+  </div>
+  <div id="runs" class="runs"></div>
+ </div>
 </section>
 <section id="p-assets" style="display:none">
  <div class="grid2" style="grid-template-columns:330px 1fr">
@@ -416,80 +459,94 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
  </div>
 </section>
 <section id="p-ana" style="display:none">
- <div class="kpis" id="anaKpis"></div>
- <div class="grid2" style="grid-template-columns:1fr 1fr">
-  <div class="card">
-   <h2>Vision Judge vs. Human Agreement</h2>
-   <p class="s">Confusion matrix &amp; evaluation metrics computed via SQL CTE + window deduplication on <code>decisions.jsonl</code>.</p>
-   <div id="anaJudge"></div>
-  </div>
-  <div class="card">
-   <h2>Module Performance Rollup</h2>
-   <p class="s">Aggregated by game module (<code>runs</code> JOIN <code>variants</code> LEFT JOIN latest <code>decisions</code>).</p>
-   <div id="anaMod"></div>
-  </div>
-  <div class="card">
-   <h2>A/B Axis Performance</h2>
-   <p class="s">Gate pass rate and human acceptance rate per variation axis.</p>
-   <div id="anaAxis"></div>
-  </div>
-  <div class="card">
-   <h2>Top Failing Gates</h2>
-   <p class="s">Most frequent Chrome strict gate failures across all variants.</p>
-   <div id="anaGates"></div>
-  </div>
+ <div class="ana-tabs" id="anaTabs">
+  <button type="button" class="on" data-at="overview" onclick="anaSub('overview')">📊 Overview &amp; Judge</button>
+  <button type="button" data-at="ua" onclick="anaSub('ua')">🚀 UA &amp; Bayesian A/B</button>
+  <button type="button" data-at="rl" onclick="anaSub('rl')">🎮 RL Simulator (4 Games)</button>
+  <button type="button" data-at="sql" onclick="anaSub('sql')">🧠 SQL &amp; RAG Memory</button>
  </div>
- <div class="card" style="margin-top:18px">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-   <div><h2>Live SQL Warehouse Explorer (Read-Only)</h2><p class="s" style="margin:0">Query tables <code>runs</code>, <code>variants</code>, <code>decisions</code>, and Star Schema (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>).</p></div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap">
-    <button class="sec sm" onclick="setSql(0)">Module Rollup</button>
-    <button class="sec sm" onclick="setSql(1)">Latest Decisions</button>
-    <button class="sec sm" onclick="setSql(2)">Largest Variants</button>
-    <button class="sec sm" onclick="setSql(3)">UA Star Schema (IPM / ROAS)</button>
+ <div class="ana-pane" id="ap-overview">
+  <div class="kpis" id="anaKpis"></div>
+  <div class="grid2" style="grid-template-columns:1fr 1fr">
+   <div class="card">
+    <h2>Vision Judge vs. Human Agreement</h2>
+    <p class="s">Confusion matrix &amp; evaluation metrics computed via SQL CTE + window deduplication on <code>decisions.jsonl</code>.</p>
+    <div id="anaJudge"></div>
+   </div>
+   <div class="card">
+    <h2>Module Performance Rollup</h2>
+    <p class="s">Aggregated by game module (<code>runs</code> JOIN <code>variants</code> LEFT JOIN latest <code>decisions</code>).</p>
+    <div id="anaMod"></div>
+   </div>
+   <div class="card">
+    <h2>A/B Axis Performance</h2>
+    <p class="s">Gate pass rate and human acceptance rate per variation axis.</p>
+    <div id="anaAxis"></div>
+   </div>
+   <div class="card">
+    <h2>Top Failing Gates</h2>
+    <p class="s">Most frequent Chrome strict gate failures across all variants.</p>
+    <div id="anaGates"></div>
    </div>
   </div>
-  <textarea id="anaSql" rows="3" style="margin-top:10px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px">SELECT module, COUNT(*) AS runs, ROUND(AVG(sec), 1) AS avg_sec FROM runs GROUP BY module ORDER BY runs DESC</textarea>
-  <div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button class="primary" onclick="runSql()">▶ Run SQL</button><span id="anaSqlErr" class="err" style="margin:0"></span></div>
-  <div id="anaSqlOut" style="overflow:auto;margin-top:10px"></div>
  </div>
- <div class="card" style="margin-top:18px">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-   <div><h2>📊 UA Creative Telemetry &amp; Bayesian A/B Attribution</h2><p class="s" style="margin:0">Star-Schema warehouse (<code>fact_ad_events</code> JOIN <code>dim_creatives</code> JOIN <code>dim_networks</code>) with Monte Carlo Beta-Binomial win probabilities.</p></div>
-   <button class="primary" id="uaPromBtn" onclick="promoteUa()">🚀 Promote Top UA Winners → RAG Memory</button>
-  </div>
-  <div id="uaMeta" class="hint" style="margin-top:8px"></div>
-  <div class="grid2" style="grid-template-columns:1fr 1.4fr;margin-top:10px">
-   <div><h3 style="margin:0 0 6px;font-size:14px">By Ad Network</h3><div id="uaNet" style="overflow:auto"></div></div>
-   <div><h3 style="margin:0 0 6px;font-size:14px">Top Creatives (Bayesian P(beat baseline))</h3><div id="uaTop" style="overflow:auto"></div></div>
+ <div class="ana-pane" id="ap-ua" style="display:none">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div><h2>📊 UA Creative Telemetry &amp; Bayesian A/B Attribution</h2><p class="s" style="margin:0">Star-Schema warehouse (<code>fact_ad_events</code> JOIN <code>dim_creatives</code> JOIN <code>dim_networks</code>) with Monte Carlo Beta-Binomial win probabilities.</p></div>
+    <button class="primary" id="uaPromBtn" onclick="promoteUa()">🚀 Promote Top UA Winners → RAG Memory</button>
+   </div>
+   <div id="uaMeta" class="hint" style="margin-top:8px"></div>
+   <div class="grid2" style="grid-template-columns:1fr 1.4fr;margin-top:10px">
+    <div><h3 style="margin:0 0 6px;font-size:14px">By Ad Network</h3><div id="uaNet" style="overflow:auto"></div></div>
+    <div><h3 style="margin:0 0 6px;font-size:14px">Top Creatives (Bayesian P(beat baseline))</h3><div id="uaTop" style="overflow:auto"></div></div>
+   </div>
   </div>
  </div>
- <div class="card" style="margin-top:18px">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-   <div><h2>🎮 Multi-Game RL Gameplay Simulator (Random vs. Greedy vs. Q-Learning)</h2><p class="s" style="margin:0">Simulate player policies across 4 flagship puzzle genres to measure Win Rate %, Near-Miss tension, and difficulty balance.</p></div>
-   <select id="simGame" onchange="onSimGame()" style="width:auto;min-width:190px;font-weight:700">
-    <option value="match3">💎 Match-3 Puzzle</option>
-    <option value="block_blast">🧱 Block Blast</option>
-    <option value="bottle_sort">🧪 Bottle Sort</option>
-    <option value="merge_up">✨ Merge Up</option>
-   </select>
+ <div class="ana-pane" id="ap-rl" style="display:none">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div><h2>🎮 Multi-Game RL Gameplay Simulator (Random vs. Greedy vs. Q-Learning)</h2><p class="s" style="margin:0">Simulate player policies across 4 flagship puzzle genres to measure Win Rate %, Near-Miss tension, and difficulty balance.</p></div>
+    <select id="simGame" onchange="onSimGame()" style="width:auto;min-width:190px;font-weight:700">
+     <option value="match3">💎 Match-3 Puzzle</option>
+     <option value="block_blast">🧱 Block Blast</option>
+     <option value="bottle_sort">🧪 Bottle Sort</option>
+     <option value="merge_up">✨ Merge Up</option>
+    </select>
+   </div>
+   <div id="simFields" style="margin-top:10px"></div>
+   <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button class="primary" id="simGo" onclick="runSim()">▶ Run RL Simulation</button>
+    <span id="simVerdict" class="hint" style="margin:0;font-weight:600"></span>
+   </div>
+   <div id="simOut" style="margin-top:12px;overflow:auto"></div>
   </div>
-  <div id="simFields" style="margin-top:10px"></div>
-  <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-   <button class="primary" id="simGo" onclick="runSim()">▶ Run RL Simulation</button>
-   <span id="simVerdict" class="hint" style="margin:0;font-weight:600"></span>
-  </div>
-  <div id="simOut" style="margin-top:12px;overflow:auto"></div>
  </div>
- <div class="card" style="margin-top:18px">
-  <h2>🧠 RAG Creative Memory (Vector Retrieval)</h2>
-  <p class="s">TF-IDF L2-normalized cosine retrieval over past human-approved &amp; gate-passing creatives. Top matches are automatically injected as context into new LLM briefs.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-   <input id="ragQ" style="flex:1;min-width:220px" value="royal gem match-3 golden crown" placeholder="e.g. dungeon knight rescue, cozy bakery merge..." onkeydown="if(event.key==='Enter'){event.preventDefault();runRag();}">
-   <button class="primary" onclick="runRag()">🔍 Retrieve Top Winners</button>
+ <div class="ana-pane" id="ap-sql" style="display:none">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <div><h2>Live SQL Warehouse Explorer (Read-Only)</h2><p class="s" style="margin:0">Query tables <code>runs</code>, <code>variants</code>, <code>decisions</code>, and Star Schema (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>).</p></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+     <button class="sec sm" onclick="setSql(0)">Module Rollup</button>
+     <button class="sec sm" onclick="setSql(1)">Latest Decisions</button>
+     <button class="sec sm" onclick="setSql(2)">Largest Variants</button>
+     <button class="sec sm" onclick="setSql(3)">UA Star Schema (IPM / ROAS)</button>
+    </div>
+   </div>
+   <textarea id="anaSql" rows="3" style="margin-top:10px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px">SELECT module, COUNT(*) AS runs, ROUND(AVG(sec), 1) AS avg_sec FROM runs GROUP BY module ORDER BY runs DESC</textarea>
+   <div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button class="primary" onclick="runSql()">▶ Run SQL</button><span id="anaSqlErr" class="err" style="margin:0"></span></div>
+   <div id="anaSqlOut" style="overflow:auto;margin-top:10px"></div>
   </div>
-  <div id="ragMeta" class="hint" style="margin-top:8px"></div>
-  <div id="ragOut" style="margin-top:8px;overflow:auto"></div>
+  <div class="card" style="margin-top:18px">
+   <h2>🧠 RAG Creative Memory (Hybrid RRF Vector Retrieval)</h2>
+   <p class="s">TF-IDF + optional Ollama Dense Embeddings fused via RRF (<code>k=60</code>) over human-approved creatives and promoted Bayesian UA winners.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="ragQ" style="flex:1;min-width:220px" value="royal gem match-3 golden crown" placeholder="e.g. dungeon knight rescue, cozy bakery merge..." onkeydown="if(event.key==='Enter'){event.preventDefault();runRag();}">
+    <button class="primary" onclick="runRag()">🔍 Retrieve Top Winners</button>
+   </div>
+   <div id="ragMeta" class="hint" style="margin-top:8px"></div>
+   <div id="ragOut" style="margin-top:8px;overflow:auto"></div>
+  </div>
  </div>
 </section>
 </main>
@@ -644,6 +701,7 @@ function setArtMode(m){
   $('aiPlan').style.display = (m === 'ai') ? '' : 'none';
   if($('aiPlanDesc')){ $('aiPlanDesc').innerHTML = t('ai_plan_body'); }
   $('go').textContent = (m === 'ai') ? t('go_ai') : t('go');
+  if($('goSticky')){ $('goSticky').textContent = $('go').textContent; }
   onPack(true); est();
 }
 function onPack(fromMode){
@@ -674,7 +732,7 @@ function locks(){
   if($('asset_pack') && $('asset_pack').value){ out.push('<span class="chip acc">' + t('l_pack') + ': ' + esc($('asset_pack').value) + '</span>'); }
   $('lockchips').innerHTML = out.join('') || '<span class="chip">' + t('nolocks') + '</span>';
 }
-function est(){ var n = +$('max_variants').value, nj = $('no_judge').checked, ai = $('gen_ai_art').checked ? 3.5 : 0; $('est').textContent = t('est', Math.round((nj ? 2.5 + n * 0.12 : 2.5 + n * 0.7) + ai), Math.round((nj ? 4 + n * 0.2 : 4 + n * 0.9) + ai)); }
+function est(){ var n = +$('max_variants').value, nj = $('no_judge').checked, ai = $('gen_ai_art').checked ? 3.5 : 0; var txt = t('est', Math.round((nj ? 2.5 + n * 0.12 : 2.5 + n * 0.7) + ai), Math.round((nj ? 4 + n * 0.2 : 4 + n * 0.9) + ai)); $('est').textContent = txt; if($('estSticky')){ $('estSticky').textContent = txt; } }
 function briefFromForm(){
   var mid = $('module').value, m = mid && modInfo(mid), sid = $('vstyle').value, sv = (OPT.visual_styles || []).filter(function(x){ return x.id === sid; })[0];
   var b = { game_name: $('game_name').value.trim(), genre: $('genre').value.trim(), audience: $('audience').value.trim(), tone: $('tone').value.trim(),
@@ -756,12 +814,21 @@ function confetti(){ var cols = ['#6aa9ff', '#b48cff', '#ffd23f', '#ff6bcb', '#4
 /* ---------------- durum, işler, üretimler ---------------- */
 function status(){
   api('/api/status').then(function(s){
-    var h = '<span class="chip ' + (s.ollama ? 'ok' : 'bad') + '">' + t(s.ollama ? 'ollama_ok' : 'ollama_off') + '</span>';
-    Object.keys(s.need).forEach(function(m){ h += '<span class="chip ' + (s.need[m].ok ? 'ok' : 'bad') + '" title="' + esc(s.need[m]['for']) + '">' + esc(m) + (s.need[m].ok ? '' : ' ' + t('missing')) + '</span>'; });
-    h += '<span class="chip ' + (s.running ? 'warn' : '') + '">' + t(s.running ? 'running' : 'idle') + (s.queued ? ' · ' + t('queuedn', s.queued) : '') + '</span>';
-    $('chips').innerHTML = h;
+    var allOk = s.ollama && Object.keys(s.need).every(function(m){ return s.need[m].ok; });
+    var cls = !s.ollama ? 'bad' : (s.running ? 'warn' : (allOk ? '' : 'warn'));
+    var lbl = !s.ollama ? t('ollama_off') : (s.running ? t('running') : 'Local AI Ready');
+    if(s.queued){ lbl += ' · ' + s.queued; }
+    var rows = '<div class="sr"><span>Ollama</span><span class="chip ' + (s.ollama ? 'ok' : 'bad') + '">' + t(s.ollama ? 'ollama_ok' : 'ollama_off') + '</span></div>';
+    Object.keys(s.need).forEach(function(m){ rows += '<div class="sr"><span>' + esc(m) + '</span><span class="chip ' + (s.need[m].ok ? 'ok' : 'bad') + '">' + (s.need[m].ok ? 'ready' : t('missing')) + '</span></div>'; });
+    rows += '<div class="sr"><span>Queue</span><span class="chip ' + (s.running ? 'warn' : '') + '">' + t(s.running ? 'running' : 'idle') + (s.queued ? ' · ' + t('queuedn', s.queued) : '') + '</span></div>';
+    var wasOpen = $('chips').querySelector('.st-wrap.open') ? ' open' : '';
+    $('chips').innerHTML = '<div class="st-wrap' + wasOpen + '"><button type="button" class="st-pill ' + cls + '" onclick="this.parentNode.classList.toggle(\'open\')"><i class="dot"></i>' + esc(lbl) + ' ▾</button><div class="st-pop">' + rows + '</div></div>';
   }).catch(function(){ $('chips').innerHTML = '<span class="chip bad">' + t('noserver') + '</span>'; });
 }
+document.addEventListener('click', function(e){
+  var w = $('chips') && $('chips').querySelector('.st-wrap.open');
+  if(w && !w.contains(e.target)){ w.classList.remove('open'); }
+});
 function jobHtml(j){
   var st = t('s_' + j.status), cls = { done: 'ok', failed: 'bad', running: 'warn', queued: '', cancelled: 'bad', interrupted: 'bad' }[j.status] || '';
   var b = j.brief || {}, log = JOBLOG[j.id] || '', d = stageIdx(log), pct = j.status === 'done' ? 100 : Math.round(100 * (d + 1) / STAGES.length);
@@ -773,6 +840,37 @@ function jobHtml(j){
   return '<div class="job" id="job-' + j.id + '"><div class="top"><b>' + esc(b.game_name) + '</b><span class="chip ' + cls + '">' + st + (j.position ? ' (#' + j.position + ')' : '') + '</span><span class="chip">' + esc(b.genre) + '</span><span class="chip">' + (b.max_variants || '') + ' ' + t('ld_variants') + '</span><span class="chip">' + dur + '</span><span style="margin-left:auto;display:flex;gap:8px">' + btns + '</span></div>' +
     (j.status !== 'queued' ? '<div class="stages">' + stages + '</div><div class="bar"><i style="width:' + pct + '%"></i></div><pre class="log" id="log-' + j.id + '">' + esc(trLog(log)) + '</pre>' : '') +
     (j.error && j.status !== 'done' ? '<div class="err">' + esc(j.error) + '</div>' : '') + '</div>';
+}
+var ALL_RUNS = [];
+function renderRuns(){
+  var q = ($('runSearch') ? $('runSearch').value : '').trim().toLowerCase();
+  var mf = $('runModFilter') ? $('runModFilter').value : '';
+  var hf = $('runHideFail') ? $('runHideFail').checked : false;
+  var rs = ALL_RUNS.filter(function(r){
+    if(hf && !r.passed){ return false; }
+    if(mf && r.module !== mf){ return false; }
+    if(q && ((r.game || '') + ' ' + r.id + ' ' + (r.module || '')).toLowerCase().indexOf(q) < 0){ return false; }
+    return true;
+  });
+  $('runs').innerHTML = rs.length ? rs.map(function(r){
+    var m = OPT && modInfo(r.module);
+    var passCls = r.passed > 0 ? 'ok' : 'bad';
+    var passTxt = r.passed > 0 ? (r.passed + '/' + r.variants + ' PASS') : 'FAILED';
+    return '<div class="run"><div class="run-top"><div><h4 style="margin:0">' + (m ? (m.emoji || '') + ' ' : '') + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:11.5px;margin-top:2px">' + esc(r.id) + '</div></div><span class="chip ' + passCls + '">' + passTxt + '</span></div>' +
+      '<div class="chips2"><span class="chip acc">' + esc(r.module || '?') + '</span>' + [r.style, r.scene, r.character].filter(Boolean).map(function(x){ return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div>' +
+      '<div style="font-size:12.5px;color:var(--mut)">' + t('passed', r.passed, r.variants, r.decided) + (r.pending ? t('pendrev', r.pending) : '') + '</div>' +
+      '<div class="run-acts"><button class="primary" onclick="preview(\'' + r.id + '\')">▶ ' + t('preview') + '</button>' +
+      '<button class="sec" onclick="openTweaker(\'' + r.id + '\')">🎛️ Tweaker</button>' +
+      '<button class="sec" onclick="openVideo(\'' + r.id + '\')">🎬 Video</button>' +
+      '<button class="sec" onclick="openExport(\'' + r.id + '\')">📦 Export</button>' +
+      '<a href="/review?run=' + encodeURIComponent(r.id) + '"><button class="sec">' + t('review') + '</button></a>' +
+      '<details class="rmore"><summary title="More actions">⋯</summary><div class="rmenu">' +
+      '<button class="sec" onclick="report(\'' + r.id + '\')">📄 ' + t('report') + '</button>' +
+      '<a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec">📦 ' + t('ab_btn') + '</button></a>' +
+      '<button class="sec" onclick="reuse(\'' + r.id + '\')">↩ ' + t('loadbrief') + '</button>' +
+      '<button class="sec danger" onclick="delRun(\'' + r.id + '\')">🗑 ' + t('delrun') + '</button>' +
+      '</div></details></div></div>';
+  }).join('') : '<div class="empty">' + t('noruns') + '</div>';
 }
 function refresh(){
   api('/api/jobs').then(function(js){
@@ -787,13 +885,14 @@ function refresh(){
     });
   });
   api('/api/runs').then(function(rs){
-    $('runs').innerHTML = rs.length ? rs.map(function(r){
-      var m = OPT && modInfo(r.module);
-      return '<div class="run"><h4>' + (m ? (m.emoji || '') + ' ' : '') + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:12px">' + esc(r.id) + '</div><div class="chips2">' +
-        '<span class="chip acc">' + esc(r.module || '?') + '</span>' + [r.style, r.scene, r.font, r.character].filter(Boolean).map(function(x){ return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div>' +
-        '<div style="font-size:13px;color:var(--mut)">' + t('passed', r.passed, r.variants, r.decided) + (r.pending ? t('pendrev', r.pending) : '') + (r.prepared ? '' : t('notprep')) + '</div>' +
-        '<div class="btns"><button class="sec" onclick="preview(\'' + r.id + '\')">' + t('preview') + '</button><button class="sec" onclick="openTweaker(\'' + r.id + '\')">🎛️ Tweaker</button><button class="sec" onclick="openExport(\'' + r.id + '\')">📦 Ad Export</button><button class="sec" onclick="openVideo(\'' + r.id + '\')">🎬 Video Ad</button><a href="/review?run=' + encodeURIComponent(r.id) + '"><button class="sec">' + t('review') + '</button></a><button class="sec" onclick="report(\'' + r.id + '\')">' + t('report') + '</button><a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec" title="one file per axis, each differing from the control in one thing">' + t('ab_btn') + '</button></a><button class="sec" onclick="reuse(\'' + r.id + '\')">' + t('loadbrief') + '</button><button class="sec danger" onclick="delRun(\'' + r.id + '\')">' + t('delrun') + '</button></div></div>';
-    }).join('') : '<div class="empty">' + t('noruns') + '</div>';
+    ALL_RUNS = rs || [];
+    if($('runModFilter')){
+      var cur = $('runModFilter').value, mods = [];
+      ALL_RUNS.forEach(function(r){ if(r.module && mods.indexOf(r.module) < 0){ mods.push(r.module); } });
+      $('runModFilter').innerHTML = '<option value="">All modules (' + ALL_RUNS.length + ')</option>' + mods.sort().map(function(m){ return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('');
+      $('runModFilter').value = cur;
+    }
+    renderRuns();
   });
 }
 function delRun(id){ if(confirm(t('confirm_run'))){ api('/api/run/' + id + '/delete', { method: 'POST' }).then(function(r){ if(r.error){ alert(r.error); } refresh(); }); } }
@@ -1193,7 +1292,12 @@ function aiRemove(i){ AI_Q.splice(i, 1); aiRenderQueue(); }
 function aiClear(){ AI_Q = []; aiRenderQueue(); }
 function aiRenderQueue(){
   $('aiCount').textContent = AI_Q.length;
-  var host = $('aiQueue');
+  var host = $('aiQueue'), go = $('aiGo');
+  if(go){
+    go.disabled = !AI_Q.length;
+    go.style.opacity = AI_Q.length ? '1' : '.48';
+    go.textContent = AI_Q.length ? ('✨ Generate ' + AI_Q.length + ' Assets (~' + Math.max(1, Math.round(AI_Q.length * 0.5)) + ' min)') : t('ai_gen_btn');
+  }
   if(!AI_Q.length){ host.innerHTML = '<div class="empty" style="padding:14px">' + t('ai_empty_q') + '</div>'; return; }
   host.innerHTML = AI_Q.map(function(x, i){
     return '<div class="ai-row"><b>' + esc(x.key) + '</b><span title="' + esc(x.prompt) + '">' + esc(x.prompt) + '</span><button class="sec sm danger" onclick="aiRemove(' + i + ')">×</button></div>';
@@ -1237,6 +1341,12 @@ var ANA_SQLS = [
   "SELECT n.name AS network, c.module, SUM(f.impressions) AS imps, ROUND(1000.0 * SUM(f.installs) / MAX(1, SUM(f.impressions)), 2) AS ipm, ROUND(100.0 * SUM(f.d7_revenue_usd) / MAX(0.01, SUM(f.spend_usd)), 1) AS d7_roas_pct FROM fact_ad_events f JOIN dim_creatives c ON c.creative_id = f.creative_id JOIN dim_networks n ON n.network_id = f.network_id GROUP BY n.name, c.module ORDER BY ipm DESC LIMIT 20"
 ];
 function setSql(i){ $('anaSql').value = ANA_SQLS[i] || ANA_SQLS[0]; runSql(); }
+function anaSub(id){
+  ['overview','ua','rl','sql'].forEach(function(k){
+    var p = $('ap-' + k); if(p){ p.style.display = (k === id) ? '' : 'none'; }
+  });
+  document.querySelectorAll('#anaTabs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-at') === id); });
+}
 function loadAnalytics(){
   onSimGame();
   loadUa();
