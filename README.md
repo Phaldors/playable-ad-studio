@@ -12,8 +12,8 @@ By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable 
 
 | | | |
 | --- | --- | --- |
-| **15** game templates, hand-written and gate-tested | **21** checks in real Chrome (17 gates + playability + 3 informational; G11 is checked by hand) | **790** tests, every game exercised in a browser |
-| **3** visual styles (royal, jelly, chunky) | **7** mascots × 4 moods, **7** painted scenes, **78** drawn icons | **0** cloud calls: local LLMs through Ollama |
+| **15** game templates, hand-written and gate-tested | **21** checks in real Chrome (17 gates + playability + 3 informational; G11 is checked by hand) | **800+** tests, every game exercised in a browser |
+| **Local FLUX.2 AI Studio** (2D painterly tiles, boosters, reactive mascots, scenes + contrast gate) | **6 ad-network export** (AppLovin, Unity, IronSource, Meta, Google, Mintegral) + Live No-Code Tweaker | **SQL Analytics**, **RL Q-Learning Simulator** & **Hybrid RRF RAG** — **0** cloud calls |
 
 ### See it play
 
@@ -43,6 +43,15 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 ```
 
 ![Architecture](docs/architecture.svg)
+
+### Studio Capabilities
+- **Local Multimodal AI Asset Studio (`studio/artgen.py`, `#ai` tab):** Generates 2D painterly tiles, 4 Match-3 boosters (`row/col/bomb/color`), reactive mascots (`idle/happy/sad`), and full-bleed backgrounds locally with `mflux` / `FLUX.2-klein-base-4B`, gated by alpha-edge quality and per-sprite WCAG contrast checks.
+- **Flagship Match-3 & Block Blast Game Feel:** Scripted opening 4-match rocket setup, booster combos (`Rocket+Rocket`, `Rocket+Bomb`, `Bomb+Bomb`, `Color+Booster`, `Color+Color`), laser beams & shockwaves, dynamic `5×5 / 6×6` grid + 2-HP wooden crates, Visual Objective HUD, Fly-to-HUD particles, near-miss pulse, and 4 procedural theme music loops (`royal_harp`, `cozy_ukulele`, `dungeon_tension`, `arcade_rush`).
+- **6-Network Ad Export Packager (`studio/export.py`):** One-click SDK wrapping + static compliance report (`PASS/WARN/FAIL`) for **AppLovin MAX**, **Unity Ads**, **IronSource / LevelPlay**, **Meta**, **Google Ads**, and **Mintegral** (single HTML or ZIP + `COMPLIANCE_REPORT.md`).
+- **Live No-Code Polish Tweaker (`/api/tweak/render`):** Instant (<50 ms, 0 LLM calls) editing of title, hook, CTA, colors, style, mascot, music theme, and game difficulty params with live phone preview and direct network export.
+- **SQL Evaluation & Analytics (`studio/analytics.py`, `#ana` tab):** In-memory SQLite analytical warehouse (`runs`, `variants`, `decisions`) with SQL CTE + window-function KPIs, Vision Judge vs. Human agreement confusion matrix (`Precision / Recall / F1`), gate failure rollup, and a safe read-only SQL explorer.
+- **RL Gameplay Difficulty Simulator (`studio/sim_agent.py`):** Tabular TD Q-Learning vs. Greedy vs. Random gameplay simulation for **Match-3** and **Block Blast** measuring Win Rate %, Near-Miss conversion tension, and difficulty balance — automatically attached to `/review` cards.
+- **Hybrid RRF RAG Creative Memory (`studio/rag.py`):** Indexes past human-approved creatives using TF-IDF + optional local Ollama dense embeddings fused via Reciprocal Rank Fusion (`k=60`) and injects top winning examples into new LLM briefs.
 
 **The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 15 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
 

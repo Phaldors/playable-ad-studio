@@ -380,3 +380,234 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# ---- Block Blast RL Gameplay Difficulty Simulator ----
+
+BB_SHAPES = (
+    ((0, 0),), ((0, 0), (1, 0)), ((0, 0), (0, 1)), ((0, 0), (1, 0), (2, 0)),
+    ((0, 0), (0, 1), (0, 2)), ((0, 0), (1, 0), (0, 1), (1, 1)), ((0, 0), (1, 0), (0, 1)),
+    ((0, 0), (1, 0), (1, 1)), ((0, 0), (1, 0), (2, 0), (0, 1)), ((0, 0), (1, 0), (2, 0), (2, 1)),
+    ((0, 0), (1, 0), (2, 0), (3, 0)), ((0, 0), (0, 1), (0, 2), (0, 3)),
+    ((0, 0), (1, 0), (2, 0), (1, 1)), ((0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2)),
+)
+BB_ACTIONS = ("clear_multi", "clear_one", "tight_pack", "open_place")
+
+
+@dataclass
+class BlockBlastSpec:
+    size: int = 7
+    goal_lines: int = 4
+    prefill: float = 0.28
+    slack: int = 3
+
+
+class BlockBlastEnv:
+    """Fast Block Blast simulator aligned with studio/ext_modules/block_blast/block_blast.js."""
+
+    def __init__(self, spec: BlockBlastSpec, seed: int = 1):
+        self.spec = spec
+        self.N = spec.size
+        self.rng = random.Random(seed)
+        self.grid = [[0] * self.N for _ in range(self.N)]
+        self.cleared = 0
+        self.pieces_left = max(6, spec.goal_lines * 3 + spec.slack)
+        self.tray: list[tuple[tuple[int, int], ...] | None] = []
+        self._init_board()
+
+    def _fits(self, sh, x: int, y: int) -> bool:
+        N, g = self.N, self.grid
+        for dx, dy in sh:
+            cx, cy = x + dx, y + dy
+            if cx < 0 or cy < 0 or cx >= N or cy >= N or g[cy][cx]:
+                return False
+        return True
+
+    def _any_fit(self, sh) -> bool:
+        for y in range(self.N):
+            for x in range(self.N):
+                if self._fits(sh, x, y):
+                    return True
+        return False
+
+    def _roll_tray(self) -> list:
+        for _ in range(25):
+            t = [self.rng.choice(BB_SHAPES) for _ in range(3)]
+            if any(self._any_fit(sh) for sh in t):
+                return t
+        return [self.rng.choice(BB_SHAPES) for _ in range(3)]
+
+    def _init_board(self) -> None:
+        N = self.N
+        gap_row = self.rng.randrange(N)
+        gap_len = self.rng.choice((2, 3))
+        gap_at = self.rng.randrange(N - gap_len + 1)
+        for r in range(N):
+            for c in range(N):
+                if r == gap_row:
+                    self.grid[r][c] = 0 if (gap_at <= c < gap_at + gap_len) else 1
+                elif self.rng.random() < self.spec.prefill:
+                    self.grid[r][c] = 1
+        for r in range(N):
+            if r != gap_row and all(self.grid[r]):
+                self.grid[r][self.rng.randrange(N)] = 0
+        for c in range(N):
+            if all(self.grid[r][c] for r in range(N)):
+                self.grid[(gap_row + 2) % N][c] = 0
+        self.tray = self._roll_tray()
+        self.tray[0] = tuple((k, 0) for k in range(gap_len))
+
+    def valid_moves(self) -> list[dict]:
+        N, g = self.N, self.grid
+        out = []
+        for pi, sh in enumerate(self.tray):
+            if sh is None:
+                continue
+            for y in range(N):
+                for x in range(N):
+                    if not self._fits(sh, x, y):
+                        continue
+                    placed = {(x + dx, y + dy) for dx, dy in sh}
+                    rows = sum(1 for r in range(N) if all(g[r][c] or (c, r) in placed for c in range(N)))
+                    cols = sum(1 for c in range(N) if all(g[r][c] or (c, r) in placed for r in range(N)))
+                    lines = rows + cols
+                    adj = sum(
+                        1 for px, py in placed for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                        if px + dx < 0 or py + dy < 0 or px + dx >= N or py + dy >= N or g[py + dy][px + dx]
+                    )
+                    if lines >= 2:
+                        act = "clear_multi"
+                    elif lines == 1:
+                        act = "clear_one"
+                    elif adj >= len(sh) * 2:
+                        act = "tight_pack"
+                    else:
+                        act = "open_place"
+                    out.append({"pi": pi, "x": x, "y": y, "lines": lines, "adj": adj, "action": act})
+        return out
+
+    def state_key(self) -> tuple:
+        fill = sum(sum(r) for r in self.grid) / (self.N * self.N)
+        fb = 2 if fill >= 0.6 else (1 if fill >= 0.35 else 0)
+        pb = 0 if self.pieces_left <= 3 else (1 if self.pieces_left <= 7 else 2)
+        lb = 0 if (self.spec.goal_lines - self.cleared) <= 1 else 1
+        return (pb, lb, fb)
+
+    def won(self) -> bool:
+        return self.cleared >= self.spec.goal_lines
+
+    def near_miss(self) -> bool:
+        return (not self.won()) and (self.spec.goal_lines - self.cleared) == 1
+
+    def step(self, mv: dict) -> float:
+        N, g = self.N, self.grid
+        sh = self.tray[mv["pi"]]
+        assert sh is not None
+        for dx, dy in sh:
+            g[mv["y"] + dy][mv["x"] + dx] = 1
+        self.tray[mv["pi"]] = None
+        self.pieces_left -= 1
+        rows = [r for r in range(N) if all(g[r])]
+        cols = [c for c in range(N) if all(g[r][c] for r in range(N))]
+        for r in rows:
+            for c in range(N):
+                g[r][c] = 0
+        for c in cols:
+            for r in range(N):
+                g[r][c] = 0
+        lines = len(rows) + len(cols)
+        self.cleared += lines
+        if all(p is None for p in self.tray):
+            self.tray = self._roll_tray()
+        reward = lines * 3.0 + mv["adj"] * 0.05
+        if self.won():
+            reward += 10.0
+        elif self.pieces_left <= 0 or not self.valid_moves():
+            reward -= 4.0
+        return reward
+
+
+class BlockBlastQAgent:
+    def __init__(self, alpha: float = 0.2, gamma: float = 0.9, seed: int = 7):
+        self.alpha, self.gamma = alpha, gamma
+        self.rng = random.Random(seed)
+        self.q: dict[tuple, dict[str, float]] = {}
+
+    def _row(self, s: tuple) -> dict[str, float]:
+        if s not in self.q:
+            self.q[s] = {a: 0.0 for a in BB_ACTIONS}
+        return self.q[s]
+
+    def pick(self, s: tuple, moves: list[dict], eps: float = 0.0) -> dict:
+        if self.rng.random() < eps:
+            return self.rng.choice(moves)
+        qrow = self._row(s)
+        best_act = max({m["action"] for m in moves}, key=lambda a: qrow[a])
+        cands = [m for m in moves if m["action"] == best_act]
+        return max(cands, key=lambda m: (m["lines"], m["adj"]))
+
+    def train(self, spec: BlockBlastSpec, episodes: int = 100) -> None:
+        for ep in range(episodes):
+            env = BlockBlastEnv(spec, seed=20_000 + ep)
+            eps = max(0.05, 0.4 * (1.0 - ep / max(1, episodes)))
+            while env.pieces_left > 0 and not env.won():
+                moves = env.valid_moves()
+                if not moves:
+                    break
+                s = env.state_key()
+                mv = self.pick(s, moves, eps=eps)
+                r = env.step(mv)
+                nxt = env.valid_moves() if (env.pieces_left > 0 and not env.won()) else []
+                mx = max(self._row(env.state_key()).values()) if nxt else 0.0
+                row = self._row(s)
+                row[mv["action"]] += self.alpha * (r + self.gamma * mx - row[mv["action"]])
+
+
+def simulate_block_blast(spec: BlockBlastSpec, episodes: int = 100, train_episodes: int = 100) -> dict:
+    episodes = max(20, min(500, int(episodes)))
+    agent = BlockBlastQAgent()
+    agent.train(spec, episodes=train_episodes)
+    res = []
+    for pol in ("random", "greedy", "qlearning"):
+        wins = nms = tot_p = tot_l = 0
+        rng = random.Random(200)
+        for ep in range(episodes):
+            env = BlockBlastEnv(spec, seed=200 + ep)
+            init_p = env.pieces_left
+            while env.pieces_left > 0 and not env.won():
+                moves = env.valid_moves()
+                if not moves:
+                    break
+                if pol == "random":
+                    mv = rng.choice(moves)
+                elif pol == "greedy":
+                    mv = max(moves, key=lambda m: (m["lines"] * 100 + m["adj"]))
+                else:
+                    mv = agent.pick(env.state_key(), moves, eps=0.0)
+                env.step(mv)
+            if env.won():
+                wins += 1
+            elif env.near_miss():
+                nms += 1
+            tot_p += init_p - env.pieces_left
+            tot_l += env.cleared
+        res.append({
+            "policy": pol, "episodes": episodes,
+            "win_rate_pct": round(100.0 * wins / episodes, 1),
+            "near_miss_rate_pct": round(100.0 * nms / episodes, 1),
+            "avg_moves": round(tot_p / episodes, 2),
+            "avg_score": round(tot_l / episodes, 2),
+        })
+    qw, qnm = res[2]["win_rate_pct"], res[2]["near_miss_rate_pct"]
+    if qw >= 88.0:
+        verdict = "Too Easy — raise goal_lines or prefill for stronger playable tension."
+    elif qw <= 25.0:
+        verdict = "Too Hard — increase slack or lower prefill so players clear lines."
+    elif qnm >= 15.0:
+        verdict = "Optimal Playable Balance — strong line-clear flow with high near-miss tension."
+    else:
+        verdict = "Balanced — healthy difficulty curve for Block Blast playable ads."
+    return {
+        "spec": {"size": spec.size, "goal_lines": spec.goal_lines, "prefill": spec.prefill, "slack": spec.slack},
+        "policies": res, "verdict": verdict, "learned_states": len(agent.q),
+    }

@@ -425,6 +425,22 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {"brand_theme": f["brand_theme"], "adjusted": f["adjusted"]})
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:200] or repr(e)[:150]})
+        if self.path == "/api/sim/block_blast":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000
+                body = json.loads(self.rfile.read(n))
+                from studio import sim_agent as SA
+                spec = SA.BlockBlastSpec(
+                    size=max(6, min(8, int(body.get("size", 7)))),
+                    goal_lines=max(2, min(6, int(body.get("goal_lines", 4)))),
+                    prefill=max(0.05, min(0.4, float(body.get("prefill", 0.28)))),
+                    slack=max(1, min(8, int(body.get("slack", 3)))),
+                )
+                episodes = max(20, min(400, int(body.get("episodes", 100))))
+                return self._send(200, SA.simulate_block_blast(spec, episodes=episodes))
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:240]})
         if self.path == "/api/sim/match3":
             try:
                 n = int(self.headers.get("Content-Length", 0))

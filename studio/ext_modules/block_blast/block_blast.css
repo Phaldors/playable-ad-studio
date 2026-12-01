@@ -18,3 +18,23 @@ body.st-chunky .bb-tray{background:rgba(20,24,52,.72);border:3px solid #0c0c1e;b
 .bb-info{position:absolute;padding:2px 10px;border-radius:99px;font-size:min(3.5vmin,13px);font-weight:700;letter-spacing:.02em;color:#fff;background:linear-gradient(180deg,rgba(32,26,64,.92),rgba(18,14,42,.95));border:2px solid #f6c95a;box-shadow:0 2px 6px rgba(0,0,0,.38);pointer-events:none;line-height:1.25}
 body.st-jelly .bb-info{background:rgba(36,56,142,.88);border-color:#fff}
 body.st-chunky .bb-info{background:#1b2042;border:2.5px solid #0c0c1e}
+.bb-hud{position:absolute;height:34px;display:flex;align-items:center;gap:8px;padding:0 8px;box-sizing:border-box;border-radius:14px;z-index:5;
+ background:linear-gradient(180deg,rgba(24,32,68,.92),rgba(13,18,42,.95));border:2px solid #f6c95a;box-shadow:inset 0 1.5px 0 rgba(255,244,200,.35),0 3px 8px rgba(0,0,0,.38);color:#fff;font-weight:800;pointer-events:none}
+.bb-mv{min-width:46px;height:24px;padding:0 8px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#ffe066,#f59e0b);color:#2b1500;font-size:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 0 #9a5800}
+.bb-mv.low{background:linear-gradient(180deg,#ff6b6b,#d91b3a);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #7a091d;animation:bblow .65s ease-in-out infinite}
+@keyframes bblow{50%{transform:scale(1.1)}}
+.bb-prog{flex:1;position:relative;height:20px;border-radius:10px;background:rgba(0,0,0,.48);border:1.5px solid rgba(255,255,255,.22);overflow:hidden}
+.bb-prog i{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:9px;background:linear-gradient(90deg,#34d399,#fbbf24);transition:width .28s cubic-bezier(.25,1.2,.5,1)}
+.bb-prog b{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:100%;font-size:11.5px;text-shadow:0 1.5px 2px rgba(0,0,0,.85)}
+.bb-bump{animation:bbbump .26s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bbbump{50%{transform:scale(1.18)}}
+.bb-beam{position:absolute;pointer-events:none;z-index:7;border-radius:99px;
+ background:linear-gradient(90deg,rgba(255,220,90,0),#fff 35%,#ffe066 50%,#fff 65%,rgba(255,220,90,0));
+ box-shadow:0 0 18px 4px rgba(255,215,64,.85),0 0 8px #fff;animation:bbbeam .32s ease-out forwards}
+.bb-beam.v{background:linear-gradient(180deg,rgba(255,220,90,0),#fff 35%,#ffe066 50%,#fff 65%,rgba(255,220,90,0));animation-name:bbbeamv}
+@keyframes bbbeam{0%{opacity:1;transform:scale(.6)}40%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1.3,.2)}}
+@keyframes bbbeamv{0%{opacity:1;transform:scale(.6)}40%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(.2,1.3)}}
+.bb-fly{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;pointer-events:none;z-index:8;
+ background:radial-gradient(circle at 35% 35%,#fff,#ffe066 60%,#f59e0b);box-shadow:0 0 10px 2px rgba(255,224,102,.9);
+ transition:left .42s cubic-bezier(.25,.05,.35,1),top .42s cubic-bezier(.15,.85,.35,1),transform .42s,opacity .42s}

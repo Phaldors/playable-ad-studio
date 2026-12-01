@@ -64,3 +64,33 @@ def test_review_prep_attaches_rl_sim_for_match3(tmp_path):
     assert 0.0 <= rl["win_rate_pct"] <= 100.0
     assert 0.0 <= rl["near_miss_rate_pct"] <= 100.0
     assert rl["verdict"]
+
+
+def test_block_blast_rl_simulator_and_endpoint():
+    from review import server
+
+    spec = sim_agent.BlockBlastSpec(size=7, goal_lines=4, prefill=0.28, slack=3)
+    out = sim_agent.simulate_block_blast(spec, episodes=30, train_episodes=50)
+    by_p = {p["policy"]: p for p in out["policies"]}
+    assert set(by_p) == {"random", "greedy", "qlearning"}
+    assert by_p["greedy"]["win_rate_pct"] >= by_p["random"]["win_rate_pct"]
+    assert by_p["qlearning"]["win_rate_pct"] >= by_p["random"]["win_rate_pct"]
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), server.H)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/sim/block_blast",
+            data=json.dumps({"size": 7, "goal_lines": 4, "prefill": 0.28, "slack": 3, "episodes": 25}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req) as resp:
+            data = json.loads(resp.read().decode())
+            assert len(data["policies"]) == 3
+            assert data["learned_states"] >= 2
+    finally:
+        srv.shutdown()
+        srv.server_close()

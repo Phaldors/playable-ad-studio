@@ -203,6 +203,24 @@ def prepare(run_dir: Path, judge: bool = True, model: str = DEFAULT_MODEL, only:
                     }
                 except Exception:  # noqa: BLE001
                     pass
+            elif cfg.get("module") == "block_blast":
+                try:
+                    from . import sim_agent
+                    p = cfg.get("params") or {}
+                    spec = sim_agent.BlockBlastSpec(
+                        size=int(p.get("size", 7)), goal_lines=int(p.get("goal_lines", 4)),
+                        prefill=float(p.get("prefill", 0.28)), slack=int(p.get("slack", 3)),
+                    )
+                    sim = sim_agent.simulate_block_blast(spec, episodes=60, train_episodes=80)
+                    qp = next((x for x in sim["policies"] if x["policy"] == "qlearning"), sim["policies"][-1])
+                    row["rl_sim"] = {
+                        "win_rate_pct": qp["win_rate_pct"],
+                        "near_miss_rate_pct": qp["near_miss_rate_pct"],
+                        "avg_moves": qp["avg_moves"],
+                        "verdict": sim["verdict"],
+                    }
+                except Exception:  # noqa: BLE001
+                    pass
             if judge:
                 t = time.time()
                 frames = capture_frames(browser, run_dir / "variants" / f"{v['id']}.html", cfg["module"], run_dir / "review" / "frames", v["id"])
