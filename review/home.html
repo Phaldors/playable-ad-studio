@@ -493,7 +493,7 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
  <div class="ana-pane" id="ap-ua" style="display:none">
   <div class="card">
    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-    <div><h2>📊 UA Creative Telemetry &amp; Bayesian A/B Attribution</h2><p class="s" style="margin:0">Star-Schema warehouse (<code>fact_ad_events</code> JOIN <code>dim_creatives</code> JOIN <code>dim_networks</code>) with Monte Carlo Beta-Binomial win probabilities.</p></div>
+    <div><h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">📊 UA Creative Telemetry &amp; Bayesian A/B Attribution <span class="chip warn" title="Deterministic telemetry modulated by real Chrome gate + VLM judge signals; swap ingestion for AppsFlyer/Adjust/BigQuery in production">Simulated UA Feed · MMP/BigQuery Schema</span></h2><p class="s" style="margin:0">Star-Schema warehouse (<code>fact_ad_events</code> JOIN <code>dim_creatives</code> JOIN <code>dim_networks</code>) with Monte Carlo Beta-Binomial win probabilities.</p></div>
     <button class="primary" id="uaPromBtn" onclick="promoteUa()">🚀 Promote Top UA Winners → RAG Memory</button>
    </div>
    <div id="uaMeta" class="hint" style="margin-top:8px"></div>
