@@ -553,14 +553,26 @@ class H(BaseHTTPRequestHandler):
                 n = int(self.headers.get("Content-Length", 0))
                 assert 0 < n <= 80000
                 body = json.loads(self.rfile.read(n))
+                from pydantic import ValidationError
                 from studio import export as EX, render as R
                 from studio.config import AdConfig
-                cfg = AdConfig.model_validate(body.get("config") or {})
+                raw_cfg = dict(body.get("config") or {})
+                raw_cfg.pop("asset_sha", None)
+                if raw_cfg.get("asset_pack") is None:
+                    raw_cfg["asset_pack"] = ""
+                cfg = AdConfig.model_validate(raw_cfg)
                 html = R.render_html(cfg)
                 net = body.get("network")
                 if net and net != "raw":
                     html = EX.wrap_html(html, net, store_url=body.get("store_url"))
                 return self._send(200, {"ok": True, "html": html, "size_kb": round(len(html.encode("utf-8")) / 1024, 1)})
+            except ValidationError as ve:
+                msgs = []
+                for err in ve.errors()[:3]:
+                    loc = ".".join(str(x) for x in err.get("loc") or () if x != "__root__")
+                    msg = str(err.get("msg") or "invalid value").replace("Value error, ", "")
+                    msgs.append(f"{loc}: {msg}" if loc else msg)
+                return self._send(400, {"error": " · ".join(msgs)})
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:260] or repr(e)[:200]})
         if self.path == "/api/generate":

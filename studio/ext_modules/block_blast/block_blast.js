@@ -52,7 +52,7 @@
   var trayH = side ? Math.max(120, fh - 8) : Math.min(fh * 0.23, 108), trayW = side ? Math.min(fw * 0.3, 186) : Math.min(fw - 16, 360);
   var cell = Math.floor(side ? Math.min((fh - 10 - gap * (N + 1)) / N, (fw - trayW - 40 - gap * (N + 1)) / N) : Math.min((fw - 18 - gap * (N + 1)) / N, (fh - trayH - topPad - 22 - gap * (N + 1)) / N)), bw = N * cell + (N + 1) * gap;
   var bLeft = side ? Math.max(6, (fw - bw - trayW - 24) / 2) : (fw - bw) / 2, bTop = side ? Math.max(4, (fh - bw) / 2) : topPad, trayLeft = side ? bLeft + bw + 22 : (fw - trayW) / 2;
-  var bd = document.createElement('div'); bd.className = 'bb-board'; bd.style.cssText = 'left:' + bLeft + 'px;top:' + bTop + 'px;width:' + bw + 'px;height:' + bw + 'px'; field.appendChild(bd);
+  var bd = document.createElement('div'); bd.className = 'bb-board'; bd.style.cssText = 'left:' + (bLeft - 3) + 'px;top:' + (bTop - 3) + 'px;width:' + bw + 'px;height:' + bw + 'px'; field.appendChild(bd);
   var cells = []; for(r = 0; r < N; r++){ cells.push([]); for(c = 0; c < N; c++){ var d = document.createElement('div'); d.className = 'bb-c' + ((r + c) % 2 ? ' alt' : ''); d.style.cssText = 'width:' + cell + 'px;height:' + cell + 'px;left:' + (gap + c * (cell + gap)) + 'px;top:' + (gap + r * (cell + gap)) + 'px'; bd.appendChild(d); cells[r].push(d); } }
   var infoEl = null, hudMv = null, hudProg = null, hudFill = null, hudTxt = null;
   if(side){

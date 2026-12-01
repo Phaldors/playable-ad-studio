@@ -156,13 +156,14 @@
     bsDots.innerHTML = dotsH;
     bsCnt.textContent = d + ' / ' + N;
     scoreEl.textContent = d + ' / ' + N;
+    if(ub){ ub.classList.toggle('off', !hist.length || won || busy); }
   }
   /* geri al + çıkmaz tespiti: çözücü çözümsüzlüğü kanıtlarsa oyun kaybedilir (üzgün maskot + CTA) */
+  var ub = document.createElement('button'); ub.id = 'undo'; ub.type = 'button'; ub.setAttribute('aria-label', 'undo');
   function undo(){ if(won || busy || !hist.length){ return; } tubes = hist.pop(); moves = Math.max(0, moves - 1); sel = -1; draw(); Sound.play('tap'); }
-  var ub = document.createElement('button'); ub.id = 'undo'; ub.setAttribute('aria-label', 'undo');
   ub.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M9 7L4 12l5 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h9a5 5 0 0 1 0 10h-3" transform="translate(0 -5)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
-  ['pointerdown', 'click', 'touchstart'].forEach(function(ev){ ub.addEventListener(ev, function(e){ e.stopPropagation(); }); });
-  ub.addEventListener('click', undo); document.getElementById('hud').appendChild(ub);
+  ['pointerdown', 'touchstart'].forEach(function(ev){ ub.addEventListener(ev, function(e){ e.stopPropagation(); }); });
+  ub.addEventListener('click', function(e){ e.stopPropagation(); undo(); }); document.getElementById('hud').appendChild(ub);
   function checkStuck(){
     if(won || !deadlocked(tubes)){ return; }
     var d = tubes.filter(complete).length;

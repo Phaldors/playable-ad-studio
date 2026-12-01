@@ -991,12 +991,13 @@ function openTweaker(runId){
       '<div><label>Export Target</label><select id="twNet"><option value="raw">Standalone HTML</option><option value="applovin">AppLovin MAX</option><option value="unity">Unity Ads</option><option value="ironsource">IronSource / LevelPlay</option><option value="meta">Meta (Facebook)</option><option value="google">Google Ads</option><option value="mintegral">Mintegral</option></select></div></div>' +
       '<div class="row2"><div><label>Title</label><input id="twTitle" oninput="twDeb()"></div><div><label>CTA</label><input id="twCta" oninput="twDeb()"></div></div>' +
       '<div class="row2"><div><label>Hook</label><input id="twHook" oninput="twDeb()"></div><div><label>Win text</label><input id="twWin" oninput="twDeb()"></div></div>' +
+      '<div class="row2"><div><label>AI Asset Pack (2D Art &amp; Mascot)</label><select id="twPack" onchange="twOnPack()"></select></div>' +
+      '<div><label>Character / Mascot</label><select id="twChar" onchange="twRender()"><option value="pack">✨ AI Pack Mascot</option><option value="fox">fox (built-in)</option><option value="cat">cat (built-in)</option><option value="bear">bear (built-in)</option><option value="knight">knight (built-in)</option><option value="robot">robot (built-in)</option><option value="alien">alien (built-in)</option><option value="blob">blob (built-in)</option><option value="none">none</option></select></div></div>' +
       '<div class="row3"><div><label>Style</label><select id="twStyle" onchange="twRender()"><option value="polished">polished</option><option value="jelly">jelly</option><option value="chunky">chunky</option></select></div>' +
-      '<div><label>Character</label><select id="twChar" onchange="twRender()"><option value="pack">pack (AI Pack)</option><option value="fox">fox</option><option value="cat">cat</option><option value="bear">bear</option><option value="knight">knight</option><option value="robot">robot</option><option value="alien">alien</option><option value="blob">blob</option><option value="none">none</option></select></div>' +
+      '<div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (by scene)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
       '<div><label>Sound</label><select id="twSound" onchange="twRender()"><option value="1">On</option><option value="0">Off</option></select></div></div>' +
-      '<div class="row2"><div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (by scene)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
-      '<div><label>Scene</label><select id="twScene" onchange="twRender()"><option value="castle">castle</option><option value="candy">candy</option><option value="forest">forest</option><option value="ocean">ocean</option><option value="space">space</option><option value="desert">desert</option><option value="city">city</option><option value="none">none</option></select></div></div>' +
-      '<div class="row3"><div><label>Primary BG</label><input type="color" id="twBg" onchange="twRender()"></div><div><label>Accent</label><input type="color" id="twAcc" onchange="twRender()"></div><div><label>CTA BG</label><input type="color" id="twCtaBg" onchange="twRender()"></div></div>' +
+      '<div class="row2"><div><label>Scene (fallback if no pack BG)</label><select id="twScene" onchange="twRender()"><option value="castle">castle</option><option value="candy">candy</option><option value="forest">forest</option><option value="ocean">ocean</option><option value="space">space</option><option value="desert">desert</option><option value="city">city</option><option value="none">none</option></select></div>' +
+      '<div><label>Palette</label><div style="display:flex;gap:6px"><input type="color" id="twBg" title="Primary BG" onchange="twRender()"><input type="color" id="twAcc" title="Accent" onchange="twRender()"><input type="color" id="twCtaBg" title="CTA BG" onchange="twRender()"></div></div></div>' +
       '<div id="twParams" class="row3" style="margin-top:6px"></div>' +
       '<div class="err" id="twErr"></div>' +
       '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="twRender()">⚡ Update Preview</button><button class="sec" onclick="twDownload()">⬇ Download Tweaked HTML</button></div>' +
@@ -1006,16 +1007,26 @@ function openTweaker(runId){
 }
 var TW_T = null;
 function twDeb(){ clearTimeout(TW_T); TW_T = setTimeout(twRender, 280); }
+var TW_BOUNDS = { size:[5,8], goal_lines:[2,6], prefill:[0.05,0.4], slack:[1,8], moves:[5,20], goal:[90,600], ice:[0,12], crates:[0,8], colors:[2,5], capacity:[3,5], empty:[1,3], target:[3,7], items:[4,14] };
+function twOnPack(){
+  if($('twPack').value && $('twChar').value !== 'pack'){ $('twChar').value = 'pack'; }
+  twRender();
+}
 function twLoad(vid){
   TW_VID = vid;
-  api('/api/run/' + TW_RUN + '/config/' + encodeURIComponent(vid)).then(function(cfg){
+  Promise.all([api('/api/run/' + TW_RUN + '/config/' + encodeURIComponent(vid)), api('/api/packs')]).then(function(res){
+    var cfg = res[0], packs = res[1] || [];
     TW_CFG = cfg;
+    if($('twPack')){
+      $('twPack').innerHTML = '<option value="">None (built-in art)</option>' + packs.map(function(p){ return '<option value="' + esc(p.id) + '">✨ ' + esc(p.name) + '</option>'; }).join('');
+      $('twPack').value = cfg.asset_pack || '';
+    }
     $('twTitle').value = (cfg.texts || {}).title || '';
     $('twHook').value = (cfg.texts || {}).hook || '';
     $('twWin').value = (cfg.texts || {}).win || '';
     $('twCta').value = (cfg.texts || {}).cta || '';
     $('twStyle').value = cfg.style || 'polished';
-    $('twChar').value = cfg.character || 'none';
+    $('twChar').value = cfg.asset_pack ? 'pack' : (cfg.character || 'none');
     $('twSound').value = cfg.sound === false ? '0' : '1';
     $('twMusic').value = typeof cfg.music === 'string' ? cfg.music : 'auto';
     $('twScene').value = cfg.scene || 'castle';
@@ -1025,7 +1036,12 @@ function twLoad(vid){
     var ph = '';
     Object.keys(cfg.params || {}).forEach(function(k){
       var v = cfg.params[k];
-      if(typeof v === 'number'){ ph += '<div><label>' + esc(k) + '</label><input type="number" step="any" data-pk="' + esc(k) + '" value="' + v + '" onchange="twRender()"></div>'; }
+      if(typeof v === 'number'){
+        var b = TW_BOUNDS[k];
+        var rng = b ? (' min="' + b[0] + '" max="' + b[1] + '"') : '';
+        var hint = b ? (' <small style="color:var(--mut)">(' + b[0] + '–' + b[1] + ')</small>') : '';
+        ph += '<div><label>' + esc(k) + hint + '</label><input type="number" step="' + (Number.isInteger(v) ? '1' : '0.05') + '"' + rng + ' data-pk="' + esc(k) + '" value="' + v + '" onchange="twRender()"></div>';
+      }
     });
     $('twParams').innerHTML = ph;
     twRender();
@@ -1035,7 +1051,12 @@ function twRender(){
   if(!TW_CFG){ return; }
   var c = JSON.parse(JSON.stringify(TW_CFG));
   c.texts = Object.assign({}, c.texts, { title: $('twTitle').value, hook: $('twHook').value, win: $('twWin').value, cta: $('twCta').value });
-  c.style = $('twStyle').value || c.style; c.character = $('twChar').value || c.character; c.sound = $('twSound').value === '1';
+  c.style = $('twStyle').value || c.style;
+  if($('twPack')){ c.asset_pack = $('twPack').value || null; }
+  var ch = $('twChar').value;
+  if(ch === 'pack'){ c.character = c.asset_pack ? (TW_CFG.character || 'fox') : 'fox'; }
+  else { c.character = ch; if(ch !== 'pack'){ c.asset_pack = $('twPack') && $('twPack').value ? $('twPack').value : null; } }
+  c.sound = $('twSound').value === '1';
   if($('twMusic') && $('twMusic').value){ c.music = $('twMusic').value; }
   if($('twScene') && $('twScene').value){ c.scene = $('twScene').value; }
   c.theme = Object.assign({}, c.theme, { bg: $('twBg').value, accent: $('twAcc').value, cta_bg: $('twCtaBg').value });
