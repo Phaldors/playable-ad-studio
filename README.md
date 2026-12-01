@@ -54,6 +54,16 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 - **Multi-Game RL Gameplay Difficulty Simulator (`studio/sim_agent.py`):** Tabular TD Q-Learning vs. Greedy vs. Random gameplay simulation across **Match-3**, **Block Blast**, **Bottle Sort**, and **Merge Up** measuring Win Rate %, Near-Miss conversion tension, and difficulty balance — interactive in `#ana` and automatically attached to `/review` cards.
 - **Hybrid RRF RAG Creative Memory (`studio/rag.py`):** Indexes human-approved creatives and promoted **Bayesian UA Winners** using TF-IDF + optional local Ollama dense embeddings fused via Reciprocal Rank Fusion (`k=60`) and injects top winning examples into new LLM briefs.
 
+<table>
+<tr>
+<td align="center"><img src="docs/img/studio_dark_runs.jpg" width="420"><br><sub><b>Studio Runs &amp; Distribution</b>: Preview, Live Tweaker, 6-Network Ad Export, 9:16 Video Ad MP4, and HITL Review</sub></td>
+<td align="center"><img src="docs/img/studio_ai_assets.jpg" width="420"><br><sub><b>Local FLUX.2 AI Asset Studio</b>: 2D painterly tiles, boosters, reactive mascots, and scenes — zero cloud calls</sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/img/studio_analytics_rl.jpg" width="840"><br><sub><b>SQL Warehouse, UA Bayesian Attribution &amp; Multi-Game RL Simulator</b>: Star-Schema IPM/ROAS rollup, Bayesian winner promotion to RAG, and 4-genre Q-Learning balance testing</sub></td>
+</tr>
+</table>
+
 **The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 15 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
 
 ## Results, with their limits
