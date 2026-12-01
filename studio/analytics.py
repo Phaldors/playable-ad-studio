@@ -1,0 +1,271 @@
+"""SQL-backed AI Evaluation & Production Analytics for PlayableAdStudio.
+
+Ingests runs/*/manifest.json and runs/*/decisions.jsonl into an in-memory SQLite
+analytical warehouse (tables: runs, variants, decisions) and computes KPIs,
+Vision Judge vs. Human agreement metrics (Precision / Recall / F1), gate failure
+breakdowns, module performance, and A/B axis win rates using SQL (CTEs + window
+functions). Also exposes a safe read-only SQL query runner for ad-hoc exploration.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+from pathlib import Path
+
+SCHEMA_SQL = """
+CREATE TABLE runs (
+    run_id TEXT PRIMARY KEY,
+    game_name TEXT,
+    module TEXT,
+    status TEXT,
+    sec REAL,
+    asset_pack TEXT,
+    model TEXT,
+    created_ts REAL
+);
+CREATE TABLE variants (
+    run_id TEXT,
+    variant_id TEXT,
+    ok INTEGER,
+    axes TEXT,
+    size_kb REAL,
+    failed_gates TEXT,
+    hook_match TEXT,
+    brand_hits INTEGER,
+    judge_model TEXT,
+    PRIMARY KEY (run_id, variant_id)
+);
+CREATE TABLE decisions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT,
+    variant_id TEXT,
+    ts TEXT,
+    decision TEXT,
+    unsure INTEGER,
+    ms INTEGER,
+    warned INTEGER,
+    hook_match TEXT
+);
+"""
+
+_READONLY_RE = re.compile(r"^\s*(SELECT|WITH)\b", re.I)
+_FORBIDDEN_SQL_RE = re.compile(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|ATTACH|DETACH|PRAGMA|REPLACE|VACUUM)\b", re.I)
+
+
+def build_db(runs_dir: Path) -> sqlite3.Connection:
+    """Ingest all valid runs under runs_dir into a fresh in-memory SQLite database."""
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(SCHEMA_SQL)
+    if not runs_dir.exists():
+        return con
+
+    for d in sorted(runs_dir.iterdir()):
+        if not d.is_dir() or d.name.startswith("_"):
+            continue
+        mf = d / "manifest.json"
+        if not mf.exists():
+            continue
+        try:
+            m = json.loads(mf.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        brief = m.get("brief") or {}
+        cfg = m.get("config") or {}
+        con.execute(
+            "INSERT OR REPLACE INTO runs VALUES (?,?,?,?,?,?,?,?)",
+            (
+                d.name,
+                brief.get("game_name") or d.name,
+                m.get("module") or cfg.get("module") or "unknown",
+                m.get("status") or "unknown",
+                float(m.get("sec") or 0.0),
+                cfg.get("asset_pack") or brief.get("asset_pack") or "",
+                m.get("model") or "",
+                mf.stat().st_mtime,
+            ),
+        )
+        for v in m.get("variants") or []:
+            vid = v.get("id") or ""
+            if not vid:
+                continue
+            rv = v.get("review") or {}
+            judge = rv.get("judge") or {}
+            failed = v.get("failed") or []
+            axes = v.get("axes") or []
+            html_p = d / "variants" / f"{vid}.html"
+            size_kb = round(html_p.stat().st_size / 1024, 1) if html_p.exists() else 0.0
+            con.execute(
+                "INSERT OR REPLACE INTO variants VALUES (?,?,?,?,?,?,?,?,?)",
+                (
+                    d.name,
+                    vid,
+                    1 if v.get("ok") else 0,
+                    ",".join(str(a) for a in axes),
+                    size_kb,
+                    ",".join(str(g) for g in failed),
+                    str(judge.get("hook_match") or ""),
+                    len(rv.get("brand_hits") or []),
+                    str(judge.get("model") or ""),
+                ),
+            )
+
+        dec_f = d / "decisions.jsonl"
+        if dec_f.exists():
+            for ln in dec_f.read_text(encoding="utf-8", errors="replace").splitlines():
+                ln = ln.strip()
+                if not ln:
+                    continue
+                try:
+                    row = json.loads(ln)
+                except Exception:  # noqa: BLE001
+                    continue
+                ws = row.get("warnings_shown") or {}
+                hm = str(ws.get("hook_match") or "")
+                warned = 1 if (ws.get("brand_hits") or hm in ("no", "partly")) else 0
+                con.execute(
+                    "INSERT INTO decisions (run_id, variant_id, ts, decision, unsure, ms, warned, hook_match) VALUES (?,?,?,?,?,?,?,?)",
+                    (
+                        d.name,
+                        str(row.get("variant") or ""),
+                        str(row.get("ts") or ""),
+                        str(row.get("decision") or ""),
+                        1 if row.get("unsure") else 0,
+                        int(row.get("ms") or 0),
+                        warned,
+                        hm,
+                    ),
+                )
+    con.commit()
+    return con
+
+
+def compute_dashboard(runs_dir: Path) -> dict:
+    """Run analytical SQL queries and return a structured dashboard payload."""
+    con = build_db(runs_dir)
+    try:
+        # 1. High-level KPIs via CTE + window deduplication for latest human decision
+        kpi = con.execute("""
+            WITH latest_dec AS (
+                SELECT run_id, variant_id, decision, warned,
+                       ROW_NUMBER() OVER (PARTITION BY run_id, variant_id ORDER BY id DESC) AS rn
+                FROM decisions
+            ),
+            dec_clean AS (
+                SELECT * FROM latest_dec WHERE rn = 1
+            )
+            SELECT
+                (SELECT COUNT(*) FROM runs) AS total_runs,
+                (SELECT COUNT(*) FROM variants) AS total_variants,
+                (SELECT ROUND(100.0 * SUM(ok) / MAX(1, COUNT(*)), 1) FROM variants) AS gate_pass_rate,
+                (SELECT ROUND(AVG(sec), 1) FROM runs WHERE sec > 0) AS avg_run_sec,
+                (SELECT ROUND(AVG(size_kb), 1) FROM variants WHERE size_kb > 0) AS avg_size_kb,
+                (SELECT COUNT(*) FROM dec_clean) AS total_decisions,
+                (SELECT ROUND(100.0 * SUM(CASE WHEN decision IN ('kabul','accept') THEN 1 ELSE 0 END) / MAX(1, COUNT(*)), 1) FROM dec_clean) AS accept_rate
+        """).fetchone()
+
+        # 2. Vision Judge vs. Human Agreement (Confusion Matrix -> Precision / Recall / F1)
+        cm = con.execute("""
+            WITH latest_dec AS (
+                SELECT run_id, variant_id, decision, warned,
+                       ROW_NUMBER() OVER (PARTITION BY run_id, variant_id ORDER BY id DESC) AS rn
+                FROM decisions
+            )
+            SELECT
+                SUM(CASE WHEN warned = 1 AND decision NOT IN ('kabul','accept') THEN 1 ELSE 0 END) AS tp,
+                SUM(CASE WHEN warned = 1 AND decision IN ('kabul','accept') THEN 1 ELSE 0 END) AS fp,
+                SUM(CASE WHEN warned = 0 AND decision NOT IN ('kabul','accept') THEN 1 ELSE 0 END) AS fn,
+                SUM(CASE WHEN warned = 0 AND decision IN ('kabul','accept') THEN 1 ELSE 0 END) AS tn
+            FROM latest_dec WHERE rn = 1
+        """).fetchone()
+        tp, fp, fn, tn = (int(cm["tp"] or 0), int(cm["fp"] or 0), int(cm["fn"] or 0), int(cm["tn"] or 0))
+        prec = round(100.0 * tp / (tp + fp), 1) if (tp + fp) else None
+        rec = round(100.0 * tp / (tp + fn), 1) if (tp + fn) else None
+        f1 = round(2 * prec * rec / (prec + rec), 1) if (prec is not None and rec is not None and (prec + rec) > 0) else None
+        acc = round(100.0 * (tp + tn) / (tp + fp + fn + tn), 1) if (tp + fp + fn + tn) else None
+
+        # 3. Module-level rollup
+        by_module = [
+            dict(r) for r in con.execute("""
+                WITH latest_dec AS (
+                    SELECT run_id, variant_id, decision,
+                           ROW_NUMBER() OVER (PARTITION BY run_id, variant_id ORDER BY id DESC) AS rn
+                    FROM decisions
+                )
+                SELECT
+                    r.module,
+                    COUNT(DISTINCT r.run_id) AS runs,
+                    COUNT(v.variant_id) AS variants,
+                    ROUND(100.0 * SUM(COALESCE(v.ok, 0)) / MAX(1, COUNT(v.variant_id)), 1) AS pass_rate,
+                    ROUND(AVG(CASE WHEN r.sec > 0 THEN r.sec END), 1) AS avg_sec,
+                    SUM(CASE WHEN d.decision IN ('kabul','accept') THEN 1 ELSE 0 END) AS accepted,
+                    COUNT(d.decision) AS decided
+                FROM runs r
+                LEFT JOIN variants v ON v.run_id = r.run_id
+                LEFT JOIN latest_dec d ON d.run_id = v.run_id AND d.variant_id = v.variant_id AND d.rn = 1
+                GROUP BY r.module
+                ORDER BY variants DESC, runs DESC
+            """).fetchall()
+        ]
+
+        # 4. Gate failure counts & A/B axis breakdown
+        gate_counts: dict[str, int] = {}
+        axis_stats: dict[str, dict] = {}
+        rows = con.execute("""
+            WITH latest_dec AS (
+                SELECT run_id, variant_id, decision,
+                       ROW_NUMBER() OVER (PARTITION BY run_id, variant_id ORDER BY id DESC) AS rn
+                FROM decisions
+            )
+            SELECT v.ok, v.axes, v.failed_gates, d.decision
+            FROM variants v
+            LEFT JOIN latest_dec d ON d.run_id = v.run_id AND d.variant_id = v.variant_id AND d.rn = 1
+        """).fetchall()
+        for r in rows:
+            for g in (r["failed_gates"] or "").split(","):
+                g = g.strip()
+                if g:
+                    gate_counts[g] = gate_counts.get(g, 0) + 1
+            axes = [a.strip() for a in (r["axes"] or "").split(",") if a.strip()] or ["control"]
+            for ax in axes:
+                st = axis_stats.setdefault(ax, {"axis": ax, "variants": 0, "passed": 0, "decided": 0, "accepted": 0})
+                st["variants"] += 1
+                if r["ok"]:
+                    st["passed"] += 1
+                if r["decision"]:
+                    st["decided"] += 1
+                    if r["decision"] in ("kabul", "accept"):
+                        st["accepted"] += 1
+
+        top_gates = [{"gate": k, "failures": v} for k, v in sorted(gate_counts.items(), key=lambda x: -x[1])[:10]]
+        by_axis = []
+        for st in sorted(axis_stats.values(), key=lambda x: -x["variants"]):
+            st["pass_rate"] = round(100.0 * st["passed"] / max(1, st["variants"]), 1)
+            st["accept_rate"] = round(100.0 * st["accepted"] / st["decided"], 1) if st["decided"] else None
+            by_axis.append(st)
+
+        return {
+            "kpi": dict(kpi) if kpi else {},
+            "agreement": {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "precision": prec, "recall": rec, "f1": f1, "accuracy": acc},
+            "by_module": by_module,
+            "top_gates": top_gates,
+            "by_axis": by_axis,
+        }
+    finally:
+        con.close()
+
+
+def run_readonly_sql(runs_dir: Path, sql: str, limit: int = 100) -> dict:
+    """Execute a safe read-only SELECT / WITH query against the runs warehouse."""
+    q = (sql or "").strip().rstrip(";")
+    if not q or not _READONLY_RE.match(q) or _FORBIDDEN_SQL_RE.search(q) or ";" in q:
+        raise ValueError("Only a single read-only SELECT or WITH query is allowed.")
+    con = build_db(runs_dir)
+    try:
+        cur = con.execute(q)
+        cols = [d[0] for d in (cur.description or [])]
+        rows = [list(r) for r in cur.fetchmany(limit)]
+        return {"columns": cols, "rows": rows, "truncated": len(rows) >= limit}
+    finally:
+        con.close()

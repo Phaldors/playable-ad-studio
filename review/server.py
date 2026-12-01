@@ -250,6 +250,9 @@ class H(BaseHTTPRequestHandler):
             from studio import artgen
             ready, info = artgen.mflux_ready()
             return self._send(200, {"ready": ready, "info": info, "styles": list(artgen.STYLES)})
+        if p == "/api/analytics":
+            from studio import analytics as AN
+            return self._send(200, AN.compute_dashboard(RUNS))
         mc = re.match(r"^/api/run/([A-Za-z0-9_-]+)/compliance/([A-Za-z0-9_-]+)$", p)
         if mc:
             d = run_dir(mc.group(1))
@@ -415,6 +418,15 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {"brand_theme": f["brand_theme"], "adjusted": f["adjusted"]})
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:200] or repr(e)[:150]})
+        if self.path == "/api/analytics/sql":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 8000
+                body = json.loads(self.rfile.read(n))
+                from studio import analytics as AN
+                return self._send(200, AN.run_readonly_sql(RUNS, body.get("sql") or ""))
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
         if self.path == "/api/tweak/render":
             try:
                 n = int(self.headers.get("Content-Length", 0))

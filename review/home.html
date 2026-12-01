@@ -200,6 +200,17 @@ pre.log{margin:10px 0 0;background:#0f172a;border-radius:9px;padding:10px 12px;m
 .tw-wrap{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
 @media(max-width:780px){.tw-wrap{grid-template-columns:1fr}}
 .tw-form{max-height:76vh;overflow:auto;padding-right:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi small{display:block;font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.kpi b{display:block;font-size:24px;font-weight:800;margin-top:4px;color:var(--fg)}
+.atbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.atbl th,.atbl td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+.atbl th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cm-cell{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surf)}
+.cm-cell small{display:block;color:var(--mut);font-size:11.5px}
+.cm-cell b{font-size:20px}
 
 /* ---- Dark Mode ---- */
 html.dark{--bg:#0b0f19;--card:#111827;--surf:#172033;--line:#1f2a40;--line2:#2c3b57;--fg:#f1f5f9;--mut:#94a3b8;--acc:#3b82f6;--acc2:#60a5fa;--acc-bg:rgba(59,130,246,.16);--ok:#4ade80;--ok-bg:rgba(34,197,94,.14);--warn:#fbbf24;--warn-bg:rgba(245,158,11,.14);--bad:#f87171;--bad-bg:rgba(239,68,68,.14)}
@@ -236,7 +247,7 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
 <div class="bgfx"><i></i><i></i><i></i></div>
 <header>
  <div class="brand"><img src="/logo.svg" alt=""><div class="wm">Playable Ad <span>Studio</span><small data-i="tagline"></small></div></div>
- <nav><button id="t-gen" class="on" onclick="tab('gen')" data-i="tab_gen"></button><button id="t-runs" onclick="tab('runs')" data-i="tab_runs"></button><button id="t-assets" onclick="tab('assets')" data-i="tab_assets"></button><button id="t-ai" onclick="tab('ai')" data-i="tab_ai"></button><a href="/review" data-i="tab_review"></a></nav>
+ <nav><button id="t-gen" class="on" onclick="tab('gen')" data-i="tab_gen"></button><button id="t-runs" onclick="tab('runs')" data-i="tab_runs"></button><button id="t-assets" onclick="tab('assets')" data-i="tab_assets"></button><button id="t-ai" onclick="tab('ai')" data-i="tab_ai"></button><button id="t-ana" onclick="tab('ana')" data-i="tab_ana"></button><a href="/review" data-i="tab_review"></a></nav>
  <div class="lang" id="lang"><button id="l-en" onclick="setLang('en')">EN</button><button id="l-tr" onclick="setLang('tr')">TR</button></div>
  <button type="button" class="tbtn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
  <div class="chips" id="chips"></div>
@@ -404,6 +415,44 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
   </div>
  </div>
 </section>
+<section id="p-ana" style="display:none">
+ <div class="kpis" id="anaKpis"></div>
+ <div class="grid2" style="grid-template-columns:1fr 1fr">
+  <div class="card">
+   <h2>Vision Judge vs. Human Agreement</h2>
+   <p class="s">Confusion matrix &amp; evaluation metrics computed via SQL CTE + window deduplication on <code>decisions.jsonl</code>.</p>
+   <div id="anaJudge"></div>
+  </div>
+  <div class="card">
+   <h2>Module Performance Rollup</h2>
+   <p class="s">Aggregated by game module (<code>runs</code> JOIN <code>variants</code> LEFT JOIN latest <code>decisions</code>).</p>
+   <div id="anaMod"></div>
+  </div>
+  <div class="card">
+   <h2>A/B Axis Performance</h2>
+   <p class="s">Gate pass rate and human acceptance rate per variation axis.</p>
+   <div id="anaAxis"></div>
+  </div>
+  <div class="card">
+   <h2>Top Failing Gates</h2>
+   <p class="s">Most frequent Chrome strict gate failures across all variants.</p>
+   <div id="anaGates"></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+   <div><h2>Live SQL Warehouse Explorer (Read-Only)</h2><p class="s" style="margin:0">Query tables <code>runs</code>, <code>variants</code>, and <code>decisions</code> directly with SQLite SQL.</p></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button class="sec sm" onclick="setSql(0)">Module Rollup</button>
+    <button class="sec sm" onclick="setSql(1)">Latest Decisions</button>
+    <button class="sec sm" onclick="setSql(2)">Largest Variants</button>
+   </div>
+  </div>
+  <textarea id="anaSql" rows="3" style="margin-top:10px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px">SELECT module, COUNT(*) AS runs, ROUND(AVG(sec), 1) AS avg_sec FROM runs GROUP BY module ORDER BY runs DESC</textarea>
+  <div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button class="primary" onclick="runSql()">▶ Run SQL</button><span id="anaSqlErr" class="err" style="margin:0"></span></div>
+  <div id="anaSqlOut" style="overflow:auto;margin-top:10px"></div>
+ </div>
+</section>
 </main>
 
 <div id="loading"><div class="lbox" id="lbox">
@@ -420,7 +469,7 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
 <script>
 /* ---------------- i18n: varsayılan İngilizce, isteğe bağlı Türkçe ---------------- */
 var I = {
- tagline:['AI-made playable ads','Yapay zekâyla playable reklam'], tab_gen:['Create','Üret'], tab_runs:['Runs','Üretimler'], tab_assets:['Assets','Varlıklar'], tab_ai:['✨ AI Studio','✨ AI Üretim'], tab_review:['Review →','İnceleme →'],
+ tagline:['AI-made playable ads','Yapay zekâyla playable reklam'], tab_gen:['Create','Üret'], tab_runs:['Runs','Üretimler'], tab_assets:['Assets','Varlıklar'], tab_ai:['✨ AI Studio','✨ AI Üretim'], tab_ana:['📊 Analytics','📊 Analitik'], tab_review:['Review →','İnceleme →'],
  new_title:['New production','Yeni üretim'], new_sub:['Fill in the brief; you can lock a game type or describe your own. The system writes the game, runs it through the gates and builds its variants.','Brief\'i doldur; oyun türünü kilitleyebilir ya da kendin tarif edebilirsin. Sistem oyunu yazar, kapılardan geçirir ve varyantlarını üretir.'],
  preset_l:['Start from a ready brief','Hazır brief ile başla'], fill:['Fill','Doldur'], gname_l:['Game name (fictional, max 40 chars)','Oyun adı (kurgusal, en çok 40 karakter)'], cta_l:['CTA text (max 20)','CTA metni (en çok 20)'],
  genre_l:['Genre','Tür'], aud_l:['Audience','Kitle'], tone_l:['Tone','Ton'], h_type:['Game type','Oyun türü'], mod_l:['Module (locked choice)','Modül (kilitli seçim)'],
@@ -498,7 +547,7 @@ var OPT = null, TIMER = null, OFFS = {}, JOBLOG = {}, FINAL = {}, PACKS = [], CU
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s == null ? '' : s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function api(p, o){return fetch(p, o).then(function(r){return r.json()})}
-function tab(x){ ['gen','runs','assets','ai'].forEach(function(y){ $('p-'+y).style.display = y === x ? '' : 'none'; $('t-'+y).classList.toggle('on', y === x); }); if(x === 'runs'){ skel(); refresh(); } if(x === 'assets'){ loadPacks(); } if(x === 'ai'){ initAiTab(); } location.hash = x; }
+function tab(x){ ['gen','runs','assets','ai','ana'].forEach(function(y){ $('p-'+y).style.display = y === x ? '' : 'none'; $('t-'+y).classList.toggle('on', y === x); }); if(x === 'runs'){ skel(); refresh(); } if(x === 'assets'){ loadPacks(); } if(x === 'ai'){ initAiTab(); } if(x === 'ana'){ loadAnalytics(); } location.hash = x; }
 function skel(){ if(!$('jobs').innerHTML){ $('jobs').innerHTML = '<div class="skel"></div>'; } if(!$('runs').innerHTML){ $('runs').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; } }
 function mlabel(m){ return LANG === 'tr' ? m.label : (m.label_en || m.label); }
 function fillSel(id, vals, keep){ var cur = $(id).value; $(id).innerHTML = '<option value="">' + t('auto') + '</option>' + vals.map(function(v){ return '<option value="' + v + '">' + v + '</option>'; }).join(''); $(id).value = keep ? cur : ''; $(id).onchange = locks; }
@@ -528,7 +577,7 @@ function init(){
   window.fillPresets = function(){ var ps = window.PRESETS || []; $('preset').innerHTML = ps.map(function(p, i){ return '<option value="' + i + '">' + esc(LANG === 'tr' ? p.name : p.name.replace(/\s*\(.*\)\s*$/, '')) + '</option>'; }).join(''); };
   api('/api/presets').then(function(ps){ window.PRESETS = ps; fillPresets(); });
   loadPacks(true); est(); status(); setInterval(status, 6000);
-  if(location.hash === '#runs'){ tab('runs'); } else if(location.hash === '#assets'){ tab('assets'); } else if(location.hash === '#ai'){ tab('ai'); }
+  if(location.hash === '#runs'){ tab('runs'); } else if(location.hash === '#assets'){ tab('assets'); } else if(location.hash === '#ai'){ tab('ai'); } else if(location.hash === '#ana'){ tab('ana'); }
 }
 function modInfo(id){ return (OPT.module || []).filter(function(m){ return m.id === id; })[0]; }
 function onModule(quiet){
@@ -1105,6 +1154,50 @@ function aiUseInCreate(){
   if(!pid){ return; }
   tab('gen');
   setTimeout(function(){ if($('asset_pack')){ $('asset_pack').value = pid; onPack(); } }, 120);
+}
+/* ---- SQL Analytics Dashboard ---- */
+var ANA_SQLS = [
+  "SELECT r.module, COUNT(DISTINCT r.run_id) AS runs, COUNT(v.variant_id) AS variants, ROUND(100.0 * SUM(v.ok) / MAX(1, COUNT(v.variant_id)), 1) AS pass_pct, ROUND(AVG(r.sec), 1) AS avg_sec FROM runs r LEFT JOIN variants v ON v.run_id = r.run_id GROUP BY r.module ORDER BY variants DESC",
+  "WITH latest AS (SELECT run_id, variant_id, decision, warned, ts, ROW_NUMBER() OVER (PARTITION BY run_id, variant_id ORDER BY id DESC) AS rn FROM decisions) SELECT run_id, variant_id, decision, warned, ts FROM latest WHERE rn = 1 ORDER BY ts DESC LIMIT 25",
+  "SELECT run_id, variant_id, size_kb, ok, hook_match, axes FROM variants ORDER BY size_kb DESC LIMIT 20"
+];
+function setSql(i){ $('anaSql').value = ANA_SQLS[i] || ANA_SQLS[0]; runSql(); }
+function loadAnalytics(){
+  api('/api/analytics').then(function(d){
+    var k = d.kpi || {}, a = d.agreement || {};
+    $('anaKpis').innerHTML =
+      '<div class="kpi"><small>Total Runs</small><b>' + (k.total_runs || 0) + '</b></div>' +
+      '<div class="kpi"><small>Total Variants</small><b>' + (k.total_variants || 0) + '</b></div>' +
+      '<div class="kpi"><small>Gate Pass Rate</small><b>' + (k.gate_pass_rate != null ? k.gate_pass_rate + '%' : '—') + '</b></div>' +
+      '<div class="kpi"><small>Avg Build Time</small><b>' + (k.avg_run_sec != null ? k.avg_run_sec + ' s' : '—') + '</b></div>' +
+      '<div class="kpi"><small>Human Decisions</small><b>' + (k.total_decisions || 0) + '</b></div>' +
+      '<div class="kpi"><small>Human Accept Rate</small><b>' + (k.accept_rate != null ? k.accept_rate + '%' : '—') + '</b></div>';
+    var mChips = ['precision','recall','f1','accuracy'].map(function(x){ return '<span class="chip acc">' + x.toUpperCase() + ': ' + (a[x] != null ? a[x] + '%' : '—') + '</span>'; }).join(' ');
+    $('anaJudge').innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap">' + mChips + '</div>' +
+      '<div class="cm-grid">' +
+      '<div class="cm-cell"><small>True Positive (Warned &amp; Not Accepted)</small><b>' + (a.tp || 0) + '</b></div>' +
+      '<div class="cm-cell"><small>False Positive (Warned &amp; Accepted)</small><b>' + (a.fp || 0) + '</b></div>' +
+      '<div class="cm-cell"><small>False Negative (No Warn &amp; Not Accepted)</small><b>' + (a.fn || 0) + '</b></div>' +
+      '<div class="cm-cell"><small>True Negative (No Warn &amp; Accepted)</small><b>' + (a.tn || 0) + '</b></div></div>';
+    $('anaMod').innerHTML = (d.by_module && d.by_module.length) ? ('<table class="atbl"><tr><th>Module</th><th>Runs</th><th>Variants</th><th>Pass %</th><th>Avg s</th><th>Accept</th></tr>' +
+      d.by_module.map(function(r){ return '<tr><td><b>' + esc(r.module) + '</b></td><td>' + r.runs + '</td><td>' + r.variants + '</td><td>' + (r.pass_rate != null ? r.pass_rate + '%' : '—') + '</td><td>' + (r.avg_sec != null ? r.avg_sec : '—') + '</td><td>' + (r.decided ? (r.accepted + '/' + r.decided) : '—') + '</td></tr>'; }).join('') + '</table>') : '<div class="empty">No runs yet.</div>';
+    $('anaAxis').innerHTML = (d.by_axis && d.by_axis.length) ? ('<table class="atbl"><tr><th>Axis</th><th>Variants</th><th>Gate Pass %</th><th>Human Accept %</th></tr>' +
+      d.by_axis.map(function(r){ return '<tr><td><b>' + esc(r.axis) + '</b></td><td>' + r.variants + '</td><td>' + r.pass_rate + '%</td><td>' + (r.accept_rate != null ? r.accept_rate + '%' : '—') + '</td></tr>'; }).join('') + '</table>') : '<div class="empty">No variant axes yet.</div>';
+    $('anaGates').innerHTML = (d.top_gates && d.top_gates.length) ? ('<table class="atbl"><tr><th>Gate</th><th>Failures</th></tr>' +
+      d.top_gates.map(function(g){ return '<tr><td><code>' + esc(g.gate) + '</code></td><td><b>' + g.failures + '</b></td></tr>'; }).join('') + '</table>') : '<div class="empty">0 gate failures recorded!</div>';
+    runSql();
+  });
+}
+function runSql(){
+  $('anaSqlErr').textContent = '';
+  api('/api/analytics/sql', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql: $('anaSql').value })
+  }).then(function(r){
+    if(r.error){ $('anaSqlErr').textContent = r.error; $('anaSqlOut').innerHTML = ''; return; }
+    if(!r.columns || !r.columns.length){ $('anaSqlOut').innerHTML = '<div class="empty">No rows.</div>'; return; }
+    $('anaSqlOut').innerHTML = '<table class="atbl"><tr>' + r.columns.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' +
+      r.rows.map(function(row){ return '<tr>' + row.map(function(v){ return '<td>' + esc(v == null ? '' : v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  });
 }
 function guessFromName(name, kind){
   var base = name.replace(/\.[^.]+$/, '').toLowerCase(), parts = base.split('__');

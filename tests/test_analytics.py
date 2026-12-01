@@ -1,0 +1,90 @@
+"""Tests for studio.analytics SQL warehouse, Judge-Human agreement, and HTTP endpoints."""
+import json
+import threading
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+import pytest
+
+from studio import analytics
+
+
+def _seed_runs(tmp_path):
+    runs = tmp_path / "runs"
+    r1 = runs / "run_m3"
+    (r1 / "variants").mkdir(parents=True)
+    (r1 / "variants" / "v00.html").write_text("<html>ok</html>", encoding="utf-8")
+    (r1 / "variants" / "v01.html").write_text("<html>fail</html>", encoding="utf-8")
+    (r1 / "manifest.json").write_text(json.dumps({
+        "status": "ok",
+        "module": "match3",
+        "sec": 120.5,
+        "brief": {"game_name": "Royal Match"},
+        "config": {"module": "match3", "asset_pack": "royal-2d"},
+        "variants": [
+            {"id": "v00", "ok": True, "axes": [], "failed": [], "review": {"brand_hits": [], "judge": {"hook_match": "yes"}}},
+            {"id": "v01", "ok": False, "axes": ["hook"], "failed": ["G9_contrast"], "review": {"brand_hits": ["gambling"], "judge": {"hook_match": "no"}}},
+        ],
+    }), encoding="utf-8")
+    # Two decisions for v00 (latest should win via ROW_NUMBER window), one for v01
+    decs = [
+        {"ts": "2026-12-01T10:00:00", "variant": "v00", "decision": "revize", "warnings_shown": {"brand_hits": [], "hook_match": "yes"}},
+        {"ts": "2026-12-01T10:05:00", "variant": "v00", "decision": "kabul", "warnings_shown": {"brand_hits": [], "hook_match": "yes"}},
+        {"ts": "2026-12-01T10:06:00", "variant": "v01", "decision": "ret", "warnings_shown": {"brand_hits": ["gambling"], "hook_match": "no"}},
+    ]
+    (r1 / "decisions.jsonl").write_text("\n".join(json.dumps(x) for x in decs) + "\n", encoding="utf-8")
+    return runs
+
+
+def test_compute_dashboard_kpis_and_agreement(tmp_path):
+    runs = _seed_runs(tmp_path)
+    d = analytics.compute_dashboard(runs)
+    assert d["kpi"]["total_runs"] == 1
+    assert d["kpi"]["total_variants"] == 2
+    assert d["kpi"]["gate_pass_rate"] == 50.0
+    assert d["kpi"]["total_decisions"] == 2
+    assert d["kpi"]["accept_rate"] == 50.0
+    # v00 -> TN (no warn, kabul); v01 -> TP (warned, ret)
+    assert d["agreement"]["tp"] == 1 and d["agreement"]["tn"] == 1
+    assert d["agreement"]["precision"] == 100.0 and d["agreement"]["recall"] == 100.0
+    assert d["top_gates"] == [{"gate": "G9_contrast", "failures": 1}]
+    assert d["by_module"][0]["module"] == "match3"
+
+
+def test_readonly_sql_allows_select_and_blocks_mutations(tmp_path):
+    runs = _seed_runs(tmp_path)
+    res = analytics.run_readonly_sql(runs, "SELECT module, COUNT(*) AS n FROM runs GROUP BY module")
+    assert res["columns"] == ["module", "n"]
+    assert res["rows"] == [["match3", 1]]
+
+    for bad in ("DELETE FROM runs", "DROP TABLE runs", "SELECT 1; DROP TABLE runs", "PRAGMA table_info(runs)"):
+        with pytest.raises(ValueError):
+            analytics.run_readonly_sql(runs, bad)
+
+
+def test_analytics_http_endpoints(tmp_path, monkeypatch):
+    from review import server
+
+    runs = _seed_runs(tmp_path)
+    monkeypatch.setattr(server, "RUNS", runs)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), server.H)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/analytics") as resp:
+            data = json.loads(resp.read().decode())
+            assert data["kpi"]["total_runs"] == 1
+
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/analytics/sql",
+            data=json.dumps({"sql": "SELECT variant_id, ok FROM variants ORDER BY variant_id"}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req) as resp:
+            out = json.loads(resp.read().decode())
+            assert out["rows"] == [["v00", 1], ["v01", 0]]
+    finally:
+        srv.shutdown()
+        srv.server_close()
