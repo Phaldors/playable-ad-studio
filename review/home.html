@@ -441,11 +441,12 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
  </div>
  <div class="card" style="margin-top:18px">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-   <div><h2>Live SQL Warehouse Explorer (Read-Only)</h2><p class="s" style="margin:0">Query tables <code>runs</code>, <code>variants</code>, and <code>decisions</code> directly with SQLite SQL.</p></div>
+   <div><h2>Live SQL Warehouse Explorer (Read-Only)</h2><p class="s" style="margin:0">Query tables <code>runs</code>, <code>variants</code>, <code>decisions</code>, and Star Schema (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>).</p></div>
    <div style="display:flex;gap:6px;flex-wrap:wrap">
     <button class="sec sm" onclick="setSql(0)">Module Rollup</button>
     <button class="sec sm" onclick="setSql(1)">Latest Decisions</button>
     <button class="sec sm" onclick="setSql(2)">Largest Variants</button>
+    <button class="sec sm" onclick="setSql(3)">UA Star Schema (IPM / ROAS)</button>
    </div>
   </div>
   <textarea id="anaSql" rows="3" style="margin-top:10px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px">SELECT module, COUNT(*) AS runs, ROUND(AVG(sec), 1) AS avg_sec FROM runs GROUP BY module ORDER BY runs DESC</textarea>
@@ -453,18 +454,27 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
   <div id="anaSqlOut" style="overflow:auto;margin-top:10px"></div>
  </div>
  <div class="card" style="margin-top:18px">
-  <h2>🎮 Match-3 RL Gameplay Simulator (Random vs. Greedy vs. Q-Learning)</h2>
-  <p class="s">Simulate human gameplay policies on any Match-3 level config to measure Win Rate %, Near-Miss conversion tension, and difficulty balance.</p>
-  <div class="row3">
-   <div><label>Grid Size</label><select id="simSize"><option value="5">5×5</option><option value="6">6×6</option></select></div>
-   <div><label>Moves</label><input id="simMoves" type="number" min="5" max="20" value="10"></div>
-   <div><label>Goal Score</label><input id="simGoal" type="number" min="90" max="600" value="300"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+   <div><h2>📊 UA Creative Telemetry &amp; Bayesian A/B Attribution</h2><p class="s" style="margin:0">Star-Schema warehouse (<code>fact_ad_events</code> JOIN <code>dim_creatives</code> JOIN <code>dim_networks</code>) with Monte Carlo Beta-Binomial win probabilities.</p></div>
+   <button class="primary" id="uaPromBtn" onclick="promoteUa()">🚀 Promote Top UA Winners → RAG Memory</button>
   </div>
-  <div class="row3">
-   <div><label>Ice Blockers</label><input id="simIce" type="number" min="0" max="12" value="4"></div>
-   <div><label>2-HP Crates</label><input id="simCrates" type="number" min="0" max="8" value="2"></div>
-   <div><label>Episodes / Policy</label><select id="simEps"><option value="80">80</option><option value="150" selected>150</option><option value="300">300</option></select></div>
+  <div id="uaMeta" class="hint" style="margin-top:8px"></div>
+  <div class="grid2" style="grid-template-columns:1fr 1.4fr;margin-top:10px">
+   <div><h3 style="margin:0 0 6px;font-size:14px">By Ad Network</h3><div id="uaNet" style="overflow:auto"></div></div>
+   <div><h3 style="margin:0 0 6px;font-size:14px">Top Creatives (Bayesian P(beat baseline))</h3><div id="uaTop" style="overflow:auto"></div></div>
   </div>
+ </div>
+ <div class="card" style="margin-top:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+   <div><h2>🎮 Multi-Game RL Gameplay Simulator (Random vs. Greedy vs. Q-Learning)</h2><p class="s" style="margin:0">Simulate player policies across 4 flagship puzzle genres to measure Win Rate %, Near-Miss tension, and difficulty balance.</p></div>
+   <select id="simGame" onchange="onSimGame()" style="width:auto;min-width:190px;font-weight:700">
+    <option value="match3">💎 Match-3 Puzzle</option>
+    <option value="block_blast">🧱 Block Blast</option>
+    <option value="bottle_sort">🧪 Bottle Sort</option>
+    <option value="merge_up">✨ Merge Up</option>
+   </select>
+  </div>
+  <div id="simFields" style="margin-top:10px"></div>
   <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
    <button class="primary" id="simGo" onclick="runSim()">▶ Run RL Simulation</button>
    <span id="simVerdict" class="hint" style="margin:0;font-weight:600"></span>
@@ -835,7 +845,9 @@ function openVideo(runId){
       '<div class="row3"><div><label>Variant</label><select id="vidVar">' + opts + '</select></div>' +
       '<div><label>Aspect Ratio</label><select id="vidAsp"><option value="9:16">9:16 Portrait (TikTok / Reels)</option><option value="1:1">1:1 Square (Meta Feed)</option><option value="16:9">16:9 Landscape (YouTube)</option></select></div>' +
       '<div><label>Duration</label><select id="vidDur"><option value="8">8 seconds</option><option value="10" selected>10 seconds</option><option value="15">15 seconds</option></select></div></div>' +
-      '<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:500"><input type="checkbox" id="vidAuto" checked style="width:auto"> Auto-play real game moves &amp; capture End-Card CTA</label>' +
+      '<div class="row2" style="margin-top:8px"><div><label>Soundtrack (AAC Audio)</label><select id="vidMus"><option value="royal_harp">Royal Harp</option><option value="arcade_rush">Arcade Rush</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="none">Silent (No Audio)</option></select></div>' +
+      '<div><label>Social Hook Banner (optional)</label><input id="vidHook" placeholder="e.g. Only 3% can beat this!" maxlength="80"></div></div>' +
+      '<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:500"><input type="checkbox" id="vidAuto" checked style="width:auto"> Auto-play smart game moves &amp; capture End-Card CTA</label>' +
       '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
       '<button class="primary" id="vidGo" onclick="genVideo(\'' + runId + '\')">🎬 Render MP4 Video Ad</button>' +
       '<span id="vidSt" class="hint" style="margin:0"></span></div>' +
@@ -844,16 +856,16 @@ function openVideo(runId){
 }
 function genVideo(runId){
   var b = $('vidGo'), st = $('vidSt'), out = $('vidOut');
-  b.disabled = true; st.textContent = 'Recording headless Chrome gameplay & encoding H.264 MP4…'; out.innerHTML = '';
+  b.disabled = true; st.textContent = 'Recording smart gameplay + synthesizing soundtrack + encoding H.264 MP4…'; out.innerHTML = '';
   api('/api/run/' + encodeURIComponent(runId) + '/video', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ variant: $('vidVar').value, aspect: $('vidAsp').value, duration: +$('vidDur').value, autoplay: $('vidAuto').checked })
+    body: JSON.stringify({ variant: $('vidVar').value, aspect: $('vidAsp').value, duration: +$('vidDur').value, autoplay: $('vidAuto').checked, music: $('vidMus').value, hook_banner: ($('vidHook').value || '').trim() })
   }).then(function(res){
     b.disabled = false;
     if(res.error){ st.textContent = 'Error: ' + res.error; return; }
-    st.textContent = '✓ Ready · ' + res.width + '×' + res.height + ' · ' + res.size_kb + ' KB · ' + res.frames + ' frames (' + res.elapsed_sec + 's)';
+    st.textContent = '✓ Ready · ' + res.width + '×' + res.height + ' · ' + res.size_kb + ' KB · audio: ' + (res.audio || 'none') + ' (' + res.elapsed_sec + 's)';
     out.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)">' +
-      '<video src="' + esc(res.url) + '?t=' + Date.now() + '" controls autoplay loop muted playsinline style="max-height:420px;max-width:100%;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)"></video>' +
+      '<video src="' + esc(res.url) + '?t=' + Date.now() + '" controls autoplay loop playsinline style="max-height:420px;max-width:100%;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)"></video>' +
       '<a href="' + esc(res.url) + '?dl=1" download="' + esc(res.filename) + '"><button class="primary">⬇ Download ' + esc(res.filename) + ' (' + res.size_kb + ' KB)</button></a></div>';
   }).catch(function(e){ b.disabled = false; st.textContent = 'Error: ' + e; });
 }
@@ -1221,10 +1233,13 @@ function aiUseInCreate(){
 var ANA_SQLS = [
   "SELECT r.module, COUNT(DISTINCT r.run_id) AS runs, COUNT(v.variant_id) AS variants, ROUND(100.0 * SUM(v.ok) / MAX(1, COUNT(v.variant_id)), 1) AS pass_pct, ROUND(AVG(r.sec), 1) AS avg_sec FROM runs r LEFT JOIN variants v ON v.run_id = r.run_id GROUP BY r.module ORDER BY variants DESC",
   "WITH latest AS (SELECT run_id, variant_id, decision, warned, ts, ROW_NUMBER() OVER (PARTITION BY run_id, variant_id ORDER BY id DESC) AS rn FROM decisions) SELECT run_id, variant_id, decision, warned, ts FROM latest WHERE rn = 1 ORDER BY ts DESC LIMIT 25",
-  "SELECT run_id, variant_id, size_kb, ok, hook_match, axes FROM variants ORDER BY size_kb DESC LIMIT 20"
+  "SELECT run_id, variant_id, size_kb, ok, hook_match, axes FROM variants ORDER BY size_kb DESC LIMIT 20",
+  "SELECT n.name AS network, c.module, SUM(f.impressions) AS imps, ROUND(1000.0 * SUM(f.installs) / MAX(1, SUM(f.impressions)), 2) AS ipm, ROUND(100.0 * SUM(f.d7_revenue_usd) / MAX(0.01, SUM(f.spend_usd)), 1) AS d7_roas_pct FROM fact_ad_events f JOIN dim_creatives c ON c.creative_id = f.creative_id JOIN dim_networks n ON n.network_id = f.network_id GROUP BY n.name, c.module ORDER BY ipm DESC LIMIT 20"
 ];
 function setSql(i){ $('anaSql').value = ANA_SQLS[i] || ANA_SQLS[0]; runSql(); }
 function loadAnalytics(){
+  onSimGame();
+  loadUa();
   api('/api/analytics').then(function(d){
     var k = d.kpi || {}, a = d.agreement || {};
     $('anaKpis').innerHTML =
@@ -1261,13 +1276,62 @@ function runSql(){
       r.rows.map(function(row){ return '<tr>' + row.map(function(v){ return '<td>' + esc(v == null ? '' : v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
   });
 }
+function loadUa(){
+  api('/api/analytics/ua').then(function(u){
+    $('uaMeta').textContent = 'Portfolio Baseline IPM: ' + (u.baseline_ipm || 0) + ' · Promoted UA Winners in RAG: ' + (u.promoted_to_rag || 0);
+    $('uaNet').innerHTML = (u.by_network && u.by_network.length) ? ('<table class="atbl"><tr><th>Network</th><th>Imps</th><th>CTR</th><th>IPM</th><th>CPI</th><th>D7 ROAS</th></tr>' +
+      u.by_network.map(function(n){
+        return '<tr><td><b>' + esc(n.name) + '</b></td><td>' + n.impressions + '</td><td>' + n.ctr_pct + '%</td><td><b>' + n.ipm + '</b></td><td>$' + n.cpi_usd + '</td><td>' + n.d7_roas_pct + '%</td></tr>';
+      }).join('') + '</table>') : '<div class="empty">No UA telemetry yet.</div>';
+    $('uaTop').innerHTML = (u.top_creatives && u.top_creatives.length) ? ('<table class="atbl"><tr><th>Creative</th><th>Module</th><th>IPM</th><th>D7 ROAS</th><th>Bayesian P(beat)</th></tr>' +
+      u.top_creatives.slice(0, 6).map(function(c){
+        var cls = c.p_beat_baseline_pct >= 80 ? 'ok' : (c.p_beat_baseline_pct >= 50 ? 'acc' : 'warn');
+        return '<tr><td><b>' + esc(c.game_name) + '</b> <small style="color:var(--mut)">' + esc(c.variant_id) + '</small></td><td>' + esc(c.module) + '</td><td><b>' + c.ipm + '</b></td><td>' + c.d7_roas_pct + '%</td><td><span class="chip ' + cls + '">' + c.p_beat_baseline_pct + '%</span></td></tr>';
+      }).join('') + '</table>') : '<div class="empty">No creatives yet.</div>';
+  });
+}
+function promoteUa(){
+  var b = $('uaPromBtn'); b.disabled = true;
+  api('/api/analytics/ua/promote', { method: 'POST' }).then(function(r){
+    b.disabled = false;
+    if(r.error){ $('uaMeta').textContent = 'Error: ' + r.error; return; }
+    $('uaMeta').textContent = '✓ Promoted ' + r.promoted + ' Bayesian UA winners into Hybrid RRF RAG Creative Memory!';
+    loadUa(); runRag();
+  }).catch(function(e){ b.disabled = false; $('uaMeta').textContent = String(e); });
+}
+function onSimGame(){
+  var g = $('simGame') ? $('simGame').value : 'match3';
+  var epsHtml = '<div><label>Episodes / Policy</label><select id="simEps"><option value="60">60</option><option value="120" selected>120</option><option value="250">250</option></select></div>';
+  if(g === 'match3'){
+    $('simFields').innerHTML = '<div class="row3"><div><label>Grid Size</label><select id="simSize"><option value="5">5×5</option><option value="6">6×6</option></select></div><div><label>Moves</label><input id="simMoves" type="number" min="5" max="20" value="10"></div><div><label>Goal Score</label><input id="simGoal" type="number" min="90" max="600" value="300"></div></div>' +
+      '<div class="row3"><div><label>Ice Blockers</label><input id="simIce" type="number" min="0" max="12" value="4"></div><div><label>2-HP Crates</label><input id="simCrates" type="number" min="0" max="8" value="2"></div>' + epsHtml + '</div>';
+  } else if(g === 'block_blast'){
+    $('simFields').innerHTML = '<div class="row3"><div><label>Grid Size</label><select id="simSize"><option value="6">6×6</option><option value="7" selected>7×7</option><option value="8">8×8</option></select></div><div><label>Goal Lines</label><input id="simGoal" type="number" min="2" max="6" value="4"></div><div><label>Prefill Ratio</label><input id="simPrefill" type="number" step="0.05" min="0.05" max="0.4" value="0.28"></div></div>' +
+      '<div class="row2"><div><label>Extra Piece Slack</label><input id="simSlack" type="number" min="1" max="8" value="3"></div>' + epsHtml + '</div>';
+  } else if(g === 'bottle_sort'){
+    $('simFields').innerHTML = '<div class="row3"><div><label>Colors</label><input id="simColors" type="number" min="2" max="6" value="4"></div><div><label>Tube Capacity</label><input id="simCap" type="number" min="3" max="5" value="4"></div><div><label>Empty Tubes</label><input id="simEmpty" type="number" min="1" max="3" value="2"></div></div>' +
+      '<div class="row2"><div><label>Max Moves</label><input id="simMoves" type="number" min="10" max="50" value="24"></div>' + epsHtml + '</div>';
+  } else {
+    $('simFields').innerHTML = '<div class="row3"><div><label>Grid (Cols × Rows)</label><select id="simSize"><option value="3">3×3</option><option value="4" selected>4×4</option><option value="5">5×5</option></select></div><div><label>Starting Items</label><input id="simItems" type="number" min="4" max="14" value="8"></div><div><label>Target Tier</label><input id="simTarget" type="number" min="3" max="7" value="5"></div></div>' +
+      '<div class="row2"><div><label>Move Slack</label><input id="simSlack" type="number" min="0" max="10" value="3"></div>' + epsHtml + '</div>';
+  }
+}
 function runSim(){
-  $('simGo').disabled = true; $('simVerdict').textContent = 'Training Q-Learning policy & simulating episodes…';
-  api('/api/sim/match3', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      size: +$('simSize').value, moves: +$('simMoves').value, goal: +$('simGoal').value,
-      ice: +$('simIce').value, crates: +$('simCrates').value, episodes: +$('simEps').value
-    })
+  var g = $('simGame') ? $('simGame').value : 'match3';
+  var eps = +$('simEps').value, payload = { episodes: eps };
+  if(g === 'match3'){
+    payload = { size: +$('simSize').value, moves: +$('simMoves').value, goal: +$('simGoal').value, ice: +$('simIce').value, crates: +$('simCrates').value, episodes: eps };
+  } else if(g === 'block_blast'){
+    payload = { size: +$('simSize').value, goal_lines: +$('simGoal').value, prefill: +$('simPrefill').value, slack: +$('simSlack').value, episodes: eps };
+  } else if(g === 'bottle_sort'){
+    payload = { colors: +$('simColors').value, capacity: +$('simCap').value, empty: +$('simEmpty').value, max_moves: +$('simMoves').value, episodes: eps };
+  } else {
+    var sz = +$('simSize').value;
+    payload = { cols: sz, rows: sz, items: +$('simItems').value, target: +$('simTarget').value, slack: +$('simSlack').value, episodes: eps };
+  }
+  $('simGo').disabled = true; $('simVerdict').textContent = 'Training Q-Learning policy & simulating ' + g + ' episodes…';
+  api('/api/sim/' + g, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
   }).then(function(r){
     $('simGo').disabled = false;
     if(r.error){ $('simVerdict').textContent = r.error; return; }

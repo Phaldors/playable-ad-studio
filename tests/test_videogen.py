@@ -34,7 +34,10 @@ def test_render_video_ad_and_http_endpoints(tmp_path, monkeypatch):
     try:
         req = urllib.request.Request(
             f"http://127.0.0.1:{port}/api/run/vid-demo-run/video",
-            data=json.dumps({"variant": "v00", "aspect": "9:16", "duration": 5, "autoplay": True}).encode(),
+            data=json.dumps({
+                "variant": "v00", "aspect": "9:16", "duration": 5,
+                "autoplay": True, "music": "royal_harp", "hook_banner": "Only 3% can beat this!",
+            }).encode(),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
@@ -42,6 +45,7 @@ def test_render_video_ad_and_http_endpoints(tmp_path, monkeypatch):
             data = json.loads(resp.read().decode())
             assert data["ok"] is True
             assert data["width"] == 720 and data["height"] == 1280
+            assert data["audio"] == "royal_harp"
             assert data["frames"] >= 2
             assert data["size_kb"] > 10
             vid_url = data["url"]

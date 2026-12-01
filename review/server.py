@@ -253,6 +253,9 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/analytics":
             from studio import analytics as AN
             return self._send(200, AN.compute_dashboard(RUNS))
+        if p == "/api/analytics/ua":
+            from studio import analytics as AN
+            return self._send(200, AN.compute_ua_attribution(RUNS))
         if p == "/api/rag/search":
             from studio import rag as RG
             q = parse_qs(urlparse(self.path).query).get("q", [""])[0]
@@ -515,6 +518,12 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, AN.run_readonly_sql(RUNS, body.get("sql") or ""))
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:260]})
+        if self.path == "/api/analytics/ua/promote":
+            try:
+                from studio import analytics as AN
+                return self._send(200, AN.promote_ua_winners(RUNS))
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
         if self.path == "/api/tweak/render":
             try:
                 n = int(self.headers.get("Content-Length", 0))
@@ -563,9 +572,11 @@ class H(BaseHTTPRequestHandler):
                     aspect = "9:16"
                 dur = max(5, min(20, int(body.get("duration") or 10)))
                 autoplay = body.get("autoplay", True) is not False
+                music = str(body.get("music") or "royal_harp")
+                hook_banner = str(body.get("hook_banner") or "")[:80]
                 slug = VG.VIDEO_PRESETS[aspect]["slug"]
                 out_mp4 = d / "videos" / f"{vid}_{slug}_{dur}s.mp4"
-                res = VG.render_video_ad(fp, out_mp4, aspect=aspect, duration_sec=dur, autoplay=autoplay)
+                res = VG.render_video_ad(fp, out_mp4, aspect=aspect, duration_sec=dur, autoplay=autoplay, music=music, hook_banner=hook_banner)
                 res["url"] = f"/api/run/{d.name}/video/{out_mp4.name}"
                 return self._send(200, res)
             except Exception as e:  # noqa: BLE001

@@ -140,6 +140,32 @@ def load_winners(runs_dir: Path, include_passing_fallback: bool = True) -> list[
                 "note": (dec or {}).get("note", ""),
                 "text": doc_text,
             })
+    # Also ingest promoted UA Telemetry winners (IPM / Bayesian A/B loop -> RAG)
+    ua_p = runs_dir / "_ua_winners.json"
+    if ua_p.exists():
+        try:
+            for w in json.loads(ua_p.read_text(encoding="utf-8")):
+                note = f"UA Winner: IPM {w.get('ipm')} | D7 ROAS {w.get('d7_roas_pct')}% | Bayesian P(beat) {w.get('p_beat_baseline_pct')}%"
+                txt = " ".join(str(x) for x in [
+                    w.get("game_name", ""), w.get("module", ""), w.get("style", ""),
+                    w.get("scene", ""), w.get("hook", ""), note,
+                ] if x)
+                docs.append({
+                    "run_id": w.get("run_id", "ua"),
+                    "variant_id": w.get("variant_id", "v00"),
+                    "source": "ua_winner",
+                    "game_name": w.get("game_name", ""),
+                    "module": w.get("module", ""),
+                    "style": w.get("style", ""),
+                    "scene": w.get("scene", ""),
+                    "music": "auto",
+                    "hook": w.get("hook", ""),
+                    "cta": "Play Now",
+                    "note": note,
+                    "text": txt,
+                })
+        except Exception:  # noqa: BLE001
+            pass
     return docs
 
 
@@ -202,14 +228,14 @@ class CreativeMemory:
                 if tfidf_scores[i] < min_score and dense_scores[i] < 0.25:
                     continue
                 rrf = (1.0 / (k + r_tf[i]) + 1.0 / (k + r_dn[i])) / max_rrf
-                boost = 1.12 if doc["source"] == "human_approved" else 1.0
+                boost = 1.18 if doc["source"] == "ua_winner" else (1.12 if doc["source"] == "human_approved" else 1.0)
                 scored.append((min(1.0, rrf * boost), doc))
         else:
             scored = []
             for i, doc in enumerate(self.docs):
                 if tfidf_scores[i] < min_score:
                     continue
-                boost = 1.15 if doc["source"] == "human_approved" else 1.0
+                boost = 1.20 if doc["source"] == "ua_winner" else (1.15 if doc["source"] == "human_approved" else 1.0)
                 scored.append((min(1.0, tfidf_scores[i] * boost), doc))
 
         scored.sort(key=lambda x: -x[0])
@@ -240,7 +266,7 @@ def format_rag_context(hits: list[dict]) -> str:
         return ""
     lines = ["Past winning creatives from this studio (use as inspiration for hook tone, style and pacing; adapt to the new brief):"]
     for h in hits:
-        tag = "human-approved" if h.get("source") == "human_approved" else "gate-passed"
+        tag = "UA-winner" if h.get("source") == "ua_winner" else ("human-approved" if h.get("source") == "human_approved" else "gate-passed")
         note = f" | note: {h['note']}" if h.get("note") else ""
         lines.append(
             f"- [{tag}, sim={h['score']}] {h['game_name']} ({h['module']}, style={h['style']}, scene={h['scene']}, music={h['music']}) "

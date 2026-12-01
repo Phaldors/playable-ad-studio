@@ -85,6 +85,21 @@ def test_analytics_http_endpoints(tmp_path, monkeypatch):
         with urllib.request.urlopen(req) as resp:
             out = json.loads(resp.read().decode())
             assert out["rows"] == [["v00", 1], ["v01", 0]]
+
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/analytics/ua") as resp:
+            ua = json.loads(resp.read().decode())
+            assert len(ua["by_network"]) == 5
+            assert len(ua["top_creatives"]) == 2
+            assert 0.0 <= ua["top_creatives"][0]["p_beat_baseline_pct"] <= 100.0
+
+        req_p = urllib.request.Request(f"http://127.0.0.1:{port}/api/analytics/ua/promote", data=b"{}", method="POST")
+        with urllib.request.urlopen(req_p) as resp:
+            pr = json.loads(resp.read().decode())
+            assert pr["ok"] is True and pr["promoted"] >= 1
+
+        from studio import rag
+        docs = rag.load_winners(runs)
+        assert any(d["source"] == "ua_winner" for d in docs)
     finally:
         srv.shutdown()
         srv.server_close()
