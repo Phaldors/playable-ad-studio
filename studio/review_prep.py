@@ -184,6 +184,25 @@ def prepare(run_dir: Path, judge: bool = True, model: str = DEFAULT_MODEL, only:
             texts = cfg["texts"]
             ok17, _ = check_g17((run_dir / "variants" / f"{v['id']}.html").read_text(), rules)
             row = {"id": v["id"], "brand_hits": brand_hits(texts, rules), "judge": None, "frames": [], "stale": not ok17}
+            if cfg.get("module") == "match3":
+                try:
+                    from . import sim_agent
+                    p = cfg.get("params") or {}
+                    spec = sim_agent.LevelSpec(
+                        size=int(p.get("size", 5)), kinds=len(p.get("kinds") or [1, 2, 3, 4]),
+                        moves=int(p.get("moves", 10)), goal=int(p.get("goal", 300)),
+                        ice=int(p.get("ice", 0)), crates=int(p.get("crates", 0)),
+                    )
+                    sim = sim_agent.simulate_level(spec, episodes=60, train_episodes=80)
+                    qp = next((x for x in sim["policies"] if x["policy"] == "qlearning"), sim["policies"][-1])
+                    row["rl_sim"] = {
+                        "win_rate_pct": qp["win_rate_pct"],
+                        "near_miss_rate_pct": qp["near_miss_rate_pct"],
+                        "avg_moves": qp["avg_moves"],
+                        "verdict": sim["verdict"],
+                    }
+                except Exception:  # noqa: BLE001
+                    pass
             if judge:
                 t = time.time()
                 frames = capture_frames(browser, run_dir / "variants" / f"{v['id']}.html", cfg["module"], run_dir / "review" / "frames", v["id"])

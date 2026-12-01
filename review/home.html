@@ -1249,7 +1249,7 @@ function runRag(){
   var q = ($('ragQ').value || '').trim();
   if(!q){ return; }
   api('/api/rag/search?q=' + encodeURIComponent(q)).then(function(r){
-    $('ragMeta').textContent = 'Indexed creatives: ' + (r.indexed || 0) + ' · Top matches returned: ' + ((r.hits || []).length);
+    $('ragMeta').textContent = 'Indexed creatives: ' + (r.indexed || 0) + ' · Mode: ' + (r.mode || 'tfidf_only') + ' · Top matches returned: ' + ((r.hits || []).length);
     $('ragOut').innerHTML = (r.hits && r.hits.length) ? ('<table class="atbl"><tr><th>Cosine Sim</th><th>Source</th><th>Game</th><th>Module</th><th>Style / Scene</th><th>Winning Hook</th></tr>' +
       r.hits.map(function(h){
         return '<tr><td><b>' + h.score + '</b></td><td><span class="chip ' + (h.source === 'human_approved' ? 'ok' : 'acc') + '">' + esc(h.source) + '</span></td><td>' + esc(h.game_name) + '</td><td>' + esc(h.module) + '</td><td>' + esc(h.style + ' / ' + h.scene) + '</td><td>' + esc(h.hook) + '</td></tr>';

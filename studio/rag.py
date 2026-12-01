@@ -12,11 +12,44 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
+import urllib.request
 from collections import Counter
 from pathlib import Path
+from typing import Callable
 
 _TOKEN_RE = re.compile(r"[a-z0-9çğıöşü]{2,}", re.I)
+DEFAULT_EMBED_MODEL = os.environ.get("STUDIO_EMBED_MODEL", "nomic-embed-text")
+OLLAMA_URL = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+
+
+def ollama_embed(texts: list[str], model: str = DEFAULT_EMBED_MODEL, timeout: float = 1.5) -> list[list[float]] | None:
+    """Request dense embeddings from local Ollama (/api/embed). Returns None if unavailable."""
+    if not texts or not model:
+        return None
+    try:
+        req = urllib.request.Request(
+            f"{OLLAMA_URL}/api/embed",
+            data=json.dumps({"model": model, "input": texts}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        embs = data.get("embeddings")
+        if isinstance(embs, list) and len(embs) == len(texts) and embs[0]:
+            return embs
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
+def _dense_cosine(a: list[float], b: list[float]) -> float:
+    dot = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a)) or 1.0
+    nb = math.sqrt(sum(y * y for y in b)) or 1.0
+    return dot / (na * nb)
 
 
 def _tokenize(text: str) -> list[str]:
@@ -111,12 +144,15 @@ def load_winners(runs_dir: Path, include_passing_fallback: bool = True) -> list[
 
 
 class CreativeMemory:
-    """In-memory TF-IDF cosine vector index over past winning creatives."""
+    """Hybrid Vector Index: TF-IDF cosine + optional Dense Ollama Embeddings fused via RRF."""
 
-    def __init__(self, docs: list[dict]):
+    def __init__(self, docs: list[dict], embedder: Callable[[list[str]], list[list[float]] | None] | None = None):
         self.docs = docs
+        self.embedder = embedder
         self.idf: dict[str, float] = {}
         self.vecs: list[dict[str, float]] = []
+        self.dense: list[list[float]] | None = None
+        self.mode = "tfidf_only"
         self._build()
 
     def _build(self) -> None:
@@ -130,6 +166,11 @@ class CreativeMemory:
         self.idf = {t: math.log((1 + n) / (1 + c)) + 1.0 for t, c in df.items()}
         for toks in toks_list:
             self.vecs.append(self._embed(toks))
+        if self.embedder is not None:
+            embs = self.embedder([d["text"] for d in self.docs])
+            if embs and len(embs) == n:
+                self.dense = embs
+                self.mode = "hybrid_rrf"
 
     def _embed(self, toks: list[str]) -> dict[str, float]:
         tf = Counter(toks)
@@ -141,14 +182,36 @@ class CreativeMemory:
         if not self.docs or not (query or "").strip():
             return []
         qv = self._embed(_tokenize(query))
-        scored = []
-        for doc, dv in zip(self.docs, self.vecs):
-            dot = sum(val * dv.get(t, 0.0) for t, val in qv.items())
-            if dot < min_score:
-                continue
-            # Prefer human-approved winners slightly over gate-pass fallback
-            boost = 1.15 if doc["source"] == "human_approved" else 1.0
-            scored.append((min(1.0, dot * boost), doc))
+        tfidf_scores = [sum(val * dv.get(t, 0.0) for t, val in qv.items()) for dv in self.vecs]
+
+        dense_scores: list[float] | None = None
+        if self.dense is not None and self.embedder is not None:
+            q_embs = self.embedder([query])
+            if q_embs and len(q_embs) == 1:
+                dense_scores = [_dense_cosine(q_embs[0], dv) for dv in self.dense]
+
+        n = len(self.docs)
+        if dense_scores is not None:
+            # Reciprocal Rank Fusion (RRF, k=60) combining TF-IDF + Dense Cosine rankings
+            k = 60.0
+            r_tf = {idx: rank + 1 for rank, idx in enumerate(sorted(range(n), key=lambda i: -tfidf_scores[i]))}
+            r_dn = {idx: rank + 1 for rank, idx in enumerate(sorted(range(n), key=lambda i: -dense_scores[i]))}
+            max_rrf = 2.0 / (k + 1.0)
+            scored = []
+            for i, doc in enumerate(self.docs):
+                if tfidf_scores[i] < min_score and dense_scores[i] < 0.25:
+                    continue
+                rrf = (1.0 / (k + r_tf[i]) + 1.0 / (k + r_dn[i])) / max_rrf
+                boost = 1.12 if doc["source"] == "human_approved" else 1.0
+                scored.append((min(1.0, rrf * boost), doc))
+        else:
+            scored = []
+            for i, doc in enumerate(self.docs):
+                if tfidf_scores[i] < min_score:
+                    continue
+                boost = 1.15 if doc["source"] == "human_approved" else 1.0
+                scored.append((min(1.0, tfidf_scores[i] * boost), doc))
+
         scored.sort(key=lambda x: -x[0])
         out = []
         seen_runs: set[str] = set()
@@ -156,18 +219,19 @@ class CreativeMemory:
             if doc["run_id"] in seen_runs and len(scored) > top_k:
                 continue
             seen_runs.add(doc["run_id"])
-            out.append({**{k: v for k, v in doc.items() if k != "text"}, "score": round(sc, 3)})
+            out.append({**{k: v for k, v in doc.items() if k != "text"}, "score": round(sc, 3), "retrieval_mode": self.mode})
             if len(out) >= top_k:
                 break
         return out
 
 
-def retrieve_winners(query: str, runs_dir: Path, top_k: int = 3, min_score: float = 0.08) -> list[dict]:
-    """One-shot helper: index runs_dir and return top-k similar winning creatives."""
+def retrieve_winners(query: str, runs_dir: Path, top_k: int = 3, min_score: float = 0.08, use_dense: bool = True) -> list[dict]:
+    """One-shot helper: index runs_dir (with optional local Ollama dense embeddings) and return top-k winners."""
     docs = load_winners(runs_dir)
     if not docs:
         return []
-    return CreativeMemory(docs).search(query, top_k=top_k, min_score=min_score)
+    emb = ollama_embed if use_dense else None
+    return CreativeMemory(docs, embedder=emb).search(query, top_k=top_k, min_score=min_score)
 
 
 def format_rag_context(hits: list[dict]) -> str:

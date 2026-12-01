@@ -257,8 +257,9 @@ class H(BaseHTTPRequestHandler):
             from studio import rag as RG
             q = parse_qs(urlparse(self.path).query).get("q", [""])[0]
             docs = RG.load_winners(RUNS)
-            hits = RG.CreativeMemory(docs).search(q, top_k=5) if q.strip() else []
-            return self._send(200, {"indexed": len(docs), "hits": hits})
+            mem = RG.CreativeMemory(docs, embedder=RG.ollama_embed)
+            hits = mem.search(q, top_k=5) if q.strip() else []
+            return self._send(200, {"indexed": len(docs), "mode": mem.mode, "hits": hits})
         mc = re.match(r"^/api/run/([A-Za-z0-9_-]+)/compliance/([A-Za-z0-9_-]+)$", p)
         if mc:
             d = run_dir(mc.group(1))

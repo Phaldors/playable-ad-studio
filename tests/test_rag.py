@@ -66,3 +66,22 @@ def test_rag_http_search_endpoint(tmp_path, monkeypatch):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_hybrid_rrf_fuses_dense_and_tfidf(tmp_path):
+    runs = _seed(tmp_path)
+    docs = rag.load_winners(runs)
+
+    def fake_embed(texts):
+        out = []
+        for t in texts:
+            tl = t.lower()
+            out.append([1.0 if ("jewel" in tl or "gem" in tl or "crown" in tl) else 0.0,
+                        1.0 if ("dungeon" in tl or "knight" in tl or "pin" in tl) else 0.0])
+        return out
+
+    mem = rag.CreativeMemory(docs, embedder=fake_embed)
+    assert mem.mode == "hybrid_rrf"
+    hits = mem.search("shiny crown jewel puzzle", top_k=2)
+    assert hits[0]["run_id"] == "royal-gem-111"
+    assert hits[0]["retrieval_mode"] == "hybrid_rrf"

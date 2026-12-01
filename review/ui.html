@@ -243,7 +243,8 @@ function card(v){
   });
   var diff = Object.keys(v.diff || {}).map(function(k){ return '<span class="chip">' + esc(k) + ': ' + esc(JSON.stringify(v.diff[k][0])) + ' → ' + esc(JSON.stringify(v.diff[k][1])) + '</span>'; }).join('');
   return '<div class="card" id="c-' + v.id + '"><div class="row"><b>' + v.id + '</b>' + (v.axes || []).map(function(a){return '<span class="chip">' + esc(a) + '</span>'}).join('') +
-    '<span class="chip ' + (v.ok ? 'ok' : 'bad') + '">' + (v.ok ? t('gates_ok') : t('gates_bad', esc((v.failed || []).join(',')))) + '</span></div>' +
+    '<span class="chip ' + (v.ok ? 'ok' : 'bad') + '">' + (v.ok ? t('gates_ok') : t('gates_bad', esc((v.failed || []).join(',')))) + '</span>' +
+   (v.review && v.review.rl_sim ? '<span class="chip" title="' + esc(v.review.rl_sim.verdict || '') + '">🎮 RL: ' + v.review.rl_sim.win_rate_pct + '% Win · ' + v.review.rl_sim.near_miss_rate_pct + '% Near-Miss</span>' : '') + '</div>' +
     '<div class="stage"><div class="phone" id="ph-' + v.id + '"><div class="skel"></div></div>' +
     '<div class="row" style="justify-content:center"><button onclick="play(\'' + v.id + '\')" id="pb-' + v.id + '">' + t('replay') + '</button></div></div>' +
     '<div style="margin:8px 0"><b>' + esc(tx.title) + '</b> · <small class="m">hook:</small> ' + esc(tx.hook) + '<br><small class="m">win:</small> ' + esc(tx.win) + ' · <small class="m">CTA:</small> ' + esc(tx.cta) + '</div>' +

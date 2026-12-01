@@ -40,3 +40,27 @@ def test_sim_http_endpoint():
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_review_prep_attaches_rl_sim_for_match3(tmp_path):
+    from studio import render, review_prep
+    from studio.config import AdConfig
+    from studio.example import EXAMPLES
+
+    rdir = tmp_path / "m3_run"
+    (rdir / "variants").mkdir(parents=True)
+    cfg = AdConfig.model_validate(EXAMPLES["match3"])
+    (rdir / "variants" / "v00.config.json").write_text(cfg.model_dump_json(), encoding="utf-8")
+    (rdir / "variants" / "v00.html").write_text(render.render_html(cfg), encoding="utf-8")
+    (rdir / "manifest.json").write_text(json.dumps({
+        "status": "ok", "module": "match3",
+        "brief": {"game_name": "Gem Match", "brand_rules": []},
+        "variants": [{"id": "v00", "ok": True}],
+    }), encoding="utf-8")
+
+    out = review_prep.prepare(rdir, judge=False)
+    rl = out["variants"][0].get("rl_sim")
+    assert rl is not None
+    assert 0.0 <= rl["win_rate_pct"] <= 100.0
+    assert 0.0 <= rl["near_miss_rate_pct"] <= 100.0
+    assert rl["verdict"]
