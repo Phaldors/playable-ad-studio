@@ -15,15 +15,16 @@ By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable 
 | **15** game templates, hand-written and gate-tested | **21** checks in real Chrome (17 gates + playability + 3 informational; G11 is checked by hand) | **800+** tests, every game exercised in a browser |
 | **Local FLUX.2 AI Studio** (2D painterly tiles, boosters, reactive mascots, scenes + contrast gate) | **6 ad-network export** (AppLovin, Unity, IronSource, Meta, Google, Mintegral) + Live No-Code Tweaker | **SQL Analytics**, **RL Q-Learning Simulator** & **Hybrid RRF RAG** — **0** cloud calls |
 
-### See it play
+### Flagship Playable Ads (Local FLUX.2 2D Art + RL Balanced)
 
-These are real frames from the games, played by small scripts that make the correct moves (nothing is edited):
+Real unedited renders from the pipeline (single-file offline HTML playables with local FLUX.2 2D assets, reactive mascots, Visual Objective HUDs, and RL Q-Learning balance verification):
 
 <table>
 <tr>
-<td align="center"><img src="docs/img/tap_pop.gif" width="260"><br><sub><b>Tap &amp; pop</b>: tap the stars; combo text, coins, win stars, end card</sub></td>
-<td align="center"><img src="docs/img/odd_one.gif" width="260"><br><sub><b>Odd One Out</b>: find the different item; rewards and a "Halfway!" marker</sub></td>
-<td align="center"><img src="docs/img/draw_shield.gif" width="260"><br><sub><b>Draw Shield</b>: draw a line, hazards slide off it (fixed-step physics, identical on every run)</sub></td>
+<td align="center"><img src="docs/img/flagship_match3.jpg" width="210"><br><sub><b>Match-3 (Gem Rush)</b>: 2D AI gems, 4 boosters, 2-HP crates, Visual HUD &amp; RL balance</sub></td>
+<td align="center"><img src="docs/img/flagship_block_blast.jpg" width="210"><br><sub><b>Block Blast</b>: glossy 2D puzzle pieces, line laser VFX, Fly-to-HUD &amp; RL balance</sub></td>
+<td align="center"><img src="docs/img/flagship_bottle_sort.jpg" width="210"><br><sub><b>Bottle Sort (Magic Sort)</b>: AI alchemist owl mascot, completion beam, Undo &amp; RL balance</sub></td>
+<td align="center"><img src="docs/img/flagship_merge_up.jpg" width="210"><br><sub><b>Merge Up (Cozy Bakery)</b>: FLUX.2 2D pastries, shockwave VFX, progress HUD &amp; RL balance</sub></td>
 </tr>
 </table>
 
