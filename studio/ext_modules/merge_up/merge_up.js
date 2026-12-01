@@ -50,27 +50,53 @@
     (function(k){ slot.addEventListener('click', function(){ tap(k); }); })(i); els.push(slot);
   }
   function lvlColor(l){ return LCOL[(l - 1) % LCOL.length]; }
+  function spawnShock(x, y, size, col){
+    var sh = document.createElement('div'); sh.className = 'mu-shock';
+    sh.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + size + 'px;border-color:' + col + ';box-shadow:0 0 14px ' + col;
+    document.body.appendChild(sh);
+    setTimeout(function(){ if(sh.parentNode){ sh.parentNode.removeChild(sh); } }, 400);
+  }
+  function flyToGoal(x, y, lv, col){
+    var gr = info.getBoundingClientRect();
+    var tx = gr.right - 36, ty = gr.top + gr.height / 2;
+    var fl = document.createElement('div'); fl.className = 'mu-fly'; fl.textContent = lv;
+    fl.style.cssText = 'left:' + (x - 11) + 'px;top:' + (y - 11) + 'px;background:' + col;
+    document.body.appendChild(fl);
+    requestAnimationFrame(function(){
+      fl.style.transform = 'translate(' + (tx - x) + 'px,' + (ty - y) + 'px) scale(.55)';
+      fl.style.opacity = '0.2';
+    });
+    setTimeout(function(){ if(fl.parentNode){ fl.parentNode.removeChild(fl); } }, 460);
+  }
   function draw(){
     for(var i = 0; i < CELLS; i++){
       var s = els[i], l = board[i]; s.className = 'mu-slot' + (l ? ' has' : '') + (sel === i ? ' sel' : '');
       if(!l){ s.innerHTML = ''; s.style.background = ''; continue; }
       s.innerHTML = '<span class="mu-ic">' + (window.Assets && Assets.has('tile') ? Assets.img(Assets.pick('tile', l - 1)) : Icons.html(P.chain[l - 1], l)) + '</span><span class="mu-lv">' + l + '</span>'; Art.jelly(s, lvlColor(l));
     }
-    info.innerHTML = '<span>' + (movesLeft) + ' ⟲</span><span>★ ' + T + '</span>'; scoreEl.textContent = top + ' / ' + T;
+    var pct = Math.min(100, Math.round(100 * top / Math.max(1, T)));
+    var lowCls = (movesLeft <= 3 && !over) ? ' low' : '';
+    info.innerHTML = '<span class="mu-mv' + lowCls + '">' + movesLeft + ' ⟲</span><span class="mu-goal">★ ' + top + '/' + T + '<span class="mu-bar"><i style="width:' + pct + '%"></i></span></span>';
+    scoreEl.textContent = top + ' / ' + T;
+    if(movesLeft <= 3 && !over && window.Chars && Chars.mood){ Chars.mood('sad'); }
   }
   function tap(i){
     if(busy || over || !board[i]){ return; }
     if(sel < 0 || sel === i){ sel = (sel === i) ? -1 : i; Sound.play('tap'); draw(); return; }
     if(board[sel] !== board[i] || board[i] >= T){ sel = i; Sound.play('tap'); draw(); return; }
-    var a = sel, b = i, lv = board[i] + 1; sel = -1; busy = true; movesLeft--;
+    var a = sel, b = i, lv = board[i] + 1, prevTop = top; sel = -1; busy = true; movesLeft--;
     var qa = Art.at(els[a]), qb = Art.at(els[b]); board[a] = 0; board[b] = lv; if(lv > top){ top = lv; }
-    Sound.play('match'); Art.burst(qb.x, qb.y, { colors: [lvlColor(lv), '#ffffff'], count: 14, size: 5, ring: qb.w * 0.8 }); Art.text(qb.x, qb.y - 8, I18n.t('Lv {n}', lv), '#ffffff', 22);
+    Sound.play('match');
+    spawnShock(qb.x, qb.y, qb.w * 1.15, lvlColor(lv));
+    Art.burst(qb.x, qb.y, { colors: [lvlColor(lv), '#ffffff'], count: lv > prevTop ? 20 : 14, size: 5, ring: qb.w * 0.85 });
+    Art.text(qb.x, qb.y - 8, I18n.t('Lv {n}', lv), '#ffffff', 22);
+    if(lv > prevTop){ flyToGoal(qb.x, qb.y, lv, lvlColor(lv)); if(window.Juice){ Juice.impact(lv); } }
     var e = empties(board); if(lv < T && e.length){ var sp = e[Math.floor(rnd() * e.length)]; board[sp] = 1; setTimeout(function(){ Art.pop(els[sp]); }, 50); }
     draw(); Art.pop(els[b]);
     setTimeout(function(){
       busy = false;
       if(lv >= T){ over = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); return; }
-      if(movesLeft <= 0){ over = true; Art.lose('Out of moves!'); }
+      if(movesLeft <= 0){ over = true; Art.lose(top >= T - 1 ? '1 merge away — So close!' : 'Out of moves!'); }
     }, 260);
   }
   draw();

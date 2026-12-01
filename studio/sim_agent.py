@@ -611,3 +611,381 @@ def simulate_block_blast(spec: BlockBlastSpec, episodes: int = 100, train_episod
         "spec": {"size": spec.size, "goal_lines": spec.goal_lines, "prefill": spec.prefill, "slack": spec.slack},
         "policies": res, "verdict": verdict, "learned_states": len(agent.q),
     }
+
+
+# ---- Bottle Sort RL Gameplay Difficulty Simulator ----
+
+BS_ACTIONS = ("complete_tube", "free_tube", "stack_same", "to_empty")
+
+
+@dataclass
+class BottleSortSpec:
+    colors: int = 4
+    capacity: int = 4
+    empty: int = 2
+    max_moves: int = 24
+
+
+class BottleSortEnv:
+    """Fast Bottle Sort simulator aligned with studio/modules/bottle_sort.js."""
+
+    def __init__(self, spec: BottleSortSpec, seed: int = 1):
+        self.spec = spec
+        self.N = spec.colors
+        self.CAP = spec.capacity
+        self.TUBES = spec.colors + spec.empty
+        self.rng = random.Random(seed)
+        self.moves_left = max(8, spec.max_moves)
+        self.tubes: list[list[int]] = []
+        self.last_move: tuple[int, int] | None = None
+        self._init_tubes()
+
+    def _complete(self, t: list[int]) -> bool:
+        return len(t) == self.CAP and len(set(t)) == 1
+
+    def _run(self, t: list[int]) -> int:
+        if not t:
+            return 0
+        c = t[-1]
+        n = 0
+        for v in reversed(t):
+            if v == c:
+                n += 1
+            else:
+                break
+        return n
+
+    def _init_tubes(self) -> None:
+        units = [c for c in range(self.N) for _ in range(self.CAP)]
+        for _ in range(25):
+            self.rng.shuffle(units)
+            ts = [units[i * self.CAP:(i + 1) * self.CAP] for i in range(self.N)] + [[] for _ in range(self.spec.empty)]
+            if not any(self._complete(t) for t in ts):
+                self.tubes = ts
+                return
+        self.tubes = [units[i * self.CAP:(i + 1) * self.CAP] for i in range(self.N)] + [[] for _ in range(self.spec.empty)]
+
+    def complete_count(self) -> int:
+        return sum(1 for t in self.tubes if self._complete(t))
+
+    def won(self) -> bool:
+        return self.complete_count() == self.N
+
+    def near_miss(self) -> bool:
+        return not self.won() and self.complete_count() >= max(1, self.N - 1)
+
+    def valid_moves(self) -> list[dict]:
+        out: list[dict] = []
+        ts = self.tubes
+        for i, src in enumerate(ts):
+            if not src or self._complete(src):
+                continue
+            r = self._run(src)
+            uniform = r == len(src)
+            c = src[-1]
+            for j, dst in enumerate(ts):
+                if i == j or len(dst) >= self.CAP:
+                    continue
+                if dst and dst[-1] != c:
+                    continue
+                if uniform and not dst:
+                    continue
+                if self.last_move == (j, i):
+                    continue
+                amt = min(r, self.CAP - len(dst))
+                will_complete = (len(dst) + amt == self.CAP) and (not dst or len(set(dst)) == 1)
+                will_free = (amt == len(src)) and bool(dst)
+                # Prefer pouring onto a uniform target tube or exposing a new color
+                dst_uniform = bool(dst) and len(set(dst)) == 1
+                if will_complete:
+                    act = "complete_tube"
+                elif will_free:
+                    act = "free_tube"
+                elif dst_uniform:
+                    act = "stack_same"
+                elif dst:
+                    act = "stack_same"
+                else:
+                    act = "to_empty"
+                gain = (2 if dst_uniform else 0) + (1 if amt == r else 0)
+                out.append({"i": i, "j": j, "amt": amt, "gain": gain, "action": act})
+        return out
+
+    def state_key(self, moves: list[dict]) -> tuple:
+        comp = self.complete_count()
+        emp = sum(1 for t in self.tubes if not t)
+        acts = {m["action"] for m in moves}
+        return (comp, min(2, emp), min(3, self.moves_left // 6), "complete_tube" in acts, "free_tube" in acts)
+
+    def step(self, mv: dict) -> float:
+        i, j, amt = mv["i"], mv["j"], mv["amt"]
+        c = self.tubes[i][-1]
+        for _ in range(amt):
+            self.tubes[i].pop()
+            self.tubes[j].append(c)
+        self.last_move = (i, j)
+        self.moves_left -= 1
+        r = 0.2 * amt
+        if mv["action"] == "complete_tube":
+            r += 5.0
+        elif mv["action"] == "free_tube":
+            r += 2.5
+        elif mv["action"] == "to_empty":
+            r -= 0.3
+        if self.won():
+            r += 15.0
+        return r
+
+
+class BottleSortQAgent:
+    def __init__(self, alpha: float = 0.2, gamma: float = 0.9, seed: int = 42):
+        self.alpha, self.gamma = alpha, gamma
+        self.rng = random.Random(seed)
+        self.q: dict[tuple, dict[str, float]] = {}
+
+    def _row(self, s: tuple) -> dict[str, float]:
+        if s not in self.q:
+            self.q[s] = {a: 0.0 for a in BS_ACTIONS}
+        return self.q[s]
+
+    def pick(self, s: tuple, moves: list[dict], eps: float = 0.0) -> dict:
+        if self.rng.random() < eps:
+            return self.rng.choice(moves)
+        row = self._row(s)
+        best = max({m["action"] for m in moves}, key=lambda a: row[a])
+        cands = [m for m in moves if m["action"] == best]
+        return max(cands, key=lambda m: (m["gain"], m["amt"]))
+
+    def train(self, spec: BottleSortSpec, episodes: int = 100) -> None:
+        for ep in range(episodes):
+            env = BottleSortEnv(spec, seed=30_000 + ep)
+            eps = max(0.05, 0.4 * (1.0 - ep / max(1, episodes)))
+            while env.moves_left > 0 and not env.won():
+                moves = env.valid_moves()
+                if not moves:
+                    break
+                s = env.state_key(moves)
+                mv = self.pick(s, moves, eps=eps)
+                r = env.step(mv)
+                nxt = env.valid_moves() if (env.moves_left > 0 and not env.won()) else []
+                mx = max(self._row(env.state_key(nxt)).values()) if nxt else 0.0
+                row = self._row(s)
+                row[mv["action"]] += self.alpha * (r + self.gamma * mx - row[mv["action"]])
+
+
+def simulate_bottle_sort(spec: BottleSortSpec, episodes: int = 100, train_episodes: int = 100) -> dict:
+    episodes = max(20, min(500, int(episodes)))
+    agent = BottleSortQAgent()
+    agent.train(spec, episodes=train_episodes)
+    prio = {"complete_tube": 4, "free_tube": 3, "stack_same": 2, "to_empty": 1}
+    res = []
+    for pol in ("random", "greedy", "qlearning"):
+        wins = nms = tot_m = tot_c = 0
+        rng = random.Random(300)
+        for ep in range(episodes):
+            env = BottleSortEnv(spec, seed=300 + ep)
+            init_m = env.moves_left
+            while env.moves_left > 0 and not env.won():
+                moves = env.valid_moves()
+                if not moves:
+                    break
+                if pol == "random":
+                    mv = rng.choice(moves)
+                elif pol == "greedy":
+                    mv = max(moves, key=lambda m: (prio[m["action"]], m["gain"], m["amt"]))
+                else:
+                    mv = agent.pick(env.state_key(moves), moves, eps=0.0)
+                env.step(mv)
+            if env.won():
+                wins += 1
+            elif env.near_miss():
+                nms += 1
+            tot_m += init_m - env.moves_left
+            tot_c += env.complete_count()
+        res.append({
+            "policy": pol, "episodes": episodes,
+            "win_rate_pct": round(100.0 * wins / episodes, 1),
+            "near_miss_rate_pct": round(100.0 * nms / episodes, 1),
+            "avg_moves": round(tot_m / episodes, 2),
+            "avg_score": round(tot_c / episodes, 2),
+        })
+    qw, qnm = res[2]["win_rate_pct"], res[2]["near_miss_rate_pct"]
+    if qw >= 90.0:
+        verdict = "Too Easy — add a color or reduce empty tubes for sharper puzzle tension."
+    elif qw <= 25.0:
+        verdict = "Too Hard — add an empty tube or lower color count to avoid early deadlocks."
+    elif qnm >= 15.0:
+        verdict = "Optimal Playable Balance — strong solve rate with high 1-bottle-left tension."
+    else:
+        verdict = "Balanced — smooth difficulty curve for Bottle Sort playable ads."
+    return {
+        "spec": {"colors": spec.colors, "capacity": spec.capacity, "empty": spec.empty, "max_moves": spec.max_moves},
+        "policies": res, "verdict": verdict, "learned_states": len(agent.q),
+    }
+
+
+# ---- Merge Up RL Gameplay Difficulty Simulator ----
+
+MU_ACTIONS = ("win_merge", "chain_top", "mid_merge", "base_merge")
+
+
+@dataclass
+class MergeUpSpec:
+    cols: int = 4
+    rows: int = 4
+    items: int = 8
+    target: int = 5
+    slack: int = 3
+
+
+class MergeUpEnv:
+    """Fast Merge Up simulator aligned with studio/ext_modules/merge_up/merge_up.js."""
+
+    def __init__(self, spec: MergeUpSpec, seed: int = 1):
+        self.spec = spec
+        self.cells = spec.cols * spec.rows
+        self.target = spec.target
+        self.rng = random.Random(seed)
+        self.board = [0] * self.cells
+        idxs = list(range(self.cells))
+        self.rng.shuffle(idxs)
+        for i in range(min(spec.items, self.cells)):
+            r = self.rng.random()
+            self.board[idxs[i]] = 1 if r < 0.62 else (2 if r < 0.90 else 3)
+        self.top = max(self.board)
+        self.moves_left = max(6, (spec.target - 1) * 3 + spec.slack)
+
+    def won(self) -> bool:
+        return self.top >= self.target
+
+    def near_miss(self) -> bool:
+        return not self.won() and self.top >= self.target - 1
+
+    def valid_moves(self) -> list[dict]:
+        out: list[dict] = []
+        b = self.board
+        for i in range(self.cells):
+            lv = b[i]
+            if not lv or lv >= self.target:
+                continue
+            for j in range(i + 1, self.cells):
+                if b[j] == lv:
+                    if lv + 1 >= self.target:
+                        act = "win_merge"
+                    elif lv == self.top:
+                        act = "chain_top"
+                    elif lv >= 2:
+                        act = "mid_merge"
+                    else:
+                        act = "base_merge"
+                    out.append({"i": i, "j": j, "lv": lv, "action": act})
+        return out
+
+    def state_key(self, moves: list[dict]) -> tuple:
+        acts = {m["action"] for m in moves}
+        return (self.top, min(3, self.moves_left // 3), "win_merge" in acts, "chain_top" in acts, min(3, len(moves) // 2))
+
+    def step(self, mv: dict) -> float:
+        i, j, lv = mv["i"], mv["j"], mv["lv"]
+        nlv = lv + 1
+        self.board[i] = 0
+        self.board[j] = nlv
+        if nlv > self.top:
+            self.top = nlv
+        self.moves_left -= 1
+        if nlv < self.target:
+            emp = [k for k, v in enumerate(self.board) if v == 0]
+            if emp:
+                self.board[self.rng.choice(emp)] = 1
+        r = 0.5 * nlv
+        if nlv >= self.target:
+            r += 15.0
+        elif mv["action"] == "chain_top":
+            r += 3.0
+        return r
+
+
+class MergeUpQAgent:
+    def __init__(self, alpha: float = 0.2, gamma: float = 0.9, seed: int = 42):
+        self.alpha, self.gamma = alpha, gamma
+        self.rng = random.Random(seed)
+        self.q: dict[tuple, dict[str, float]] = {}
+
+    def _row(self, s: tuple) -> dict[str, float]:
+        if s not in self.q:
+            self.q[s] = {a: 0.0 for a in MU_ACTIONS}
+        return self.q[s]
+
+    def pick(self, s: tuple, moves: list[dict], eps: float = 0.0) -> dict:
+        if self.rng.random() < eps:
+            return self.rng.choice(moves)
+        row = self._row(s)
+        best = max({m["action"] for m in moves}, key=lambda a: row[a])
+        cands = [m for m in moves if m["action"] == best]
+        return max(cands, key=lambda m: m["lv"])
+
+    def train(self, spec: MergeUpSpec, episodes: int = 100) -> None:
+        for ep in range(episodes):
+            env = MergeUpEnv(spec, seed=40_000 + ep)
+            eps = max(0.05, 0.4 * (1.0 - ep / max(1, episodes)))
+            while env.moves_left > 0 and not env.won():
+                moves = env.valid_moves()
+                if not moves:
+                    break
+                s = env.state_key(moves)
+                mv = self.pick(s, moves, eps=eps)
+                r = env.step(mv)
+                nxt = env.valid_moves() if (env.moves_left > 0 and not env.won()) else []
+                mx = max(self._row(env.state_key(nxt)).values()) if nxt else 0.0
+                row = self._row(s)
+                row[mv["action"]] += self.alpha * (r + self.gamma * mx - row[mv["action"]])
+
+
+def simulate_merge_up(spec: MergeUpSpec, episodes: int = 100, train_episodes: int = 100) -> dict:
+    episodes = max(20, min(500, int(episodes)))
+    agent = MergeUpQAgent()
+    agent.train(spec, episodes=train_episodes)
+    res = []
+    for pol in ("random", "greedy", "qlearning"):
+        wins = nms = tot_m = tot_top = 0
+        rng = random.Random(400)
+        for ep in range(episodes):
+            env = MergeUpEnv(spec, seed=400 + ep)
+            init_m = env.moves_left
+            while env.moves_left > 0 and not env.won():
+                moves = env.valid_moves()
+                if not moves:
+                    break
+                if pol == "random":
+                    mv = rng.choice(moves)
+                elif pol == "greedy":
+                    mv = max(moves, key=lambda m: m["lv"])
+                else:
+                    mv = agent.pick(env.state_key(moves), moves, eps=0.0)
+                env.step(mv)
+            if env.won():
+                wins += 1
+            elif env.near_miss():
+                nms += 1
+            tot_m += init_m - env.moves_left
+            tot_top += env.top
+        res.append({
+            "policy": pol, "episodes": episodes,
+            "win_rate_pct": round(100.0 * wins / episodes, 1),
+            "near_miss_rate_pct": round(100.0 * nms / episodes, 1),
+            "avg_moves": round(tot_m / episodes, 2),
+            "avg_score": round(tot_top / episodes, 2),
+        })
+    qw, qnm = res[2]["win_rate_pct"], res[2]["near_miss_rate_pct"]
+    if qw >= 88.0:
+        verdict = "Too Easy — raise target tier or trim slack for stronger merge tension."
+    elif qw <= 25.0:
+        verdict = "Too Hard — add slack moves or more starting items to reach target tier."
+    elif qnm >= 15.0:
+        verdict = "Optimal Playable Balance — strong merge flow with high 1-tier-away near-miss rate."
+    else:
+        verdict = "Balanced — healthy progression curve for Merge Up playable ads."
+    return {
+        "spec": {"cols": spec.cols, "rows": spec.rows, "items": spec.items, "target": spec.target, "slack": spec.slack},
+        "policies": res, "verdict": verdict, "learned_states": len(agent.q),
+    }

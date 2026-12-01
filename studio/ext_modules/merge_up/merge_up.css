@@ -6,4 +6,12 @@ body.st-chunky .mu-board{background:rgba(255,255,255,.3);border:4px solid rgba(1
 .mu-ic{position:absolute;left:14%;top:12%;right:14%;bottom:16%;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .mu-ic svg{width:100%;height:100%}
 .mu-lv{position:absolute;right:6%;bottom:4%;font-size:min(3.4vmin,14px);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);pointer-events:none}
-.mu-info{position:absolute;top:0;height:26px;display:flex;justify-content:space-between;align-items:center;font-size:min(4vmin,17px);color:var(--fg);text-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none}
+.mu-info{position:absolute;top:0;height:28px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:min(3.8vmin,15px);font-weight:800;color:#fff;pointer-events:none}
+.mu-mv,.mu-goal{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:rgba(15,23,42,.56);border:1.5px solid rgba(255,255,255,.28);text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.mu-mv.low{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:#fecaca;animation:mupulse .55s ease-in-out infinite alternate}
+@keyframes mupulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+.mu-bar{width:44px;height:7px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.mu-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fde047,#f97316);transition:width .25s ease-out}
+.mu-shock{position:fixed;z-index:8;pointer-events:none;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%) scale(.25);animation:mushock .38s ease-out forwards}
+@keyframes mushock{to{transform:translate(-50%,-50%) scale(1.65);opacity:0}}
+.mu-fly{position:fixed;z-index:9;pointer-events:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;border:2px solid #fff;box-shadow:0 0 12px rgba(255,255,255,.85);transition:transform .42s cubic-bezier(.22,.9,.35,1),opacity .42s ease-in}

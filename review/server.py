@@ -441,6 +441,39 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, SA.simulate_block_blast(spec, episodes=episodes))
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:240]})
+        if self.path == "/api/sim/bottle_sort":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000
+                body = json.loads(self.rfile.read(n))
+                from studio import sim_agent as SA
+                spec = SA.BottleSortSpec(
+                    colors=max(2, min(6, int(body.get("colors", 4)))),
+                    capacity=max(3, min(5, int(body.get("capacity", 4)))),
+                    empty=max(1, min(3, int(body.get("empty", 2)))),
+                    max_moves=max(10, min(50, int(body.get("max_moves", 24)))),
+                )
+                episodes = max(20, min(400, int(body.get("episodes", 100))))
+                return self._send(200, SA.simulate_bottle_sort(spec, episodes=episodes))
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:240]})
+        if self.path == "/api/sim/merge_up":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000
+                body = json.loads(self.rfile.read(n))
+                from studio import sim_agent as SA
+                spec = SA.MergeUpSpec(
+                    cols=max(3, min(5, int(body.get("cols", 4)))),
+                    rows=max(3, min(5, int(body.get("rows", 4)))),
+                    items=max(4, min(16, int(body.get("items", 8)))),
+                    target=max(3, min(7, int(body.get("target", 5)))),
+                    slack=max(0, min(10, int(body.get("slack", 3)))),
+                )
+                episodes = max(20, min(400, int(body.get("episodes", 100))))
+                return self._send(200, SA.simulate_merge_up(spec, episodes=episodes))
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:240]})
         if self.path == "/api/sim/match3":
             try:
                 n = int(self.headers.get("Content-Length", 0))

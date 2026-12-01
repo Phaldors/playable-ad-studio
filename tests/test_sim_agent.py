@@ -94,3 +94,43 @@ def test_block_blast_rl_simulator_and_endpoint():
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_bottle_sort_and_merge_up_rl_simulators_and_endpoints():
+    from review import server
+
+    bs = sim_agent.simulate_bottle_sort(sim_agent.BottleSortSpec(colors=4, capacity=4, empty=2), episodes=30, train_episodes=50)
+    bs_p = {p["policy"]: p for p in bs["policies"]}
+    assert set(bs_p) == {"random", "greedy", "qlearning"}
+    assert bs_p["greedy"]["win_rate_pct"] >= bs_p["random"]["win_rate_pct"]
+    assert bs_p["qlearning"]["win_rate_pct"] >= bs_p["random"]["win_rate_pct"]
+
+    mu = sim_agent.simulate_merge_up(sim_agent.MergeUpSpec(cols=4, rows=4, items=8, target=5, slack=3), episodes=30, train_episodes=50)
+    mu_p = {p["policy"]: p for p in mu["policies"]}
+    assert set(mu_p) == {"random", "greedy", "qlearning"}
+    assert mu_p["greedy"]["win_rate_pct"] >= mu_p["random"]["win_rate_pct"]
+    assert mu_p["qlearning"]["win_rate_pct"] >= mu_p["random"]["win_rate_pct"]
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), server.H)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        for path, payload in [
+            ("/api/sim/bottle_sort", {"colors": 4, "capacity": 4, "empty": 2, "episodes": 25}),
+            ("/api/sim/merge_up", {"cols": 4, "rows": 4, "items": 8, "target": 5, "slack": 3, "episodes": 25}),
+        ]:
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}{path}",
+                data=json.dumps(payload).encode(),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req) as resp:
+                data = json.loads(resp.read().decode())
+                assert len(data["policies"]) == 3
+                assert data["learned_states"] >= 2
+                assert isinstance(data["verdict"], str) and len(data["verdict"]) > 10
+    finally:
+        srv.shutdown()
+        srv.server_close()

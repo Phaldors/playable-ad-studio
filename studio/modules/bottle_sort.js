@@ -82,13 +82,17 @@
   }
 
   var tubes = generate(), sel = -1, moves = 0, won = false, els = [], ls = 0, hist = [], busy = false;
-  // ---- yerleşim: 1 veya 2 sıra, en büyük katman boyutunu veren
-  var fw = field.clientWidth, fh = field.clientHeight, rows = 1, bestLs = 0;
+  // ---- yerleşim: üstte 32px görsel hedef HUD, altında 1 veya 2 sıra tüp
+  var hudTop = 34, fw = field.clientWidth, fh = field.clientHeight - hudTop, rows = 1, bestLs = 0;
   for(var r = 1; r <= 2; r++){
     var cols = Math.ceil(TUBES / r), l = Math.min(fw / cols * 0.62, fh / r * 0.84 / CAP);
     if(l > bestLs){ bestLs = l; rows = r; }
   }
   ls = Math.floor(bestLs);
+  var bsHud = document.createElement('div'); bsHud.className = 'bs-hud';
+  var bsDots = document.createElement('div'); bsDots.className = 'bs-dots';
+  var bsCnt = document.createElement('span'); bsCnt.className = 'bs-cnt';
+  bsHud.appendChild(bsDots); bsHud.appendChild(bsCnt); field.appendChild(bsHud);
   var caps = [];
   var cols = Math.ceil(TUBES / rows), tw = Math.floor(ls * 1.25), th = ls * CAP + 10;
   for(var t = 0; t < TUBES; t++){
@@ -96,7 +100,7 @@
     var el = document.createElement('div'); el.className = 'btube';
     el.style.width = tw + 'px'; el.style.height = th + 'px'; el.style.borderRadius = '6px 6px ' + Math.round(tw * 0.5) + 'px ' + Math.round(tw * 0.5) + 'px';
     el.style.left = (fw / inRow * cc + (fw / inRow - tw) / 2) + 'px';
-    el.style.top = (fh / rows * rr + (fh / rows - th) / 2) + 'px';
+    el.style.top = (hudTop + fh / rows * rr + (fh / rows - th) / 2) + 'px';
     (function(idx){ el.addEventListener('click', function(){ tap(idx); }); })(t);
     field.appendChild(el); els.push(el);
     var cap = document.createElement('div'); cap.className = 'bcap';        // tamamlanan tüpün ağzına düşen kapak/tıpa
@@ -109,11 +113,29 @@
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     els.forEach(function(e){ var l = parseFloat(e.style.left), tp = parseFloat(e.style.top); x0 = Math.min(x0, l); y0 = Math.min(y0, tp); x1 = Math.max(x1, l + tw); y1 = Math.max(y1, tp + th); });
     var pad = Math.round(ls * 0.5), vp = Math.round(ls * 0.28), b = document.createElement('div'); b.className = 'board bstage';
-    var px0 = Math.max(4, x0 - pad), px1 = Math.min(fw - 4, x1 + pad), py0 = Math.max(0, y0 - vp), py1 = Math.min(fh, y1 + vp);   // never wider or taller than the play field (small and tablet screens would scroll sideways)
+    var px0 = Math.max(4, x0 - pad), px1 = Math.min(fw - 4, x1 + pad), py0 = Math.max(hudTop, y0 - vp), py1 = Math.min(field.clientHeight, y1 + vp);   // never wider or taller than the play field
     b.style.left = px0 + 'px'; b.style.top = py0 + 'px'; b.style.width = (px1 - px0) + 'px'; b.style.height = (py1 - py0) + 'px';
     field.insertBefore(b, field.firstChild);
   })();
+  function flyToHud(x, y, col){
+    var hr = bsHud.getBoundingClientRect();
+    var orb = document.createElement('div'); orb.className = 'bs-fly';
+    orb.style.cssText = 'left:' + (x - 9) + 'px;top:' + (y - 9) + 'px;background:' + col;
+    document.body.appendChild(orb);
+    requestAnimationFrame(function(){
+      orb.style.transform = 'translate(' + (hr.left + hr.width / 2 - x) + 'px,' + (hr.top + hr.height / 2 - y) + 'px) scale(.55)';
+      orb.style.opacity = '0.2';
+    });
+    setTimeout(function(){ if(orb.parentNode){ orb.parentNode.removeChild(orb); } }, 460);
+  }
+  function spawnBeam(x, y, h, col){
+    var bm = document.createElement('div'); bm.className = 'bs-beam';
+    bm.style.cssText = 'left:' + x + 'px;top:' + (y - h * 0.75) + 'px;width:16px;height:' + (h * 1.4) + 'px;background:linear-gradient(180deg,#fff,' + col + ',transparent)';
+    document.body.appendChild(bm);
+    setTimeout(function(){ if(bm.parentNode){ bm.parentNode.removeChild(bm); } }, 480);
+  }
   function draw(){
+    var doneCols = {};
     for(var i = 0; i < TUBES; i++){
       var h = '';
       for(var k = 0; k < tubes[i].length; k++){
@@ -122,12 +144,17 @@
         h += '<div class="blayer" style="height:' + ls + 'px;background:linear-gradient(180deg,' + Art.shade(col, 0.2, -0.05) + ' 0%,' + col + ' 38%,' + Art.shade(col, -0.14) + ' 100%);font-size:' + Math.round(ls * 0.48) + 'px;line-height:' + ls + 'px">' + GLYPHS[c] + '</div>';
       }
       els[i].innerHTML = h;
-      els[i].className = 'btube' + (sel === i ? ' sel' : '') + (complete(tubes[i]) ? ' done' : '');
+      var isDone = complete(tubes[i]);
+      els[i].className = 'btube' + (sel === i ? ' sel' : '') + (isDone ? ' done' : '');
       var cp = caps[i];
-      if(complete(tubes[i])){ var cc = COLORS[tubes[i][0]]; cp.style.background = 'linear-gradient(180deg,' + Art.shade(cc, 0.32, -0.05) + ' 0%,' + cc + ' 46%,' + Art.shade(cc, -0.22) + ' 100%)'; cp.classList.add('on'); }
+      if(isDone){ var cc = COLORS[tubes[i][0]]; doneCols[tubes[i][0]] = 1; cp.style.background = 'linear-gradient(180deg,' + Art.shade(cc, 0.32, -0.05) + ' 0%,' + cc + ' 46%,' + Art.shade(cc, -0.22) + ' 100%)'; cp.classList.add('on'); }
       else { cp.classList.remove('on'); }
     }
     var d = tubes.filter(complete).length;
+    var dotsH = '';
+    for(var ci = 0; ci < N; ci++){ dotsH += '<span class="bs-dot' + (doneCols[ci] ? ' done' : '') + '" style="background:' + COLORS[ci] + ';color:' + COLORS[ci] + '"></span>'; }
+    bsDots.innerHTML = dotsH;
+    bsCnt.textContent = d + ' / ' + N;
     scoreEl.textContent = d + ' / ' + N;
   }
   /* geri al + çıkmaz tespiti: çözücü çözümsüzlüğü kanıtlarsa oyun kaybedilir (üzgün maskot + CTA) */
@@ -138,7 +165,9 @@
   ub.addEventListener('click', undo); document.getElementById('hud').appendChild(ub);
   function checkStuck(){
     if(won || !deadlocked(tubes)){ return; }
-    busy = true; sel = -1; draw(); Art.lose('No moves left!');      // çözümsüz: üzgün maskot + doğrudan CTA (geri al düğmesi çıkmazdan ÖNCE kullanılır)
+    var d = tubes.filter(complete).length;
+    busy = true; sel = -1; draw();
+    Art.lose((N - d) === 1 ? '1 bottle left — So close!' : 'No moves left!');
   }
   function tap(i){
     if(won || busy){ return; }
@@ -151,8 +180,12 @@
       st.style.cssText = 'position:fixed;z-index:7;pointer-events:none;border-radius:6px;opacity:.95;transition:opacity .35s;background:' + COLORS[pc] + ';left:' + (B.x - 3) + 'px;top:' + (Math.min(A.y, B.y) - B.h * 0.45) + 'px;width:6px;height:' + (Math.abs(B.y - A.y) + B.h * 0.5) + 'px';
       document.body.appendChild(st); setTimeout(function(){ st.style.opacity = 0; }, 40); setTimeout(function(){ if(st.parentNode){ st.parentNode.removeChild(st); } }, 450);
       Art.burst(B.x, B.y - B.h * 0.2, { colors: [COLORS[pc], Art.shade(COLORS[pc], 0.25), '#ffffff'], count: 8, size: 3, speed: 110, ring: ls * 0.6, flavor: true });
-      if(complete(tubes[i])){ setTimeout(function(){ Sound.play('match'); }, 250); setTimeout(function(){ Sound.play('snap'); }, 430); Art.burst(B.x, B.y, { colors: [COLORS[pc], '#ffffff', Art.shade(COLORS[pc], 0.25)], count: 18, size: 5, ring: ls * 1.2, flavor: true }); Art.text(B.x, B.y - B.h * 0.55, 'Sorted!', '#ffffff', 22);
-        if(window.Juice){ Juice.impact(tubes.filter(complete).length); } }   // short shake on every finished tube (praise words already come from Juice's own score tracking: the "n / m" badge)
+      if(complete(tubes[i])){
+        setTimeout(function(){ Sound.play('match'); }, 250); setTimeout(function(){ Sound.play('snap'); }, 430);
+        spawnBeam(B.x, B.y, th, COLORS[pc]); flyToHud(B.x, B.y - th * 0.3, COLORS[pc]);
+        Art.burst(B.x, B.y, { colors: [COLORS[pc], '#ffffff', Art.shade(COLORS[pc], 0.25)], count: 20, size: 5, ring: ls * 1.25, flavor: true }); Art.text(B.x, B.y - B.h * 0.55, 'Sorted!', '#ffffff', 22);
+        if(window.Juice){ Juice.impact(tubes.filter(complete).length); }
+      }
       if(solved(tubes)){ won = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); } else { checkStuck(); }
     } else {
       Sound.play('error'); var bad = els[i]; bad.classList.add('nope'); setTimeout(function(){ bad.classList.remove('nope'); }, 300);
