@@ -2,22 +2,13 @@
 
 By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable mobile-game ads, tests them in a real browser, flags problems with deterministic gates and a vision-language judge, and puts them in front of a human reviewer. No cloud API, no API keys: the LLMs run through [Ollama](https://ollama.com).
 
-> **Status: working prototype** (about a week of work, 3–9 Nov 2026). See [How it was built](#how-it-was-built). Written write-up: [docs/ARTICLE.md](docs/ARTICLE.md).
+> **Status: active end-to-end showcase** (Nov–Dec 2026 · CI green · 800+ tests). See [How it was built](#how-it-was-built) and [docs/ARTICLE.md](docs/ARTICLE.md).
 
-**▶ Demo video: [youtu.be/mKJ4rbipLt0](https://youtu.be/mKJ4rbipLt0)**: brief in, playable ads out, tested in a real browser, approved by a human.
-
-![The 15 example games, first frame of each](docs/img/games.jpg)
-
-*The 15 example games (fictional brands, first frame each; royal look with built-in mascots and scenes).*
-
-| | | |
-| --- | --- | --- |
-| **15** game templates, hand-written and gate-tested | **21** checks in real Chrome (17 gates + playability + 3 informational; G11 is checked by hand) | **800+** tests, every game exercised in a browser |
-| **Local FLUX.2 AI Studio** (2D painterly tiles, boosters, reactive mascots, scenes + contrast gate) | **6 ad-network export** (AppLovin, Unity, IronSource, Meta, Google, Mintegral) + Live No-Code Tweaker | **SQL Analytics**, **RL Q-Learning Simulator** & **Hybrid RRF RAG** — **0** cloud calls |
+**▶ Demo video: [youtu.be/mKJ4rbipLt0](https://youtu.be/mKJ4rbipLt0)** · Local 1080p showcase builder: `python scripts/build_showcase_1080p.py`
 
 ### Flagship Playable Ads (Local FLUX.2 2D Art + RL Balanced)
 
-Real unedited renders from the pipeline (single-file offline HTML playables with local FLUX.2 2D assets, reactive mascots, Visual Objective HUDs, and RL Q-Learning balance verification):
+Real unedited renders from the pipeline (single-file offline HTML5 playables with local FLUX.2 2D assets, reactive AI mascots, Visual Objective HUDs, and RL Q-Learning balance verification):
 
 <table>
 <tr>
@@ -27,6 +18,15 @@ Real unedited renders from the pipeline (single-file offline HTML playables with
 <td align="center"><img src="docs/img/flagship_merge_up.jpg" width="210"><br><sub><b>Merge Up (Cozy Bakery)</b>: FLUX.2 2D pastries, shockwave VFX, progress HUD &amp; RL balance</sub></td>
 </tr>
 </table>
+
+| | | |
+| --- | --- | --- |
+| **15** game templates, hand-written and gate-tested | **21** checks in real Chrome (17 gates + playability + 3 informational; G11 is checked by hand) | **800+** tests, every game exercised in a browser |
+| **Local FLUX.2 AI Studio** (2D painterly tiles, boosters, 7+ reactive AI mascots, scenes + contrast gate) | **6 ad-network export** (AppLovin, Unity, IronSource, Meta, Google, Mintegral) + **9:16 MP4 Video Ad Generator** | **SQL Star Schema + Live MMP CSV**, **4-Game RL Q-Learning** &amp; **Hybrid RRF RAG** — **0** cloud calls |
+
+![The 15 example games, first frame of each](docs/img/games.jpg)
+
+*All 15 playable ad templates rendered with built-in 2D AI mascots, scenes, and quality gates.*
 
 ## What it does
 
@@ -61,7 +61,8 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 <td align="center"><img src="docs/img/studio_ai_assets.jpg" width="420"><br><sub><b>Local FLUX.2 AI Asset Studio</b>: 2D painterly tiles, boosters, reactive mascots, and scenes — zero cloud calls</sub></td>
 </tr>
 <tr>
-<td colspan="2" align="center"><img src="docs/img/studio_analytics_rl.jpg" width="840"><br><sub><b>SQL Warehouse, UA Bayesian Attribution &amp; Multi-Game RL Simulator</b>: Star-Schema IPM/ROAS rollup, Bayesian winner promotion to RAG, and 4-genre Q-Learning balance testing</sub></td>
+<td align="center"><img src="docs/img/studio_tweaker.jpg" width="420"><br><sub><b>Live No-Code Polish Tweaker</b>: Swap 2D AI asset packs, reactive mascots, music themes, and difficulty in &lt;50 ms</sub></td>
+<td align="center"><img src="docs/img/studio_analytics_rl.jpg" width="420"><br><sub><b>SQL Warehouse, UA Bayesian Attribution &amp; 4-Game RL</b>: Live MMP CSV / Star Schema IPM-ROAS, Bayesian winner → RAG</sub></td>
 </tr>
 </table>
 
@@ -87,22 +88,20 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 - Validated with 10 deliberately broken fixtures. Two thresholds (G6 contrast, playability) were tuned after seeing pilot results.
 - **MRAID is tested against a stub I wrote, not a real ad network SDK**, and the store link in `studio/sdk.py` is a placeholder. Treat the output as "MRAID-shaped and offline", not production-ready.
 
-## Look and art (all our own code)
+## Look and art (local FLUX.2 2D AI + procedural fallbacks)
 
-- **Mascots:** seven characters × four moods, rendered from procedural 3D models with Three.js (`scripts/mascots3d/`, no AI model, no third-party art) into small WebP sprites. Three looks: flat cel-shaded (chunky), soft with a navy outline and white sticker border (jelly), soft with a dark violet outline (polished / "royal"). Only the chosen character's three sprites (about 60 KB) go into a playable; the SVG drawings remain the fallback.
-- **Backgrounds:** seven painted-layer SVG scenes (candy, space, forest, ocean, desert, castle, city), day or night from the theme, with a soft plate behind the CTA so the button always separates from the scene (found by gate G6 when the scenes first used fixed palettes: 19 of 45 configurations failed before the plate, 0 after).
-- **Icons:** 78 drawn SVG icons with painted depth (offset shading layers, bounce light, coloured outline). Honest limit: they are good for a prototype, not artist-grade.
-- **Styles:** polished ("royal": gold-framed panels, jewel tiles), jelly (sky blue, white frames) and chunky (thick dark outlines).
+- **2D AI Mascots (`studio/assets/mascots/`):** seven built-in characters (`fox`, `cat`, `bear`, `knight`, `robot`, `alien`, `blob`) × three reactive moods (`idle`, `happy`, `sad`), generated locally with `FLUX.2-klein-base-4B` into compact transparent WebP sprites (~12–15 KB each) with three style finishes: `polished/royal` (rich 2D painterly), `jelly` (white sticker outline), and `chunky` (bold ink outline). Only the chosen mascot's three sprites go into a playable; SVG drawings remain the fallback.
+- **Custom AI Asset Packs (`#ai` tab):** artists or users can generate themed 2D tiles, boosters, custom mascots (such as the Magic Sort Alchemist Owl), and full-bleed 2D backgrounds locally with automatic alpha-edge and WCAG contrast gating.
+- **Backgrounds:** seven painted-layer SVG fallback scenes (candy, space, forest, ocean, desert, castle, city) plus full-bleed 2D AI scenes from asset packs, with a soft plate behind the CTA so the button always separates from the background.
+- **Icons:** 78 drawn SVG icons with painted depth (fallback when no AI tile pack is attached).
+
+![2D AI Mascots: seven characters, three reactive moods each](docs/img/mascots.png)
 
 ![One game, three styles](docs/img/styles.jpg)
 
 ![The seven background scenes](docs/img/scenes.jpg)
 
-![Mascots: seven characters, four moods each (royal set)](docs/img/mascots.png)
-
 ![The 78 drawn icons](docs/img/icons.jpg)
-
-*Everything above is generated by scripts in this repository: `scripts/readme_media.py`, `scripts/readme_media_more.py`, `scripts/mascots3d/render.py`.*
 
 ## The games (15)
 
@@ -120,7 +119,7 @@ Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tu
 - **Reproduce:** `python scripts/reproduce.py [fast|browser|all]` re-runs the offline tests, the experiment-010 dataset/training and the parallel browser tests, and writes `reproduce_report.md` with pass/fail/skipped per step.
 - **Viewability:** the game starts when the ad is viewable and pauses (timers, animation frames, clocks, CSS animations, audio) when it is not, as Unity's published spec asks. Tested with the stub's `viewableChange` events on all 15 games, not with a real ad SDK.
 - **Duration estimate (data, see [docs/DURATION.md](docs/DURATION.md)):** `python -m studio.duration` prints how long each game takes a fast (0.6 s/action) and a typical (1.0 s/action) player, from the config and the templates' pacing constants. It is a *model*: on three games a real bot matched it within ~10% (it checks the game's forced waits, not human speed). With these assumptions 9 of the 15 example games exceed 10 s even for a fast player; the 10 s line is a second-hand industry observation, not a verified rule, and I deliberately did not shorten any game.
-- **Languages:** `--language tr|es|de` makes the LLM write hook/win in that language and swaps the hook/CTA variants for translated ones (hand-written tables; Turkish switches to a font that has the letters). **Limit:** in-game system strings ("Nice!", "Out of moves!") are still English.
+- **Languages (`EN / TR / ES / DE`):** `--language tr|es|de` makes the LLM write title/hook/win in that language, swaps hook/CTA variants, and localizes all in-game system strings (`studio/modules/i18n.js`, verified by `tests/test_i18n.py`).
 - **Store URL and end card:** `--store-url` (or the Create form) sets the address the CTA opens (https, `market://` or `itms-apps://`; anything else is rejected); without it the build uses a placeholder and the report and the network profiles say so. The end screen shows the game's own icon and name under the CTA (`juice.endcard`).
 - **Animated art packs:** an image uploaded with tags `frames6` and `fps10` (or a file name like `item__frames6__fps10.png`) is a horizontal sprite strip; frames play only after the first touch and stop under `prefers-reduced-motion`. Frames should have the aspect ratio of the slot they fill.
 - **Rewards:** a coin counter (+10 per point) and a one-time "Halfway!" (`juice.rewards`).
