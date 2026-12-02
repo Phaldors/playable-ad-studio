@@ -994,7 +994,7 @@ function openTweaker(runId){
       '<div class="row2"><div><label>AI Asset Pack (2D Art &amp; Mascot)</label><select id="twPack" onchange="twOnPack()"></select></div>' +
       '<div><label>Character / Mascot (2D AI)</label><select id="twChar" onchange="twRender()"><option value="pack">✨ AI Pack Mascot</option><option value="fox">🦊 Fox (AI)</option><option value="cat">🐱 Cat (AI)</option><option value="bear">🐻 Bear (AI)</option><option value="knight">⚔️ Knight (AI)</option><option value="robot">🤖 Robot (AI)</option><option value="alien">👽 Alien (AI)</option><option value="blob">🫧 Blob (AI)</option><option value="none">None</option></select></div></div>' +
       '<div class="row3"><div><label>Style</label><select id="twStyle" onchange="twRender()"><option value="polished">polished</option><option value="jelly">jelly</option><option value="chunky">chunky</option></select></div>' +
-      '<div><label>Language</label><select id="twLang" onchange="twRender()"><option value="en">🇬🇧 English</option><option value="tr">🇹🇷 Türkçe</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option></select></div>' +
+      '<div><label>Language</label><select id="twLang" onchange="twOnLang()"><option value="en">🇬🇧 English</option><option value="tr">🇹🇷 Türkçe</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option></select></div>' +
       '<div><label>Sound</label><select id="twSound" onchange="twRender()"><option value="1">On</option><option value="0">Off</option></select></div></div>' +
       '<div class="row3"><div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (by scene)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
       '<div><label>Scene (fallback)</label><select id="twScene" onchange="twRender()"><option value="castle">castle</option><option value="candy">candy</option><option value="forest">forest</option><option value="ocean">ocean</option><option value="space">space</option><option value="desert">desert</option><option value="city">city</option><option value="none">none</option></select></div>' +
@@ -1009,6 +1009,29 @@ function openTweaker(runId){
 var TW_T = null;
 function twDeb(){ clearTimeout(TW_T); TW_T = setTimeout(twRender, 280); }
 var TW_BOUNDS = { size:[5,8], goal_lines:[2,6], prefill:[0.05,0.4], slack:[1,8], moves:[5,20], goal:[90,600], ice:[0,12], crates:[0,8], colors:[2,5], capacity:[3,5], empty:[1,3], target:[3,7], items:[4,14] };
+var TW_ORIG_TEXTS = null, TW_ORIG_LANG = 'en';
+var TW_I18N = {
+  en: { cta: 'PLAY FREE', win: 'Victory!', hooks: { match3: 'Swap gems for explosive combos!', block_blast: 'Clear lines for explosive combos!', bottle_sort: 'Sort the colors to clear the tubes!', merge_up: 'Merge matching items to level up!', _def: 'Tap to play and win!' } },
+  tr: { cta: 'ÜCRETSİZ OYNA', win: 'Harika Zafer!', hooks: { match3: 'Taşları eşleştir, komboları patlat!', block_blast: 'Satırları temizle, kombo yap!', bottle_sort: 'Renkleri ayır, tüpleri tamamla!', merge_up: 'Eşleştir, en üst seviyeye ulaş!', _def: 'Dokun, oyna ve kazan!' } },
+  es: { cta: 'JUEGA GRATIS', win: '¡Victoria!', hooks: { match3: '¡Combina gemas y crea combos!', block_blast: '¡Limpia líneas para combos épicos!', bottle_sort: '¡Ordena los colores en los tubos!', merge_up: '¡Fusiona y sube de nivel!', _def: '¡Toca para jugar y ganar!' } },
+  de: { cta: 'GRATIS SPIELEN', win: 'Sieg!', hooks: { match3: 'Kombiniere Juwelen für Combos!', block_blast: 'Räume Reihen für Mega-Combos!', bottle_sort: 'Sortiere alle Farben richtig!', merge_up: 'Verschmelze zum höchsten Level!', _def: 'Tippe, spiele und gewinne!' } }
+};
+function twOnLang(){
+  var lang = $('twLang').value || 'en';
+  if(TW_ORIG_TEXTS && lang === TW_ORIG_LANG){
+    $('twTitle').value = TW_ORIG_TEXTS.title || '';
+    $('twHook').value = TW_ORIG_TEXTS.hook || '';
+    $('twWin').value = TW_ORIG_TEXTS.win || '';
+    $('twCta').value = TW_ORIG_TEXTS.cta || '';
+  } else {
+    var d = TW_I18N[lang] || TW_I18N.en;
+    var mod = (TW_CFG && TW_CFG.module) || '_def';
+    $('twCta').value = d.cta;
+    $('twWin').value = d.win;
+    $('twHook').value = d.hooks[mod] || d.hooks._def;
+  }
+  twRender();
+}
 function twOnPack(){
   if($('twPack').value && $('twChar').value !== 'pack'){ $('twChar').value = 'pack'; }
   twRender();
@@ -1018,6 +1041,8 @@ function twLoad(vid){
   Promise.all([api('/api/run/' + TW_RUN + '/config/' + encodeURIComponent(vid)), api('/api/packs')]).then(function(res){
     var cfg = res[0], packs = res[1] || [];
     TW_CFG = cfg;
+    TW_ORIG_TEXTS = Object.assign({}, cfg.texts || {});
+    TW_ORIG_LANG = cfg.language || 'en';
     if($('twPack')){
       $('twPack').innerHTML = '<option value="">None (built-in art)</option>' + packs.map(function(p){ return '<option value="' + esc(p.id) + '">✨ ' + esc(p.name) + '</option>'; }).join('');
       $('twPack').value = cfg.asset_pack || '';
