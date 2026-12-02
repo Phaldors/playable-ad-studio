@@ -291,7 +291,7 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
    <label data-i="preset_l"></label>
    <div style="display:flex;gap:8px"><select id="preset"></select><button class="sec" onclick="loadPreset()" data-i="fill"></button></div>
    <h3>Brief</h3>
-   <div class="row2"><div><label data-i="gname_l"></label><input id="game_name" maxlength="40"></div><div><label data-i="cta_l"></label><input id="cta_text" maxlength="20" placeholder="PLAY FREE"></div></div>
+   <div class="row3"><div><label data-i="gname_l"></label><input id="game_name" maxlength="40"></div><div><label data-i="cta_l"></label><input id="cta_text" maxlength="20" placeholder="PLAY FREE"></div><div><label data-i="f_lang"></label><select id="language" onchange="locks()"><option value="en">🇬🇧 English</option><option value="tr">🇹🇷 Türkçe</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option></select></div></div>
    <div style="margin-top:6px"><label data-i="store_l"></label><input id="store_url" maxlength="280" placeholder="https://apps.apple.com/app/id… · https://play.google.com/store/apps/details?id=…"></div>
    <div class="row3"><div><label data-i="genre_l"></label><input id="genre" placeholder="match-3 puzzle"></div><div><label data-i="aud_l"></label><input id="audience" placeholder="adults"></div><div><label data-i="tone_l"></label><input id="tone" placeholder="sparkly, exciting"></div></div>
    <div class="mod-head"><h3 data-i="h_type"></h3><select id="module" onchange="onModule()" aria-label="Module"></select></div>
@@ -328,7 +328,7 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
    <details><summary data-i="adv"></summary>
     <p class="s" style="margin-top:6px" data-i="adv_s"></p>
     <div class="row3"><div><label data-i="f_style"></label><select id="preferred_style"></select></div><div><label data-i="f_scene"></label><select id="preferred_scene"></select></div><div><label data-i="f_font"></label><select id="preferred_font"></select></div></div>
-    <div class="row3"><div><label data-i="f_char"></label><select id="preferred_character"></select></div><div><label data-i="f_sound"></label><select id="sound"><option value="1"></option><option value="0"></option></select></div><div><label data-i="f_lang"></label><select id="language"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="de">Deutsch</option></select></div></div>
+    <div class="row2"><div><label data-i="f_char"></label><select id="preferred_character"></select></div><div><label data-i="f_sound"></label><select id="sound"><option value="1"></option><option value="0"></option></select></div></div>
     <div class="check"><input type="checkbox" id="use_brand" onchange="est()"><span data-i="usebrand"></span></div>
     <div class="row3"><div><label data-i="bk_primary"></label><input type="color" id="bk_primary" value="#1b2a49"></div><div><label data-i="bk_accent"></label><input type="color" id="bk_accent" value="#ffb703"></div><div><label data-i="bk_cta"></label><input type="color" id="bk_cta" value="#2ecc71"></div></div>
     <div class="row2"><div><label data-i="f_model"></label><input id="model" placeholder="gemma4:26b"></div><div><label data-i="f_judge"></label><input id="judge_model" placeholder="qwen3-vl:32b-instruct"></div></div>
@@ -994,9 +994,10 @@ function openTweaker(runId){
       '<div class="row2"><div><label>AI Asset Pack (2D Art &amp; Mascot)</label><select id="twPack" onchange="twOnPack()"></select></div>' +
       '<div><label>Character / Mascot (2D AI)</label><select id="twChar" onchange="twRender()"><option value="pack">✨ AI Pack Mascot</option><option value="fox">🦊 Fox (AI)</option><option value="cat">🐱 Cat (AI)</option><option value="bear">🐻 Bear (AI)</option><option value="knight">⚔️ Knight (AI)</option><option value="robot">🤖 Robot (AI)</option><option value="alien">👽 Alien (AI)</option><option value="blob">🫧 Blob (AI)</option><option value="none">None</option></select></div></div>' +
       '<div class="row3"><div><label>Style</label><select id="twStyle" onchange="twRender()"><option value="polished">polished</option><option value="jelly">jelly</option><option value="chunky">chunky</option></select></div>' +
-      '<div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (by scene)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
+      '<div><label>Language</label><select id="twLang" onchange="twRender()"><option value="en">🇬🇧 English</option><option value="tr">🇹🇷 Türkçe</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option></select></div>' +
       '<div><label>Sound</label><select id="twSound" onchange="twRender()"><option value="1">On</option><option value="0">Off</option></select></div></div>' +
-      '<div class="row2"><div><label>Scene (fallback if no pack BG)</label><select id="twScene" onchange="twRender()"><option value="castle">castle</option><option value="candy">candy</option><option value="forest">forest</option><option value="ocean">ocean</option><option value="space">space</option><option value="desert">desert</option><option value="city">city</option><option value="none">none</option></select></div>' +
+      '<div class="row3"><div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (by scene)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
+      '<div><label>Scene (fallback)</label><select id="twScene" onchange="twRender()"><option value="castle">castle</option><option value="candy">candy</option><option value="forest">forest</option><option value="ocean">ocean</option><option value="space">space</option><option value="desert">desert</option><option value="city">city</option><option value="none">none</option></select></div>' +
       '<div><label>Palette</label><div style="display:flex;gap:6px"><input type="color" id="twBg" title="Primary BG" onchange="twRender()"><input type="color" id="twAcc" title="Accent" onchange="twRender()"><input type="color" id="twCtaBg" title="CTA BG" onchange="twRender()"></div></div></div>' +
       '<div id="twParams" class="row3" style="margin-top:6px"></div>' +
       '<div class="err" id="twErr"></div>' +
@@ -1026,6 +1027,7 @@ function twLoad(vid){
     $('twWin').value = (cfg.texts || {}).win || '';
     $('twCta').value = (cfg.texts || {}).cta || '';
     $('twStyle').value = cfg.style || 'polished';
+    if($('twLang')){ $('twLang').value = cfg.language || 'en'; }
     $('twChar').value = cfg.asset_pack ? 'pack' : (cfg.character || 'none');
     $('twSound').value = cfg.sound === false ? '0' : '1';
     $('twMusic').value = typeof cfg.music === 'string' ? cfg.music : 'auto';
@@ -1052,6 +1054,7 @@ function twRender(){
   var c = JSON.parse(JSON.stringify(TW_CFG));
   c.texts = Object.assign({}, c.texts, { title: $('twTitle').value, hook: $('twHook').value, win: $('twWin').value, cta: $('twCta').value });
   c.style = $('twStyle').value || c.style;
+  if($('twLang') && $('twLang').value){ c.language = $('twLang').value; }
   if($('twPack')){ c.asset_pack = $('twPack').value || null; }
   var ch = $('twChar').value;
   c.character = (ch === 'pack' && !c.asset_pack) ? 'fox' : (ch || 'fox');
