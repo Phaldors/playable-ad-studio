@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: int_creative_daily_metrics
+    description: "Daily joined UA metrics with 7-day rolling IPM and per-network daily rank."
+    columns:
+      - name: event_key
+        tests:
+          - unique
+          - not_null
+      - name: ipm
+        tests:
+          - not_null
+      - name: rolling_7d_ipm
+        tests:
+          - not_null
+      - name: network_day_ipm_rank
+        tests:
+          - not_null

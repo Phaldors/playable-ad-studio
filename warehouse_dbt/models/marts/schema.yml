@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: mart_ua_daily_performance
+    description: "BigQuery date-partitioned, network/module-clustered daily UA creative performance mart."
+    columns:
+      - name: event_key
+        data_tests:
+          - unique
+          - not_null
+      - name: event_date
+        data_tests:
+          - not_null
+      - name: ipm
+        data_tests:
+          - not_null
+      - name: d7_roas_pct
+        data_tests:
+          - not_null
+
+  - name: mart_ua_creative_scoreboard
+    description: "Creative-level UA scoreboard with module baseline lift, ranking, and RAG promotion status."
+    columns:
+      - name: creative_id
+        data_tests:
+          - unique
+          - not_null
+      - name: promotion_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["promote_to_rag", "keep_testing", "pause_candidate"]
+      - name: module_ipm_rank
+        data_tests:
+          - not_null
+
+  - name: mart_ua_network_summary
+    description: "Ad-network level UA rollup across AppLovin, Unity, Meta, TikTok, and IronSource."
+    columns:
+      - name: network_id
+        data_tests:
+          - unique
+          - not_null
+      - name: share_of_spend_pct
+        data_tests:
+          - not_null

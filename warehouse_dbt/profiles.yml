@@ -1,0 +1,17 @@
+playable_ad_warehouse:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: target/playable_ad_warehouse.duckdb
+      threads: 4
+
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('BIGQUERY_PROJECT_ID', 'your-gcp-project-id') }}"
+      dataset: "{{ env_var('BIGQUERY_DATASET', 'playable_ad_warehouse') }}"
+      location: "{{ env_var('BIGQUERY_LOCATION', 'EU') }}"
+      threads: 4
+      timeout_seconds: 300
+      priority: interactive

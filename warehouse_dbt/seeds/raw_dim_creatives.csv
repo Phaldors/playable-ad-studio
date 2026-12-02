@@ -1,0 +1,10 @@
+creative_id,run_id,variant_id,game_name,module,style,scene,hook,ok
+royal-match3:v00,royal-match3,v00,Royal Match,match3,royal,castle,Match 3 gems to save the king!,1
+royal-match3:v01,royal-match3,v01,Royal Match,match3,jelly,castle,Clear 12 jewels in 5 moves!,1
+royal-match3:v02,royal-match3,v02,Royal Match,match3,chunky,bakery,Only 3% beat this level!,1
+neon-blocks:v00,neon-blocks,v00,Block Blast Pro,block_blast,chunky,neon,"Fit the blocks, trigger a 4x combo!",1
+neon-blocks:v01,neon-blocks,v01,Block Blast Pro,block_blast,jelly,sunset,Can you clear the board?,1
+magic-sort:v00,magic-sort,v00,Magic Sort,bottle_sort,royal,alchemy,Sort the potions before time runs out!,1
+magic-sort:v01,magic-sort,v01,Magic Sort,bottle_sort,jelly,forest,"Pour colors, unlock the owl!",1
+merge-kingdom:v00,merge-kingdom,v00,Merge Kingdom,merge_up,royal,meadow,Merge 2048 crowns to rule!,1
+merge-kingdom:v01,merge-kingdom,v01,Merge Kingdom,merge_up,chunky,sunset,"Drag, merge, level up!",1
