@@ -4,7 +4,7 @@ By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable 
 
 > **Status: active end-to-end showcase** (Nov–Dec 2026 · CI green · 800+ tests). See [How it was built](#how-it-was-built) and [docs/ARTICLE.md](docs/ARTICLE.md).
 
-**▶ Demo video: [youtu.be/mKJ4rbipLt0](https://youtu.be/mKJ4rbipLt0)** · Local 1080p showcase builder: `python scripts/build_showcase_1080p.py`
+**▶ 1080p Showcase Video: [youtu.be/S5SolqEbBIk](https://youtu.be/S5SolqEbBIk)** · Local rebuild: `python scripts/build_showcase_1080p.py`
 
 ### Flagship Playable Ads (Local FLUX.2 2D Art + RL Balanced)
 
