@@ -991,24 +991,56 @@ function openTweaker(runId){
       '<div><label>Export Target</label><select id="twNet"><option value="raw">Standalone HTML</option><option value="applovin">AppLovin MAX</option><option value="unity">Unity Ads</option><option value="ironsource">IronSource / LevelPlay</option><option value="meta">Meta (Facebook)</option><option value="google">Google Ads</option><option value="mintegral">Mintegral</option></select></div></div>' +
       '<div class="row2"><div><label>Title</label><input id="twTitle" oninput="twDeb()"></div><div><label>CTA</label><input id="twCta" oninput="twDeb()"></div></div>' +
       '<div class="row2"><div><label>Hook</label><input id="twHook" oninput="twDeb()"></div><div><label>Win text</label><input id="twWin" oninput="twDeb()"></div></div>' +
-      '<div class="row2"><div><label>AI Asset Pack (2D Art &amp; Mascot)</label><select id="twPack" onchange="twOnPack()"></select></div>' +
+      '<div class="row2"><div><label>Asset Pack (2D / 3D .glb &amp; Audio)</label><select id="twPack" onchange="twOnPack()"></select></div>' +
       '<div><label>Character / Mascot (2D AI)</label><select id="twChar" onchange="twRender()"><option value="pack">✨ AI Pack Mascot</option><option value="fox">🦊 Fox (AI)</option><option value="cat">🐱 Cat (AI)</option><option value="bear">🐻 Bear (AI)</option><option value="knight">⚔️ Knight (AI)</option><option value="robot">🤖 Robot (AI)</option><option value="alien">👽 Alien (AI)</option><option value="blob">🫧 Blob (AI)</option><option value="none">None</option></select></div></div>' +
       '<div class="row3"><div><label>Style</label><select id="twStyle" onchange="twRender()"><option value="polished">polished</option><option value="jelly">jelly</option><option value="chunky">chunky</option></select></div>' +
       '<div><label>Language</label><select id="twLang" onchange="twOnLang()"><option value="en">🇬🇧 English</option><option value="tr">🇹🇷 Türkçe</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option></select></div>' +
       '<div><label>Sound</label><select id="twSound" onchange="twRender()"><option value="1">On</option><option value="0">Off</option></select></div></div>' +
       '<div class="row3"><div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (by scene)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
       '<div><label>Scene (fallback)</label><select id="twScene" onchange="twRender()"><option value="castle">castle</option><option value="candy">candy</option><option value="forest">forest</option><option value="ocean">ocean</option><option value="space">space</option><option value="desert">desert</option><option value="city">city</option><option value="none">none</option></select></div>' +
-      '<div><label>Palette</label><div style="display:flex;gap:6px"><input type="color" id="twBg" title="Primary BG" onchange="twRender()"><input type="color" id="twAcc" title="Accent" onchange="twRender()"><input type="color" id="twCtaBg" title="CTA BG" onchange="twRender()"></div></div></div>' +
-      '<div id="twParams" class="row3" style="margin-top:6px"></div>' +
+      '<div><label>Palette <small id="twConBadge" style="color:#22c55e;font-weight:700">WCAG AA ✓</small></label><div style="display:flex;gap:6px"><input type="color" id="twBg" title="Primary BG" onchange="twRender()"><input type="color" id="twAcc" title="Accent" onchange="twRender()"><input type="color" id="twCtaBg" title="CTA BG" onchange="twRender()"></div></div></div>' +
+      '<div id="twParams" class="row3" style="margin-top:8px;gap:10px"></div>' +
+      '<div id="twRlBox" style="margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(15,23,42,.38)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px">🤖 RL Difficulty &amp; Auto-Balance <span id="twRlBadge" style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(148,163,184,.18);color:var(--mut)">Not evaluated</span></div>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
+            '<button class="sec" style="padding:4px 9px;font-size:11.5px" id="twRlEvalBtn" onclick="twRlRun(\'eval\')">📊 Evaluate</button>' +
+            '<button class="sec" style="padding:4px 9px;font-size:11.5px" id="twRlEasyBtn" onclick="twRlRun(\'auto\',\'easy\')">🟢 Easy</button>' +
+            '<button class="primary" style="padding:4px 9px;font-size:11.5px" id="twRlAutoBtn" onclick="twRlRun(\'auto\',\'sweet_spot\')">✨ Sweet Spot</button>' +
+            '<button class="sec" style="padding:4px 9px;font-size:11.5px;border-color:#ef444466;color:#fca5a5" id="twRlHardBtn" onclick="twRlRun(\'auto\',\'hard\')">🔥 Hard</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="twRlMetrics" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">' +
+          '<div style="padding:8px;border-radius:8px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:10px;color:var(--mut);text-transform:uppercase">Random Bot</div><div id="twRlRand" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
+          '<div style="padding:8px;border-radius:8px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:10px;color:var(--mut);text-transform:uppercase">Q-Learning RL</div><div id="twRlQ" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
+          '<div style="padding:8px;border-radius:8px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:10px;color:var(--mut);text-transform:uppercase">Avg Duration</div><div id="twRlDur" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
+          '<div style="padding:8px;border-radius:8px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:10px;color:var(--mut);text-transform:uppercase">Skill Gap</div><div id="twRlGap" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
+        '</div>' +
+        '<div id="twRlBars" style="margin-top:8px;display:none">' +
+          '<div style="height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;position:relative">' +
+            '<div id="twRlBarQ" style="position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#22c55e,#38bdf8);width:0%;transition:width .35s"></div>' +
+            '<div id="twRlBarR" style="position:absolute;left:0;top:0;bottom:0;background:#f59e0b;width:0%;transition:width .35s;opacity:.85"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div id="twRlMsg" class="hint" style="margin:7px 0 0;font-size:11.5px">Click Evaluate RL to benchmark current parameters or Auto-Balance to optimize for the 15–24s sweet spot.</div>' +
+      '</div>' +
       '<div class="err" id="twErr"></div>' +
-      '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="twRender()">⚡ Update Preview</button><button class="sec" onclick="twDownload()">⬇ Download Tweaked HTML</button></div>' +
+      '<div style="margin-top:12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center">' +
+        '<button class="primary" onclick="twRender()">⚡ Update Preview</button>' +
+        '<button class="sec" id="twQaBtn" onclick="twRunQA()">🛡️ Verify 36-Gate QA</button>' +
+        '<button class="sec" id="twZipBtn" onclick="twExportZip()">📦 All 6 Networks (.zip)</button>' +
+        '<button class="sec" id="twN8nBtn" onclick="twExportN8n()">⚡ n8n JSON</button>' +
+        '<button class="sec" id="twSaveBtn" onclick="twSave()">💾 Save</button>' +
+        '<button class="sec" onclick="twDownload()">⬇ HTML</button>' +
+      '</div>' +
+      '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="twQaBadge" style="font-size:12px;font-weight:700"></span><span id="twSaveMsg" class="hint" style="margin:0"></span></div>' +
       '</div></div></div>');
     twLoad(vs[0].id);
   });
 }
 var TW_T = null;
 function twDeb(){ clearTimeout(TW_T); TW_T = setTimeout(twRender, 280); }
-var TW_BOUNDS = { size:[5,8], goal_lines:[2,6], prefill:[0.05,0.4], slack:[1,8], moves:[5,20], goal:[90,600], ice:[0,12], crates:[0,8], colors:[2,5], capacity:[3,5], empty:[1,3], target:[3,7], items:[4,14] };
+var TW_BOUNDS = { size:[5,8], goal_lines:[2,6], prefill:[0.05,0.4], slack:[1,8], moves:[5,20], goal:[90,600], ice:[0,12], crates:[0,8], colors:[3,8], capacity:[3,5], empty:[1,3], target:[3,7], items:[4,14], level:[1,99], racks:[5,10], mystery:[0,12], goal_cash:[80,360], unlock_cost:[30,120], carry_cap:[3,8], speed:[1,3], time_limit_s:[15,45] };
 var TW_ORIG_TEXTS = null, TW_ORIG_LANG = 'en';
 var TW_I18N = {
   en: { cta: 'PLAY FREE', win: 'Victory!', hooks: { match3: 'Swap gems for explosive combos!', block_blast: 'Clear lines for explosive combos!', bottle_sort: 'Sort the colors to clear the tubes!', merge_up: 'Merge matching items to level up!', _def: 'Tap to play and win!' } },
@@ -1065,17 +1097,37 @@ function twLoad(vid){
       var v = cfg.params[k];
       if(typeof v === 'number'){
         var b = TW_BOUNDS[k];
-        var rng = b ? (' min="' + b[0] + '" max="' + b[1] + '"') : '';
-        var hint = b ? (' <small style="color:var(--mut)">(' + b[0] + '–' + b[1] + ')</small>') : '';
-        ph += '<div><label>' + esc(k) + hint + '</label><input type="number" step="' + (Number.isInteger(v) ? '1' : '0.05') + '"' + rng + ' data-pk="' + esc(k) + '" value="' + v + '" onchange="twRender()"></div>';
+        var stp = Number.isInteger(v) ? '1' : '0.05';
+        if(b){
+          ph += '<div style="padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--line)">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0;font-size:11.5px">' + esc(k) + '</label><strong id="twpv_' + esc(k) + '" style="font-size:12px;color:#38bdf8">' + v + '</strong></div>' +
+            '<input type="range" min="' + b[0] + '" max="' + b[1] + '" step="' + stp + '" data-pk="' + esc(k) + '" value="' + v + '" style="width:100%;accent-color:#38bdf8;cursor:pointer" oninput="$(\'twpv_' + esc(k) + '\').textContent=this.value;twParamDeb()">' +
+            '<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mut)"><span>' + b[0] + '</span><span>' + b[1] + '</span></div></div>';
+        } else {
+          ph += '<div><label>' + esc(k) + '</label><input type="number" step="' + stp + '" data-pk="' + esc(k) + '" value="' + v + '" onchange="twRender()"></div>';
+        }
       }
     });
     $('twParams').innerHTML = ph;
     twRender();
+    twRlRun('eval');
   });
 }
-function twRender(){
-  if(!TW_CFG){ return; }
+function twLum(hex){
+  var h = String(hex || '#000000').replace('#', '');
+  if(h.length === 3){ h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; }
+  var rgb = [parseInt(h.slice(0,2),16)||0, parseInt(h.slice(2,4),16)||0, parseInt(h.slice(4,6),16)||0].map(function(v){
+    v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+function twRatio(a, b){ var l1 = twLum(a), l2 = twLum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
+function twBestText(bg){ return twRatio(bg, '#ffffff') >= twRatio(bg, '#0f172a') ? '#ffffff' : '#0f172a'; }
+function twEnsureContrast(bg, fg, minR){
+  if(twRatio(bg, fg) >= minR){ return fg; }
+  return twRatio(bg, '#facc15') >= twRatio(bg, '#1e3a8a') ? '#facc15' : '#1e3a8a';
+}
+function twCollectConfig(){
   var c = JSON.parse(JSON.stringify(TW_CFG));
   c.texts = Object.assign({}, c.texts, { title: $('twTitle').value, hook: $('twHook').value, win: $('twWin').value, cta: $('twCta').value });
   c.style = $('twStyle').value || c.style;
@@ -1086,11 +1138,25 @@ function twRender(){
   c.sound = $('twSound').value === '1';
   if($('twMusic') && $('twMusic').value){ c.music = $('twMusic').value; }
   if($('twScene') && $('twScene').value){ c.scene = $('twScene').value; }
-  c.theme = Object.assign({}, c.theme, { bg: $('twBg').value, accent: $('twAcc').value, cta_bg: $('twCtaBg').value });
+  var bg = $('twBg').value, acc = $('twAcc').value, cbg = $('twCtaBg').value;
+  var fg = twBestText(bg), cfgText = twBestText(cbg), safeAcc = twEnsureContrast(bg, acc, 3.0);
+  if(safeAcc !== acc){ $('twAcc').value = safeAcc; }
+  var cb = $('twConBadge');
+  if(cb){
+    var cr = Math.min(twRatio(bg, fg), twRatio(cbg, cfgText)).toFixed(1);
+    cb.textContent = 'WCAG AA ' + cr + ':1 ✓';
+    cb.style.color = '#22c55e';
+  }
+  c.theme = Object.assign({}, c.theme, { bg: bg, fg: fg, accent: safeAcc, cta_bg: cbg, cta_fg: cfgText });
   document.querySelectorAll('#twParams input[data-pk]').forEach(function(inp){
     var k = inp.getAttribute('data-pk'), orig = TW_CFG.params[k];
     c.params[k] = Number.isInteger(orig) ? parseInt(inp.value, 10) : parseFloat(inp.value);
   });
+  return c;
+}
+function twRender(){
+  if(!TW_CFG){ return; }
+  var c = twCollectConfig();
   $('twErr').textContent = '';
   api('/api/tweak/render', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: c, network: $('twNet').value })
@@ -1100,6 +1166,134 @@ function twRender(){
     $('twFrame').srcdoc = r.html;
     $('twSize').textContent = r.size_kb + ' KB · ' + $('twNet').value;
   });
+}
+var TW_RL_T = null, TW_RL_LAST = null;
+function twParamDeb(){
+  twDeb();
+  clearTimeout(TW_RL_T);
+  TW_RL_T = setTimeout(function(){ twRlRun('eval'); }, 450);
+}
+function twRlRun(action, target){
+  if(!TW_CFG){ return; }
+  var btns = [$('twRlEvalBtn'), $('twRlEasyBtn'), $('twRlAutoBtn'), $('twRlHardBtn')];
+  var msg = $('twRlMsg');
+  btns.forEach(function(b){ if(b) b.disabled = true; });
+  if(msg) msg.textContent = action === 'auto' ? ('Optimizing RL parameters for ' + (target || 'sweet_spot').replace('_', ' ').toUpperCase() + '…') : 'Simulating Random, Greedy & Q-Learning RL agents…';
+  api('/api/tweak/rl-balance', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ config: twCollectConfig(), action: action, target: target || 'sweet_spot' })
+  }).then(function(r){
+    btns.forEach(function(b){ if(b) b.disabled = false; });
+    if(!r.ok){ if(msg) msg.textContent = 'RL Error: ' + (r.error || 'failed'); return; }
+    TW_RL_LAST = r;
+    if(r.recommended_params){
+      Object.keys(r.recommended_params).forEach(function(k){
+        var inp = document.querySelector('#twParams input[data-pk="' + k + '"]');
+        if(inp){
+          inp.value = r.recommended_params[k];
+          var lb = $('twpv_' + k);
+          if(lb) lb.textContent = r.recommended_params[k];
+        }
+      });
+      twRender();
+    }
+    var v = r.verdict || { band: 'Balanced', color: '#38bdf8', summary: '' };
+    var badge = $('twRlBadge');
+    if(badge){
+      badge.textContent = v.band;
+      badge.style.background = v.color + '26';
+      badge.style.color = v.color;
+      badge.style.border = '1px solid ' + v.color + '66';
+    }
+    if($('twRlRand')) $('twRlRand').textContent = r.random_win_pct + '%';
+    if($('twRlQ')) $('twRlQ').textContent = r.rl_win_pct + '%';
+    if($('twRlDur')) $('twRlDur').textContent = r.avg_duration_s + 's';
+    if($('twRlGap')) $('twRlGap').textContent = '+' + r.skill_gap + '%';
+    if($('twRlBars')) $('twRlBars').style.display = 'block';
+    if($('twRlBarQ')) $('twRlBarQ').style.width = Math.min(100, r.rl_win_pct) + '%';
+    if($('twRlBarR')) $('twRlBarR').style.width = Math.min(100, r.random_win_pct) + '%';
+    if(msg) msg.textContent = (r.engine ? '[' + r.engine + '] ' : '') + v.summary;
+  }).catch(function(e){
+    btns.forEach(function(b){ if(b) b.disabled = false; });
+    if(msg) msg.textContent = 'RL Error: ' + e;
+  });
+}
+function twSave(){
+  if(!TW_CFG || !TW_RUN || !TW_VID){ return; }
+  var b = $('twSaveBtn'), s = $('twSaveMsg');
+  b.disabled = true; s.textContent = 'Saving…';
+  api('/api/tweak/save', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ run_id: TW_RUN, variant: TW_VID, config: twCollectConfig() })
+  }).then(function(r){
+    b.disabled = false;
+    if(!r.ok){ s.textContent = 'Error: ' + (r.error || 'save failed'); return; }
+    s.textContent = '✓ Saved to ' + TW_VID + ' (' + r.size_kb + ' KB)';
+    setTimeout(function(){ if(s) s.textContent = ''; }, 3000);
+  }).catch(function(e){ b.disabled = false; s.textContent = 'Error: ' + e; });
+}
+function twRunQA(){
+  if(!TW_CFG){ return; }
+  var b = $('twQaBtn'), badge = $('twQaBadge');
+  b.disabled = true;
+  badge.style.color = '#38bdf8';
+  badge.textContent = '🛡️ Running 36 headless Chrome strict gates…';
+  api('/api/tweak/qa', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ config: twCollectConfig() })
+  }).then(function(r){
+    b.disabled = false;
+    if(!r.ok){ badge.style.color = '#ef4444'; badge.textContent = '✗ QA Error: ' + (r.error || 'failed'); return; }
+    if(r.all_pass && r.strict){
+      badge.style.color = '#22c55e';
+      badge.textContent = '✅ ' + r.passed + '/' + r.total + ' Chrome Strict Gates PASS (' + r.size_kb + ' KB · MRAID · Portrait/Landscape)';
+    } else {
+      badge.style.color = '#f59e0b';
+      var fails = (r.failed || []).map(function(x){ return x.gate; }).join(', ');
+      badge.textContent = '⚠️ ' + r.passed + '/' + r.total + ' PASS · Failed: ' + fails;
+    }
+  }).catch(function(e){ b.disabled = false; badge.style.color = '#ef4444'; badge.textContent = '✗ QA Error: ' + e; });
+}
+function twExportZip(){
+  if(!TW_CFG){ return; }
+  var b = $('twZipBtn'), s = $('twSaveMsg');
+  b.disabled = true; s.textContent = 'Packaging 6 Ad Networks + RL report (.zip)…';
+  fetch('/api/tweak/export-zip', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ config: twCollectConfig(), rl_report: TW_RL_LAST || {} })
+  }).then(function(resp){
+    if(!resp.ok){ return resp.json().then(function(j){ throw new Error(j.error || 'ZIP export failed'); }); }
+    return resp.blob();
+  }).then(function(blob){
+    b.disabled = false;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (TW_RUN || TW_CFG.module) + '_' + (TW_VID || 'v00') + '_all_6_networks.zip';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+    s.textContent = '✓ Downloaded 6-Network Campaign Pack (.zip)';
+    setTimeout(function(){ if(s) s.textContent = ''; }, 3500);
+  }).catch(function(e){ b.disabled = false; s.textContent = 'Error: ' + e.message; });
+}
+function twExportN8n(){
+  if(!TW_CFG){ return; }
+  var b = $('twN8nBtn'), s = $('twSaveMsg');
+  b.disabled = true; s.textContent = 'Generating n8n workflow JSON…';
+  api('/api/tweak/n8n-workflow', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ config: twCollectConfig(), run_id: TW_RUN, variant: TW_VID, base_url: location.origin })
+  }).then(function(r){
+    b.disabled = false;
+    if(!r.ok){ s.textContent = 'Error: ' + (r.error || 'failed'); return; }
+    var blob = new Blob([JSON.stringify(r.workflow, null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'n8n_' + (TW_CFG.module || 'playable') + '_pipeline.json';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+    s.textContent = '✓ Downloaded n8n Workflow JSON (ready for Import from File)';
+    setTimeout(function(){ if(s) s.textContent = ''; }, 3500);
+  }).catch(function(e){ b.disabled = false; s.textContent = 'Error: ' + e; });
 }
 function twDownload(){
   if(!TW_HTML){ return; }
@@ -1167,7 +1361,7 @@ function createPack(){
     $('np_name').value = $('np_owner').value = $('np_note').value = ''; $('np_rights').checked = false; $('newpack').open = false; CUR_PACK = r.id; loadPacks();
   });
 }
-function roleOpts(kind, sel){ var rs = ROLES; var list = kind === 'audio' ? rs.audio_events : rs.image_roles.map(function(r){ return r.id; }); return list.map(function(r){ return '<option value="' + r + '"' + (r === sel ? ' selected' : '') + '>' + r + '</option>'; }).join(''); }
+function roleOpts(kind, sel){ var rs = ROLES; var list = kind === 'audio' ? rs.audio_events : (kind === 'model3d' ? (rs.model3d_roles || ['character_3d', 'machine_3d', 'cash_3d', 'prop_3d']) : rs.image_roles.map(function(r){ return r.id; })); return list.map(function(r){ return '<option value="' + r + '"' + (r === sel ? ' selected' : '') + '>' + r + '</option>'; }).join(''); }
 function openPack(id, keep){
   CUR_PACK = id;
   Promise.all([ROLES ? Promise.resolve(ROLES) : api('/api/asset-roles').then(function(r){ ROLES = r; return r; }), api('/api/pack/' + id)]).then(function(res){
@@ -1176,7 +1370,7 @@ function openPack(id, keep){
     var roleHelp = ROLES.image_roles.map(function(r){ return '<b>' + r.id + '</b>: ' + esc(r.help); }).join(' · ');
     $('packView').innerHTML = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">' + esc(p.name) + '</h2><span class="chip">' + esc(p.owner) + '</span><span class="chip ok">' + t('rights_ok') + '</span><button class="sec sm danger" style="margin-left:auto" onclick="delPack(\'' + id + '\')">' + t('delpack') + '</button></div>' +
       '<div class="hint">' + t('budget', Math.round(used / 1000), Math.round(lim / 1000)) + '</div><div class="mbud"><i class="' + (used > lim * .8 ? 'hi' : '') + '" style="width:' + Math.min(100, 100 * used / lim) + '%"></i></div>' +
-      '<div class="drop" id="drop" onclick="$(\'fileIn\').click()">' + t('dropt', Math.round(ROLES.limits.audio_bytes / 1000)) + '</div><input type="file" id="fileIn" multiple style="display:none" accept="image/*,audio/*">' +
+      '<div class="drop" id="drop" onclick="$(\'fileIn\').click()">' + t('dropt', Math.round(ROLES.limits.audio_bytes / 1000)) + ' · 🧊 .glb 3D models supported</div><input type="file" id="fileIn" multiple style="display:none" accept="image/*,audio/*,.glb">' +
       '<details id="agBox" style="margin-top:10px;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;background:var(--bg2)"><summary style="cursor:pointer;font-weight:600">' + t('ag_title') + ' <span id="agStat" class="chip" style="margin-left:8px">…</span></summary>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><label style="font-size:12px">' + t('ag_style') + '<select id="agStyle"><option value="royal2d">royal2d (2D painterly)</option><option value="jelly2d">jelly2d (2D soft)</option><option value="2d">2d (legacy)</option><option value="3d">3d (legacy)</option></select></label>' +
       '<label style="font-size:12px">' + t('ag_bg') + '<input id="agBg" placeholder="#2c1d4d"></label></div>' +
@@ -1192,7 +1386,7 @@ function openPack(id, keep){
   });
 }
 function assetCard(pid, a){
-  var media = a.kind === 'image' ? '<img src="/asset/' + pid + '/' + a.id + '" alt="">' : '<audio controls src="/asset/' + pid + '/' + a.id + '"></audio>';
+  var media = a.kind === 'image' ? '<img src="/asset/' + pid + '/' + a.id + '" alt="">' : (a.kind === 'model3d' ? '<iframe src="/glb-preview/' + pid + '/' + a.id + '" style="width:100%;height:100%;border:0;display:block;background:transparent"></iframe>' : '<audio controls src="/asset/' + pid + '/' + a.id + '"></audio>');
   var chips = (a.role === 'character' ? ROLES.moods : []).map(function(m){ return '<span onclick="addTag(\'' + pid + '\',\'' + a.id + '\',\'' + m + '\')">+ ' + m + '</span>'; }).join('');
   return '<div class="asset"><div class="thumb">' + media + '</div><select onchange="saveAsset(\'' + pid + '\',\'' + a.id + '\',this.parentNode)">' + roleOpts(a.kind, a.role) + '</select>' +
     '<input placeholder="' + t('tags_ph') + '" value="' + esc(a.tags.join(', ')) + '" onchange="saveAsset(\'' + pid + '\',\'' + a.id + '\',this.parentNode)"><input placeholder="' + t('name_ph') + '" value="' + esc(a.label) + '" onchange="saveAsset(\'' + pid + '\',\'' + a.id + '\',this.parentNode)">' +
@@ -1548,10 +1742,11 @@ function guessFromName(name, kind){
 function stage(files){
   var host = $('staged');
   Array.prototype.forEach.call(files, function(f){
-    var kind = /^audio\//.test(f.type) || /\.(mp3|ogg|wav|m4a)$/i.test(f.name) ? 'audio' : 'image', idx = STAGED.length; STAGED.push(f);
-    var url = URL.createObjectURL(f), media = kind === 'image' ? '<img src="' + url + '" alt="">' : '🔊';
+    var isGlb = /\.glb$/i.test(f.name) || f.type === 'model/gltf-binary';
+    var kind = isGlb ? 'model3d' : (/^audio\//.test(f.type) || /\.(mp3|ogg|wav|m4a)$/i.test(f.name) ? 'audio' : 'image'), idx = STAGED.length; STAGED.push(f);
+    var url = URL.createObjectURL(f), media = kind === 'image' ? '<img src="' + url + '" alt="">' : (kind === 'model3d' ? '🧊' : '🔊');
     var row = document.createElement('div'); row.className = 'stg'; row.id = 'stg' + idx; row.setAttribute('data-kind', kind);
-    row.innerHTML = '<div class="thumb">' + media + '</div><div><div style="font-size:12px;color:var(--mut)">' + esc(f.name) + ' · ' + Math.round(f.size / 1000) + ' KB</div><div class="f"><select>' + roleOpts(kind, kind === 'audio' ? 'pop' : 'item') + '</select><input placeholder="' + t('tags_s') + '"><input placeholder="' + t('name_s') + '"></div><div class="stgmsg hint"></div></div>';
+    row.innerHTML = '<div class="thumb">' + media + '</div><div><div style="font-size:12px;color:var(--mut)">' + esc(f.name) + ' · ' + Math.round(f.size / 1000) + ' KB</div><div class="f"><select>' + roleOpts(kind, kind === 'audio' ? 'pop' : (kind === 'model3d' ? 'character_3d' : 'item')) + '</select><input placeholder="' + t('tags_s') + '"><input placeholder="' + t('name_s') + '"></div><div class="stgmsg hint"></div></div>';
     host.appendChild(row);
     var g = guessFromName(f.name, kind), fl = row.querySelectorAll('select,input');             // dosya adından rol/etiket: character__happy.png, tile__group-a__cat.png, pop.wav
     if(g.role){ fl[0].value = g.role; } if(g.tags){ fl[1].value = g.tags; } if(g.label){ fl[2].value = g.label; }

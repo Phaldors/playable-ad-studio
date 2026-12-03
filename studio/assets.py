@@ -26,8 +26,9 @@ AID_RE = re.compile(r"^[a-f0-9]{10}$")
 TAG_RE = re.compile(r"^[a-z0-9][a-z0-9:_ -]{0,29}$")
 IMAGE_ROLES = {"character": 384, "item": 256, "hazard": 256, "obstacle": 256, "tile": 256, "booster": 256, "background": 1080, "logo": 384}
 AUDIO_EVENTS = ["tap", "pop", "coin", "match", "flip", "error", "win", "jump", "land", "whoosh", "pour", "snap", "bomb", "cta", "lose", "combo", "music"]
+MODEL3D_ROLES = ["character_3d", "machine_3d", "cash_3d", "prop_3d"]
 MOODS = ["idle", "happy", "sad", "wow"]
-LIMITS = {"image_bytes": 8_000_000, "audio_bytes": 300_000, "pack_bytes": 3_000_000, "render_bytes": 2_600_000, "max_assets": 60, "max_pixels": 24_000_000}
+LIMITS = {"image_bytes": 8_000_000, "audio_bytes": 300_000, "model3d_bytes": 2_500_000, "pack_bytes": 3_000_000, "render_bytes": 2_600_000, "max_assets": 60, "max_pixels": 24_000_000}
 ROLE_HELP = {"character": "Maskot/oyuncu. Etiket: idle, happy, sad, wow (ifade)", "item": "Toplanan/vurulan nesne (altın, yıldız…)", "hazard": "Kaçınılan nesne (bomba…)",
              "obstacle": "Runner engeli", "tile": "Kart/taş/parça yüzü (memory, match-3, sürükle-bırak, ayıklama)", "booster": "Güçlendirici (row, col, bomb, color etiketi)", "background": "Arka plan resmi", "logo": "Firma logosu (kutlama ekranında)"}
 
@@ -215,6 +216,25 @@ def add_audio(pack_id: str, data: bytes, event: str, tags=None, label: str = "")
     return a
 
 
+def add_model3d(pack_id: str, data: bytes, role: str = "character_3d", tags=None, label: str = "") -> dict:
+    p = _read(pack_id)
+    role = role or "character_3d"
+    if role not in MODEL3D_ROLES:
+        raise AssetError(f"geçersiz 3D model rolü '{role}' (geçerli: {', '.join(MODEL3D_ROLES)})")
+    if not data or len(data) > LIMITS["model3d_bytes"]:
+        raise AssetError(f"3D model boş ya da {LIMITS['model3d_bytes'] // 1000} KB'tan büyük")
+    if len(data) < 12 or data[:4] != b"glTF":
+        raise AssetError("yalnız geçerli binary glTF 2.0 (.glb) 3D modelleri kabul edilir")
+    tags = _clean_tags(tags)
+    _check_budget(p, len(data))
+    aid = uuid.uuid4().hex[:10]
+    (_dir(pack_id) / f"{aid}.glb").write_bytes(data)
+    a = {"id": aid, "kind": "model3d", "file": f"{aid}.glb", "mime": "model/gltf-binary", "role": role, "tags": tags, "label": _clean_label(label), "bytes": len(data), "sha": hashlib.sha256(data).hexdigest()[:16]}
+    p["assets"].append(a)
+    _write(pack_id, p)
+    return a
+
+
 def update_asset(pack_id: str, aid: str, role: str | None = None, tags=None, label: str | None = None) -> dict:
     if not AID_RE.match(aid or ""):
         raise AssetError("geçersiz varlık kimliği")
@@ -227,6 +247,8 @@ def update_asset(pack_id: str, aid: str, role: str | None = None, tags=None, lab
             raise AssetError(f"geçersiz görsel rolü '{role}'")
         if a["kind"] == "audio" and role not in AUDIO_EVENTS:
             raise AssetError(f"geçersiz ses olayı '{role}'")
+        if a["kind"] == "model3d" and role not in MODEL3D_ROLES:
+            raise AssetError(f"geçersiz 3D model rolü '{role}'")
         a["role"] = role
     if tags is not None:
         a["tags"] = _clean_tags(tags)
@@ -272,6 +294,7 @@ def load_for_render(pack_id: str) -> dict:
     p = _read(pack_id)
     images: dict = {}
     audio: dict = {}
+    models: dict = {}
     total = 0
     for a in sorted(p["assets"], key=lambda x: x["id"]):
         raw = (_dir(pack_id) / a["file"]).read_bytes()
@@ -282,11 +305,13 @@ def load_for_render(pack_id: str) -> dict:
             if a.get("frames", 1) > 1:
                 row.update(frames=a["frames"], fps=a["fps"])
             images.setdefault(a["role"], []).append(row)
+        elif a["kind"] == "model3d":
+            models.setdefault(a["role"], []).append(src)
         else:
             audio.setdefault(a["role"], []).append(src)
     if total > LIMITS["render_bytes"]:
         raise AssetError(f"pakette gömülecek varlıklar {total // 1000} KB; sınır {LIMITS['render_bytes'] // 1000} KB (tek dosya HTML)")
-    return {"images": images, "audio": audio, "meta": {"id": p["id"], "name": p["name"], "owner": p["owner"]}}
+    return {"images": images, "audio": audio, "models": models, "meta": {"id": p["id"], "name": p["name"], "owner": p["owner"]}}
 
 
 def summary(pack_id: str) -> dict:

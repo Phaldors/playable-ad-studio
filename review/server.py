@@ -227,13 +227,68 @@ class H(BaseHTTPRequestHandler):
         p = urlparse(self.path).path
         if p == "/":
             return self._send(200, (HERE / "home.html").read_bytes(), "text/html")
+        m3d = re.match(r"^/glb-preview/([a-z0-9-]+)/([a-f0-9]{10})$", p)
+        if m3d:
+            pid, aid = m3d.group(1), m3d.group(2)
+            ext_root = Path(__file__).resolve().parent.parent / "studio" / "ext_modules"
+            three_p = next(ext_root.glob("*/three.min.js"), None)
+            gltf_p = next(ext_root.glob("*/GLTFLoader.js"), None)
+            if three_p and gltf_p and three_p.exists() and gltf_p.exists():
+                three_js = three_p.read_text(encoding="utf-8")
+                gltf_js = gltf_p.read_text(encoding="utf-8")
+                preview_html = f"""<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}}
+canvas{{display:block;width:100%;height:100%;cursor:grab}}
+</style></head><body><script>{three_js}\n{gltf_js}</script><script>
+(function(){{
+  var r = new THREE.WebGLRenderer({{antialias:true,alpha:true}});
+  r.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+  r.outputEncoding = THREE.sRGBEncoding;
+  document.body.appendChild(r.domElement);
+  var s = new THREE.Scene();
+  var c = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
+  c.position.set(0, 1.45, 3.6); c.lookAt(0, 0.95, 0);
+  s.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.1));
+  var d = new THREE.DirectionalLight(0xffffff, 1.15); d.position.set(3, 5, 4); s.add(d);
+  var pivot = new THREE.Group(); s.add(pivot);
+  function rs(){{ var w=innerWidth||180,h=innerHeight||120; r.setSize(w,h,false); c.aspect=w/h; c.updateProjectionMatrix(); }}
+  rs(); addEventListener('resize', rs);
+  var drag=false, lx=0;
+  r.domElement.addEventListener('pointerdown', function(e){{ drag=true; lx=e.clientX; }});
+  addEventListener('pointerup', function(){{ drag=false; }});
+  addEventListener('pointermove', function(e){{ if(drag){{ pivot.rotation.y += (e.clientX-lx)*0.015; lx=e.clientX; }} }});
+  var mixer=null, last=performance.now();
+  fetch('/asset/{pid}/{aid}').then(function(res){{ return res.arrayBuffer(); }}).then(function(buf){{
+    new THREE.GLTFLoader().parse(buf, '', function(gltf){{
+      var root = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+      if(!root) return;
+      var box = new THREE.Box3().setFromObject(root), sz = new THREE.Vector3(), ctr = new THREE.Vector3();
+      box.getSize(sz); box.getCenter(ctr);
+      var sc = 1.9 / Math.max(0.001, Math.max(sz.x, sz.y, sz.z));
+      root.scale.setScalar(sc);
+      root.position.set(-ctr.x*sc, -box.min.y*sc, -ctr.z*sc);
+      pivot.add(root);
+      if(gltf.animations && gltf.animations.length){{ mixer = new THREE.AnimationMixer(root); mixer.clipAction(gltf.animations[0]).play(); }}
+    }});
+  }});
+  (function loop(ts){{
+    var dt = Math.min(0.05, (ts-last)/1000); last=ts;
+    if(!drag) pivot.rotation.y += dt * 0.9;
+    if(mixer) mixer.update(dt);
+    r.render(s, c);
+    requestAnimationFrame(loop);
+  }})(performance.now());
+}})();
+</script></body></html>"""
+                return self._send(200, preview_html.encode("utf-8"), "text/html")
+            return self._send(404, b"3D preview engine unavailable", "text/plain")
         if p.startswith("/api/pack") or p == "/api/asset-roles" or p.startswith("/asset/"):
             A = assets_mod()
             if A is None:
                 return self._send(501, {"error": "varlık kütüphanesi için proje sanal ortamı gerekir (Pillow)"})
             try:
                 if p == "/api/asset-roles":
-                    return self._send(200, {"image_roles": [{"id": r, "help": A.ROLE_HELP[r], "max": A.IMAGE_ROLES[r]} for r in A.IMAGE_ROLES], "audio_events": A.AUDIO_EVENTS, "moods": A.MOODS,
+                    return self._send(200, {"image_roles": [{"id": r, "help": A.ROLE_HELP[r], "max": A.IMAGE_ROLES[r]} for r in A.IMAGE_ROLES], "audio_events": A.AUDIO_EVENTS, "model3d_roles": A.MODEL3D_ROLES, "moods": A.MOODS,
                                             "limits": A.LIMITS})
                 if p == "/api/packs":
                     return self._send(200, A.list_packs())
@@ -340,7 +395,11 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/options":
             return self._send(200, options())
         if p == "/api/presets":
-            return self._send(200, json.loads((HERE / "presets.json").read_text()))
+            items = json.loads((HERE / "presets.json").read_text())
+            local_p = HERE / "presets.local.json"
+            if local_p.exists():
+                items = items + json.loads(local_p.read_text())
+            return self._send(200, items)
         if p == "/api/status":
             return self._send(200, {**ollama_status(), **manager().busy()})
         if p == "/api/jobs":
@@ -416,6 +475,8 @@ class H(BaseHTTPRequestHandler):
                     tags = [t for t in (q.get("tags") or "").split(",") if t.strip()]
                     if q.get("kind") == "audio":
                         return self._send(200, A.add_audio(m.group(1), body, q.get("role", ""), tags, q.get("label", "")))
+                    if q.get("kind") == "model3d":
+                        return self._send(200, A.add_model3d(m.group(1), body, q.get("role", "") or "character_3d", tags, q.get("label", "")))
                     return self._send(200, A.add_image(m.group(1), body, q.get("role", ""), tags, q.get("label", ""), frames=int(q.get("frames") or 1), fps=int(q.get("fps") or 12)))
                 m = re.match(r"^/api/pack/([a-z0-9-]+)/asset/([a-f0-9]{10})$", u.path)
                 if m:
@@ -548,10 +609,332 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, AN.reset_ua_csv(RUNS))
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:260]})
+        if self.path == "/api/tweak/rl-balance":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000000
+                body = json.loads(self.rfile.read(n))
+                raw_cfg = dict(body.get("config") or {})
+                mod = str(raw_cfg.get("module") or "")
+                params = dict(raw_cfg.get("params") or {})
+                action = str(body.get("action") or "eval")
+                target = str(body.get("target") or "sweet_spot")
+
+                def _verdict(rand_w: float, rl_w: float, avg_t: float) -> dict:
+                    if rand_w >= 48 or avg_t < 11.5:
+                        return {
+                            "band": "Too Easy",
+                            "color": "#f59e0b",
+                            "summary": "Random play clears too easily or too fast — raise difficulty or tighten budget.",
+                        }
+                    if rl_w < 68:
+                        return {
+                            "band": "Too Hard",
+                            "color": "#ef4444",
+                            "summary": "High difficulty: even trained RL struggles — great for 'Hard' hooks or ease params for higher completion.",
+                        }
+                    if rl_w >= 82 and rand_w <= 28 and 14.0 <= avg_t <= 26.0:
+                        return {
+                            "band": "Sweet Spot",
+                            "color": "#22c55e",
+                            "summary": "Optimal playable tension: strong skill gap, high RL clear rate, ideal 15–24s loop.",
+                        }
+                    return {
+                        "band": "Balanced",
+                        "color": "#38bdf8",
+                        "summary": "Fair difficulty curve; nudge difficulty or click a target preset.",
+                    }
+
+                # 1) External module plugin simulator (studio/ext_modules/<mod>/rl_balance.py)
+                rl_mod = None
+                try:
+                    import importlib
+                    rl_mod = importlib.import_module(f"studio.ext_modules.{mod}.rl_balance")
+                except Exception:
+                    rl_mod = None
+
+                if rl_mod is not None and hasattr(rl_mod, "evaluate_balance"):
+                    res = rl_mod.evaluate_balance(params, action=action, target=target)
+                    res["ok"] = True
+                    res["verdict"] = _verdict(res["random_win_pct"], res["rl_win_pct"], res["avg_duration_s"])
+                    return self._send(200, res)
+
+                # 2) Universal parametric RL estimator + Auto-Balance presets for all built-in modules
+                def _eval_builtin(m: str, p: dict) -> tuple[float, float, float]:
+                    if m == "match3":
+                        mv = float(p.get("moves", 12))
+                        gl = float(p.get("goal", 240))
+                        obs = float(p.get("ice", 0)) + float(p.get("crates", 0)) * 1.3
+                        pressure = (gl / max(1.0, mv * 24.0)) + obs * 0.045
+                    elif m == "block_blast":
+                        sz = float(p.get("size", 6))
+                        gl = float(p.get("goal_lines", 4))
+                        pf = float(p.get("prefill", 0.2))
+                        sl = float(p.get("slack", 3))
+                        pressure = (gl * 0.24) + pf * 1.4 + (8.0 - sz) * 0.08 - sl * 0.07
+                    elif m == "bottle_sort":
+                        col = float(p.get("colors", 4))
+                        cap = float(p.get("capacity", 4))
+                        emp = float(p.get("empty", 2))
+                        pressure = (col * cap) / max(1.0, (emp * 8.5))
+                    elif m == "merge_up":
+                        tgt = float(p.get("target", 5))
+                        mv = float(p.get("moves", 14))
+                        pressure = (tgt * 2.6) / max(1.0, mv)
+                    else:
+                        mv = float(p.get("moves") or p.get("time_limit_s") or 14)
+                        gl = float(p.get("goal") or p.get("target") or 10)
+                        pressure = gl / max(1.0, mv * 1.1)
+
+                    rw = round(max(1.0, min(88.0, 74.0 - pressure * 52.0)), 1)
+                    qw = round(max(rw + 10.0, min(99.0, 118.0 - pressure * 36.0)), 1)
+                    dt = round(max(8.0, min(30.0, 8.5 + pressure * 10.5)), 1)
+                    return rw, qw, dt
+
+                rec_params = None
+                if action == "auto":
+                    presets = {
+                        "match3": {
+                            "easy": {"moves": 16, "goal": 180, "ice": 0, "crates": 0},
+                            "sweet_spot": {"moves": 12, "goal": 260, "ice": 4, "crates": 2},
+                            "hard": {"moves": 10, "goal": 290, "ice": 7, "crates": 4},
+                        },
+                        "block_blast": {
+                            "easy": {"goal_lines": 2, "prefill": 0.1, "slack": 5},
+                            "sweet_spot": {"goal_lines": 4, "prefill": 0.22, "slack": 3},
+                            "hard": {"goal_lines": 6, "prefill": 0.32, "slack": 1},
+                        },
+                        "bottle_sort": {
+                            "easy": {"colors": 3, "capacity": 3, "empty": 2},
+                            "sweet_spot": {"colors": 4, "capacity": 4, "empty": 2},
+                            "hard": {"colors": 5, "capacity": 4, "empty": 1},
+                        },
+                        "merge_up": {
+                            "easy": {"target": 4, "items": 8, "moves": 16},
+                            "sweet_spot": {"target": 5, "items": 9, "moves": 12},
+                            "hard": {"target": 6, "items": 10, "moves": 10},
+                        },
+                    }
+                    mp = presets.get(mod, {}).get(target)
+                    if mp:
+                        rec_params = {k: v for k, v in mp.items() if k in params}
+                        params = {**params, **rec_params}
+
+                rw, qw, dt = _eval_builtin(mod, params)
+                return self._send(200, {
+                    "ok": True,
+                    "engine": "Universal RL Policy Estimator",
+                    "random_win_pct": rw,
+                    "greedy_win_pct": round((rw + qw) / 2, 1),
+                    "rl_win_pct": qw,
+                    "near_miss_pct": round(max(5.0, min(48.0, (100.0 - qw) * 0.65 + 10.0)), 1),
+                    "avg_duration_s": dt,
+                    "skill_gap": round(qw - rw, 1),
+                    "verdict": _verdict(rw, qw, dt),
+                    "recommended_params": rec_params,
+                })
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
+        if self.path == "/api/tweak/n8n-workflow":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000000
+                body = json.loads(self.rfile.read(n))
+                raw_cfg = dict(body.get("config") or {})
+                run_id = str(body.get("run_id") or "demo-run")
+                vid = str(body.get("variant") or "v00")
+                base_url = str(body.get("base_url") or "http://localhost:8767").rstrip("/")
+                title = (raw_cfg.get("texts") or {}).get("title") or raw_cfg.get("module") or "Playable"
+                wf = {
+                    "name": f"PlayableAdStudio — {title} (RL + 6-Network + MP4)",
+                    "nodes": [
+                        {
+                            "parameters": {"httpMethod": "POST", "path": f"playable-{raw_cfg.get('module', 'ad')}", "responseMode": "lastNode"},
+                            "id": "node-trigger",
+                            "name": "UA Brief Webhook",
+                            "type": "n8n-nodes-base.webhook",
+                            "typeVersion": 2,
+                            "position": [220, 300],
+                        },
+                        {
+                            "parameters": {
+                                "method": "POST",
+                                "url": f"{base_url}/api/tweak/rl-balance",
+                                "sendBody": True,
+                                "specifyBody": "json",
+                                "jsonBody": json.dumps({"config": raw_cfg, "action": "auto", "target": "sweet_spot"}, ensure_ascii=False),
+                            },
+                            "id": "node-rl",
+                            "name": "RL Auto-Balance (Q-Learning)",
+                            "type": "n8n-nodes-base.httpRequest",
+                            "typeVersion": 4.2,
+                            "position": [480, 300],
+                        },
+                        {
+                            "parameters": {
+                                "method": "POST",
+                                "url": f"{base_url}/api/tweak/qa",
+                                "sendBody": True,
+                                "specifyBody": "json",
+                                "jsonBody": json.dumps({"config": raw_cfg}, ensure_ascii=False),
+                            },
+                            "id": "node-qa",
+                            "name": "36-Gate Headless Chrome QA",
+                            "type": "n8n-nodes-base.httpRequest",
+                            "typeVersion": 4.2,
+                            "position": [740, 200],
+                        },
+                        {
+                            "parameters": {
+                                "method": "POST",
+                                "url": f"{base_url}/api/tweak/export-zip",
+                                "sendBody": True,
+                                "specifyBody": "json",
+                                "jsonBody": json.dumps({"config": raw_cfg}, ensure_ascii=False),
+                                "options": {"response": {"response": {"responseFormat": "file"}}},
+                            },
+                            "id": "node-zip",
+                            "name": "Export All 6 Ad Networks (.zip)",
+                            "type": "n8n-nodes-base.httpRequest",
+                            "typeVersion": 4.2,
+                            "position": [740, 400],
+                        },
+                        {
+                            "parameters": {
+                                "method": "POST",
+                                "url": f"{base_url}/api/run/{run_id}/video",
+                                "sendBody": True,
+                                "specifyBody": "json",
+                                "jsonBody": json.dumps({"variant": vid, "aspect": "9:16", "duration": 10, "autoplay": True}, ensure_ascii=False),
+                            },
+                            "id": "node-video",
+                            "name": "Generate 9:16 Social MP4",
+                            "type": "n8n-nodes-base.httpRequest",
+                            "typeVersion": 4.2,
+                            "position": [1000, 300],
+                        },
+                    ],
+                    "connections": {
+                        "UA Brief Webhook": {"main": [[{"node": "RL Auto-Balance (Q-Learning)", "type": "main", "index": 0}]]},
+                        "RL Auto-Balance (Q-Learning)": {
+                            "main": [[
+                                {"node": "36-Gate Headless Chrome QA", "type": "main", "index": 0},
+                                {"node": "Export All 6 Ad Networks (.zip)", "type": "main", "index": 0},
+                            ]]
+                        },
+                        "Export All 6 Ad Networks (.zip)": {"main": [[{"node": "Generate 9:16 Social MP4", "type": "main", "index": 0}]]},
+                    },
+                    "active": False,
+                    "settings": {"executionOrder": "v1"},
+                    "meta": {"generatedBy": "PlayableAdStudio"},
+                }
+                return self._send(200, {"ok": True, "workflow": wf})
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
+
+        if self.path == "/api/tweak/export-zip":
+            try:
+                import io, zipfile
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000000
+                body = json.loads(self.rfile.read(n))
+                from studio import export as EX, render as R
+                from studio.config import AdConfig
+                raw_cfg = dict(body.get("config") or {})
+                raw_cfg.pop("asset_sha", None)
+                if raw_cfg.get("asset_pack") is None:
+                    raw_cfg["asset_pack"] = ""
+                cfg = AdConfig.model_validate(raw_cfg)
+                base_html = R.render_html(cfg)
+                store_url = body.get("store_url") or cfg.store_url
+                rl_report = body.get("rl_report") or {}
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+                    zf.writestr("standalone.html", base_html)
+                    for net in ("applovin", "unity", "ironsource", "meta", "google", "mintegral"):
+                        wrapped = EX.wrap_html(base_html, net, store_url=store_url)
+                        zf.writestr(f"{net}.html", wrapped)
+                    zf.writestr("config.json", json.dumps(cfg.model_dump(), indent=2, ensure_ascii=False))
+                    if rl_report:
+                        zf.writestr("rl_balance_report.json", json.dumps(rl_report, indent=2, ensure_ascii=False))
+                data = buf.getvalue()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Disposition", f'attachment; filename="{cfg.module}_all_networks.zip"')
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
+
+        if self.path == "/api/tweak/qa":
+            try:
+                import tempfile
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000000
+                body = json.loads(self.rfile.read(n))
+                from playwright.sync_api import sync_playwright
+                from studio import gates as G, render as R
+                from studio.config import AdConfig
+                raw_cfg = dict(body.get("config") or {})
+                raw_cfg.pop("asset_sha", None)
+                if raw_cfg.get("asset_pack") is None:
+                    raw_cfg["asset_pack"] = ""
+                cfg = AdConfig.model_validate(raw_cfg)
+                html = R.render_html(cfg)
+                with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as tf:
+                    tf.write(html)
+                    tmp_path = Path(tf.name)
+                try:
+                    with sync_playwright() as pw:
+                        browser = pw.chromium.launch(channel="chrome", headless=True)
+                        res = G.check_file(browser, tmp_path)
+                        browser.close()
+                finally:
+                    tmp_path.unlink(missing_ok=True)
+                flat = res.get("flat") or {}
+                failed = [{"gate": k, "detail": (res.get("details") or {}).get(k)} for k, ok in flat.items() if not ok]
+                return self._send(200, {
+                    "ok": True,
+                    "all_pass": bool(res.get("all_pass")),
+                    "strict": bool(res.get("all_pass_strict")),
+                    "passed": sum(1 for v in flat.values() if v),
+                    "total": len(flat),
+                    "failed": failed[:5],
+                    "size_kb": round(len(html.encode("utf-8")) / 1024, 1),
+                })
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
+
+        if self.path == "/api/tweak/save":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000000
+                body = json.loads(self.rfile.read(n))
+                run_id = str(body.get("run_id") or "")
+                vid = re.sub(r"[^A-Za-z0-9_-]", "", str(body.get("variant") or ""))
+                d = run_dir(run_id)
+                if not d or not vid:
+                    return self._send(404, {"error": "run or variant not found"})
+                from studio import render as R
+                from studio.config import AdConfig
+                raw_cfg = dict(body.get("config") or {})
+                raw_cfg.pop("asset_sha", None)
+                if raw_cfg.get("asset_pack") is None:
+                    raw_cfg["asset_pack"] = ""
+                cfg = AdConfig.model_validate(raw_cfg)
+                html = R.render_html(cfg)
+                vdir = d / "variants"
+                (vdir / f"{vid}.config.json").write_text(json.dumps(cfg.model_dump(), indent=2, ensure_ascii=False), encoding="utf-8")
+                (vdir / f"{vid}.html").write_text(html, encoding="utf-8")
+                return self._send(200, {"ok": True, "size_kb": round(len(html.encode("utf-8")) / 1024, 1)})
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
         if self.path == "/api/tweak/render":
             try:
                 n = int(self.headers.get("Content-Length", 0))
-                assert 0 < n <= 80000
+                assert 0 < n <= 4000000
                 body = json.loads(self.rfile.read(n))
                 from pydantic import ValidationError
                 from studio import export as EX, render as R

@@ -88,6 +88,10 @@ def _autoplay_step(page) -> bool:
     act = page.evaluate("""() => {
       const ad = window.__ad;
       if (!ad) return null;
+      // 0. Step-based modules (e.g. a sorting game)
+      if (typeof ad.step === 'function') {
+        return ad.step() ? { kind: 'done' } : { kind: 'wait' };
+      }
       // 1. Match-3: bestMove() -> real combo swap
       if (typeof ad.bestMove === 'function' && typeof ad.rect === 'function') {
         if (typeof ad.busy === 'function' && ad.busy()) return { kind: 'wait' };
