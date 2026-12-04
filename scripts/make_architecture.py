@@ -79,7 +79,7 @@ def build(name):
     p.append('  <path class="e" d="M716 296V262"/><text x="768" y="283" class="l">re-checked</text>')
 
     # row 4: studio v2
-    p.append(f'  <text x="24" y="418" class="t">Studio v2: tools on top of the same validated configs</text>')
+    p.append('  <text x="24" y="418" class="t">Studio v2: tools on top of the same validated configs</text>')
     cards = [
         ("Project Studio", ["live Tweaker (0 LLM calls)", "A/B compare, Approve / Reject", "RL Auto-Balance sliders"]),
         ("Local AI &amp; QA (Ollama)", ["Gate QA · 36 sub-checks", "VLM Visual QA (advisory)", "Auto-Fix · 4 UA hooks"]),
@@ -91,7 +91,7 @@ def build(name):
     p.append(f'  <path d="M{W / 2} 374V430" class="e" stroke-dasharray="5 4"/>')
 
     # notes
-    p.append(f'''  <text x="24" y="560" class="s">The LLM never writes game code: it only fills a validated config.</text>
+    p.append('''  <text x="24" y="560" class="s">The LLM never writes game code: it only fills a validated config.</text>
   <text x="24" y="578" class="s">MRAID and network packages are tested against local stubs, not live networks.</text>
   <text x="24" y="596" class="s">Difficulty is simulated by an RL agent, not human-tested. VLM QA accuracy is unmeasured (experiment 012 is designed, not run).</text>
   <text x="24" y="618" class="l">Legend: green = deterministic gate · amber = advisory or human · purple = Studio v2 tool</text>
