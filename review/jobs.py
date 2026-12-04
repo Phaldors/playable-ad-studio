@@ -121,7 +121,7 @@ class JobManager:
         """Yerel AI sprite/sahne üretimi (python -m studio.artgen); tek GPU kuyruğunda sırayla çalışır."""
         if not subjects or not isinstance(subjects, dict) or len(subjects) > 12:
             raise ValueError("1–12 arası geçerli rol/konu çifti gerekli")
-        if style not in ("royal2d", "jelly2d", "2d", "3d"):
+        if style not in ("raw", "royal2d", "jelly2d", "2d", "3d"):
             raise ValueError(f"geçersiz stil: {style}")
         if bg_hex and not re.match(r"^#[0-9a-fA-F]{6}$", bg_hex):
             raise ValueError("geçersiz hex renk (#RRGGBB)")

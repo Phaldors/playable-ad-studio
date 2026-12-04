@@ -79,8 +79,9 @@ var Sound = (function(){
   document.addEventListener('visibilitychange', function(){ if(!ctx){ return; } try{ if(document.hidden){ ctx.suspend(); } else if(!muted){ ctx.resume(); } }catch(e){} });
   function startMusic(){
     if(muted || !ctx){ return; }
-    if(BUF.music && BUF.music.length){ if(musicSrc){ return; } stopSynth(); var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = BUF.music[0]; s.loop = true; g.gain.value = 0.22; s.connect(g); g.connect(master); s.start(); musicSrc = s; return; }
-    if(!(Assets.audio && Assets.audio.music && Assets.audio.music.length)){ startSynth(); }   // paket müziği çözülene kadar bekle
+    var wantPack = (cfg.music === 'pack' || cfg.music === 'auto' || !cfg.music);
+    if(wantPack && BUF.music && BUF.music.length){ if(musicSrc){ return; } stopSynth(); var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = BUF.music[0]; s.loop = true; g.gain.value = 0.22; s.connect(g); g.connect(master); s.start(); musicSrc = s; return; }
+    if(!(wantPack && Assets.audio && Assets.audio.music && Assets.audio.music.length)){ if(cfg.music !== 'pack'){ startSynth(); } }   // paket müziği çözülene kadar bekle
   }
   function stopMusic(){ if(musicSrc){ try{ musicSrc.stop(); }catch(e){} musicSrc = null; } stopSynth(); }
   function needCheck(){ if(!btn){ return; } if(ctx && ctx.state !== 'running' && !muted && gestured){ btn.classList.add('need'); } else { btn.classList.remove('need'); } }   // iOS Safari: kaydırma ses kilidini açmaz; hoparlör düğmesi "Sound?" diye uyarır, bir dokunuş açar

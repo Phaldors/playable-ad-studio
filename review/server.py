@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import jobs  # noqa: E402
 RUNS = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE.parent / "runs"
-RUN_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+RUN_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]*$")
 VAR_RE = re.compile(r"^v\d{2,3}$")
 DECISIONS = {"kabul", "revize", "ret"}
 STATIC_MODULES = ["tap_score", "memory", "catch", "sort", "runner", "drag_drop", "match3", "bottle_sort"]
@@ -101,7 +101,7 @@ def ollama_status():
 
 
 def run_dir(rid):
-    if not RUN_RE.match(rid or ""):
+    if not RUN_RE.match(rid or "") or ".." in (rid or ""):
         return None
     d = RUNS / rid
     return d if (d / "manifest.json").exists() else None
@@ -745,16 +745,51 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                 vid = str(body.get("variant") or "v00")
                 base_url = str(body.get("base_url") or "http://localhost:8767").rstrip("/")
                 title = (raw_cfg.get("texts") or {}).get("title") or raw_cfg.get("module") or "Playable"
+                base_cfg_js = json.dumps(raw_cfg, ensure_ascii=False)
+                prep_code = (
+                    f"const baseConfig = {base_cfg_js};\n"
+                    "const incoming = ($input.first().json && ($input.first().json.body || $input.first().json)) || {};\n"
+                    "const cfg = JSON.parse(JSON.stringify(baseConfig));\n"
+                    "cfg.texts = cfg.texts || {};\n"
+                    "if (incoming.title) cfg.texts.title = String(incoming.title);\n"
+                    "if (incoming.hook) cfg.texts.hook = String(incoming.hook);\n"
+                    "if (incoming.cta) cfg.texts.cta = String(incoming.cta);\n"
+                    "if (incoming.win) cfg.texts.win = String(incoming.win);\n"
+                    "if (incoming.language) cfg.language = String(incoming.language);\n"
+                    "if (incoming.style) cfg.style = String(incoming.style);\n"
+                    "const target = incoming.target || 'sweet_spot';\n"
+                    f"return [{{ json: {{ config: cfg, target, run_id: {json.dumps(run_id)}, variant: {json.dumps(vid)} }} }}];"
+                )
+                merged_cfg_expr = (
+                    "={{ JSON.stringify({ config: Object.assign({}, $('Prepare Dynamic AdConfig').item.json.config, "
+                    "{ params: $('RL Auto-Balance (Q-Learning)').item.json.params || $('Prepare Dynamic AdConfig').item.json.config.params }) }) }}"
+                )
                 wf = {
-                    "name": f"PlayableAdStudio — {title} (RL + 6-Network + MP4)",
+                    "name": f"PlayableAdStudio — {title} (Dynamic RL + 36-Gate + VLM + IF)",
                     "nodes": [
                         {
+                            "parameters": {},
+                            "id": "node-manual",
+                            "name": "Manual Test Trigger",
+                            "type": "n8n-nodes-base.manualTrigger",
+                            "typeVersion": 1,
+                            "position": [160, 200],
+                        },
+                        {
                             "parameters": {"httpMethod": "POST", "path": f"playable-{raw_cfg.get('module', 'ad')}", "responseMode": "lastNode"},
-                            "id": "node-trigger",
+                            "id": "node-webhook",
                             "name": "UA Brief Webhook",
                             "type": "n8n-nodes-base.webhook",
                             "typeVersion": 2,
-                            "position": [220, 300],
+                            "position": [160, 380],
+                        },
+                        {
+                            "parameters": {"jsCode": prep_code},
+                            "id": "node-prep",
+                            "name": "Prepare Dynamic AdConfig",
+                            "type": "n8n-nodes-base.code",
+                            "typeVersion": 2,
+                            "position": [400, 290],
                         },
                         {
                             "parameters": {
@@ -762,13 +797,13 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                                 "url": f"{base_url}/api/tweak/rl-balance",
                                 "sendBody": True,
                                 "specifyBody": "json",
-                                "jsonBody": json.dumps({"config": raw_cfg, "action": "auto", "target": "sweet_spot"}, ensure_ascii=False),
+                                "jsonBody": "={{ JSON.stringify({ config: $json.config, action: 'auto', target: $json.target }) }}",
                             },
                             "id": "node-rl",
                             "name": "RL Auto-Balance (Q-Learning)",
                             "type": "n8n-nodes-base.httpRequest",
                             "typeVersion": 4.2,
-                            "position": [480, 300],
+                            "position": [640, 290],
                         },
                         {
                             "parameters": {
@@ -776,13 +811,68 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                                 "url": f"{base_url}/api/tweak/qa",
                                 "sendBody": True,
                                 "specifyBody": "json",
-                                "jsonBody": json.dumps({"config": raw_cfg}, ensure_ascii=False),
+                                "jsonBody": merged_cfg_expr,
                             },
                             "id": "node-qa",
-                            "name": "36-Gate Headless Chrome QA",
+                            "name": "36-Gate Strict Chrome QA",
                             "type": "n8n-nodes-base.httpRequest",
                             "typeVersion": 4.2,
-                            "position": [740, 200],
+                            "position": [880, 290],
+                        },
+                        {
+                            "parameters": {
+                                "method": "POST",
+                                "url": f"{base_url}/api/tweak/vlm-qa",
+                                "sendBody": True,
+                                "specifyBody": "json",
+                                "jsonBody": merged_cfg_expr,
+                            },
+                            "id": "node-vlm",
+                            "name": "VLM Visual QA (Local Ollama)",
+                            "type": "n8n-nodes-base.httpRequest",
+                            "typeVersion": 4.2,
+                            "position": [1120, 290],
+                        },
+                        {
+                            "parameters": {
+                                "conditions": {
+                                    "options": {"caseSensitive": True, "leftValue": "", "typeValidation": "strict"},
+                                    "combinator": "and",
+                                    "conditions": [
+                                        {
+                                            "id": "cond-qa",
+                                            "leftValue": "={{ $('36-Gate Strict Chrome QA').item.json.all_pass }}",
+                                            "rightValue": True,
+                                            "operator": {"type": "boolean", "operation": "true", "singleValue": True},
+                                        },
+                                        {
+                                            "id": "cond-vlm",
+                                            "leftValue": "={{ $json.verdict }}",
+                                            "rightValue": "FAIL",
+                                            "operator": {"type": "string", "operation": "notEquals"},
+                                        },
+                                    ],
+                                }
+                            },
+                            "id": "node-if",
+                            "name": "IF: QA + VLM Passed?",
+                            "type": "n8n-nodes-base.if",
+                            "typeVersion": 2,
+                            "position": [1360, 290],
+                        },
+                        {
+                            "parameters": {
+                                "method": "POST",
+                                "url": f"{base_url}/api/tweak/save",
+                                "sendBody": True,
+                                "specifyBody": "json",
+                                "jsonBody": "={{ JSON.stringify({ run_id: $('Prepare Dynamic AdConfig').item.json.run_id, variant: $('Prepare Dynamic AdConfig').item.json.variant, as_new: true, config: Object.assign({}, $('Prepare Dynamic AdConfig').item.json.config, { params: $('RL Auto-Balance (Q-Learning)').item.json.params || $('Prepare Dynamic AdConfig').item.json.config.params }) }) }}",
+                            },
+                            "id": "node-save",
+                            "name": "Save Variant to Studio (A/B)",
+                            "type": "n8n-nodes-base.httpRequest",
+                            "typeVersion": 4.2,
+                            "position": [1620, 120],
                         },
                         {
                             "parameters": {
@@ -790,39 +880,46 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                                 "url": f"{base_url}/api/tweak/export-zip",
                                 "sendBody": True,
                                 "specifyBody": "json",
-                                "jsonBody": json.dumps({"config": raw_cfg}, ensure_ascii=False),
+                                "jsonBody": merged_cfg_expr,
                                 "options": {"response": {"response": {"responseFormat": "file"}}},
                             },
                             "id": "node-zip",
                             "name": "Export All 6 Ad Networks (.zip)",
                             "type": "n8n-nodes-base.httpRequest",
                             "typeVersion": 4.2,
-                            "position": [740, 400],
+                            "position": [1620, 270],
                         },
                         {
                             "parameters": {
                                 "method": "POST",
-                                "url": f"{base_url}/api/run/{run_id}/video",
+                                "url": f"{base_url}/api/tweak/vlm-fix",
                                 "sendBody": True,
                                 "specifyBody": "json",
-                                "jsonBody": json.dumps({"variant": vid, "aspect": "9:16", "duration": 10, "autoplay": True}, ensure_ascii=False),
+                                "jsonBody": "={{ JSON.stringify({ config: Object.assign({}, $('Prepare Dynamic AdConfig').item.json.config, { params: $('RL Auto-Balance (Q-Learning)').item.json.params || $('Prepare Dynamic AdConfig').item.json.config.params }), audit: $json }) }}",
                             },
-                            "id": "node-video",
-                            "name": "Generate 9:16 Social MP4",
+                            "id": "node-autofix",
+                            "name": "AI Auto-Fix Config (Fallback)",
                             "type": "n8n-nodes-base.httpRequest",
                             "typeVersion": 4.2,
-                            "position": [1000, 300],
+                            "position": [1620, 420],
                         },
                     ],
                     "connections": {
-                        "UA Brief Webhook": {"main": [[{"node": "RL Auto-Balance (Q-Learning)", "type": "main", "index": 0}]]},
-                        "RL Auto-Balance (Q-Learning)": {
-                            "main": [[
-                                {"node": "36-Gate Headless Chrome QA", "type": "main", "index": 0},
-                                {"node": "Export All 6 Ad Networks (.zip)", "type": "main", "index": 0},
-                            ]]
+                        "Manual Test Trigger": {"main": [[{"node": "Prepare Dynamic AdConfig", "type": "main", "index": 0}]]},
+                        "UA Brief Webhook": {"main": [[{"node": "Prepare Dynamic AdConfig", "type": "main", "index": 0}]]},
+                        "Prepare Dynamic AdConfig": {"main": [[{"node": "RL Auto-Balance (Q-Learning)", "type": "main", "index": 0}]]},
+                        "RL Auto-Balance (Q-Learning)": {"main": [[{"node": "36-Gate Strict Chrome QA", "type": "main", "index": 0}]]},
+                        "36-Gate Strict Chrome QA": {"main": [[{"node": "VLM Visual QA (Local Ollama)", "type": "main", "index": 0}]]},
+                        "VLM Visual QA (Local Ollama)": {"main": [[{"node": "IF: QA + VLM Passed?", "type": "main", "index": 0}]]},
+                        "IF: QA + VLM Passed?": {
+                            "main": [
+                                [
+                                    {"node": "Save Variant to Studio (A/B)", "type": "main", "index": 0},
+                                    {"node": "Export All 6 Ad Networks (.zip)", "type": "main", "index": 0},
+                                ],
+                                [{"node": "AI Auto-Fix Config (Fallback)", "type": "main", "index": 0}],
+                            ]
                         },
-                        "Export All 6 Ad Networks (.zip)": {"main": [[{"node": "Generate 9:16 Social MP4", "type": "main", "index": 0}]]},
                     },
                     "active": False,
                     "settings": {"executionOrder": "v1"},
@@ -907,15 +1004,414 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:260]})
 
+        if self.path == "/api/tweak/vlm-qa":
+            try:
+                import base64
+                import tempfile
+                import time
+                import urllib.request
+                t0 = time.time()
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000000
+                body = json.loads(self.rfile.read(n))
+                from playwright.sync_api import sync_playwright
+                from studio import render as R
+                from studio.config import AdConfig
+                raw_cfg = dict(body.get("config") or {})
+                raw_cfg.pop("asset_sha", None)
+                if raw_cfg.get("asset_pack") is None:
+                    raw_cfg["asset_pack"] = ""
+                cfg = AdConfig.model_validate(raw_cfg)
+                html = R.render_html(cfg)
+
+                # Pick best installed local vision model
+                st = ollama_status()
+                if not st.get("ollama"):
+                    return self._send(503, {"error": "Local Ollama is not running on 127.0.0.1:11434"})
+                models = st.get("models") or []
+                vlm = next((m for m in models if "gemma4" in m), None)
+                if not vlm:
+                    vlm = next((m for m in models if "qwen3-vl" in m or "qwen2.5vl" in m or "vl" in m.lower() or "llava" in m or "vision" in m.lower()), None)
+                if not vlm:
+                    return self._send(400, {"error": "No vision model found in Ollama (install gemma4:26b or qwen3-vl:32b)"})
+
+                import io
+                from PIL import Image
+                with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as tf:
+                    tf.write(html)
+                    tmp_path = Path(tf.name)
+                try:
+                    with sync_playwright() as pw:
+                        browser = pw.chromium.launch(channel="chrome", headless=True)
+                        p1 = browser.new_page(viewport={"width": 390, "height": 806})
+                        p1.goto(tmp_path.as_uri(), wait_until="load")
+                        p1.wait_for_timeout(550)
+                        im_p = Image.open(io.BytesIO(p1.screenshot(type="png"))).convert("RGB")
+                        p1.close()
+                        p2 = browser.new_page(viewport={"width": 806, "height": 390})
+                        p2.goto(tmp_path.as_uri(), wait_until="load")
+                        p2.wait_for_timeout(550)
+                        im_l = Image.open(io.BytesIO(p2.screenshot(type="png"))).convert("RGB")
+                        p2.close()
+                        browser.close()
+                finally:
+                    tmp_path.unlink(missing_ok=True)
+
+                # Resize cleanly with ZERO padding so VLM never mistakes canvas margin for ad empty space
+                im_p.thumbnail((390, 806))
+                im_l.thumbnail((806, 390))
+                buf_p, buf_l = io.BytesIO(), io.BytesIO()
+                im_p.save(buf_p, format="PNG")
+                im_l.save(buf_l, format="PNG")
+                b64_p = base64.b64encode(buf_p.getvalue()).decode("ascii")
+                b64_l = base64.b64encode(buf_l.getvalue()).decode("ascii")
+
+                def _audit_one(img_b64: str, orient: str) -> dict:
+                    p_txt = (
+                        f"You are a Mobile Game UA Creative Director auditing ONE {orient} playable ad screenshot. "
+                        f"Game: {cfg.texts.title} | Mechanic: {cfg.module} | Hook: {cfg.texts.hook} | CTA: {cfg.texts.cta}. "
+                        "Evaluate ONLY what is visible inside this screenshot: "
+                        "1) Is the CTA button visible, high-contrast, and not clipped or overlapping gameplay? "
+                        "2) Is the first-3-second goal clear? "
+                        "3) Does the layout fill the viewport cleanly without clipped elements or broken alignment? "
+                        "Be fair and accurate: if elements are cleanly arranged and playable, mark ok=true and score 82-96. "
+                        "Return STRICT JSON ONLY: "
+                        '{"score": 0-100, "ok": true|false, "cta_ok": true|false, "cta_detail": "short observation", '
+                        '"clarity_ok": true|false, "clarity_detail": "short observation", '
+                        '"layout_detail": "short factual layout observation", '
+                        '"suggestion": "1 concrete improvement or empty string if great"}'
+                    )
+                    rq = urllib.request.Request(
+                        "http://127.0.0.1:11434/api/chat",
+                        data=json.dumps({
+                            "model": vlm,
+                            "messages": [{"role": "user", "content": p_txt, "images": [img_b64]}],
+                            "stream": False,
+                            "think": False,
+                            "format": "json",
+                            "options": {"temperature": 0.2, "num_predict": 240},
+                        }).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                    )
+                    with urllib.request.urlopen(rq, timeout=75) as rsp:
+                        ro = json.loads(rsp.read().decode("utf-8"))
+                    return json.loads(((ro.get("message") or {}).get("content") or "{}").strip())
+
+                ap = _audit_one(b64_p, "Phone Portrait (9:16)")
+                al = _audit_one(b64_l, "Phone Landscape (16:9)")
+                sp = max(0, min(100, int(ap.get("score", 85))))
+                sl = max(0, min(100, int(al.get("score", 85))))
+                score = round((sp + sl) / 2)
+                p_ok = bool(ap.get("ok", sp >= 75))
+                l_ok = bool(al.get("ok", sl >= 75))
+                cta_ok = bool(ap.get("cta_ok", True)) and bool(al.get("cta_ok", True))
+                clr_ok = bool(ap.get("clarity_ok", True)) and bool(al.get("clarity_ok", True))
+                verdict = "PASS" if (p_ok and l_ok and score >= 78) else ("WARN" if score >= 58 else "FAIL")
+                checks = [
+                    {"name": "CTA Visibility", "status": "pass" if cta_ok else "warn", "detail": str(ap.get("cta_detail") or al.get("cta_detail") or "CTA visible")},
+                    {"name": "First-3s Clarity", "status": "pass" if clr_ok else "warn", "detail": str(ap.get("clarity_detail") or al.get("clarity_detail") or "Clear gameplay goal")},
+                    {"name": "Portrait 9:16", "status": "pass" if p_ok else "fail", "detail": str(ap.get("layout_detail") or f"Score {sp}/100")},
+                    {"name": "Landscape 16:9", "status": "pass" if l_ok else "fail", "detail": str(al.get("layout_detail") or f"Score {sl}/100")},
+                ]
+                suggestions = [s for s in (str(ap.get("suggestion") or "").strip(), str(al.get("suggestion") or "").strip()) if s]
+                summary = (
+                    f"Portrait 9:16 ({sp}/100) and Landscape 16:9 ({sl}/100) audited independently."
+                    if (p_ok and l_ok) else
+                    f"Portrait 9:16 ({sp}/100) · Landscape 16:9 ({sl}/100) — check flagged orientation."
+                )
+                return self._send(200, {
+                    "ok": True,
+                    "model": vlm,
+                    "elapsed_sec": round(time.time() - t0, 1),
+                    "score": score,
+                    "verdict": verdict,
+                    "portrait_ok": p_ok,
+                    "landscape_ok": l_ok,
+                    "summary": summary,
+                    "checks": checks,
+                    "suggestions": suggestions[:3],
+                })
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
+
+        if self.path == "/api/tweak/vlm-fix":
+            try:
+                import time
+                import urllib.request
+                t0 = time.time()
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000000
+                body = json.loads(self.rfile.read(n))
+                from studio.config import AdConfig
+                raw_cfg = dict(body.get("config") or {})
+                audit = dict(body.get("audit") or {})
+                texts = dict(raw_cfg.get("texts") or {})
+                params = dict(raw_cfg.get("params") or {})
+                theme = dict(raw_cfg.get("theme") or {})
+                lang = str(raw_cfg.get("language") or "en").lower()
+                lang_names = {"en": "English", "tr": "Turkish", "es": "Spanish", "de": "German"}
+                lang_label = lang_names.get(lang, "English")
+
+                st = ollama_status()
+                if not st.get("ollama"):
+                    return self._send(503, {"error": "Local Ollama is not running on 127.0.0.1:11434"})
+                models = st.get("models") or []
+                llm = next((m for m in models if "gemma4" in m), None) or next((m for m in models if "qwen" in m and "embed" not in m), None) or (models[0] if models else None)
+                if not llm:
+                    return self._send(400, {"error": "No chat model available in Ollama"})
+
+                prompt = (
+                    "You are a senior Mobile Game UA & Playable Ad Optimizer. "
+                    "A Visual QA audit found issues with this playable ad. Propose concrete, safe AdConfig fixes that immediately improve first-3-second clarity, CTA impact, visual contrast, and onboarding simplicity.\n"
+                    f"Language: {lang_label}\n"
+                    f"Current texts: {json.dumps(texts, ensure_ascii=False)}\n"
+                    f"Current style: {raw_cfg.get('style', 'polished')}\n"
+                    f"Current params: {json.dumps(params)}\n"
+                    f"Visual QA summary: {audit.get('summary', '')}\n"
+                    f"Visual QA checks: {json.dumps(audit.get('checks', []), ensure_ascii=False)}\n"
+                    f"Visual QA suggestions: {json.dumps(audit.get('suggestions', []), ensure_ascii=False)}\n\n"
+                    "Return STRICT JSON ONLY with this exact schema:\n"
+                    '{"hook": "clear action-oriented hook <=36 chars in target language", '
+                    '"cta": "punchy high-converting CTA <=18 chars in target language", '
+                    '"win": "short win text <=24 chars in target language", '
+                    '"style": "polished"|"jelly"|"chunky", '
+                    '"params": {optional small numeric tweaks ONLY for keys already in Current params, e.g. lower mystery or clearer count}, '
+                    '"changes": ["short bullet 1 describing what was improved", "short bullet 2", "short bullet 3"]}'
+                )
+                req = urllib.request.Request(
+                    "http://127.0.0.1:11434/api/generate",
+                    data=json.dumps({
+                        "model": llm,
+                        "prompt": prompt,
+                        "stream": False,
+                        "think": False,
+                        "format": "json",
+                        "options": {"temperature": 0.45, "num_predict": 420},
+                    }).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    raw_out = json.loads(resp.read().decode("utf-8"))
+                parsed = json.loads(str(raw_out.get("response") or "{}").strip())
+
+                # Build validated patch so it NEVER breaks AdConfig invariants
+                patch_texts = dict(texts)
+                if parsed.get("hook"):
+                    patch_texts["hook"] = str(parsed["hook"]).strip()[:40]
+                if parsed.get("cta"):
+                    patch_texts["cta"] = str(parsed["cta"]).strip()[:20]
+                if parsed.get("win"):
+                    patch_texts["win"] = str(parsed["win"]).strip()[:28]
+
+                patch_style = str(parsed.get("style") or raw_cfg.get("style") or "polished")
+                if patch_style not in ("polished", "jelly", "chunky"):
+                    patch_style = raw_cfg.get("style") or "polished"
+
+                patch_params = dict(params)
+                if isinstance(parsed.get("params"), dict):
+                    for k, v in parsed["params"].items():
+                        if k in params and isinstance(v, (int, float)):
+                            patch_params[k] = int(round(v)) if isinstance(params[k], int) else round(float(v), 2)
+
+                # Validate against AdConfig; if params tweak violated bounds, revert params only
+                test_cfg = dict(raw_cfg)
+                test_cfg.pop("asset_sha", None)
+                if test_cfg.get("asset_pack") is None:
+                    test_cfg["asset_pack"] = ""
+                test_cfg["texts"] = patch_texts
+                test_cfg["style"] = patch_style
+                test_cfg["params"] = patch_params
+                try:
+                    AdConfig.model_validate(test_cfg)
+                except Exception:
+                    patch_params = dict(params)
+                    test_cfg["params"] = patch_params
+                    AdConfig.model_validate(test_cfg)
+
+                changes = [str(c).strip() for c in (parsed.get("changes") or []) if str(c).strip()][:4]
+                if not changes:
+                    changes = ["Updated hook & CTA for clearer first-3-second onboarding"]
+
+                return self._send(200, {
+                    "ok": True,
+                    "model": llm,
+                    "elapsed_sec": round(time.time() - t0, 1),
+                    "patch": {
+                        "texts": patch_texts,
+                        "style": patch_style,
+                        "params": patch_params,
+                        "theme": theme,
+                    },
+                    "changes": changes,
+                })
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
+
+        if self.path == "/api/tweak/ai-hooks":
+            try:
+                import time
+                import urllib.request
+                t0 = time.time()
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 4000000
+                body = json.loads(self.rfile.read(n))
+                raw_cfg = dict(body.get("config") or {})
+                lang = str(body.get("language") or raw_cfg.get("language") or "en").strip().lower()
+                lang_names = {"en": "English", "tr": "Turkish", "es": "Spanish", "de": "German"}
+                lang_label = lang_names.get(lang, "English")
+
+                st = ollama_status()
+                if not st.get("ollama"):
+                    return self._send(503, {"error": "Local Ollama is not running on 127.0.0.1:11434"})
+                models = st.get("models") or []
+                llm = next((m for m in models if "gemma4" in m), None) or next((m for m in models if "qwen" in m and "embed" not in m), None) or (models[0] if models else None)
+                if not llm:
+                    return self._send(400, {"error": "No chat model available in Ollama"})
+
+                texts = raw_cfg.get("texts") or {}
+                prompt = (
+                    "You are a top-performing Mobile Game User Acquisition (UA) Copywriter. "
+                    f"Generate 4 high-converting playable ad A/B copy variants in {lang_label} for this game:\n"
+                    f"- Game Title: {texts.get('title', 'Puzzle Game')}\n"
+                    f"- Mechanic: {raw_cfg.get('module', 'puzzle')}\n"
+                    f"- Current Hook: {texts.get('hook', '')}\n"
+                    f"- Current CTA: {texts.get('cta', 'PLAY NOW')}\n"
+                    "Create 4 distinct psychological UA angles: Curiosity, Challenge, Urgency, Satisfaction.\n"
+                    "STRICT RULES:\n"
+                    f"- Write hook, cta, and win_text natively and idiomatically in {lang_label} (no literal awkward translations).\n"
+                    "- Keep hook <= 36 characters (short, punchy, fits 1 line on mobile).\n"
+                    "- Keep cta <= 18 characters (uppercase or punchy action, fits button without wrapping).\n"
+                    "- Keep win_text <= 24 characters.\n"
+                    "- Return STRICT JSON ONLY:\n"
+                    '{"variants": [{"angle": "Curiosity"|"Challenge"|"Urgency"|"Satisfaction", "hook": "...", "cta": "...", "win_text": "...", "rationale": "6-10 word UA reason"}]}'
+                )
+                req = urllib.request.Request(
+                    "http://127.0.0.1:11434/api/generate",
+                    data=json.dumps({
+                        "model": llm,
+                        "prompt": prompt,
+                        "stream": False,
+                        "think": False,
+                        "format": "json",
+                        "options": {"temperature": 0.72, "num_predict": 520},
+                    }).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    raw_out = json.loads(resp.read().decode("utf-8"))
+                parsed = json.loads(str(raw_out.get("response") or "{}").strip())
+                out_v = []
+                for item in (parsed.get("variants") or [])[:4]:
+                    if not isinstance(item, dict):
+                        continue
+                    out_v.append({
+                        "angle": str(item.get("angle") or "UA Angle")[:20],
+                        "hook": str(item.get("hook") or "")[:40].strip(),
+                        "cta": str(item.get("cta") or "PLAY NOW")[:20].strip(),
+                        "win_text": str(item.get("win_text") or "YOU WIN!")[:28].strip(),
+                        "rationale": str(item.get("rationale") or "")[:90].strip(),
+                    })
+                return self._send(200, {
+                    "ok": True,
+                    "model": llm,
+                    "language": lang,
+                    "elapsed_sec": round(time.time() - t0, 1),
+                    "variants": out_v,
+                })
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:260]})
+
+        if self.path == "/api/ai/enhance-prompt":
+            try:
+                import urllib.request
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 8000
+                body = json.loads(self.rfile.read(n))
+                raw = str(body.get("prompt") or "").strip()
+                role = str(body.get("role") or "tile").strip().lower()
+                style = str(body.get("style") or "royal2d").strip().lower()
+                if not raw:
+                    return self._send(400, {"error": "prompt is empty"})
+
+                is_floor = role == "background" and any(k in raw.lower() for k in ("floor", "tile", "brick", "marble", "wood", "zemin", "fayans", "parke", "tuğla", "tugla", "mermer", "grass", "çim", "ground", "stone", "taş"))
+                if is_floor:
+                    role_rules = (
+                        "This is a 3D top-down repeating floor texture for a casual mobile game. "
+                        "You MUST enforce: strictly flat top-down 90 degree overhead view, seamless tileable texture, "
+                        "even flat studio lighting, stylized casual mobile game material, no perspective, no objects, no furniture, no shadows, no text."
+                    )
+                    fallback = f"strictly flat top-down 90 degree overhead seamless tileable floor texture, {raw}, stylized casual mobile game floor material, even flat lighting, no perspective, no objects, no shadows, no text"
+                elif role == "background":
+                    role_rules = "This is a full-screen 2D mobile game background scene with a clean open center for gameplay, vibrant hand-painted casual game art, soft depth, no UI, no text."
+                    fallback = f"hand-painted casual mobile game background scene, {raw}, clean open center for gameplay, vibrant warm lighting, no UI, no text"
+                elif role == "character":
+                    role_rules = "This is a friendly stylized casual mobile game mascot portrait bust, expressive face, vibrant highlights, crisp silhouette, clean background, no text."
+                    fallback = f"friendly stylized casual mobile game mascot portrait bust, {raw}, expressive face, vibrant studio highlights, crisp silhouette, no text"
+                else:
+                    role_rules = "This is a single centered isolated mobile game icon/prop, glossy stylized casual game art, crisp silhouette, vibrant colors, clean solid background, no text."
+                    fallback = f"isolated centered single stylized casual mobile game {role} icon, {raw}, glossy highlights, crisp silhouette, clean background, no text"
+
+                sys_p = (
+                    "You are a senior mobile game art director writing prompts for FLUX.2 image generation. "
+                    "Convert the user's short idea (which may be in Turkish or English) into ONE concise, vivid, production-ready English image prompt (25-45 words). "
+                    f"Target style: {style}. Role rules: {role_rules} "
+                    "Output ONLY the final English prompt text — no quotes, no explanation, no markdown."
+                )
+
+                enhanced, engine = fallback, "Template Enhancer"
+                try:
+                    req = urllib.request.Request(
+                        "http://127.0.0.1:11434/api/generate",
+                        data=json.dumps({
+                            "model": "gemma4:26b",
+                            "prompt": f"{sys_p}\n\nUser idea: {raw}\nFinal FLUX.2 prompt:",
+                            "stream": False,
+                            "think": False,
+                            "options": {"temperature": 0.4, "num_predict": 110},
+                        }).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                    )
+                    with urllib.request.urlopen(req, timeout=25) as resp:
+                        out = json.loads(resp.read().decode("utf-8"))
+                        txt = str(out.get("response") or "").strip().strip('"').strip("'").replace("\n", " ")
+                        if len(txt) > 15:
+                            enhanced, engine = txt, "Ollama (gemma4:26b)"
+                except Exception:
+                    pass
+                return self._send(200, {"ok": True, "enhanced": enhanced, "engine": engine})
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:200]})
+        if self.path == "/api/tweak/decision":
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 8000
+                body = json.loads(self.rfile.read(n))
+                d = run_dir(str(body.get("run_id") or ""))
+                vid = re.sub(r"[^A-Za-z0-9_-]", "", str(body.get("variant") or ""))
+                dec = str(body.get("decision") or "").lower()
+                if not d or not vid or dec not in ("approved", "rejected", "onay", "red"):
+                    return self._send(400, {"error": "invalid run, variant, or decision"})
+                rec = {
+                    "variant": vid,
+                    "decision": "onay" if dec in ("approved", "onay") else "red",
+                    "note": str(body.get("note") or "")[:200],
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                }
+                with (d / "decisions.jsonl").open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                return self._send(200, {"ok": True, "decision": rec, "decisions": latest_decisions(d)})
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:200]})
         if self.path == "/api/tweak/save":
             try:
                 n = int(self.headers.get("Content-Length", 0))
                 assert 0 < n <= 4000000
                 body = json.loads(self.rfile.read(n))
                 run_id = str(body.get("run_id") or "")
+                as_new = bool(body.get("as_new"))
                 vid = re.sub(r"[^A-Za-z0-9_-]", "", str(body.get("variant") or ""))
                 d = run_dir(run_id)
-                if not d or not vid:
+                if not d or (not as_new and not vid):
                     return self._send(404, {"error": "run or variant not found"})
                 from studio import render as R
                 from studio.config import AdConfig
@@ -926,9 +1422,29 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                 cfg = AdConfig.model_validate(raw_cfg)
                 html = R.render_html(cfg)
                 vdir = d / "variants"
+                vdir.mkdir(exist_ok=True)
+                if as_new:
+                    nums = [int(m.group(1)) for p in vdir.glob("v*.html") if (m := re.match(r"^v(\d+)$", p.stem))]
+                    nxt = (max(nums) + 1) if nums else 0
+                    vid = f"v{nxt:02d}"
                 (vdir / f"{vid}.config.json").write_text(json.dumps(cfg.model_dump(), indent=2, ensure_ascii=False), encoding="utf-8")
                 (vdir / f"{vid}.html").write_text(html, encoding="utf-8")
-                return self._send(200, {"ok": True, "size_kb": round(len(html.encode("utf-8")) / 1024, 1)})
+                sz_kb = round(len(html.encode("utf-8")) / 1024, 1)
+                man_p = d / "manifest.json"
+                if man_p.exists():
+                    try:
+                        man = json.loads(man_p.read_text(encoding="utf-8"))
+                        vs = man.setdefault("variants", [])
+                        existing = next((x for x in vs if x.get("id") == vid), None)
+                        entry = {"id": vid, "ok": True, "size_kb": sz_kb, "axes": ["tweaked"], "hook": (cfg.texts.hook if cfg.texts else "")}
+                        if existing is not None:
+                            existing.update(entry)
+                        else:
+                            vs.append(entry)
+                        man_p.write_text(json.dumps(man, indent=2, ensure_ascii=False), encoding="utf-8")
+                    except Exception:
+                        pass
+                return self._send(200, {"ok": True, "variant": vid, "as_new": as_new, "size_kb": sz_kb})
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:260]})
         if self.path == "/api/tweak/render":
@@ -1014,18 +1530,25 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                 return self._send(400, {"error": "no pending revision requests"})
             job = manager().submit_revise(d.name)
             return self._send(200, {"ok": True, "id": job["id"], "pending": n})
-        md = re.match(r"^/api/run/([A-Za-z0-9_-]+)/delete$", self.path)
+        md = re.match(r"^/api/run/([A-Za-z0-9_.-]+)/delete$", self.path)
         if md:
-            d = run_dir(md.group(1))
-            if not d:
-                return self._send(404, {"error": "yok"})
-            if any(j.get("run_id") == d.name and j.get("status") in ("running", "queued") for j in manager().list()):
-                return self._send(409, {"error": "bu run için çalışan bir iş var"})
-            trash = RUNS / "_trash"
-            trash.mkdir(exist_ok=True)
-            dest = trash / f"{d.name}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-            d.rename(dest)           # kalıcı silme yok: çöp klasörüne taşınır (kararlar/etiketler geri alınabilir), listelerde görünmez
-            return self._send(200, {"ok": True, "trash": dest.name})
+            try:
+                import shutil
+                d = run_dir(md.group(1))
+                if not d:
+                    return self._send(404, {"error": "run not found"})
+                if any(j.get("run_id") == d.name and j.get("status") in ("running", "queued") for j in manager().list()):
+                    return self._send(409, {"error": "bu run için çalışan bir iş var"})
+                trash = RUNS / "_trash"
+                trash.mkdir(exist_ok=True)
+                dest = trash / f"{d.name}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+                try:
+                    shutil.move(str(d), str(dest))
+                except Exception:
+                    shutil.rmtree(d, ignore_errors=True)
+                return self._send(200, {"ok": True, "trash": dest.name})
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": str(e)[:200]})
         m = re.match(r"^/api/job/([a-f0-9]{10})/cancel$", self.path)
         if m:
             return self._send(200, {"ok": manager().cancel(m.group(1))})

@@ -24,13 +24,13 @@ ASSETS_DIR = Path(os.environ.get("STUDIO_ASSETS_DIR") or ROOT / "assets")
 PACK_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,48}$")
 AID_RE = re.compile(r"^[a-f0-9]{10}$")
 TAG_RE = re.compile(r"^[a-z0-9][a-z0-9:_ -]{0,29}$")
-IMAGE_ROLES = {"character": 384, "item": 256, "hazard": 256, "obstacle": 256, "tile": 256, "booster": 256, "background": 1080, "logo": 384}
-AUDIO_EVENTS = ["tap", "pop", "coin", "match", "flip", "error", "win", "jump", "land", "whoosh", "pour", "snap", "bomb", "cta", "lose", "combo", "music"]
-MODEL3D_ROLES = ["character_3d", "machine_3d", "cash_3d", "prop_3d"]
+IMAGE_ROLES = {"character": 384, "item": 256, "hazard": 256, "obstacle": 256, "tile": 256, "booster": 256, "background": 1080, "logo": 384, "none": 1080}
+AUDIO_EVENTS = ["tap", "pop", "coin", "match", "flip", "error", "win", "jump", "land", "whoosh", "pour", "snap", "bomb", "cta", "lose", "combo", "music", "none"]
+MODEL3D_ROLES = ["character_3d", "machine_3d", "cash_3d", "prop_3d", "none"]
 MOODS = ["idle", "happy", "sad", "wow"]
 LIMITS = {"image_bytes": 8_000_000, "audio_bytes": 300_000, "model3d_bytes": 2_500_000, "pack_bytes": 3_000_000, "render_bytes": 2_600_000, "max_assets": 60, "max_pixels": 24_000_000}
 ROLE_HELP = {"character": "Maskot/oyuncu. Etiket: idle, happy, sad, wow (ifade)", "item": "Toplanan/vurulan nesne (altın, yıldız…)", "hazard": "Kaçınılan nesne (bomba…)",
-             "obstacle": "Runner engeli", "tile": "Kart/taş/parça yüzü (memory, match-3, sürükle-bırak, ayıklama)", "booster": "Güçlendirici (row, col, bomb, color etiketi)", "background": "Arka plan resmi", "logo": "Firma logosu (kutlama ekranında)"}
+             "obstacle": "Runner engeli", "tile": "Kart/taş/parça yüzü (memory, match-3, sürükle-bırak, ayıklama)", "booster": "Güçlendirici (row, col, bomb, color etiketi)", "background": "Arka plan resmi", "logo": "Firma logosu (kutlama ekranında)", "none": "Pasif (pakette saklanır, oyuna gömülmez)"}
 
 
 class AssetError(ValueError):
@@ -297,6 +297,8 @@ def load_for_render(pack_id: str) -> dict:
     models: dict = {}
     total = 0
     for a in sorted(p["assets"], key=lambda x: x["id"]):
+        if a.get("role") == "none":
+            continue
         raw = (_dir(pack_id) / a["file"]).read_bytes()
         total += len(raw)
         src = f"data:{a['mime']};base64," + base64.b64encode(raw).decode()

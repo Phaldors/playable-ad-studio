@@ -21,7 +21,7 @@ nav button.on,nav a.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgb
 .lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surf);margin-left:auto}
 .lang button{font:700 11px inherit;color:var(--mut);background:transparent;border:0;padding:5px 8px;cursor:pointer}
 .lang button.on{background:var(--acc);color:#fff}
-.chips{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow:hidden}
+.chips{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow:visible}
 .chip{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--surf);color:var(--mut);white-space:nowrap}
 .chip.ok{color:var(--ok);background:var(--ok-bg);border-color:#bbf7d0}
 .chip.bad{color:var(--bad);background:var(--bad-bg);border-color:#fecaca}
@@ -35,6 +35,7 @@ main{max-width:1220px;margin:0 auto;padding:22px 20px 40px}
 section{animation:rise .22s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
 .grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;align-items:start}
+.grid2>*{min-width:0}
 @media(max-width:920px){.grid2{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
 #p-gen .grid2>.card:last-child,#p-ai .grid2>.card:last-child{position:sticky;top:76px}
@@ -167,9 +168,9 @@ pre.log{margin:10px 0 0;background:#0f172a;border-radius:9px;padding:10px 12px;m
 .ai-presets{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
 .ai-presets button{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--surf)}
 .ai-q{display:flex;flex-direction:column;gap:6px;margin:8px 0 14px;max-height:220px;overflow:auto}
-.ai-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:var(--surf);border:1px solid var(--line);font-size:13px}
-.ai-row b{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--acc-bg);color:var(--acc2);white-space:nowrap}
-.ai-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155}
+.ai-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:var(--surf);border:1px solid var(--line);font-size:13px;min-width:0}
+.ai-row b{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--acc-bg);color:var(--acc2);white-space:nowrap;flex-shrink:0}
+.ai-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155}
 .ai-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}
 .ai-tile{border:1px solid var(--line);border-radius:11px;padding:8px;background:var(--surf);text-align:center;transition:border-color .15s}
 .ai-tile:hover{border-color:var(--line2);background:#fff}
@@ -263,7 +264,7 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
 .rmore summary{list-style:none;cursor:pointer;padding:6px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--surf);color:var(--fg);font-size:13px;font-weight:800;line-height:1.15;user-select:none}
 .rmore summary::-webkit-details-marker{display:none}
 .rmore[open] .rmenu{display:flex}
-.rmenu{display:none;position:absolute;right:0;top:calc(100% + 5px);min-width:155px;flex-direction:column;gap:4px;padding:6px;border-radius:10px;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 26px rgba(0,0,0,.35);z-index:40}
+.rmenu{display:none;position:absolute;left:0;top:calc(100% + 5px);min-width:155px;flex-direction:column;gap:4px;padding:6px;border-radius:10px;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 26px rgba(0,0,0,.35);z-index:50}
 .rmenu button,.rmenu a{width:100%;text-align:left;text-decoration:none}
 .rmenu button{justify-content:flex-start;border:none;background:transparent;padding:7px 10px;font-size:12.5px;border-radius:7px}
 .rmenu button:hover{background:var(--surf)}
@@ -278,13 +279,13 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
 <div class="bgfx"><i></i><i></i><i></i></div>
 <header>
  <div class="brand"><img src="/logo.svg" alt=""><div class="wm">Playable Ad <span>Studio</span><small data-i="tagline"></small></div></div>
- <nav><button id="t-gen" class="on" onclick="tab('gen')" data-i="tab_gen"></button><button id="t-runs" onclick="tab('runs')" data-i="tab_runs"></button><button id="t-assets" onclick="tab('assets')" data-i="tab_assets"></button><button id="t-ai" onclick="tab('ai')" data-i="tab_ai"></button><button id="t-ana" onclick="tab('ana')" data-i="tab_ana"></button><a href="/review" data-i="tab_review"></a></nav>
+ <nav><button id="t-runs" class="on" onclick="tab('runs')" data-i="tab_runs"></button><button id="t-assets" onclick="tab('assets')" data-i="tab_assets"></button><button id="t-gen" onclick="tab('gen')" data-i="tab_gen"></button><button id="t-ai" onclick="tab('ai')" data-i="tab_ai"></button><button id="t-ana" onclick="tab('ana')" data-i="tab_ana"></button></nav>
  <div class="lang" id="lang"><button id="l-en" onclick="setLang('en')">EN</button><button id="l-tr" onclick="setLang('tr')">TR</button></div>
  <button type="button" class="tbtn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
  <div class="chips" id="chips"></div>
 </header>
 <main>
-<section id="p-gen">
+<section id="p-gen" style="display:none">
  <div class="grid2">
   <div class="card">
    <h2 data-i="new_title"></h2><p class="s" data-i="new_sub"></p>
@@ -298,17 +299,13 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
    <div class="mgrid" id="mgrid"></div>
    <div class="mod-hero" id="modhero"><span class="em" id="modem">✎</span><div class="hint" id="modhint" style="margin:0;min-height:0"></div></div>
    <div id="mechWrap" style="display:none"><label data-i="mech_l"></label><textarea id="core_mechanic" placeholder="Swap neighbouring gems to line up three or more of the same color..."></textarea></div>
-   <h3 data-i="h_style"></h3>
-   <label data-i="style_l"></label><select id="vstyle" onchange="onStyle()"></select>
-   <div class="hint" id="vshint"></div>
-   <div id="vsWrap" style="display:none"><label data-i="vs_l"></label><input id="visual_style" placeholder="rich glossy jewels, gold trim, deep gradients"></div>
+   <div style="display:none"><select id="vstyle" onchange="onStyle()"></select><div id="vshint"></div><div id="vsWrap"><input id="visual_style" value="clean vibrant mobile game art"></div></div>
    <h3 data-i="h_assets"></h3>
-   <div class="artmodes" id="artmodes">
+   <div class="artmodes" id="artmodes" style="grid-template-columns:1fr 1fr">
     <button type="button" class="am on" id="am-builtin" onclick="setArtMode('builtin')"><b data-i="am_bi_t"></b><small data-i="am_bi_s"></small></button>
     <button type="button" class="am" id="am-pack" onclick="setArtMode('pack')"><b data-i="am_pk_t"></b><small data-i="am_pk_s"></small></button>
-    <button type="button" class="am" id="am-ai" onclick="setArtMode('ai')"><b data-i="am_ai_t"></b><small data-i="am_ai_s"></small></button>
    </div>
-   <div id="packPickWrap">
+   <div id="packPickWrap" style="display:none">
     <label data-i="pack_l" style="margin-top:4px"></label>
     <select id="asset_pack" onchange="onPack()"></select>
     <div class="hint" id="pkhint"></div>
@@ -324,9 +321,10 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
     </div>
     <div id="aiPlanDesc"></div>
    </div>
-   <div class="row2" style="margin-top:6px"><div><label data-i="rules_l"></label><input id="brand_rules" placeholder="gambling, violence"></div><div><label><span data-i="nvar_l"></span>: <b id="nv">6</b></label><input id="max_variants" type="range" min="1" max="15" value="6" oninput="nv.textContent=this.value;est()"></div></div>
+   <div style="margin-top:8px"><label><span data-i="nvar_l"></span>: <b id="nv">6</b></label><input id="max_variants" type="range" min="1" max="15" value="6" oninput="nv.textContent=this.value;est()"></div>
    <details><summary data-i="adv"></summary>
     <p class="s" style="margin-top:6px" data-i="adv_s"></p>
+    <div style="margin-bottom:6px"><label data-i="rules_l"></label><input id="brand_rules" placeholder="gambling, violence"></div>
     <div class="row3"><div><label data-i="f_style"></label><select id="preferred_style"></select></div><div><label data-i="f_scene"></label><select id="preferred_scene"></select></div><div><label data-i="f_font"></label><select id="preferred_font"></select></div></div>
     <div class="row2"><div><label data-i="f_char"></label><select id="preferred_character"></select></div><div><label data-i="f_sound"></label><select id="sound"><option value="1"></option><option value="0"></option></select></div></div>
     <div class="check"><input type="checkbox" id="use_brand" onchange="est()"><span data-i="usebrand"></span></div>
@@ -350,15 +348,20 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
  </div>
 </section>
 <section id="p-runs" style="display:none">
- <div class="card" style="margin-bottom:18px"><h2 data-i="jobs_t"></h2><p class="s" data-i="jobs_s"></p><div id="jobs"></div></div>
- <div class="card">
-  <h2 data-i="runs_t"></h2><p class="s" data-i="runs_s"></p>
-  <div class="runs-bar">
-   <input id="runSearch" placeholder="Search productions…" oninput="renderRuns()">
-   <select id="runModFilter" onchange="renderRuns()"><option value="">All modules</option></select>
-   <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600;cursor:pointer"><input type="checkbox" id="runHideFail" onchange="renderRuns()" style="width:auto"> Hide failed</label>
+ <div class="grid2" style="grid-template-columns:1fr 300px;align-items:start">
+  <div class="card">
+   <h2 data-i="runs_t"></h2><p class="s" data-i="runs_s"></p>
+   <div class="runs-bar">
+    <input id="runSearch" placeholder="Search productions…" oninput="renderRuns()">
+    <select id="runModFilter" onchange="renderRuns()"><option value="">All modules</option></select>
+    <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600;cursor:pointer"><input type="checkbox" id="runHideFail" onchange="renderRuns()" style="width:auto"> Hide failed</label>
+   </div>
+   <div id="runs" class="runs"></div>
   </div>
-  <div id="runs" class="runs"></div>
+  <div class="card sticky-card" style="padding:16px">
+   <h2 data-i="jobs_t" style="font-size:15px"></h2><p class="s" data-i="jobs_s" style="font-size:12px;margin-bottom:10px"></p>
+   <div id="jobs" style="max-height:calc(100vh - 210px);overflow-y:auto;padding-right:4px"></div>
+  </div>
  </div>
 </section>
 <section id="p-assets" style="display:none">
@@ -407,9 +410,11 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
    </div>
    <div style="margin-top:8px"><label data-i="ai_prompt_l"></label>
     <div style="display:flex;gap:8px">
-     <input id="aiPrompt" style="flex:1" placeholder="glowing golden dragon egg with emerald gems" onkeydown="if(event.key==='Enter'){event.preventDefault();aiAddItem();}">
+     <input id="aiPrompt" style="flex:1" placeholder="e.g. flat brick floor, golden crown, pembe mermer zemin…" onkeydown="if(event.key==='Enter'){event.preventDefault();aiAddItem();}">
+     <button class="sec" id="aiEnhBtn" onclick="aiEnhancePrompt()" title="Expand short idea into a studio FLUX.2 prompt using local Ollama">✨ Enhance</button>
      <button class="sec" onclick="aiAddItem()" data-i="ai_add_btn"></button>
     </div>
+    <div class="hint" id="aiEnhMsg" style="margin-top:4px"></div>
    </div>
    <div class="hint" style="margin-top:10px" data-i="ai_presets_l"></div>
    <div class="ai-presets">
@@ -427,6 +432,7 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
    <div class="row2">
     <div><label data-i="ag_style"></label>
      <select id="aiStyle">
+      <option value="raw" selected>✨ Free Prompt (No Override)</option>
       <option value="royal2d">royal2d (Hand-painted 2D Royal)</option>
       <option value="jelly2d">jelly2d (Soft 2D Jelly)</option>
       <option value="2d">2d (Classic 2D)</option>
@@ -444,7 +450,21 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
     <button class="primary" id="aiGo" onclick="aiGenerate()" data-i="ai_gen_btn"></button>
     <span id="aiMsg" class="hint" style="margin:0"></span>
    </div>
-   <pre id="aiLog" style="display:none;max-height:170px;overflow:auto;font-size:11px;margin-top:10px;padding:10px;background:rgba(0,0,0,.35);border-radius:8px;white-space:pre-wrap"></pre>
+   <div id="aiProgWrap" style="display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf)">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;margin-bottom:7px">
+     <span id="aiProgLbl">Initializing FLUX.2…</span>
+     <span id="aiProgPct" style="color:var(--acc2);font-variant-numeric:tabular-nums">0%</span>
+    </div>
+    <div style="height:8px;border-radius:999px;background:rgba(148,163,184,.18);overflow:hidden">
+     <div id="aiProgBar" style="height:100%;width:4%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:width .35s ease"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11.5px;color:var(--mut)">
+     <span id="aiProgMeta">Local Apple Silicon MLX</span>
+     <details style="margin:0"><summary style="cursor:pointer;font-size:11px;color:var(--mut)">Technical log</summary>
+      <pre id="aiLog" style="max-height:150px;overflow:auto;font-size:10.5px;margin-top:6px;padding:8px;background:rgba(0,0,0,.35);border-radius:8px;white-space:pre-wrap"></pre>
+     </details>
+    </div>
+   </div>
   </div>
   <div class="card">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -571,8 +591,8 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
 <script>
 /* ---------------- i18n: varsayılan İngilizce, isteğe bağlı Türkçe ---------------- */
 var I = {
- tagline:['AI-made playable ads','Yapay zekâyla playable reklam'], tab_gen:['Create','Üret'], tab_runs:['Runs','Üretimler'], tab_assets:['Assets','Varlıklar'], tab_ai:['✨ AI Studio','✨ AI Üretim'], tab_ana:['📊 Analytics','📊 Analitik'], tab_review:['Review →','İnceleme →'],
- new_title:['New production','Yeni üretim'], new_sub:['Fill in the brief; you can lock a game type or describe your own. The system writes the game, runs it through the gates and builds its variants.','Brief\'i doldur; oyun türünü kilitleyebilir ya da kendin tarif edebilirsin. Sistem oyunu yazar, kapılardan geçirir ve varyantlarını üretir.'],
+ tagline:['Self-Hosted Playable & UA Creative Factory','Self-Hosted Playable & UA Kreatif Stüdyosu'], tab_gen:['✨ AI Quick-Start','✨ AI Hızlı Başlat'], tab_runs:['🎮 Studio','🎮 Stüdyo'], tab_assets:['📦 Assets','📦 Varlıklar'], tab_ai:['🎨 AI Art','🎨 AI Görsel'], tab_ana:['📊 Analytics','📊 Analitik'], tab_review:['Review →','İnceleme →'],
+ new_title:['✨ AI Quick-Start','✨ AI Hızlı Başlat'], new_sub:['Pick a playable template, attach a 2D/3D Asset Pack, and let local AI seed themed variants & run 36-gate QA.','Bir playable şablonu seç, 2D/3D Asset Pack bağla; yerel AI temalı varyantları üretip 36 kapıdan geçirsin.'],
  preset_l:['Start from a ready brief','Hazır brief ile başla'], fill:['Fill','Doldur'], gname_l:['Game name (fictional, max 40 chars)','Oyun adı (kurgusal, en çok 40 karakter)'], cta_l:['CTA text (max 20)','CTA metni (en çok 20)'],
  genre_l:['Genre','Tür'], aud_l:['Audience','Kitle'], tone_l:['Tone','Ton'], h_type:['Game type','Oyun türü'], mod_l:['Module (locked choice)','Modül (kilitli seçim)'],
  mech_l:['How is it played? (your own description; the system picks a fitting module)','Oyun nasıl oynanır? (kendi tarifin; sistem uygun modülü seçer)'],
@@ -589,7 +609,7 @@ var I = {
  steps:[['<b>Module:</b> yours if locked, otherwise the best fit for your description','<b>Config:</b> text, palette, difficulty, style, scene, font, character; validation and repair','<b>Gates G1–G17:</b> size, contrast, CTA, MRAID, touch','<b>Variants:</b> palette, CTA, hook, difficulty, style, scene, character A/B','<b>Warnings:</b> forbidden-phrase rule + hook–game judge (a warning, not a decision)','<b>Report and human sign-off:</b> Accept / Revise / Reject'],
   ['<b>Modül:</b> kilitlediysen o, yoksa tarifine uygun olan','<b>Config yazımı:</b> metin, palet, zorluk, stil, sahne, font, karakter; doğrulama ve onarım','<b>Kapılar G1–G17:</b> boyut, kontrast, CTA, MRAID, dokunmatik','<b>Varyantlar:</b> palet, CTA, hook, zorluk, stil, sahne, karakter A/B','<b>Uyarılar:</b> yasaklı ifade kuralı + hook–oyun hakemi (uyarı, karar değil)','<b>Rapor ve insan onayı:</b> Kabul / Revize / Ret']],
  h_sum:['Your selections','Seçimlerin özeti'], h_notes:['Notes','Notlar'], notes:['One production runs at a time; the rest wait in the queue. Don\'t type company or character names: the visual language is described with words. To add a new game type see <code>docs/ADDING_A_MODULE.md</code>.','Aynı anda tek üretim çalışır, diğerleri sırada bekler. Şirket adı ya da karakteri yazma: görsel dil kelimelerle tarif edilir. Yeni oyun türü eklemek için <code>docs/ADDING_A_MODULE.md</code>.'],
- jobs_t:['Jobs','İşler'], jobs_s:['Running and queued productions.','Çalışan ve sıradaki üretimler.'], runs_t:['Productions','Üretimler'], runs_s:['Finished runs. "Review" opens the human sign-off screen.','Tamamlanan run\'lar. "İncele" insan onayı arayüzünü açar.'],
+ jobs_t:['Jobs','İşler'], jobs_s:['Running and queued productions.','Çalışan ve sıradaki üretimler.'], runs_t:['Productions','Üretimler'], runs_s:['Open Tweaker for RL Auto-Balance, 3D/2D Asset Packs, 36-gate QA, and multi-network export — or A/B Compare variants live.','RL Auto-Balance, 3D/2D Asset Pack, 36 kapı QA ve çoklu ağ çıkışı için Tweaker\'ı aç ya da varyantları yan yana A/B karşılaştır.'],
  packs_t:['Asset packs','Varlık paketleri'], packs_s:['The studio\'s artists upload their own art and sounds here.','Firmanın sanatçıları kendi çizim ve seslerini buraya yükler.'], newpack:['+ New pack','+ Yeni paket'],
  np_name_l:['Pack name','Paket adı'], np_owner_l:['Company / artist','Firma / sanatçı'], np_note_l:['Note (optional)','Not (isteğe bağlı)'], np_rights:['I have the right to use these assets in ads and I allow their use.','Bu varlıkları reklamda kullanma hakkına sahibim ve kullanılmasına izin veriyorum.'], np_create:['Create pack','Paketi oluştur'],
  pick_pack:['Pick a pack or create a new one.','Bir paket seç ya da yeni paket oluştur.'], no_pack:['No packs yet.','Henüz paket yok.'], none_pack:['None (built-in art and sound)','Yok (yerleşik görsel ve ses)'], imgs:['images','görsel'], snds:['sounds','ses'],
@@ -654,9 +674,9 @@ function skel(){ if(!$('jobs').innerHTML){ $('jobs').innerHTML = '<div class="sk
 function mlabel(m){ return LANG === 'tr' ? m.label : (m.label_en || m.label); }
 function fillSel(id, vals, keep){ var cur = $(id).value; $(id).innerHTML = '<option value="">' + t('auto') + '</option>' + vals.map(function(v){ return '<option value="' + v + '">' + v + '</option>'; }).join(''); $(id).value = keep ? cur : ''; $(id).onchange = locks; }
 function fillOptions(){
-  var o = OPT, cm = $('module').value, cs = $('vstyle').value;
-  $('module').innerHTML = '<option value="">' + t('describe_own') + '</option>' + o.module.map(function(m){ return '<option value="' + m.id + '">' + (m.emoji || '🎮') + ' ' + esc(mlabel(m)) + (m.builtin ? '' : ' (' + t('plugin') + ')') + '</option>'; }).join(''); $('module').value = cm;
-  $('mgrid').innerHTML = '<button type="button" data-m="" onclick="pickMod(\'\')"><span>✎</span>' + t('describe_own').replace(/^✎ /, '').replace(/ \(.*\)/, '') + '</button>' + o.module.map(function(m){ return '<button type="button" data-m="' + m.id + '" onclick="pickMod(\'' + m.id + '\')"><span>' + (m.emoji || '🎮') + '</span>' + esc(mlabel(m)) + '</button>'; }).join('');
+  var o = OPT, cm = $('module').value || (o.module[0] && o.module[0].id) || '', cs = $('vstyle').value;
+  $('module').innerHTML = o.module.map(function(m){ return '<option value="' + m.id + '">' + (m.emoji || '🎮') + ' ' + esc(mlabel(m)) + (m.builtin ? '' : ' (' + t('plugin') + ')') + '</option>'; }).join(''); $('module').value = cm;
+  $('mgrid').innerHTML = o.module.map(function(m){ return '<button type="button" data-m="' + m.id + '" onclick="pickMod(\'' + m.id + '\')"><span>' + (m.emoji || '🎮') + '</span>' + esc(mlabel(m)) + '</button>'; }).join('');
   $('vstyle').innerHTML = '<option value="">' + t('own_style') + '</option>' + o.visual_styles.map(function(v){ return '<option value="' + v.id + '">' + esc(LANG === 'tr' ? v.label : (v.label_en || v.label)) + '</option>'; }).join(''); $('vstyle').value = cs;
   fillSel('preferred_style', o.style, true); fillSel('preferred_scene', o.scene, true); fillSel('preferred_font', o.font, true); fillSel('preferred_character', o.character, true); onModule(true);
 }
@@ -679,7 +699,7 @@ function init(){
   window.fillPresets = function(){ var ps = window.PRESETS || []; $('preset').innerHTML = ps.map(function(p, i){ var lbl = LANG === 'tr' ? p.name : (p.name_en || (p.name.replace(/\s*\(.*\)\s*$/, '') + (p.brief && p.brief.genre ? ' (' + p.brief.genre + ')' : ''))); return '<option value="' + i + '">' + esc(lbl) + '</option>'; }).join(''); };
   api('/api/presets').then(function(ps){ window.PRESETS = ps; fillPresets(); });
   loadPacks(true); est(); status(); setInterval(status, 6000);
-  if(location.hash === '#runs'){ tab('runs'); } else if(location.hash === '#assets'){ tab('assets'); } else if(location.hash === '#ai'){ tab('ai'); } else if(location.hash === '#ana'){ tab('ana'); }
+  if(location.hash === '#gen'){ tab('gen'); } else if(location.hash === '#assets'){ tab('assets'); } else if(location.hash === '#ai'){ tab('ai'); } else if(location.hash === '#ana'){ tab('ana'); } else { tab('runs'); }
 }
 function modInfo(id){ return (OPT.module || []).filter(function(m){ return m.id === id; })[0]; }
 function onModule(quiet){
@@ -703,6 +723,7 @@ function setArtMode(m){
   $('gen_ai_art').checked = (m === 'ai');
   if(m === 'builtin'){ $('asset_pack').value = ''; }
   if(m === 'pack' && !$('asset_pack').value && PACKS.length){ $('asset_pack').value = PACKS[0].id; }
+  if($('packPickWrap')){ $('packPickWrap').style.display = (m === 'pack') ? '' : 'none'; }
   if(m === 'ai'){ $('asset_pack').value = ''; }
   $('aiPlan').style.display = (m === 'ai') ? '' : 'none';
   if($('aiPlanDesc')){ $('aiPlanDesc').innerHTML = t('ai_plan_body'); }
@@ -716,6 +737,7 @@ function onPack(fromMode){
     if(id && ART_MODE !== 'pack'){ ART_MODE = 'pack'; $('gen_ai_art').checked = false; $('aiPlan').style.display = 'none'; ['builtin','pack','ai'].forEach(function(k){ var b = $('am-' + k); if(b){ b.classList.toggle('on', k === 'pack'); } }); $('go').textContent = t('go'); }
     else if(!id && ART_MODE === 'pack'){ ART_MODE = 'builtin'; ['builtin','pack','ai'].forEach(function(k){ var b = $('am-' + k); if(b){ b.classList.toggle('on', k === 'builtin'); } }); }
   }
+  if($('packPickWrap')){ $('packPickWrap').style.display = (ART_MODE === 'pack') ? '' : 'none'; }
   $('pkhint').innerHTML = p ? '📦 ' + t('pkhint1', esc(p.name), esc(p.owner), p.images, p.audio) : t('pkhint0');
   locks(); est();
 }
@@ -828,12 +850,14 @@ function status(){
     Object.keys(s.need).forEach(function(m){ rows += '<div class="sr"><span>' + esc(m) + '</span><span class="chip ' + (s.need[m].ok ? 'ok' : 'bad') + '">' + (s.need[m].ok ? 'ready' : t('missing')) + '</span></div>'; });
     rows += '<div class="sr"><span>Queue</span><span class="chip ' + (s.running ? 'warn' : '') + '">' + t(s.running ? 'running' : 'idle') + (s.queued ? ' · ' + t('queuedn', s.queued) : '') + '</span></div>';
     var wasOpen = $('chips').querySelector('.st-wrap.open') ? ' open' : '';
-    $('chips').innerHTML = '<div class="st-wrap' + wasOpen + '"><button type="button" class="st-pill ' + cls + '" onclick="this.parentNode.classList.toggle(\'open\')"><i class="dot"></i>' + esc(lbl) + ' ▾</button><div class="st-pop">' + rows + '</div></div>';
+    $('chips').innerHTML = '<div class="st-wrap' + wasOpen + '"><button type="button" class="st-pill ' + cls + '" onclick="event.stopPropagation();this.parentNode.classList.toggle(\'open\')"><i class="dot"></i>' + esc(lbl) + ' ▾</button><div class="st-pop">' + rows + '</div></div>';
   }).catch(function(){ $('chips').innerHTML = '<span class="chip bad">' + t('noserver') + '</span>'; });
 }
 document.addEventListener('click', function(e){
   var w = $('chips') && $('chips').querySelector('.st-wrap.open');
   if(w && !w.contains(e.target)){ w.classList.remove('open'); }
+  var sp = $('twSavePop');
+  if(sp && sp.style.display === 'flex' && !sp.contains(e.target)){ sp.style.display = 'none'; }
 });
 function jobHtml(j){
   var st = t('s_' + j.status), cls = { done: 'ok', failed: 'bad', running: 'warn', queued: '', cancelled: 'bad', interrupted: 'bad' }[j.status] || '';
@@ -843,12 +867,14 @@ function jobHtml(j){
   var btns = '';
   if(j.status === 'running' || j.status === 'queued'){ btns += '<button class="sec danger" onclick="cancelJob(\'' + j.id + '\')">' + t('cancel') + '</button>'; }
   if(j.status === 'done' && j.run_id && j.kind !== 'artgen'){ btns += '<button class="sec" onclick="preview(\'' + j.run_id + '\')">' + t('preview') + '</button> <button class="sec" onclick="openTweaker(\'' + j.run_id + '\')">🎛️ Tweaker</button> <button class="sec" onclick="openExport(\'' + j.run_id + '\')">📦 Ad Export</button> <button class="sec" onclick="openVideo(\'' + j.run_id + '\')">🎬 Video Ad</button> <a href="/review?run=' + esc(j.run_id) + '"><button class="sec">' + t('review') + '</button></a> <button class="sec" onclick="report(\'' + j.run_id + '\')">' + t('report') + '</button>'; }
+  var isOpen = ($('jlog-' + j.id) && $('jlog-' + j.id).open) ? ' open' : '';
   return '<div class="job" id="job-' + j.id + '"><div class="top"><b>' + esc(b.game_name) + '</b><span class="chip ' + cls + '">' + st + (j.position ? ' (#' + j.position + ')' : '') + '</span><span class="chip">' + esc(b.genre) + '</span><span class="chip">' + (b.max_variants || '') + ' ' + t('ld_variants') + '</span><span class="chip">' + dur + '</span><span style="margin-left:auto;display:flex;gap:8px">' + btns + '</span></div>' +
-    (j.status !== 'queued' ? '<div class="stages">' + stages + '</div><div class="bar"><i style="width:' + pct + '%"></i></div><pre class="log" id="log-' + j.id + '">' + esc(trLog(log)) + '</pre>' : '') +
+    (j.status !== 'queued' ? '<div class="stages">' + stages + '</div><div class="bar"><i style="width:' + pct + '%"></i></div><details id="jlog-' + j.id + '"' + isOpen + ' style="margin-top:6px"><summary style="cursor:pointer;font-size:11.5px;color:var(--mut);font-weight:600">Technical log</summary><pre class="log" id="log-' + j.id + '">' + esc(trLog(log)) + '</pre></details>' : '') +
     (j.error && j.status !== 'done' ? '<div class="err">' + esc(j.error) + '</div>' : '') + '</div>';
 }
 var ALL_RUNS = [];
 function renderRuns(){
+  if($('runs') && $('runs').querySelector('.rmore[open]')){ return; }
   var q = ($('runSearch') ? $('runSearch').value : '').trim().toLowerCase();
   var mf = $('runModFilter') ? $('runModFilter').value : '';
   var hf = $('runHideFail') ? $('runHideFail').checked : false;
@@ -862,20 +888,14 @@ function renderRuns(){
     var m = OPT && modInfo(r.module);
     var passCls = r.passed > 0 ? 'ok' : 'bad';
     var passTxt = r.passed > 0 ? (r.passed + '/' + r.variants + ' PASS') : 'FAILED';
-    return '<div class="run"><div class="run-top"><div><h4 style="margin:0">' + (m ? (m.emoji || '') + ' ' : '') + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:11.5px;margin-top:2px">' + esc(r.id) + '</div></div><span class="chip ' + passCls + '">' + passTxt + '</span></div>' +
-      '<div class="chips2"><span class="chip acc">' + esc(r.module || '?') + '</span>' + [r.style, r.scene, r.character].filter(Boolean).map(function(x){ return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div>' +
-      '<div style="font-size:12.5px;color:var(--mut)">' + t('passed', r.passed, r.variants, r.decided) + (r.pending ? t('pendrev', r.pending) : '') + '</div>' +
-      '<div class="run-acts"><button class="primary" onclick="preview(\'' + r.id + '\')">▶ ' + t('preview') + '</button>' +
-      '<button class="sec" onclick="openTweaker(\'' + r.id + '\')">🎛️ Tweaker</button>' +
-      '<button class="sec" onclick="openVideo(\'' + r.id + '\')">🎬 Video</button>' +
-      '<button class="sec" onclick="openExport(\'' + r.id + '\')">📦 Export</button>' +
-      '<a href="/review?run=' + encodeURIComponent(r.id) + '"><button class="sec">' + t('review') + '</button></a>' +
-      '<details class="rmore"><summary title="More actions">⋯</summary><div class="rmenu">' +
+    var metaChips = [r.style, r.scene, r.character].filter(function(x){ return x && x !== 'none'; }).map(function(x){ return '<span class="chip">' + esc(x) + '</span>'; }).join('');
+    return '<div class="run" style="cursor:pointer" onclick="openTweaker(\'' + r.id + '\')"><div class="run-top"><div><h4 style="margin:0">' + (m ? (m.emoji || '') + ' ' : '') + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:11.5px;margin-top:2px">' + esc(r.id) + '</div></div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()"><span class="chip ' + passCls + '">' + passTxt + '</span>' +
+      '<details class="rmore"><summary title="More actions">⋯</summary><div class="rmenu" style="left:auto;right:0">' +
       '<button class="sec" onclick="report(\'' + r.id + '\')">📄 ' + t('report') + '</button>' +
-      '<a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec">📦 ' + t('ab_btn') + '</button></a>' +
-      '<button class="sec" onclick="reuse(\'' + r.id + '\')">↩ ' + t('loadbrief') + '</button>' +
       '<button class="sec danger" onclick="delRun(\'' + r.id + '\')">🗑 ' + t('delrun') + '</button>' +
-      '</div></details></div></div>';
+      '</div></details></div></div>' +
+      '<div class="chips2"><span class="chip acc">' + esc(r.module || '?') + '</span>' + metaChips + '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:6px"><span>' + t('passed', r.passed, r.variants, r.decided) + (r.pending ? t('pendrev', r.pending) : '') + '</span><span style="color:var(--acc2);font-weight:700">Open Studio →</span></div></div>';
   }).join('') : '<div class="empty">' + t('noruns') + '</div>';
 }
 function refresh(){
@@ -901,7 +921,16 @@ function refresh(){
     renderRuns();
   });
 }
-function delRun(id){ if(confirm(t('confirm_run'))){ api('/api/run/' + id + '/delete', { method: 'POST' }).then(function(r){ if(r.error){ alert(r.error); } refresh(); }); } }
+function delRun(id){
+  if(!confirm(t('confirm_run'))){ return; }
+  document.querySelectorAll('.rmore[open]').forEach(function(el){ el.removeAttribute('open'); });
+  api('/api/run/' + encodeURIComponent(id) + '/delete', { method: 'POST' }).then(function(r){
+    if(r.error){ alert(r.error); return; }
+    ALL_RUNS = ALL_RUNS.filter(function(x){ return x.id !== id; });
+    renderRuns();
+    refresh();
+  }).catch(function(e){ alert('Delete failed: ' + e); });
+}
 /* ---- Ad Network Export Packager ---- */
 function openExport(runId){
   api('/api/run/' + runId).then(function(r){
@@ -945,7 +974,7 @@ function openVideo(runId){
     var vs = r.variants || [];
     if(!vs.length){ modal('<h2>🎬 Video Ad Generator</h2><p class="s">No variants found in this run.</p>'); return; }
     var opts = vs.map(function(v){ return '<option value="' + esc(v.id) + '">' + esc(v.id) + (v.ok ? ' ✓' : ' ✗') + '</option>'; }).join('');
-    modal('<div style="width:min(760px,92vw)"><h2>🎬 Video Ad Generator (MP4) — ' + esc((r.brief || {}).game_name || runId) + '</h2>' +
+    modal('<div style="width:min(760px,92vw)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-right:28px;margin-bottom:4px"><h2 style="margin:0">🎬 Video Ad Generator (MP4) — ' + esc((r.brief || {}).game_name || runId) + '</h2><button class="sec sm" onclick="openTweaker(\'' + esc(runId) + '\')">← Back to Studio</button></div>' +
       '<p class="s">Record live automated gameplay of any variant directly into a social-ready H.264 MP4 (TikTok, Reels, Shorts, Meta, YouTube).</p>' +
       '<div class="row3"><div><label>Variant</label><select id="vidVar">' + opts + '</select></div>' +
       '<div><label>Aspect Ratio</label><select id="vidAsp"><option value="9:16">9:16 Portrait (TikTok / Reels)</option><option value="1:1">1:1 Square (Meta Feed)</option><option value="16:9">16:9 Landscape (YouTube)</option></select></div>' +
@@ -975,20 +1004,111 @@ function genVideo(runId){
   }).catch(function(e){ b.disabled = false; st.textContent = 'Error: ' + e; });
 }
 /* ---- Live No-Code Polish Tweaker ---- */
-var TW_CFG = null, TW_HTML = '', TW_RUN = '', TW_VID = '';
+var TW_CFG = null, TW_HTML = '', TW_RUN = '', TW_VID = '', TW_DECS = {}, TW_DEV = 'pp';
+function twSetDev(k){
+  TW_DEV = k;
+  var specs = { pp: [390, 806, 330, 682], pl: [806, 390, 620, 300], tp: [768, 1024, 460, 613], tl: [1024, 768, 620, 465] };
+  var sp = specs[k] || specs.pp;
+  var maxW = Math.max(300, Math.floor(window.innerWidth * 0.48));
+  var maxH = Math.max(260, Math.floor(window.innerHeight * 0.74));
+  var fit = Math.min(1, maxW / sp[2], maxH / sp[3]);
+  var dw = Math.round(sp[2] * fit), dh = Math.round(sp[3] * fit);
+  var ph = $('twPhone'), fr = $('twFrame'), wr = $('twWrap'), md = $('twModal');
+  if(ph){ ph.style.width = dw + 'px'; ph.style.height = dh + 'px'; }
+  if(fr){ fr.style.width = sp[0] + 'px'; fr.style.height = sp[1] + 'px'; fr.style.transform = 'scale(' + (dw / sp[0]).toFixed(4) + ')'; }
+  if(wr){ wr.style.gridTemplateColumns = window.innerWidth <= 860 ? '1fr' : (dw + 18) + 'px 1fr'; }
+  if(md){ md.style.width = 'min(' + Math.max(1000, dw + 640) + 'px, 96vw)'; }
+  document.querySelectorAll('#twDevs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-td') === k); });
+}
+function twSyncDecBadge(){
+  var b = $('twDecBadge'), n = $('twDecNote');
+  if(!b){ return; }
+  var d = TW_DECS[TW_VID];
+  if(d && d.decision === 'onay'){
+    b.textContent = '✓ Approved'; b.style.background = '#22c55e26'; b.style.color = '#4ade80'; b.style.border = '1px solid #22c55e66';
+    if(n) n.value = d.note || '';
+  } else if(d && d.decision === 'red'){
+    b.textContent = '✗ Rejected'; b.style.background = '#ef444426'; b.style.color = '#f87171'; b.style.border = '1px solid #ef444466';
+    if(n) n.value = d.note || '';
+  } else {
+    b.textContent = 'Pending Review'; b.style.background = 'rgba(148,163,184,.18)'; b.style.color = 'var(--mut)'; b.style.border = '1px solid transparent';
+    if(n) n.value = '';
+  }
+}
+function twDecide(decision){
+  if(!TW_RUN || !TW_VID){ return; }
+  api('/api/tweak/decision', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ run_id: TW_RUN, variant: TW_VID, decision: decision, note: ($('twDecNote') && $('twDecNote').value) || '' })
+  }).then(function(r){
+    if(r.ok && r.decisions){ TW_DECS = r.decisions; twSyncDecBadge(); refresh(); }
+  });
+}
+function openCompare(runId){
+  api('/api/run/' + runId).then(function(r){
+    var vs = r.variants || [];
+    if(!vs.length){ modal('<h2>⚖️ A/B Compare</h2><p class="s">No variants found.</p>'); return; }
+    var vA = vs[0].id, vB = (vs[1] || vs[0]).id;
+    var opts = function(sel){ return vs.map(function(v){ return '<option value="' + esc(v.id) + '"' + (v.id === sel ? ' selected' : '') + '>' + esc(v.id) + (v.ok ? ' ✓' : '') + '</option>'; }).join(''); };
+    modal('<div style="width:min(860px,94vw)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-right:28px;margin-bottom:4px"><h2 style="margin:0">⚖️ Side-by-Side A/B Compare — ' + esc((r.brief || {}).game_name || runId) + '</h2><button class="sec sm" onclick="openTweaker(\'' + esc(runId) + '\')">← Back to Studio</button></div>' +
+      '<p class="s">Play two variants simultaneously and pick the winner for your UA campaign.</p>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px">' +
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:8px">' +
+          '<div style="display:flex;gap:8px;align-items:center;width:100%;justify-content:center"><select id="cmpA" style="width:auto" onchange="setFrame($(\'cmpFA\'),\'/run/' + esc(runId) + '/variants/\'+this.value+\'.html\')">' + opts(vA) + '</select>' +
+          '<button class="primary" style="padding:5px 12px;font-size:12px" onclick="cmpPick(\'' + esc(runId) + '\',$(\'cmpA\').value,\'cmpMsgA\')">✓ Pick Winner</button></div>' +
+          '<div class="phone" style="width:270px;height:558px"><iframe id="cmpFA" sandbox="allow-scripts" style="width:390px;height:806px;transform:scale(0.692)"></iframe></div>' +
+          '<span id="cmpMsgA" class="hint" style="margin:0;color:#4ade80;font-weight:700"></span></div>' +
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:8px">' +
+          '<div style="display:flex;gap:8px;align-items:center;width:100%;justify-content:center"><select id="cmpB" style="width:auto" onchange="setFrame($(\'cmpFB\'),\'/run/' + esc(runId) + '/variants/\'+this.value+\'.html\')">' + opts(vB) + '</select>' +
+          '<button class="primary" style="padding:5px 12px;font-size:12px" onclick="cmpPick(\'' + esc(runId) + '\',$(\'cmpB\').value,\'cmpMsgB\')">✓ Pick Winner</button></div>' +
+          '<div class="phone" style="width:270px;height:558px"><iframe id="cmpFB" sandbox="allow-scripts" style="width:390px;height:806px;transform:scale(0.692)"></iframe></div>' +
+          '<span id="cmpMsgB" class="hint" style="margin:0;color:#4ade80;font-weight:700"></span></div>' +
+      '</div></div>');
+    setFrame($('cmpFA'), '/run/' + runId + '/variants/' + vA + '.html');
+    setFrame($('cmpFB'), '/run/' + runId + '/variants/' + vB + '.html');
+  });
+}
+function cmpPick(runId, vid, msgId){
+  api('/api/tweak/decision', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ run_id: runId, variant: vid, decision: 'approved', note: 'Picked in Side-by-Side A/B Compare' })
+  }).then(function(r){
+    if(r.ok && $(msgId)){ $(msgId).textContent = '✓ ' + vid + ' Approved as Winner!'; refresh(); }
+  });
+}
 function openTweaker(runId){
   TW_RUN = runId;
   api('/api/run/' + runId).then(function(r){
+    TW_DECS = r.decisions || {};
     var vs = r.variants || [];
     if(!vs.length){ modal('<h2>Live Tweaker</h2><p class="s">No variants found.</p>'); return; }
     var opts = vs.map(function(v){ return '<option value="' + esc(v.id) + '">' + esc(v.id) + '</option>'; }).join('');
-    modal('<div style="width:min(940px,94vw)"><h2>🎛️ Live No-Code Polish Tweaker</h2>' +
-      '<p class="s">Edit text, colors, style, mascot, and difficulty in real time — 0 LLM wait, instant HTML & network export.</p>' +
-      '<div class="tw-wrap"><div><div class="phone" style="width:300px;height:620px"><iframe id="twFrame" style="width:390px;height:806px;transform:scale(0.769)"></iframe></div>' +
-      '<div id="twSize" class="hint" style="text-align:center"></div></div>' +
+    var projName = (r.brief && r.brief.game_name) || runId;
+    modal('<div id="twModal" style="width:min(1000px,96vw);transition:width .2s"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-right:28px;margin-bottom:6px">' +
+      '<div><h2 style="margin:0">🎛️ ' + esc(projName) + ' <span style="font-size:12px;font-weight:600;color:var(--mut)">· Project Studio</span></h2></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button class="sec sm" onclick="openCompare(\'' + esc(runId) + '\')">⚖️ A/B Compare</button>' +
+        '<button class="sec sm" onclick="openVideo(\'' + esc(runId) + '\')">🎬 Video Ad (MP4)</button>' +
+        '<button class="sec sm" onclick="report(\'' + esc(runId) + '\')">📄 QA Report</button>' +
+      '</div></div>' +
+      '<div class="tw-wrap" id="twWrap" style="grid-template-columns:348px 1fr;gap:20px"><div style="display:flex;flex-direction:column;align-items:center">' +
+        '<div id="twDevs" style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;justify-content:center">' +
+          '<button class="sec sm on" data-td="pp" onclick="twSetDev(\'pp\')" title="Phone Portrait (9:16)">📱 9:16</button>' +
+          '<button class="sec sm" data-td="pl" onclick="twSetDev(\'pl\')" title="Phone Landscape (16:9)">📱 16:9</button>' +
+          '<button class="sec sm" data-td="tp" onclick="twSetDev(\'tp\')" title="Tablet Portrait (3:4)">📲 3:4</button>' +
+          '<button class="sec sm" data-td="tl" onclick="twSetDev(\'tl\')" title="Tablet Landscape (4:3)">📲 4:3</button>' +
+        '</div>' +
+        '<div class="phone" id="twPhone" style="width:330px;height:682px"><iframe id="twFrame" style="width:390px;height:806px;transform:scale(0.846)"></iframe></div>' +
+        '<div id="twSize" class="hint" style="text-align:center"></div></div>' +
       '<div class="tw-form">' +
+      '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,.35);border:1px solid var(--line);margin-bottom:8px">' +
+        '<span id="twDecBadge" style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(148,163,184,.18);color:var(--mut)">Pending Review</span>' +
+        '<input id="twDecNote" placeholder="Review note (optional)" style="flex:1;min-width:120px;padding:4px 8px;font-size:12px;margin:0">' +
+        '<button class="sec" style="padding:4px 10px;font-size:11.5px;border-color:#22c55e66;color:#4ade80" onclick="twDecide(\'approved\')">✓ Approve</button>' +
+        '<button class="sec" style="padding:4px 10px;font-size:11.5px;border-color:#ef444466;color:#f87171" onclick="twDecide(\'rejected\')">✗ Reject</button>' +
+      '</div>' +
       '<div class="row2"><div><label>Variant</label><select id="twVar" onchange="twLoad(this.value)">' + opts + '</select></div>' +
-      '<div><label>Export Target</label><select id="twNet"><option value="raw">Standalone HTML</option><option value="applovin">AppLovin MAX</option><option value="unity">Unity Ads</option><option value="ironsource">IronSource / LevelPlay</option><option value="meta">Meta (Facebook)</option><option value="google">Google Ads</option><option value="mintegral">Mintegral</option></select></div></div>' +
+      '<div><label>Export Target</label><select id="twNet"><option value="all_zip">📦 All 6 Networks + RL (.zip)</option><option value="raw" selected>Standalone HTML</option><option value="applovin">AppLovin MAX</option><option value="unity">Unity Ads</option><option value="ironsource">IronSource / LevelPlay</option><option value="meta">Meta (Facebook)</option><option value="google">Google Ads</option><option value="mintegral">Mintegral</option></select></div></div>' +
       '<div class="row2"><div><label>Title</label><input id="twTitle" oninput="twDeb()"></div><div><label>CTA</label><input id="twCta" oninput="twDeb()"></div></div>' +
       '<div class="row2"><div><label>Hook</label><input id="twHook" oninput="twDeb()"></div><div><label>Win text</label><input id="twWin" oninput="twDeb()"></div></div>' +
       '<div class="row2"><div><label>Asset Pack (2D / 3D .glb &amp; Audio)</label><select id="twPack" onchange="twOnPack()"></select></div>' +
@@ -996,7 +1116,7 @@ function openTweaker(runId){
       '<div class="row3"><div><label>Style</label><select id="twStyle" onchange="twRender()"><option value="polished">polished</option><option value="jelly">jelly</option><option value="chunky">chunky</option></select></div>' +
       '<div><label>Language</label><select id="twLang" onchange="twOnLang()"><option value="en">🇬🇧 English</option><option value="tr">🇹🇷 Türkçe</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option></select></div>' +
       '<div><label>Sound</label><select id="twSound" onchange="twRender()"><option value="1">On</option><option value="0">Off</option></select></div></div>' +
-      '<div class="row3"><div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (by scene)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
+      '<div class="row3"><div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (pack or synth)</option><option value="pack">📦 Pack Music (uploaded)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
       '<div><label>Scene (fallback)</label><select id="twScene" onchange="twRender()"><option value="castle">castle</option><option value="candy">candy</option><option value="forest">forest</option><option value="ocean">ocean</option><option value="space">space</option><option value="desert">desert</option><option value="city">city</option><option value="none">none</option></select></div>' +
       '<div><label>Palette <small id="twConBadge" style="color:#22c55e;font-weight:700">WCAG AA ✓</small></label><div style="display:flex;gap:6px"><input type="color" id="twBg" title="Primary BG" onchange="twRender()"><input type="color" id="twAcc" title="Accent" onchange="twRender()"><input type="color" id="twCtaBg" title="CTA BG" onchange="twRender()"></div></div></div>' +
       '<div id="twParams" class="row3" style="margin-top:8px;gap:10px"></div>' +
@@ -1024,16 +1144,32 @@ function openTweaker(runId){
         '</div>' +
         '<div id="twRlMsg" class="hint" style="margin:7px 0 0;font-size:11.5px">Click Evaluate RL to benchmark current parameters or Auto-Balance to optimize for the 15–24s sweet spot.</div>' +
       '</div>' +
+      '<div id="twAiCard" style="margin-top:10px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(168,85,247,.07),rgba(56,189,248,.06))">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+          '<div style="display:flex;align-items:center;gap:7px"><b style="font-size:12.5px">🧠 Local AI &amp; QA</b><span id="twAiTag" style="font-size:10.5px;padding:2px 8px;border-radius:999px;font-weight:700;background:rgba(168,85,247,.16);color:#c084fc">100% Local · $0</span></div>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
+            '<button class="sec" id="twQaBtn" style="padding:4px 10px;font-size:11.5px" onclick="twRunQA()">🛡️ 36-Gate QA</button>' +
+            '<button class="sec" id="twVlmBtn" style="padding:4px 10px;font-size:11.5px" onclick="twRunVlmQA()">👁️ VLM Visual QA</button>' +
+            '<button class="sec" id="twHookBtn" style="padding:4px 10px;font-size:11.5px" onclick="twGenAiHooks()">✍️ 4 UA Hooks (A/B)</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="twQaBadge" style="margin-top:6px;font-size:11.5px;font-weight:700"></div>' +
+        '<div id="twAiOut" style="margin-top:8px;display:none"></div>' +
+      '</div>' +
       '<div class="err" id="twErr"></div>' +
       '<div style="margin-top:12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center">' +
         '<button class="primary" onclick="twRender()">⚡ Update Preview</button>' +
-        '<button class="sec" id="twQaBtn" onclick="twRunQA()">🛡️ Verify 36-Gate QA</button>' +
-        '<button class="sec" id="twZipBtn" onclick="twExportZip()">📦 All 6 Networks (.zip)</button>' +
+        '<span style="position:relative;display:inline-block">' +
+          '<button class="sec" id="twSaveBtn" onclick="event.stopPropagation();$(\'twSavePop\').style.display=$(\'twSavePop\').style.display===\'flex\'?\'none\':\'flex\'">💾 Save ▾</button>' +
+          '<div id="twSavePop" style="display:none;position:absolute;bottom:calc(100% + 6px);left:0;min-width:210px;flex-direction:column;gap:4px;padding:6px;border-radius:10px;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 26px rgba(0,0,0,.45);z-index:60">' +
+            '<button class="sec" style="width:100%;justify-content:flex-start;border:none;font-size:12.5px;color:#38bdf8" onclick="$(\'twSavePop\').style.display=\'none\';twSave(true)">➕ Save as New Variant (A/B)</button>' +
+            '<button class="sec" style="width:100%;justify-content:flex-start;border:none;font-size:12.5px" onclick="$(\'twSavePop\').style.display=\'none\';twSave(false)">💾 Overwrite current (<span id="twSaveCur">' + esc(vs[0].id) + '</span>)</button>' +
+          '</div>' +
+        '</span>' +
+        '<button class="sec" id="twZipBtn" onclick="twDownload()">⬇ Export</button>' +
         '<button class="sec" id="twN8nBtn" onclick="twExportN8n()">⚡ n8n JSON</button>' +
-        '<button class="sec" id="twSaveBtn" onclick="twSave()">💾 Save</button>' +
-        '<button class="sec" onclick="twDownload()">⬇ HTML</button>' +
+        '<span id="twSaveMsg" class="hint" style="margin:0"></span>' +
       '</div>' +
-      '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="twQaBadge" style="font-size:12px;font-weight:700"></span><span id="twSaveMsg" class="hint" style="margin:0"></span></div>' +
       '</div></div></div>');
     twLoad(vs[0].id);
   });
@@ -1070,6 +1206,7 @@ function twOnPack(){
 }
 function twLoad(vid){
   TW_VID = vid;
+  if($('twSaveCur')){ $('twSaveCur').textContent = vid; }
   Promise.all([api('/api/run/' + TW_RUN + '/config/' + encodeURIComponent(vid)), api('/api/packs')]).then(function(res){
     var cfg = res[0], packs = res[1] || [];
     TW_CFG = cfg;
@@ -1109,6 +1246,7 @@ function twLoad(vid){
       }
     });
     $('twParams').innerHTML = ph;
+    twSyncDecBadge();
     twRender();
     twRlRun('eval');
   });
@@ -1122,10 +1260,30 @@ function twLum(hex){
   return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
 }
 function twRatio(a, b){ var l1 = twLum(a), l2 = twLum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
-function twBestText(bg){ return twRatio(bg, '#ffffff') >= twRatio(bg, '#0f172a') ? '#ffffff' : '#0f172a'; }
-function twEnsureContrast(bg, fg, minR){
-  if(twRatio(bg, fg) >= minR){ return fg; }
-  return twRatio(bg, '#facc15') >= twRatio(bg, '#1e3a8a') ? '#facc15' : '#1e3a8a';
+function twBestText(bg){ return twRatio(bg, '#ffffff') >= twRatio(bg, '#000000') ? '#ffffff' : '#000000'; }
+function twShiftHex(hex, towardWhite, amt){
+  var h = String(hex || '#000000').replace('#', '');
+  if(h.length === 3){ h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; }
+  var t = towardWhite ? 255 : 0;
+  var out = [0, 2, 4].map(function(i){
+    var v = parseInt(h.slice(i, i + 2), 16) || 0;
+    var nv = Math.max(0, Math.min(255, Math.round(v + (t - v) * amt)));
+    return (nv < 16 ? '0' : '') + nv.toString(16);
+  }).join('');
+  return '#' + out;
+}
+function twEnsureContrast(bg, col, minR){
+  if(twRatio(bg, col) >= minR){ return col; }
+  var goLight = twLum(bg) < 0.18;
+  for(var step = 1; step <= 18; step++){
+    var cand = twShiftHex(col, goLight, step / 18);
+    if(twRatio(bg, cand) >= minR){ return cand; }
+  }
+  for(var step2 = 1; step2 <= 18; step2++){
+    var cand2 = twShiftHex(col, !goLight, step2 / 18);
+    if(twRatio(bg, cand2) >= minR){ return cand2; }
+  }
+  return twBestText(bg);
 }
 function twCollectConfig(){
   var c = JSON.parse(JSON.stringify(TW_CFG));
@@ -1139,15 +1297,18 @@ function twCollectConfig(){
   if($('twMusic') && $('twMusic').value){ c.music = $('twMusic').value; }
   if($('twScene') && $('twScene').value){ c.scene = $('twScene').value; }
   var bg = $('twBg').value, acc = $('twAcc').value, cbg = $('twCtaBg').value;
-  var fg = twBestText(bg), cfgText = twBestText(cbg), safeAcc = twEnsureContrast(bg, acc, 3.0);
+  var safeCbg = twEnsureContrast(bg, cbg, 3.2);
+  var safeAcc = twEnsureContrast(bg, acc, 3.0);
+  if(safeCbg !== cbg){ $('twCtaBg').value = safeCbg; }
   if(safeAcc !== acc){ $('twAcc').value = safeAcc; }
+  var fg = twBestText(bg), cfgText = twBestText(safeCbg);
   var cb = $('twConBadge');
   if(cb){
-    var cr = Math.min(twRatio(bg, fg), twRatio(cbg, cfgText)).toFixed(1);
+    var cr = Math.min(twRatio(bg, fg), twRatio(safeCbg, cfgText)).toFixed(1);
     cb.textContent = 'WCAG AA ' + cr + ':1 ✓';
     cb.style.color = '#22c55e';
   }
-  c.theme = Object.assign({}, c.theme, { bg: bg, fg: fg, accent: safeAcc, cta_bg: cbg, cta_fg: cfgText });
+  c.theme = Object.assign({}, c.theme, { bg: bg, fg: fg, accent: safeAcc, cta_bg: safeCbg, cta_fg: cfgText });
   document.querySelectorAll('#twParams input[data-pk]').forEach(function(inp){
     var k = inp.getAttribute('data-pk'), orig = TW_CFG.params[k];
     c.params[k] = Number.isInteger(orig) ? parseInt(inp.value, 10) : parseFloat(inp.value);
@@ -1157,14 +1318,15 @@ function twCollectConfig(){
 function twRender(){
   if(!TW_CFG){ return; }
   var c = twCollectConfig();
+  var net = $('twNet').value;
   $('twErr').textContent = '';
   api('/api/tweak/render', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ config: c, network: $('twNet').value })
+    body: JSON.stringify({ config: c, network: net === 'all_zip' ? 'raw' : net })
   }).then(function(r){
     if(!r.ok){ $('twErr').textContent = r.error || 'Render error'; return; }
     TW_HTML = r.html;
     $('twFrame').srcdoc = r.html;
-    $('twSize').textContent = r.size_kb + ' KB · ' + $('twNet').value;
+    $('twSize').textContent = r.size_kb + ' KB · ' + (net === 'all_zip' ? 'all 6 networks' : net);
   });
 }
 var TW_RL_T = null, TW_RL_LAST = null;
@@ -1218,19 +1380,31 @@ function twRlRun(action, target){
     if(msg) msg.textContent = 'RL Error: ' + e;
   });
 }
-function twSave(){
+function twSave(asNew){
   if(!TW_CFG || !TW_RUN || !TW_VID){ return; }
   var b = $('twSaveBtn'), s = $('twSaveMsg');
-  b.disabled = true; s.textContent = 'Saving…';
+  if(b) b.disabled = true;
+  s.textContent = asNew ? 'Saving as new variant…' : 'Saving…';
   api('/api/tweak/save', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ run_id: TW_RUN, variant: TW_VID, config: twCollectConfig() })
+    body: JSON.stringify({ run_id: TW_RUN, variant: TW_VID, as_new: !!asNew, config: twCollectConfig() })
   }).then(function(r){
-    b.disabled = false;
+    if(b) b.disabled = false;
     if(!r.ok){ s.textContent = 'Error: ' + (r.error || 'save failed'); return; }
-    s.textContent = '✓ Saved to ' + TW_VID + ' (' + r.size_kb + ' KB)';
-    setTimeout(function(){ if(s) s.textContent = ''; }, 3000);
-  }).catch(function(e){ b.disabled = false; s.textContent = 'Error: ' + e; });
+    var vid = r.variant || TW_VID;
+    if(asNew && $('twVar')){
+      var opt = document.createElement('option');
+      opt.value = vid; opt.textContent = vid;
+      $('twVar').appendChild(opt);
+      $('twVar').value = vid;
+      TW_VID = vid;
+      if($('twSaveCur')){ $('twSaveCur').textContent = vid; }
+      twSyncDecBadge();
+    }
+    refresh();
+    s.textContent = asNew ? ('✓ Saved as ' + vid + ' (' + r.size_kb + ' KB · ready for A/B Compare!)') : ('✓ Overwrote ' + vid + ' (' + r.size_kb + ' KB)');
+    setTimeout(function(){ if(s) s.textContent = ''; }, 4000);
+  }).catch(function(e){ if(b) b.disabled = false; s.textContent = 'Error: ' + e; });
 }
 function twRunQA(){
   if(!TW_CFG){ return; }
@@ -1253,6 +1427,112 @@ function twRunQA(){
       badge.textContent = '⚠️ ' + r.passed + '/' + r.total + ' PASS · Failed: ' + fails;
     }
   }).catch(function(e){ b.disabled = false; badge.style.color = '#ef4444'; badge.textContent = '✗ QA Error: ' + e; });
+}
+var TW_AI_HOOKS = [], TW_VLM_LAST = null;
+function twRunVlmQA(){
+  if(!TW_CFG){ return; }
+  var b = $('twVlmBtn'), out = $('twAiOut');
+  b.disabled = true;
+  out.style.display = 'block';
+  out.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">👁️ Capturing 9:16 + 16:9 screenshots and running local Vision LLM audit… (~6–12s)</div>';
+  api('/api/tweak/vlm-qa', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ config: twCollectConfig() })
+  }).then(function(r){
+    b.disabled = false;
+    if(!r.ok){ out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ VLM QA Error: ' + esc(r.error || 'failed') + '</div>'; return; }
+    TW_VLM_LAST = r;
+    var vc = r.verdict === 'PASS' ? '#22c55e' : (r.verdict === 'WARN' ? '#f59e0b' : '#ef4444');
+    var checks = (r.checks || []).map(function(c){
+      var ic = c.status === 'pass' ? '✅' : (c.status === 'warn' ? '⚠️' : '❌');
+      return '<div style="font-size:11.5px;padding:4px 7px;border-radius:7px;background:rgba(15,23,42,.22);border:1px solid var(--line)"><b>' + ic + ' ' + esc(c.name) + ':</b> <span style="color:var(--mut)">' + esc(c.detail) + '</span></div>';
+    }).join('');
+    var sugs = (r.suggestions || []).length ? '<div style="margin-top:6px;font-size:11.5px;color:var(--mut)"><b>💡 Suggestions:</b> ' + r.suggestions.map(function(s){ return esc(s); }).join(' · ') + '</div>' : '';
+    var fixBtn = (r.verdict !== 'PASS' || r.score < 92) ? '<button class="primary" id="twFixBtn" style="margin-left:auto;padding:3px 11px;font-size:11.5px" onclick="twApplyVlmFix()">🔧 Auto-Fix with AI</button>' : '';
+    out.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
+      '<span style="font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:' + vc + '26;color:' + vc + ';border:1px solid ' + vc + '66">' + esc(r.verdict) + ' · ' + r.score + '/100</span>' +
+      '<span style="font-size:11px;font-weight:700;color:' + (r.portrait_ok ? '#22c55e' : '#ef4444') + '">9:16 ' + (r.portrait_ok ? '✓' : '✗') + '</span>' +
+      '<span style="font-size:11px;font-weight:700;color:' + (r.landscape_ok ? '#22c55e' : '#ef4444') + '">16:9 ' + (r.landscape_ok ? '✓' : '✗') + '</span>' +
+      '<span class="hint" style="margin:0;font-size:11px">' + esc(r.model) + ' · ' + r.elapsed_sec + 's</span>' +
+      fixBtn +
+    '</div>' +
+    (r.summary ? '<div style="font-size:12px;margin-bottom:6px">' + esc(r.summary) + '</div>' : '') +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">' + checks + '</div>' + sugs +
+    '<div id="twFixOut" style="margin-top:7px;display:none"></div>';
+  }).catch(function(e){ b.disabled = false; out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ VLM QA Error: ' + esc(String(e)) + '</div>'; });
+}
+function twApplyVlmFix(){
+  if(!TW_CFG || !TW_VLM_LAST){ return; }
+  var b = $('twFixBtn'), fo = $('twFixOut');
+  if(b){ b.disabled = true; b.textContent = '🔧 Fixing…'; }
+  if(fo){ fo.style.display = 'block'; fo.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">Applying AI-recommended fixes to copy, style &amp; onboarding parameters…</div>'; }
+  api('/api/tweak/vlm-fix', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ config: twCollectConfig(), audit: TW_VLM_LAST })
+  }).then(function(r){
+    if(b){ b.disabled = false; b.textContent = '🔧 Auto-Fix with AI'; }
+    if(!r.ok || !r.patch){ if(fo) fo.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ Auto-Fix Error: ' + esc(r.error || 'failed') + '</div>'; return; }
+    var p = r.patch;
+    if(p.texts){
+      if($('twHook') && p.texts.hook) $('twHook').value = p.texts.hook;
+      if($('twCta') && p.texts.cta) $('twCta').value = p.texts.cta;
+      if($('twWin') && p.texts.win) $('twWin').value = p.texts.win;
+    }
+    if(p.style && $('twStyle')) $('twStyle').value = p.style;
+    if(p.params){
+      Object.keys(p.params).forEach(function(k){
+        var el = document.querySelector('#twParams input[data-pk="' + k + '"]'), vl = $('twpv_' + k);
+        if(el){ el.value = p.params[k]; }
+        if(vl){ vl.textContent = p.params[k]; }
+      });
+    }
+    twRender();
+    if(fo){
+      fo.innerHTML = '<div style="padding:7px 9px;border-radius:8px;background:rgba(34,197,94,.12);border:1px solid #22c55e55;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+        '<div style="font-size:11.5px;color:#4ade80"><b>✅ Applied AI Fixes (' + r.elapsed_sec + 's):</b> ' + (r.changes || []).map(esc).join(' · ') + '</div>' +
+        '<button class="sec" style="padding:3px 9px;font-size:11px;border-color:#22c55e66;color:#4ade80" onclick="twRunVlmQA()">🔁 Re-Check VLM QA</button>' +
+      '</div>';
+    }
+  }).catch(function(e){ if(b){ b.disabled = false; b.textContent = '🔧 Auto-Fix with AI'; } if(fo) fo.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ Auto-Fix Error: ' + esc(String(e)) + '</div>'; });
+}
+function twGenAiHooks(){
+  if(!TW_CFG){ return; }
+  var b = $('twHookBtn'), out = $('twAiOut'), lang = ($('twLang') && $('twLang').value) || 'en';
+  b.disabled = true;
+  out.style.display = 'block';
+  out.innerHTML = '<div class="hint" style="margin:0;color:#c084fc">✍️ Generating 4 native UA hook &amp; CTA angles (' + esc(lang.toUpperCase()) + ') with local Ollama…</div>';
+  api('/api/tweak/ai-hooks', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ config: twCollectConfig(), language: lang })
+  }).then(function(r){
+    b.disabled = false;
+    if(!r.ok || !(r.variants || []).length){ out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ AI Hook Error: ' + esc(r.error || 'no variants') + '</div>'; return; }
+    TW_AI_HOOKS = r.variants;
+    var cards = TW_AI_HOOKS.map(function(v, i){
+      return '<div style="padding:7px 9px;border-radius:9px;background:rgba(15,23,42,.24);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-size:10.5px;font-weight:800;color:#38bdf8;text-transform:uppercase">' + esc(v.angle) + '</span>' +
+          '<div style="display:flex;gap:4px">' +
+            '<button class="sec" style="padding:2px 7px;font-size:10.5px" onclick="twApplyAiHook(' + i + ')">Preview</button>' +
+            '<button class="sec" style="padding:2px 7px;font-size:10.5px;color:#22c55e;border-color:#22c55e55" onclick="twSaveAiHook(' + i + ')">➕ Save A/B</button>' +
+          '</div></div>' +
+        '<div style="font-size:12px;font-weight:700">"' + esc(v.hook) + '"</div>' +
+        '<div style="font-size:11px;color:var(--mut)">CTA: <b>' + esc(v.cta) + '</b> · Win: ' + esc(v.win_text) + '</div>' +
+      '</div>';
+    }).join('');
+    out.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:11px;font-weight:700;color:#c084fc">4 UA Copy Variants (' + esc((r.language || lang).toUpperCase()) + ')</span><span class="hint" style="margin:0;font-size:10.5px">' + esc(r.model) + ' · ' + r.elapsed_sec + 's</span></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + cards + '</div>';
+  }).catch(function(e){ b.disabled = false; out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ AI Hook Error: ' + esc(String(e)) + '</div>'; });
+}
+function twApplyAiHook(i){
+  var v = TW_AI_HOOKS[i]; if(!v){ return; }
+  if($('twHook')) $('twHook').value = v.hook;
+  if($('twCta')) $('twCta').value = v.cta;
+  if($('twWin')) $('twWin').value = v.win_text;
+  twRender();
+}
+function twSaveAiHook(i){
+  twApplyAiHook(i);
+  twSave(true);
 }
 function twExportZip(){
   if(!TW_CFG){ return; }
@@ -1296,8 +1576,10 @@ function twExportN8n(){
   }).catch(function(e){ b.disabled = false; s.textContent = 'Error: ' + e; });
 }
 function twDownload(){
+  var net = $('twNet').value;
+  if(net === 'all_zip'){ twExportZip(); return; }
   if(!TW_HTML){ return; }
-  var net = $('twNet').value, blob = new Blob([TW_HTML], { type: 'text/html;charset=utf-8' });
+  var blob = new Blob([TW_HTML], { type: 'text/html;charset=utf-8' });
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = (TW_RUN + '_' + TW_VID + '_tweaked_' + net + '.html'); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
@@ -1380,15 +1662,16 @@ function openPack(id, keep){
       '<pre id="agLog" style="display:none;max-height:140px;overflow:auto;font-size:11px;margin-top:8px;padding:8px;background:var(--bg);border-radius:6px"></pre></details>' +
       '<div id="staged"></div><div class="hint" style="margin-top:10px">' + t('roles') + ': ' + roleHelp + '</div><div class="agrid" id="agrid">' + (p.assets.length ? p.assets.map(function(a){ return assetCard(id, a); }).join('') : '<div class="empty" style="grid-column:1/-1">' + t('noassets') + '</div>') + '</div>';
     api('/api/artgen/status').then(function(st){ var el = $('agStat'); if(!el){ return; } el.textContent = st.ready ? t('ag_ready') : t('ag_missing'); el.classList.toggle('ok', !!st.ready); el.title = st.info || ''; });
+    document.querySelectorAll('#agrid iframe[data-glb]').forEach(function(f){ setFrame(f, f.getAttribute('data-glb')); });
     var d = $('drop'); ['dragover', 'dragenter'].forEach(function(e){ d.addEventListener(e, function(ev){ ev.preventDefault(); d.classList.add('over'); }); }); ['dragleave', 'drop'].forEach(function(e){ d.addEventListener(e, function(ev){ ev.preventDefault(); d.classList.remove('over'); }); });
     d.addEventListener('drop', function(ev){ stage(ev.dataTransfer.files); }); $('fileIn').onchange = function(){ stage(this.files); this.value = ''; };
     document.querySelectorAll('.pk').forEach(function(x){ x.classList.toggle('on', x.getAttribute('onclick').indexOf(id) >= 0); });
   });
 }
 function assetCard(pid, a){
-  var media = a.kind === 'image' ? '<img src="/asset/' + pid + '/' + a.id + '" alt="">' : (a.kind === 'model3d' ? '<iframe src="/glb-preview/' + pid + '/' + a.id + '" style="width:100%;height:100%;border:0;display:block;background:transparent"></iframe>' : '<audio controls src="/asset/' + pid + '/' + a.id + '"></audio>');
+  var media = a.kind === 'image' ? '<img src="/asset/' + pid + '/' + a.id + '" alt="">' : (a.kind === 'model3d' ? '<iframe sandbox="allow-scripts" data-glb="/glb-preview/' + pid + '/' + a.id + '" style="width:100%;height:100%;border:0;display:block;background:transparent"></iframe>' : '<audio controls src="/asset/' + pid + '/' + a.id + '"></audio>');
   var chips = (a.role === 'character' ? ROLES.moods : []).map(function(m){ return '<span onclick="addTag(\'' + pid + '\',\'' + a.id + '\',\'' + m + '\')">+ ' + m + '</span>'; }).join('');
-  return '<div class="asset"><div class="thumb">' + media + '</div><select onchange="saveAsset(\'' + pid + '\',\'' + a.id + '\',this.parentNode)">' + roleOpts(a.kind, a.role) + '</select>' +
+  return '<div class="asset"' + (a.role === 'none' ? ' style="opacity:.52;border-style:dashed"' : '') + '><div class="thumb">' + media + '</div><select onchange="saveAsset(\'' + pid + '\',\'' + a.id + '\',this.parentNode)">' + roleOpts(a.kind, a.role) + '</select>' +
     '<input placeholder="' + t('tags_ph') + '" value="' + esc(a.tags.join(', ')) + '" onchange="saveAsset(\'' + pid + '\',\'' + a.id + '\',this.parentNode)"><input placeholder="' + t('name_ph') + '" value="' + esc(a.label) + '" onchange="saveAsset(\'' + pid + '\',\'' + a.id + '\',this.parentNode)">' +
     (chips ? '<div class="tagchips">' + chips + '</div>' : '') + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><small style="color:var(--mut)">' + (a.w ? a.w + '×' + a.h + ' · ' : '') + Math.round(a.bytes / 1000) + ' KB</small><button class="sec sm danger" onclick="delAsset(\'' + pid + '\',\'' + a.id + '\')">' + t('del') + '</button></div></div>';
 }
@@ -1519,6 +1802,25 @@ function aiNextKey(role, tag){
   for(var i = 0; i < 30; i++){ var k = role + ':' + i; if(!used[k]){ return k; } }
   return role + ':' + Date.now();
 }
+function aiEnhancePrompt(){
+  var inp = $('aiPrompt'), btn = $('aiEnhBtn'), msg = $('aiEnhMsg');
+  var raw = (inp && inp.value || '').trim();
+  if(!raw){ if(inp) inp.focus(); return; }
+  if(btn){ btn.disabled = true; btn.textContent = '✨ Enhancing…'; }
+  if(msg){ msg.textContent = 'Local AI is expanding your idea into a production FLUX.2 prompt…'; }
+  api('/api/ai/enhance-prompt', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: raw, role: $('aiRole').value, style: $('aiStyle') ? $('aiStyle').value : 'royal2d' })
+  }).then(function(r){
+    if(btn){ btn.disabled = false; btn.textContent = '✨ Enhance'; }
+    if(!r.ok){ if(msg) msg.textContent = 'Error: ' + (r.error || 'failed'); return; }
+    inp.value = r.enhanced;
+    if(msg){ msg.style.color = '#22c55e'; msg.textContent = '✓ Enhanced with ' + (r.engine || 'Local AI') + ' — ready to Add to Queue!'; }
+  }).catch(function(e){
+    if(btn){ btn.disabled = false; btn.textContent = '✨ Enhance'; }
+    if(msg){ msg.textContent = 'Error: ' + e; }
+  });
+}
 function aiAddItem(){
   var prompt = ($('aiPrompt').value || '').trim();
   if(!prompt){ $('aiPrompt').focus(); return; }
@@ -1551,25 +1853,67 @@ function aiRenderQueue(){
     return '<div class="ai-row"><b>' + esc(x.key) + '</b><span title="' + esc(x.prompt) + '">' + esc(x.prompt) + '</span><button class="sec sm danger" onclick="aiRemove(' + i + ')">×</button></div>';
   }).join('');
 }
+function aiParseProgress(fullLog, totalItems){
+  var doneItems = (fullLog.match(/Image saved successfully/g) || []).length;
+  var stepMatches = fullLog.match(/(\d+)\/(\d+)\s*\[[^\]]*<([^,\]]+)/g);
+  var curFrac = 0, eta = '', stepTxt = '';
+  if(stepMatches && stepMatches.length){
+    var last = stepMatches[stepMatches.length - 1];
+    var m = /(\d+)\/(\d+)\s*\[[^\]]*<([^,\]]+)/.exec(last);
+    if(m){
+      var s = parseInt(m[1], 10), tot = Math.max(1, parseInt(m[2], 10));
+      curFrac = Math.min(1, s / tot);
+      stepTxt = 'Step ' + s + '/' + tot;
+      eta = (m[3] || '').trim();
+    }
+  }
+  var pct = Math.min(99, Math.max(5, Math.round(((doneItems + (doneItems < totalItems ? curFrac : 0)) / Math.max(1, totalItems)) * 100)));
+  return { pct: pct, done: doneItems, stepTxt: stepTxt, eta: eta };
+}
 function aiGenerate(){
   var pid = $('aiPack').value;
   if(!pid){ $('aiMsg').textContent = t('ai_no_pack'); return; }
   if(!AI_Q.length){ $('aiMsg').textContent = t('ai_empty_q'); return; }
-  var subjects = {}; AI_Q.forEach(function(x){ subjects[x.key] = x.prompt; });
-  $('aiGo').disabled = true; $('aiMsg').textContent = t('ag_queued');
-  $('aiLog').style.display = 'block'; $('aiLog').textContent = '';
+  var subjects = {}, totalItems = AI_Q.length;
+  AI_Q.forEach(function(x){ subjects[x.key] = x.prompt; });
+  $('aiGo').disabled = true; $('aiMsg').textContent = '';
+  $('aiProgWrap').style.display = 'block';
+  $('aiProgBar').style.width = '5%';
+  $('aiProgBar').style.background = 'linear-gradient(90deg,#3b82f6,#22c55e)';
+  $('aiProgPct').textContent = '5%';
+  $('aiProgLbl').textContent = 'Loading local FLUX.2 model (0/' + totalItems + ')…';
+  $('aiProgMeta').textContent = 'Local Apple Silicon MLX';
+  $('aiLog').textContent = '';
   api('/api/pack/' + pid + '/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ subjects: subjects, style: $('aiStyle').value, bg_hex: ($('aiBg').value || '').trim() || null })
   }).then(function(r){
-    if(r.error){ $('aiGo').disabled = false; $('aiMsg').textContent = r.error; return; }
+    if(r.error){ $('aiGo').disabled = false; $('aiMsg').textContent = r.error; $('aiProgWrap').style.display = 'none'; return; }
     var jid = r.id, off = 0;
     function poll(){
       api('/api/job/' + jid + '?offset=' + off).then(function(j){
         if(!j || j.error && !j.status){ $('aiGo').disabled = false; return; }
-        if(j.log){ $('aiLog').textContent += j.log; $('aiLog').scrollTop = $('aiLog').scrollHeight; off = j.offset || off; }
-        if(j.status === 'done'){ $('aiGo').disabled = false; $('aiMsg').textContent = t('ag_done'); aiRefreshPacks(pid); loadPacks(true); }
-        else if(j.status === 'failed' || j.status === 'cancelled'){ $('aiGo').disabled = false; $('aiMsg').textContent = j.status + ': ' + (j.error || ''); }
-        else { setTimeout(poll, 1200); }
+        if(j.log){
+          $('aiLog').textContent += j.log;
+          $('aiLog').scrollTop = $('aiLog').scrollHeight;
+          off = j.offset || off;
+          var pr = aiParseProgress($('aiLog').textContent, totalItems);
+          $('aiProgBar').style.width = pr.pct + '%';
+          $('aiProgPct').textContent = pr.pct + '%';
+          $('aiProgLbl').textContent = 'Generating asset ' + Math.min(totalItems, pr.done + 1) + '/' + totalItems + (pr.stepTxt ? ' · ' + pr.stepTxt : '');
+          $('aiProgMeta').textContent = pr.eta ? ('ETA ' + pr.eta + ' · Local MLX') : 'Local Apple Silicon MLX';
+        }
+        if(j.status === 'done'){
+          $('aiGo').disabled = false;
+          $('aiProgBar').style.width = '100%';
+          $('aiProgPct').textContent = '100%';
+          $('aiProgLbl').textContent = '✓ Generated & imported ' + totalItems + '/' + totalItems + ' assets!';
+          $('aiProgMeta').textContent = 'Saved to Asset Pack';
+          aiRefreshPacks(pid); loadPacks(true);
+        } else if(j.status === 'failed' || j.status === 'cancelled'){
+          $('aiGo').disabled = false;
+          $('aiProgBar').style.background = '#ef4444';
+          $('aiProgLbl').textContent = '✗ ' + j.status + ': ' + (j.error || '');
+        } else { setTimeout(poll, 1000); }
       });
     }
     poll();

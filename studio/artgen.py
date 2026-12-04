@@ -24,6 +24,7 @@ TRIGGER = "jellycrit"
 STYLE_TAIL = "glossy jelly look, soft rounded shapes, bold outline, centered with a wide empty margin around it, plain light grey background"
 
 STYLES = {
+    "raw": lambda subj: subj,
     "royal2d": lambda subj: (
         f"{subj}, hand-painted 2D mobile game sprite, rich layered shading, warm rim light, "
         f"soft dark violet outline, painterly depth, no 3D render, no glossy plastic, "
@@ -39,6 +40,7 @@ STYLES = {
 }
 
 BG_STYLES = {
+    "raw": lambda subj: subj,
     "royal2d": lambda subj: (
         f"hand-painted 2D mobile game background scene, {subj}, rich layered atmospheric depth, "
         f"warm painterly lighting, uncluttered top and bottom edges for UI, no text, no watermark, no 3D plastic"
@@ -50,10 +52,19 @@ BG_STYLES = {
 }
 
 
-def prompt_for(subject: str, style: str = "royal2d", role: str = "tile") -> str:
+def prompt_for(subject: str, style: str = "raw", role: str = "tile") -> str:
     if style not in STYLES:
         raise ValueError(f"unknown style '{style}' (choose from: {', '.join(STYLES)})")
+    if style == "raw":
+        return subject
     if role == "background":
+        low = subject.lower()
+        if any(k in low for k in ("seamless", "tileable", "texture", "floor", "top-down", "overhead", "albedo", "brick", "marble", "parquet", "zemin", "fayans")):
+            return (
+                f"orthographic flat 2D seamless albedo texture map, {subject}, "
+                "100% uniform even flat lighting edge-to-edge across the entire frame, "
+                "no perspective, no horizon, no walls, no room, no vignette, no spotlight, no shadows, no text"
+            )
         fn = BG_STYLES.get(style, BG_STYLES["royal2d"])
         return fn(subject)
     return STYLES[style](subject)
