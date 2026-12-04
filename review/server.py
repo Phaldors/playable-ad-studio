@@ -1006,131 +1006,27 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
 
         if self.path == "/api/tweak/vlm-qa":
             try:
-                import base64
-                import tempfile
                 import time
-                import urllib.request
                 t0 = time.time()
                 n = int(self.headers.get("Content-Length", 0))
                 assert 0 < n <= 4000000
                 body = json.loads(self.rfile.read(n))
-                from playwright.sync_api import sync_playwright
-                from studio import render as R
+                from studio import vlmqa
                 from studio.config import AdConfig
                 raw_cfg = dict(body.get("config") or {})
                 raw_cfg.pop("asset_sha", None)
                 if raw_cfg.get("asset_pack") is None:
                     raw_cfg["asset_pack"] = ""
                 cfg = AdConfig.model_validate(raw_cfg)
-                html = R.render_html(cfg)
 
-                # Pick best installed local vision model
                 st = ollama_status()
                 if not st.get("ollama"):
                     return self._send(503, {"error": "Local Ollama is not running on 127.0.0.1:11434"})
-                models = st.get("models") or []
-                vlm = next((m for m in models if "gemma4" in m), None)
-                if not vlm:
-                    vlm = next((m for m in models if "qwen3-vl" in m or "qwen2.5vl" in m or "vl" in m.lower() or "llava" in m or "vision" in m.lower()), None)
+                vlm = vlmqa.pick_model(st.get("models") or [])
                 if not vlm:
                     return self._send(400, {"error": "No vision model found in Ollama (install gemma4:26b or qwen3-vl:32b)"})
-
-                import io
-                from PIL import Image
-                with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as tf:
-                    tf.write(html)
-                    tmp_path = Path(tf.name)
-                try:
-                    with sync_playwright() as pw:
-                        browser = pw.chromium.launch(channel="chrome", headless=True)
-                        p1 = browser.new_page(viewport={"width": 390, "height": 806})
-                        p1.goto(tmp_path.as_uri(), wait_until="load")
-                        p1.wait_for_timeout(550)
-                        im_p = Image.open(io.BytesIO(p1.screenshot(type="png"))).convert("RGB")
-                        p1.close()
-                        p2 = browser.new_page(viewport={"width": 806, "height": 390})
-                        p2.goto(tmp_path.as_uri(), wait_until="load")
-                        p2.wait_for_timeout(550)
-                        im_l = Image.open(io.BytesIO(p2.screenshot(type="png"))).convert("RGB")
-                        p2.close()
-                        browser.close()
-                finally:
-                    tmp_path.unlink(missing_ok=True)
-
-                # Resize cleanly with ZERO padding so VLM never mistakes canvas margin for ad empty space
-                im_p.thumbnail((390, 806))
-                im_l.thumbnail((806, 390))
-                buf_p, buf_l = io.BytesIO(), io.BytesIO()
-                im_p.save(buf_p, format="PNG")
-                im_l.save(buf_l, format="PNG")
-                b64_p = base64.b64encode(buf_p.getvalue()).decode("ascii")
-                b64_l = base64.b64encode(buf_l.getvalue()).decode("ascii")
-
-                def _audit_one(img_b64: str, orient: str) -> dict:
-                    p_txt = (
-                        f"You are a Mobile Game UA Creative Director auditing ONE {orient} playable ad screenshot. "
-                        f"Game: {cfg.texts.title} | Mechanic: {cfg.module} | Hook: {cfg.texts.hook} | CTA: {cfg.texts.cta}. "
-                        "Evaluate ONLY what is visible inside this screenshot: "
-                        "1) Is the CTA button visible, high-contrast, and not clipped or overlapping gameplay? "
-                        "2) Is the first-3-second goal clear? "
-                        "3) Does the layout fill the viewport cleanly without clipped elements or broken alignment? "
-                        "Be fair and accurate: if elements are cleanly arranged and playable, mark ok=true and score 82-96. "
-                        "Return STRICT JSON ONLY: "
-                        '{"score": 0-100, "ok": true|false, "cta_ok": true|false, "cta_detail": "short observation", '
-                        '"clarity_ok": true|false, "clarity_detail": "short observation", '
-                        '"layout_detail": "short factual layout observation", '
-                        '"suggestion": "1 concrete improvement or empty string if great"}'
-                    )
-                    rq = urllib.request.Request(
-                        "http://127.0.0.1:11434/api/chat",
-                        data=json.dumps({
-                            "model": vlm,
-                            "messages": [{"role": "user", "content": p_txt, "images": [img_b64]}],
-                            "stream": False,
-                            "think": False,
-                            "format": "json",
-                            "options": {"temperature": 0.2, "num_predict": 240},
-                        }).encode("utf-8"),
-                        headers={"Content-Type": "application/json"},
-                    )
-                    with urllib.request.urlopen(rq, timeout=75) as rsp:
-                        ro = json.loads(rsp.read().decode("utf-8"))
-                    return json.loads(((ro.get("message") or {}).get("content") or "{}").strip())
-
-                ap = _audit_one(b64_p, "Phone Portrait (9:16)")
-                al = _audit_one(b64_l, "Phone Landscape (16:9)")
-                sp = max(0, min(100, int(ap.get("score", 85))))
-                sl = max(0, min(100, int(al.get("score", 85))))
-                score = round((sp + sl) / 2)
-                p_ok = bool(ap.get("ok", sp >= 75))
-                l_ok = bool(al.get("ok", sl >= 75))
-                cta_ok = bool(ap.get("cta_ok", True)) and bool(al.get("cta_ok", True))
-                clr_ok = bool(ap.get("clarity_ok", True)) and bool(al.get("clarity_ok", True))
-                verdict = "PASS" if (p_ok and l_ok and score >= 78) else ("WARN" if score >= 58 else "FAIL")
-                checks = [
-                    {"name": "CTA Visibility", "status": "pass" if cta_ok else "warn", "detail": str(ap.get("cta_detail") or al.get("cta_detail") or "CTA visible")},
-                    {"name": "First-3s Clarity", "status": "pass" if clr_ok else "warn", "detail": str(ap.get("clarity_detail") or al.get("clarity_detail") or "Clear gameplay goal")},
-                    {"name": "Portrait 9:16", "status": "pass" if p_ok else "fail", "detail": str(ap.get("layout_detail") or f"Score {sp}/100")},
-                    {"name": "Landscape 16:9", "status": "pass" if l_ok else "fail", "detail": str(al.get("layout_detail") or f"Score {sl}/100")},
-                ]
-                suggestions = [s for s in (str(ap.get("suggestion") or "").strip(), str(al.get("suggestion") or "").strip()) if s]
-                summary = (
-                    f"Portrait 9:16 ({sp}/100) and Landscape 16:9 ({sl}/100) audited independently."
-                    if (p_ok and l_ok) else
-                    f"Portrait 9:16 ({sp}/100) · Landscape 16:9 ({sl}/100) — check flagged orientation."
-                )
-                return self._send(200, {
-                    "ok": True,
-                    "model": vlm,
-                    "elapsed_sec": round(time.time() - t0, 1),
-                    "score": score,
-                    "verdict": verdict,
-                    "portrait_ok": p_ok,
-                    "landscape_ok": l_ok,
-                    "summary": summary,
-                    "checks": checks,
-                    "suggestions": suggestions[:3],
-                })
+                res = vlmqa.audit_config(cfg, vlm)
+                return self._send(200, {"ok": True, "model": vlm, "elapsed_sec": round(time.time() - t0, 1), **res})
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:260]})
 

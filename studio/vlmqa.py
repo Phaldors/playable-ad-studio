@@ -1,0 +1,136 @@
+"""VLM Visual QA: the audit used by /api/tweak/vlm-qa, shared with experiment 012.
+
+Two screenshots (9:16 and 16:9, no padding) are shown to a local vision model; its two JSON answers are
+combined into a score, a PASS / WARN / FAIL verdict and four check rows. The model is advisory only.
+"""
+import base64
+import io
+import json
+import tempfile
+import urllib.request
+from pathlib import Path
+
+PORTRAIT = (390, 806)
+LANDSCAPE = (806, 390)
+OLLAMA_CHAT = "http://127.0.0.1:11434/api/chat"
+
+
+def pick_model(models):
+    """Best installed local vision model, or None."""
+    vlm = next((m for m in models if "gemma4" in m), None)
+    if not vlm:
+        vlm = next((m for m in models if "qwen3-vl" in m or "qwen2.5vl" in m or "vl" in m.lower() or "llava" in m or "vision" in m.lower()), None)
+    return vlm
+
+
+def capture(html):
+    """Render the playable and return (portrait_b64, landscape_b64) PNGs, resized with zero padding."""
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as tf:
+        tf.write(html)
+        tmp_path = Path(tf.name)
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(channel="chrome", headless=True)
+            p1 = browser.new_page(viewport={"width": PORTRAIT[0], "height": PORTRAIT[1]})
+            p1.goto(tmp_path.as_uri(), wait_until="load")
+            p1.wait_for_timeout(550)
+            im_p = Image.open(io.BytesIO(p1.screenshot(type="png"))).convert("RGB")
+            p1.close()
+            p2 = browser.new_page(viewport={"width": LANDSCAPE[0], "height": LANDSCAPE[1]})
+            p2.goto(tmp_path.as_uri(), wait_until="load")
+            p2.wait_for_timeout(550)
+            im_l = Image.open(io.BytesIO(p2.screenshot(type="png"))).convert("RGB")
+            p2.close()
+            browser.close()
+    finally:
+        tmp_path.unlink(missing_ok=True)
+    return png_b64(im_p, PORTRAIT), png_b64(im_l, LANDSCAPE)
+
+
+def png_b64(im, size):
+    """Resize cleanly with ZERO padding so the VLM never mistakes canvas margin for ad empty space."""
+    im.thumbnail(size)
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def prompt(orient, title, module, hook, cta):
+    return (
+        f"You are a Mobile Game UA Creative Director auditing ONE {orient} playable ad screenshot. "
+        f"Game: {title} | Mechanic: {module} | Hook: {hook} | CTA: {cta}. "
+        "Evaluate ONLY what is visible inside this screenshot: "
+        "1) Is the CTA button visible, high-contrast, and not clipped or overlapping gameplay? "
+        "2) Is the first-3-second goal clear? "
+        "3) Does the layout fill the viewport cleanly without clipped elements or broken alignment? "
+        "Be fair and accurate: if elements are cleanly arranged and playable, mark ok=true and score 82-96. "
+        "Return STRICT JSON ONLY: "
+        '{"score": 0-100, "ok": true|false, "cta_ok": true|false, "cta_detail": "short observation", '
+        '"clarity_ok": true|false, "clarity_detail": "short observation", '
+        '"layout_detail": "short factual layout observation", '
+        '"suggestion": "1 concrete improvement or empty string if great"}'
+    )
+
+
+def audit_one(model, img_b64, orient, title, module, hook, cta, prompt_fn=prompt):
+    """Ask the model about one screenshot; returns its raw JSON answer (a dict)."""
+    rq = urllib.request.Request(
+        OLLAMA_CHAT,
+        data=json.dumps({
+            "model": model,
+            "messages": [{"role": "user", "content": prompt_fn(orient, title, module, hook, cta), "images": [img_b64]}],
+            "stream": False,
+            "think": False,
+            "format": "json",
+            "options": {"temperature": 0.2, "num_predict": 240},
+        }).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(rq, timeout=75) as rsp:
+        ro = json.loads(rsp.read().decode("utf-8"))
+    return json.loads(((ro.get("message") or {}).get("content") or "{}").strip())
+
+
+def combine(ap, al):
+    """Turn the two raw answers (portrait, landscape) into the endpoint's result fields."""
+    sp = max(0, min(100, int(ap.get("score", 85))))
+    sl = max(0, min(100, int(al.get("score", 85))))
+    score = round((sp + sl) / 2)
+    p_ok = bool(ap.get("ok", sp >= 75))
+    l_ok = bool(al.get("ok", sl >= 75))
+    cta_ok = bool(ap.get("cta_ok", True)) and bool(al.get("cta_ok", True))
+    clr_ok = bool(ap.get("clarity_ok", True)) and bool(al.get("clarity_ok", True))
+    verdict = "PASS" if (p_ok and l_ok and score >= 78) else ("WARN" if score >= 58 else "FAIL")
+    checks = [
+        {"name": "CTA Visibility", "status": "pass" if cta_ok else "warn", "detail": str(ap.get("cta_detail") or al.get("cta_detail") or "CTA visible")},
+        {"name": "First-3s Clarity", "status": "pass" if clr_ok else "warn", "detail": str(ap.get("clarity_detail") or al.get("clarity_detail") or "Clear gameplay goal")},
+        {"name": "Portrait 9:16", "status": "pass" if p_ok else "fail", "detail": str(ap.get("layout_detail") or f"Score {sp}/100")},
+        {"name": "Landscape 16:9", "status": "pass" if l_ok else "fail", "detail": str(al.get("layout_detail") or f"Score {sl}/100")},
+    ]
+    suggestions = [s for s in (str(ap.get("suggestion") or "").strip(), str(al.get("suggestion") or "").strip()) if s]
+    summary = (
+        f"Portrait 9:16 ({sp}/100) and Landscape 16:9 ({sl}/100) audited independently."
+        if (p_ok and l_ok) else
+        f"Portrait 9:16 ({sp}/100) · Landscape 16:9 ({sl}/100) — check flagged orientation."
+    )
+    return {
+        "score": score,
+        "verdict": verdict,
+        "portrait_ok": p_ok,
+        "landscape_ok": l_ok,
+        "summary": summary,
+        "checks": checks,
+        "suggestions": suggestions[:3],
+    }
+
+
+def audit_config(cfg, model):
+    """Full audit of a validated AdConfig: render, capture both orientations, ask the model twice, combine."""
+    from studio import render as R
+    b64_p, b64_l = capture(R.render_html(cfg))
+    args = (cfg.texts.title, cfg.module, cfg.texts.hook, cfg.texts.cta)
+    ap = audit_one(model, b64_p, "Phone Portrait (9:16)", *args)
+    al = audit_one(model, b64_l, "Phone Landscape (16:9)", *args)
+    return combine(ap, al)
