@@ -52,21 +52,25 @@ def test_gates_catch_dead_game(browser, tmp_path):
     assert any(k.startswith("Gp") for k in failed), failed
 
 
-@pytest.mark.parametrize("module", list(EXAMPLES))
-def test_all_15_variants_pass_gates(browser, tmp_path, module):
+def _variant_params():
+    """(module, variant) çiftleri: her varyant ayrı test, işçilere dengeli dağılır."""
     from studio.variants import make_variants
-    vs = make_variants(EXAMPLES[module], 15, seed=3)
-    bad = {}
-    for v in vs:
-        cfg, err = validate_config(v["config"])
-        assert not err
-        f = tmp_path / f"{v['id']}.html"
-        f.write_text(render_html(cfg))
-        c = gates.check_file(browser, f)
-        failed = [k for k, ok in c["flat"].items() if not ok and not k.startswith("info_")]   # info_* (ör. sıkı 3:1 kontrast) bilgi kapısı: üretimi durdurmaz (2026-11-05)
-        if failed or not c["flat"]["info_G3d_tek_cagri[p]"]:
-            bad[v["id"]] = (v["axes"], failed)
-    assert not bad, bad
+    out = []
+    for module in EXAMPLES:
+        for i, v in enumerate(make_variants(EXAMPLES[module], 15, seed=3)):
+            out.append(pytest.param(module, v, id=f"{module}-{i:02d}"))
+    return out
+
+
+@pytest.mark.parametrize("module,v", _variant_params())
+def test_variant_passes_gates(browser, tmp_path, module, v):
+    cfg, err = validate_config(v["config"])
+    assert not err
+    f = tmp_path / f"{v['id']}.html"
+    f.write_text(render_html(cfg))
+    c = gates.check_file(browser, f)
+    failed = [k for k, ok in c["flat"].items() if not ok and not k.startswith("info_")]   # info_* (ör. sıkı 3:1 kontrast) bilgi kapısı: üretimi durdurmaz (2026-11-05)
+    assert not failed and c["flat"]["info_G3d_tek_cagri[p]"], (v["axes"], failed)
 
 
 def test_gates_catch_dead_memory(browser, tmp_path):
