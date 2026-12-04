@@ -64,7 +64,7 @@ def test_pages_and_static_endpoints(app):
     assert set(o) == {"module", "visual_styles", "style", "scene", "font", "character"}
     assert [m["id"] for m in o["module"]][:2] == ["tap_score", "memory"] and all(m["mechanic"] for m in o["module"])   # kayıt sisteminden: etiket + varsayılan mekanik
     assert len(o["visual_styles"]) >= 6 and all(v["words"] and "locks" in v for v in o["visual_styles"])
-    assert len(get(base + "/api/presets")) == 12
+    assert len(get(base + "/api/presets")) >= 12                                              # yerleşik örnekler; yerel eklenti modülleri sayıyı artırabilir
     s = get(base + "/api/status")
     assert {"ollama", "need", "running", "queued"} <= set(s)
 
@@ -253,16 +253,19 @@ def test_home_ui_module_lock_style_describe_own_assets_and_loading_screen(app, t
         pg = b.new_page(viewport={"width": 1280, "height": 1100})
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "/?lang=tr")
+        pg.goto(base + "/?lang=tr#gen")                                                                     # Create sekmesi artık açılış sekmesi değil
         pg.wait_for_selector("#module option >> nth=1", state="attached")
-        assert pg.is_visible("#core_mechanic") and pg.is_visible("#visual_style")                 # varsayılan: kendin tarif et
+        pg.wait_for_function("document.getElementById('modhint').innerText.includes('kilitli')")   # seçenekler yüklendikten sonra onModule() çalışır
+        assert not pg.is_visible("#core_mechanic")                                                # Studio v2: "kendin tarif et" seçeneği yok, form ilk modülle açılır
+        assert pg.input_value("#module") == "tap_score"
         pg.select_option("#module", "match3")
         assert not pg.is_visible("#core_mechanic") and "kilitli" in pg.inner_text("#modhint")
-        pg.select_option("#vstyle", "candy")
-        assert not pg.is_visible("#visual_style") and pg.input_value("#preferred_scene") == "candy" and pg.input_value("#preferred_font") == "rounded"
-        pg.select_option("#vstyle", "")
-        assert pg.is_visible("#visual_style")
-        pg.fill("#visual_style", "my own cozy look")
+        setstyle = lambda v: pg.evaluate("v => { document.getElementById('vstyle').value = v; onStyle(); }", v)   # noqa: E731  (stil seçici Studio v2'de gizli kapsayıcıda)
+        setstyle("candy")
+        assert pg.evaluate("document.getElementById('vsWrap').style.display") == "none" and pg.input_value("#preferred_scene") == "candy" and pg.input_value("#preferred_font") == "rounded"
+        setstyle("")
+        assert pg.evaluate("document.getElementById('vsWrap').style.display") != "none"
+        pg.evaluate("document.getElementById('visual_style').value = 'my own cozy look'")
         # paket oluştur + yükle + etiketle
         pg.click("#t-assets")
         pg.click("#newpack summary")
@@ -281,7 +284,7 @@ def test_home_ui_module_lock_style_describe_own_assets_and_loading_screen(app, t
         pg.click("#t-gen")
         for k, v in (("game_name", "UI Game"), ("cta_text", "GO"), ("genre", "puzzle"), ("audience", "all"), ("tone", "calm")):
             pg.fill("#" + k, v)
-        pg.select_option("#asset_pack", pack["id"])
+        pg.evaluate("v => { document.getElementById('asset_pack').value = v; onPack(); }", pack["id"])   # Studio v2: paket seçici gizli kapsayıcıda
         pg.click("#go"); pg.wait_for_timeout(500)
         assert pg.is_visible("#loading") and "üretiliyor" in pg.inner_text("#ltitle")
         pg.wait_for_selector("#lbox.done", timeout=30000)
@@ -302,9 +305,9 @@ def test_home_ui_english_default_toggle_and_module_emojis(app):
         pg = b.new_page(viewport={"width": 1280, "height": 1000})
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "/")
+        pg.goto(base + "/#gen")
         pg.wait_for_selector("#module option >> nth=1", state="attached")
-        assert pg.inner_text("#t-gen") == "Create" and pg.inner_text("#go") == "Generate"
+        assert pg.inner_text("#t-gen") == "✨ Create" and pg.inner_text("#go") == "Generate"
         opts = pg.eval_on_selector_all("#module option", "e => e.map(x => x.textContent)")
         assert not any("🔒" in o for o in opts) and any(o.startswith("💎") and "Match-3" in o for o in opts) and any(o.startswith("🧪") and "Tube sort" in o for o in opts)
         pg.select_option("#module", "match3")
@@ -312,12 +315,12 @@ def test_home_ui_english_default_toggle_and_module_emojis(app):
         assert pg.eval_on_selector("header .brand img", "e => e.naturalWidth > 0")                  # logo yüklendi
         assert base and pg.evaluate("fetch('/logo.svg').then(r => r.headers.get('content-type'))") == "image/svg+xml"
         pg.click("#l-tr")
-        assert pg.inner_text("#t-gen") == "Üret" and "kilitli" in pg.inner_text("#modhint")
+        assert pg.inner_text("#t-gen") == "✨ Üret" and "kilitli" in pg.inner_text("#modhint")
         assert any("Kilitli".lower() not in o.lower() and "Eşleştir" in o or "Match-3" in o for o in pg.eval_on_selector_all("#module option", "e => e.map(x => x.textContent)"))
         pg.reload(); pg.wait_for_selector("#module option >> nth=1", state="attached")
-        assert pg.inner_text("#t-gen") == "Üret"                                                   # tercih hatırlandı
+        assert pg.inner_text("#t-gen") == "✨ Üret"                                                   # tercih hatırlandı
         pg.click("#l-en")
-        assert pg.inner_text("#t-gen") == "Create"
+        assert pg.inner_text("#t-gen") == "✨ Create"
         assert not errs, errs
         b.close()
 
@@ -354,7 +357,8 @@ def test_preview_handles_run_without_variants_and_has_tablet_landscape_devices(a
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(base + "/#runs")
         pg.wait_for_selector(".run")
-        pg.click('.run button:has-text("Preview")')
+        pg.wait_for_selector(".run")
+        pg.evaluate("preview('demo-aaa111')")                                                          # Studio kartı artık Project Studio'yu açar; önizleme modalı job listesinden ve yükleme ekranından açılır
         pg.wait_for_selector("#pv")
         pg.wait_for_function("document.getElementById('pv').srcdoc.includes('hello')")                  # önizleme fetch + srcdoc ile yüklenir (sandbox'lı iframe, src yok)
         assert pg.get_attribute("#pv", "src") is None and pg.get_attribute("#pv", "sandbox") == "allow-scripts" and "G6_kontrast" in pg.inner_text("#mcontent")

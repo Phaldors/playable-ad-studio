@@ -424,7 +424,7 @@ def test_match3_color_bomb_clears_every_tile_of_the_swapped_kind(browser, tmp_pa
 
 def test_match3_ice_breaks_under_matches_and_is_required_to_win(browser, tmp_path):
     pg, errs = _m3_page(browser, tmp_path, M3_FOUR, ice=1, goal=90)
-    assert pg.evaluate("__ad.iceLeft()") == 1 and "ice" in pg.evaluate("document.getElementById('score').textContent")
+    assert pg.evaluate("__ad.iceLeft()") == 1 and pg.evaluate("document.querySelector('.m3-iceb').textContent").strip().endswith("1")   # buz sayacı HUD çubuğunda (.m3-iceb)
     pg.evaluate("window.__ad.won()")  # API mevcut
     _m3_swap(pg, (0, 2), (1, 2))
     pg.wait_for_timeout(800)

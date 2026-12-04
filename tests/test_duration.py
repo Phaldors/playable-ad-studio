@@ -10,16 +10,19 @@ from playwright.sync_api import sync_playwright
 from studio.config import validate_config
 from studio.duration import A_FAST, A_TYP, MODELS, TARGET_S, estimate, table
 from studio.example import EXAMPLES
+from studio.registry import BUILTIN_INFO
 from studio.render import render_html
 
 
 def test_every_example_game_has_a_duration_model():
-    missing = sorted(set(EXAMPLES) - set(MODELS))
+    missing = sorted((set(EXAMPLES) & set(BUILTIN_INFO)) - set(MODELS))   # yerel (git-ignored) eklenti modülleri kapsam dışı
     assert not missing, f"duration model missing for: {missing} (add one in studio/duration.py)"
 
 
 def test_estimates_are_ordered_and_positive():
     for m, c in EXAMPLES.items():
+        if m not in BUILTIN_INFO:
+            continue
         e = estimate(c)
         assert 0 < e["fast_s"] <= e["typical_s"], (m, e)
         assert e["within_target"] == (e["fast_s"] <= TARGET_S)

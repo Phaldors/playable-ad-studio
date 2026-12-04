@@ -65,7 +65,7 @@ def test_every_ingame_literal_is_translatable(browser):
     pg = _page(browser, "en"); keys = set(pg.evaluate("Object.keys(I18n.table.tr)")); pg.close()
     pats = [r"Art\.lose\(\s*(['\"])((?:(?!\1).)+)\1", r"\bsay\(\s*(['\"])((?:(?!\1).)+)\1", r"Art\.text\(\s*[^,;]+,\s*[^,;]+,\s*(['\"])([A-Za-z][^'\"]*)\1"]
     missing = []
-    for f in list((STUDIO / "modules").glob("*.js")) + list((STUDIO / "ext_modules").glob("*/*.js")):
+    for f in (STUDIO / "modules").glob("*.js"):                                  # yalnız repodaki modüller; yerel eklentiler kendi çevirilerini taşır
         if f.name == "i18n.js":
             continue
         src = f.read_text()

@@ -280,7 +280,7 @@
       hudPct.textContent = score + " / " + P.goal;
     }
     if(hudIce){
-      hudIce.textContent = iceLeft > 0 ? ("❄ " + iceLeft) : "✓";
+      hudIce.textContent = iceLeft > 0 ? ("◈ " + iceLeft) : "✓";
       hudIce.classList.toggle("done", iceLeft === 0);
     }
     if(hudCrate){
