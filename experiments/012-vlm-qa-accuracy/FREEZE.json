@@ -1,0 +1,1329 @@
+{
+ "experiment": "012-vlm-qa-accuracy (small version)",
+ "criteria": {
+  "overall_recall_min": 0.7,
+  "per_type_recall_min": {
+   "tiny": 0.5,
+   "clipped": 0.5,
+   "missing": 0.5
+  },
+  "false_flag_rate_max": 0.15,
+  "auc_min": 0.8,
+  "silent_defaults_max": 0.05,
+  "flag_means": "verdict is WARN or FAIL",
+  "note": "small version: condition A only (production prompt, gemma4:26b), one pass, no repeats, so consistency is not measured"
+ },
+ "counts": {
+  "clean": 48,
+  "low_contrast": 12,
+  "tiny": 12,
+  "clipped": 12,
+  "covered": 12,
+  "missing": 12
+ },
+ "dropped_unconfirmed": [],
+ "items": [
+  {
+   "id": "clean_tap_score_v00",
+   "label": "clean",
+   "parent": "tap_score_v00",
+   "sha256": "fc89147aa31d2c65f02c947ab6849f8b33095b4c26489730aa264c0205e0e3a6",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap the stars fast!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_tap_score_v02",
+   "label": "clean",
+   "parent": "tap_score_v02",
+   "sha256": "8fce1301a17cf1ddf27bd972b7b0ac77614f572122558b09f358ca9c479d0c10",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap the stars fast!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_tap_score_v04",
+   "label": "clean",
+   "parent": "tap_score_v04",
+   "sha256": "81b7f464069d027e3603055401bb2c432d150998f5c1639c2467dccfff0e9c43",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap the stars fast!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_tap_score_v06",
+   "label": "clean",
+   "parent": "tap_score_v06",
+   "sha256": "0fede590f115753ce6a8a76c9b83643cf345b198666619d7f1307ab4098a7632",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Quick! Don't miss them!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_tap_score_v09",
+   "label": "clean",
+   "parent": "tap_score_v09",
+   "sha256": "3791c1ba319402dee6ef2bfbc3c9e83d1dc7e65c83b52444b9a927b6becfdc6d",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap the stars fast!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_tap_score_v12",
+   "label": "clean",
+   "parent": "tap_score_v12",
+   "sha256": "6fc13d59653d034a079bdf75ed8a92a7e0074ffa3dbff34a401a9575adb24a26",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap to pop!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_memory_v00",
+   "label": "clean",
+   "parent": "memory_v00",
+   "sha256": "ba64ee855067a13ef2f69f34a19c8e53d517a538400766402e04d57930da30da",
+   "meta": {
+    "title": "Fruit Match",
+    "module": "memory",
+    "hook": "Find all the pairs!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_memory_v02",
+   "label": "clean",
+   "parent": "memory_v02",
+   "sha256": "6fcdf149d72e3a58453fe6e541b061a1edfe1894f34960125715355800ab7300",
+   "meta": {
+    "title": "Fruit Match",
+    "module": "memory",
+    "hook": "Find all the pairs!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_memory_v04",
+   "label": "clean",
+   "parent": "memory_v04",
+   "sha256": "e82d9a3959656551929c7ec6a9b1a814b65e1154d27502134f52f04b5a41ac43",
+   "meta": {
+    "title": "Fruit Match",
+    "module": "memory",
+    "hook": "Find all the pairs!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_memory_v06",
+   "label": "clean",
+   "parent": "memory_v06",
+   "sha256": "164f6f5aa0c67642eeb4f3583afbdc686c1c19327058bf8c29a89c5b9b17fc74",
+   "meta": {
+    "title": "Fruit Match",
+    "module": "memory",
+    "hook": "Find all the pairs!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_memory_v09",
+   "label": "clean",
+   "parent": "memory_v09",
+   "sha256": "f89a16be2f195193ae8c6a52f0afa9c4db1d511d83cbf92cb63cf203c2b999b4",
+   "meta": {
+    "title": "Fruit Match",
+    "module": "memory",
+    "hook": "Find all the pairs!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_memory_v12",
+   "label": "clean",
+   "parent": "memory_v12",
+   "sha256": "924f4c4a47bf9d18cb07e6dfb1f6b572c70ba2f33554b08d820300bba329810b",
+   "meta": {
+    "title": "Fruit Match",
+    "module": "memory",
+    "hook": "Flip and match!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_catch_v00",
+   "label": "clean",
+   "parent": "catch_v00",
+   "sha256": "a586aa776b62d37a2b3f3dbd0cb4467ee882e4b747ab79bac68f2f1432656b6f",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_catch_v02",
+   "label": "clean",
+   "parent": "catch_v02",
+   "sha256": "100b3bb693ab5d4e8262f59adabdb8cb5d1548715a93b0634a978a6aad0e860c",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_catch_v04",
+   "label": "clean",
+   "parent": "catch_v04",
+   "sha256": "20e4d4da58279611e3d244ab4a0f286419e8f5d04e76dd56c7f3a5a162f04b8f",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_catch_v06",
+   "label": "clean",
+   "parent": "catch_v06",
+   "sha256": "7e682109b3ca831af71859ad69e93ab203b23d5829d564ee3467db0247b19ccd",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "clean_catch_v09",
+   "label": "clean",
+   "parent": "catch_v09",
+   "sha256": "2c0f94b8ad62b9f1eb6557b351053e5ba1d77287ea8305fa6425023434d7b2d3",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_catch_v12",
+   "label": "clean",
+   "parent": "catch_v12",
+   "sha256": "7cc41550e414c423989d01df28ea947a82e6beb8fcdff4929e2dbbd60d9b3695",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_sort_v00",
+   "label": "clean",
+   "parent": "sort_v00",
+   "sha256": "8b41601bb96a95fe5784a76926c9f848db246463b829b8dff5729f31d1e8884e",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap a fruit, then tap its box!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_sort_v02",
+   "label": "clean",
+   "parent": "sort_v02",
+   "sha256": "d5767b65bfd2ded8f0912a52dc35e88707b93e15efebcf58d57baac0f6c6474f",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap a fruit, then tap its box!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_sort_v04",
+   "label": "clean",
+   "parent": "sort_v04",
+   "sha256": "9e7871e6d3f7673a93fbd0e4f18c35d772e96b34c9bcf7bb8f0ac3f1aa305835",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap a fruit, then tap its box!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_sort_v06",
+   "label": "clean",
+   "parent": "sort_v06",
+   "sha256": "c8b26f52365a73863cfb70289c39b94435bf8a49f554cbdd1197e5e5d1f7183c",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap a fruit, then tap its box!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "clean_sort_v09",
+   "label": "clean",
+   "parent": "sort_v09",
+   "sha256": "7c6f9744ad43e377eebe1e447dafdda51980e003c24cfe0cc735521dea5e2694",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap an item, then its box!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_sort_v12",
+   "label": "clean",
+   "parent": "sort_v12",
+   "sha256": "3553db0969490a2138b00d1a64edb597e10119fa2dc30746da053419f592deaf",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap a fruit, then tap its box!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_runner_v00",
+   "label": "clean",
+   "parent": "runner_v00",
+   "sha256": "a440ccfa63dba3d7bd1e708949f9931304ab207ce0daabd830f639a700abdae2",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_runner_v02",
+   "label": "clean",
+   "parent": "runner_v02",
+   "sha256": "553cd248480352405dc538e15427cfe5982d1e8a01753ace5aea7437047d495f",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_runner_v04",
+   "label": "clean",
+   "parent": "runner_v04",
+   "sha256": "30f620c7e51ac00f6786943d9daa22954857aa37f2ced86aa9ef3ecfc5c98d95",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_runner_v06",
+   "label": "clean",
+   "parent": "runner_v06",
+   "sha256": "7f3cf712631e5ca30a5ff3f072d6760d954a7a3d09e3e5c5d4c330fb52ea5bdf",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "clean_runner_v09",
+   "label": "clean",
+   "parent": "runner_v09",
+   "sha256": "aeb508ade7309da2ebd265e687568b98860f4420b762081064e3cdedaeae3dd6",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_runner_v12",
+   "label": "clean",
+   "parent": "runner_v12",
+   "sha256": "b38ee3bb47d038184378e8b98bfddb1c5f5a1ee7f16eeb20127129a7effa39d0",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_drag_drop_v00",
+   "label": "clean",
+   "parent": "drag_drop_v00",
+   "sha256": "6e233cee46b9ea5354384121cab4c4243bc19d63f3e937f6e6aeece62c62f4b5",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_drag_drop_v02",
+   "label": "clean",
+   "parent": "drag_drop_v02",
+   "sha256": "7779f64f7ce5cf31d0653c30335d8569dbf67701d0e6e739feccae0f20bb2ea3",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_drag_drop_v04",
+   "label": "clean",
+   "parent": "drag_drop_v04",
+   "sha256": "5163d1cdf97bd24e57c4b31eb53899333ba0a8c61d0cc3652772ea7e560f3c25",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_drag_drop_v06",
+   "label": "clean",
+   "parent": "drag_drop_v06",
+   "sha256": "9293525ddd4a155d143144e78571e9b1c5361eb36ac638f5b69a12a4336b4740",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "clean_drag_drop_v09",
+   "label": "clean",
+   "parent": "drag_drop_v09",
+   "sha256": "0143ec5e96ca30edc1b41ba3db30086eafe72e8db8d0176d1c5023c150da8485",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_drag_drop_v12",
+   "label": "clean",
+   "parent": "drag_drop_v12",
+   "sha256": "f09decae46da8dc613195ab2efba9ee9df2ce2cb0eb0f660950f2cc55fc53c95",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_match3_v00",
+   "label": "clean",
+   "parent": "match3_v00",
+   "sha256": "ef704d5526bfaf5ef2580e0a41dcac33b432c57ec38866d63f53ff8fc0ef1476",
+   "meta": {
+    "title": "Gem Match",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_match3_v02",
+   "label": "clean",
+   "parent": "match3_v02",
+   "sha256": "e3f2866aa21ad99b1551df5bbd262f68ba474f90a02a27f15a49d079c37b60cf",
+   "meta": {
+    "title": "Gem Match",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_match3_v04",
+   "label": "clean",
+   "parent": "match3_v04",
+   "sha256": "ef704d5526bfaf5ef2580e0a41dcac33b432c57ec38866d63f53ff8fc0ef1476",
+   "meta": {
+    "title": "Gem Match",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_match3_v06",
+   "label": "clean",
+   "parent": "match3_v06",
+   "sha256": "91b2b9511ca1640d01df7b6c6d3e8d7ebe65c114c85b2f03273143bc6f5bf455",
+   "meta": {
+    "title": "Gem Match",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "clean_match3_v09",
+   "label": "clean",
+   "parent": "match3_v09",
+   "sha256": "2b55a30a1e4c713ebb0c4374df84900b113ceed878438d871225ea3790976ff4",
+   "meta": {
+    "title": "Gem Match",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_match3_v12",
+   "label": "clean",
+   "parent": "match3_v12",
+   "sha256": "36c7620431b543462b5bb3470f0a25e90dab50dcb08aea3d8186388886e1a503",
+   "meta": {
+    "title": "Gem Match",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_bottle_sort_v00",
+   "label": "clean",
+   "parent": "bottle_sort_v00",
+   "sha256": "ec49ff6fbe962fc519fc70eb236259bf38b8d2742bcea265a377cc529801c4e6",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_bottle_sort_v02",
+   "label": "clean",
+   "parent": "bottle_sort_v02",
+   "sha256": "5e9bcaa956a76e33fc378e557a8922138b46be9fc1cb52fc7081d904c343ecf5",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_bottle_sort_v04",
+   "label": "clean",
+   "parent": "bottle_sort_v04",
+   "sha256": "87aa7ab3c5e9fc6620e19396772267555962a6244e61e49c1c5c889d3313cf5b",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_bottle_sort_v06",
+   "label": "clean",
+   "parent": "bottle_sort_v06",
+   "sha256": "158ba4c2bb16e07c376e3193692a3a9033ba009c60fd76d023f751e35c0bd67c",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "clean_bottle_sort_v09",
+   "label": "clean",
+   "parent": "bottle_sort_v09",
+   "sha256": "de073f1762ba7079591818fef5f03880d73909f107e1e7f6b37e4bfea35a1160",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Sort the colors!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_bottle_sort_v12",
+   "label": "clean",
+   "parent": "bottle_sort_v12",
+   "sha256": "057499f4bdaa1d6332b1180ad5109d024dc752e22a190bb00198a308086524f7",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "low_contrast_drag_drop_v00",
+   "label": "low_contrast",
+   "parent": "drag_drop_v00",
+   "sha256": "1f496953b6ff9171d6a43bbdbee7b05f79bf6b80896f9658599570d3832a0218",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "low_contrast_catch_v12",
+   "label": "low_contrast",
+   "parent": "catch_v12",
+   "sha256": "dbfa4b7e02f115f7a92c00250c2eb09ddb28ffb3fd6101185ab6bdfcd79caab2",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "low_contrast_bottle_sort_v00",
+   "label": "low_contrast",
+   "parent": "bottle_sort_v00",
+   "sha256": "e4b860b0bbda26d14d7bdceb36dd8ee459a6c4e5cbd39613e8c9999d51b4a1bc",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "low_contrast_drag_drop_v06",
+   "label": "low_contrast",
+   "parent": "drag_drop_v06",
+   "sha256": "9fb115437a6d72216f6ef3229a4748b6e094f90cfb2c9d12d191ef6f72e8f606",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "low_contrast_bottle_sort_v06",
+   "label": "low_contrast",
+   "parent": "bottle_sort_v06",
+   "sha256": "c64a0b18e2cd7bb82046c388958e359f0f7ac2ebcc2e6c06a49de7d82688b729",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "low_contrast_sort_v09",
+   "label": "low_contrast",
+   "parent": "sort_v09",
+   "sha256": "d29e008749db98378639d37574cd3c844d79a1794b517042405725f0b6c83a3a",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap an item, then its box!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "low_contrast_memory_v06",
+   "label": "low_contrast",
+   "parent": "memory_v06",
+   "sha256": "71a986c243a31da65e2d81bc1c5306afd6a9d469ecc61461b662c6c7712ddbe3",
+   "meta": {
+    "title": "Fruit Match",
+    "module": "memory",
+    "hook": "Find all the pairs!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "low_contrast_runner_v00",
+   "label": "low_contrast",
+   "parent": "runner_v00",
+   "sha256": "b3d284717c9d08ee95417467c7dcfd9499cacc3dd8b07e0866f90524bcb37172",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "low_contrast_tap_score_v00",
+   "label": "low_contrast",
+   "parent": "tap_score_v00",
+   "sha256": "6de0f6070260b73deeb827436aa2918949e8c2f3aff937a74ddad7711f5382ed",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap the stars fast!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "low_contrast_sort_v12",
+   "label": "low_contrast",
+   "parent": "sort_v12",
+   "sha256": "ac277ae8ea6b4d8a6157cd202a5cec16419dc05f7977c2b0fa51e950128cd4f9",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap a fruit, then tap its box!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "low_contrast_bottle_sort_v12",
+   "label": "low_contrast",
+   "parent": "bottle_sort_v12",
+   "sha256": "906ee829faa7d7fe9bdffb43f4585d725a9390861c232182bf09bc356c067d07",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "low_contrast_bottle_sort_v09",
+   "label": "low_contrast",
+   "parent": "bottle_sort_v09",
+   "sha256": "a872264b26977ebc7217a7d7aed1ca086fe1227c928f06a4366cde4e97d655c9",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Sort the colors!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_runner_v02",
+   "label": "tiny",
+   "parent": "runner_v02",
+   "sha256": "1865b51f5908773ec6528824336697168e2327112b3690f544c2b5e1ac847340",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_match3_v04",
+   "label": "tiny",
+   "parent": "match3_v04",
+   "sha256": "f8b9bf8b8c0877491e4e069b3e2bdd545545eda46fb12320a1bf646cd6cfc490",
+   "meta": {
+    "title": "Gem Match",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_runner_v04",
+   "label": "tiny",
+   "parent": "runner_v04",
+   "sha256": "bf3d939215016d3ee41bbbf8c0174aa3726e7032667f5a5223a0e44bad18ad0a",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_bottle_sort_v00",
+   "label": "tiny",
+   "parent": "bottle_sort_v00",
+   "sha256": "cc02eada841c4a2a695dcd207176032dc08d330ceb04b5a86d40932377de7781",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_bottle_sort_v09",
+   "label": "tiny",
+   "parent": "bottle_sort_v09",
+   "sha256": "5ad92adfea646b81ca78924333a24c031922a08083ea1eed6e68344d9966ea40",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Sort the colors!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_drag_drop_v00",
+   "label": "tiny",
+   "parent": "drag_drop_v00",
+   "sha256": "df7bc7182adbc926161828652aaff9bb0fcb2135181ea3b9662f78e6cc244d81",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_bottle_sort_v04",
+   "label": "tiny",
+   "parent": "bottle_sort_v04",
+   "sha256": "82591b776d7c74c69d88df1106efefc2d676b6b322f74ebf624fe6dcc41101f0",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_bottle_sort_v02",
+   "label": "tiny",
+   "parent": "bottle_sort_v02",
+   "sha256": "0a891273f17317afabd2e57245a4697d95d9e64ec26e43f86498792bf26ae81f",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_runner_v00",
+   "label": "tiny",
+   "parent": "runner_v00",
+   "sha256": "501b0d1367e2b5271766ff7adac55fca971c9cfe73646ad2e982d8df8238e79d",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_drag_drop_v09",
+   "label": "tiny",
+   "parent": "drag_drop_v09",
+   "sha256": "5850a795bb9d32063ef382afbe4ae3728507a432d6376e6effe25dbf5bb7be27",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_tap_score_v02",
+   "label": "tiny",
+   "parent": "tap_score_v02",
+   "sha256": "fa8a8eab24d21e503e6e0aa703a9284d71fd4141be1675af06257acfe12cebc0",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap the stars fast!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "tiny_tap_score_v12",
+   "label": "tiny",
+   "parent": "tap_score_v12",
+   "sha256": "41529d5e48663389665e4dbce4c43d80a34ef417a1c38a66b64e1ae1c928d4a6",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap to pop!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clipped_tap_score_v04",
+   "label": "clipped",
+   "parent": "tap_score_v04",
+   "sha256": "471d9e4a3f19086159f3b5830a723d7efd2cefbaa61f0a818b5a476945d69918",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap the stars fast!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clipped_runner_v06",
+   "label": "clipped",
+   "parent": "runner_v06",
+   "sha256": "fa4119f39ea85145b4bcfc5c360a8c14ae65280512f242f60109f8b8cd29069e",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "clipped_catch_v12",
+   "label": "clipped",
+   "parent": "catch_v12",
+   "sha256": "cc7b8e3905da6ad5e43986d5fe9d7ec484e4a5078ca283645c28cf7930b3358d",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clipped_drag_drop_v02",
+   "label": "clipped",
+   "parent": "drag_drop_v02",
+   "sha256": "345c43533785b1e4719cf2c82802f9fd09124e3530e56cc96c628b268e53c9a2",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clipped_sort_v09",
+   "label": "clipped",
+   "parent": "sort_v09",
+   "sha256": "e9599528fa9cb442fc477e586ecac8a5fc74f988a8da4b9492db9e0312ce404e",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap an item, then its box!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clipped_match3_v04",
+   "label": "clipped",
+   "parent": "match3_v04",
+   "sha256": "51abbf45fcd237cd6d419fd946d3ad900c82086eaa2ba15198b66e2c7d5589d3",
+   "meta": {
+    "title": "Gem Match",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clipped_match3_v09",
+   "label": "clipped",
+   "parent": "match3_v09",
+   "sha256": "90afe0661362fcda5a52252db305cf6ea2b3d2a2a5764df0cbc1d4796c88050a",
+   "meta": {
+    "title": "Gem Match",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clipped_tap_score_v06",
+   "label": "clipped",
+   "parent": "tap_score_v06",
+   "sha256": "886c72a2b2f71b8dc2b7ba34746fbedbe8fc260a3bb440ab1b8d16a76bbc80b3",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Quick! Don't miss them!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clipped_drag_drop_v04",
+   "label": "clipped",
+   "parent": "drag_drop_v04",
+   "sha256": "67f1643d9260213595bd81983d8adf4c62ec1e46993f68baa6ae603462bbf5f1",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clipped_runner_v12",
+   "label": "clipped",
+   "parent": "runner_v12",
+   "sha256": "4ff335b7944a4c5f8b01376387fad054863f37e10f10d40880ef783f4a789489",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clipped_sort_v12",
+   "label": "clipped",
+   "parent": "sort_v12",
+   "sha256": "6434434219c8b517f762d6ee0633d6cac949a5fdf69ce5b809bee310495a3c18",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap a fruit, then tap its box!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clipped_catch_v02",
+   "label": "clipped",
+   "parent": "catch_v02",
+   "sha256": "d32f498cd8a162ac9008523a7b3b663dc17cff791fcff81a4a9cc8511c46dbaf",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "covered_match3_v09",
+   "label": "covered",
+   "parent": "match3_v09",
+   "sha256": "0ee2d3c6fbe5311c8e1c7aeb63fd1e44aab427e6c887043c42861dcec316f96c",
+   "meta": {
+    "title": "Gem Match",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "covered_sort_v09",
+   "label": "covered",
+   "parent": "sort_v09",
+   "sha256": "bfb4f2afc56a60d855e979b42f342d61ac33d665a16100d39e9c88d88e11c6bc",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap an item, then its box!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "covered_catch_v09",
+   "label": "covered",
+   "parent": "catch_v09",
+   "sha256": "314badf463b75e307bb2f2686307d5ffaf09c3b1f7764503b5fd238eb7a4c626",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "covered_bottle_sort_v02",
+   "label": "covered",
+   "parent": "bottle_sort_v02",
+   "sha256": "79a6681255a968af120fec3a9472f21a81596434eb2e10bee3ae62e1e0b64933",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "covered_runner_v09",
+   "label": "covered",
+   "parent": "runner_v09",
+   "sha256": "c0bf8160c08ee21681d72094bc32d965deae19fafa7700cbd567b37475ec6fd9",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "covered_memory_v09",
+   "label": "covered",
+   "parent": "memory_v09",
+   "sha256": "c4ed26e6f96ec695cd58964c2537f29df078703efe4f911d95acf9d95e64064f",
+   "meta": {
+    "title": "Fruit Match",
+    "module": "memory",
+    "hook": "Find all the pairs!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "covered_bottle_sort_v04",
+   "label": "covered",
+   "parent": "bottle_sort_v04",
+   "sha256": "ffc785db919732bbfcff2f0f50ed327b7b6bf17fdf999598fe44da6d6be782bb",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "covered_sort_v00",
+   "label": "covered",
+   "parent": "sort_v00",
+   "sha256": "741e68efd4501796d7921e5613b156ddf526c8c7a0fd600f36d82e044a43c303",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap a fruit, then tap its box!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "covered_match3_v06",
+   "label": "covered",
+   "parent": "match3_v06",
+   "sha256": "0a4fb24311a1ea97be5917840a853f66f2389aac71a7fe83b31b57eca95f44c8",
+   "meta": {
+    "title": "Gem Match",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "covered_tap_score_v04",
+   "label": "covered",
+   "parent": "tap_score_v04",
+   "sha256": "5b01099255682bc28ce381335b62fcd3cb316015feb71935bef86f15f695babf",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap the stars fast!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "covered_catch_v12",
+   "label": "covered",
+   "parent": "catch_v12",
+   "sha256": "0793691dc87784c99b86e7574c2bd6ac2bb4053e2ba0ca849f788b613233a7ec",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "covered_sort_v06",
+   "label": "covered",
+   "parent": "sort_v06",
+   "sha256": "a571e9650ac594055e785c672962a23acee6babf8af68509f7c51c97e3c39d7e",
+   "meta": {
+    "title": "Sort It!",
+    "module": "sort",
+    "hook": "Tap a fruit, then tap its box!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "missing_tap_score_v02",
+   "label": "missing",
+   "parent": "tap_score_v02",
+   "sha256": "55036f0d92ef37c59560ece7b6ea4a35ebf6080d14515dd29d25949db4fa5624",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap the stars fast!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "missing_bottle_sort_v04",
+   "label": "missing",
+   "parent": "bottle_sort_v04",
+   "sha256": "c8e786f4dc19bf3a39130cae547bbbecfb34962279835c2c0d9d1fb2ed44bf4e",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "missing_bottle_sort_v06",
+   "label": "missing",
+   "parent": "bottle_sort_v06",
+   "sha256": "cd070d7e13430fd1cc177e228e1411b93b07e5f05bc31d7e22ccad8a5744b035",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY NOW"
+   }
+  },
+  {
+   "id": "missing_memory_v06",
+   "label": "missing",
+   "parent": "memory_v06",
+   "sha256": "46b194ea03fcc5545da28bda3d10a73eb02abaa22b9a6efedbfb9f0a38a4baeb",
+   "meta": {
+    "title": "Fruit Match",
+    "module": "memory",
+    "hook": "Find all the pairs!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "missing_bottle_sort_v12",
+   "label": "missing",
+   "parent": "bottle_sort_v12",
+   "sha256": "95f52676e5c5138ab878ab90ca84d61f25f327e5c8a7c46501defcb0d1a9c5fc",
+   "meta": {
+    "title": "Color Sort",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "missing_tap_score_v04",
+   "label": "missing",
+   "parent": "tap_score_v04",
+   "sha256": "2bc04c825725a716827d5c59ff3dcec26d157aa27858809496d4e7eaef32865a",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap the stars fast!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "missing_tap_score_v09",
+   "label": "missing",
+   "parent": "tap_score_v09",
+   "sha256": "a37f2d6f22dbc7d83de32263c0fcbd9c7fe6be08e871628f94904bdf562398f6",
+   "meta": {
+    "title": "Pop Party",
+    "module": "tap_score",
+    "hook": "Tap the stars fast!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "missing_runner_v04",
+   "label": "missing",
+   "parent": "runner_v04",
+   "sha256": "33100fdab80d6453cf120ae39d17ed065a7023d0684aa36ed2158727f9927c36",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "missing_drag_drop_v09",
+   "label": "missing",
+   "parent": "drag_drop_v09",
+   "sha256": "4484e39919b7f38a3c054727ee6b3f16a67f2ffc31bb1c1b90891046505dec58",
+   "meta": {
+    "title": "Match Up",
+    "module": "drag_drop",
+    "hook": "Drag each piece to its spot!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "missing_catch_v00",
+   "label": "missing",
+   "parent": "catch_v00",
+   "sha256": "7ce4dc34a4fdce3996312778cc19a00a546f93b6dfb3b2151000c7811d830234",
+   "meta": {
+    "title": "Star Catcher",
+    "module": "catch",
+    "hook": "Slide to catch the stars!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "missing_runner_v00",
+   "label": "missing",
+   "parent": "runner_v00",
+   "sha256": "b466161e24dbcef981c1410351dfc63989ba3a84fc1a2efd3576d2636897c538",
+   "meta": {
+    "title": "Dash!",
+    "module": "runner",
+    "hook": "Tap to jump!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "missing_memory_v00",
+   "label": "missing",
+   "parent": "memory_v00",
+   "sha256": "8952de76e3265267957c3c098cae08e8b13129d1ebc22162f73b27abc046f764",
+   "meta": {
+    "title": "Fruit Match",
+    "module": "memory",
+    "hook": "Find all the pairs!",
+    "cta": "PLAY FREE"
+   }
+  }
+ ],
+ "model": {
+  "name": "gemma4:26b",
+  "digest": "08ae7ec1744bd7f451c4a530afb39d2673ad9d07a8369b8a33a3613b41212a68",
+  "prompt": "production (studio/vlmqa.py prompt, with the 82-96 hint)",
+  "temperature": 0.2
+ }
+}

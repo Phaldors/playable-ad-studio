@@ -1,6 +1,8 @@
 # Experiment 012: how accurate is the Studio's VLM Visual QA?
 
-Status: **design, not yet run.** Criteria below are frozen in `FREEZE.json` before the first model call (same practice as experiment 007).
+Status: **the small version was run, see [README.md](README.md).** The full design below (three conditions, three repeats, about 160 items) was not run. Criteria are frozen in `FREEZE.json` before the first model call (same practice as experiment 007).
+
+Small version actually run: condition A only, one pass, 108 items (48 clean, 12 per defect type), no repeats, no human label sample. Shared code now lives in `studio/vlmqa.py`.
 
 ## Question
 
