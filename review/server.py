@@ -743,7 +743,7 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                 raw_cfg = dict(body.get("config") or {})
                 run_id = str(body.get("run_id") or "demo-run")
                 vid = str(body.get("variant") or "v00")
-                base_url = str(body.get("base_url") or "http://localhost:8767").rstrip("/")
+                base_url = str(body.get("base_url") or "http://127.0.0.1:8767").rstrip("/").replace("://localhost", "://127.0.0.1")
                 title = (raw_cfg.get("texts") or {}).get("title") or raw_cfg.get("module") or "Playable"
                 base_cfg_js = json.dumps(raw_cfg, ensure_ascii=False)
                 prep_code = (

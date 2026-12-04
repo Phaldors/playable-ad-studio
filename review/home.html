@@ -1124,7 +1124,6 @@ function openTweaker(runId){
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px">🤖 RL Difficulty &amp; Auto-Balance <span id="twRlBadge" style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(148,163,184,.18);color:var(--mut)">Not evaluated</span></div>' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
-            '<button class="sec" style="padding:4px 9px;font-size:11.5px" id="twRlEvalBtn" onclick="twRlRun(\'eval\')">📊 Evaluate</button>' +
             '<button class="sec" style="padding:4px 9px;font-size:11.5px" id="twRlEasyBtn" onclick="twRlRun(\'auto\',\'easy\')">🟢 Easy</button>' +
             '<button class="primary" style="padding:4px 9px;font-size:11.5px" id="twRlAutoBtn" onclick="twRlRun(\'auto\',\'sweet_spot\')">✨ Sweet Spot</button>' +
             '<button class="sec" style="padding:4px 9px;font-size:11.5px;border-color:#ef444466;color:#fca5a5" id="twRlHardBtn" onclick="twRlRun(\'auto\',\'hard\')">🔥 Hard</button>' +
@@ -1142,7 +1141,7 @@ function openTweaker(runId){
             '<div id="twRlBarR" style="position:absolute;left:0;top:0;bottom:0;background:#f59e0b;width:0%;transition:width .35s;opacity:.85"></div>' +
           '</div>' +
         '</div>' +
-        '<div id="twRlMsg" class="hint" style="margin:7px 0 0;font-size:11.5px">Click Evaluate RL to benchmark current parameters or Auto-Balance to optimize for the 15–24s sweet spot.</div>' +
+        '<div id="twRlMsg" class="hint" style="margin:7px 0 0;font-size:11.5px">Live Q-Learning simulation updates automatically as you adjust sliders, or pick a target preset above.</div>' +
       '</div>' +
       '<div id="twAiCard" style="margin-top:10px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(168,85,247,.07),rgba(56,189,248,.06))">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
@@ -1337,7 +1336,7 @@ function twParamDeb(){
 }
 function twRlRun(action, target){
   if(!TW_CFG){ return; }
-  var btns = [$('twRlEvalBtn'), $('twRlEasyBtn'), $('twRlAutoBtn'), $('twRlHardBtn')];
+  var btns = [$('twRlEasyBtn'), $('twRlAutoBtn'), $('twRlHardBtn')];
   var msg = $('twRlMsg');
   btns.forEach(function(b){ if(b) b.disabled = true; });
   if(msg) msg.textContent = action === 'auto' ? ('Optimizing RL parameters for ' + (target || 'sweet_spot').replace('_', ' ').toUpperCase() + '…') : 'Simulating Random, Greedy & Q-Learning RL agents…';
