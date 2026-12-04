@@ -3,6 +3,7 @@ Addresses: / (menu), /review (human approval). Production jobs are queued by rev
 It lists orchestrator outputs (runs/<game>-<digest>/), plays variants, shows warnings, and APPENDS decisions to runs/<run>/decisions.jsonl (history is kept).
 A decision record also contains the warnings shown on screen at that moment, so how right the judge was can be measured afterwards (GET /api/export).
 Security: it listens on 127.0.0.1 only and checks Host/Origin (see docs/SECURITY.md)."""
+import base64
 import hashlib
 import json
 import re
@@ -233,6 +234,16 @@ class H(BaseHTTPRequestHandler):
             ext_root = Path(__file__).resolve().parent.parent / "studio" / "ext_modules"
             three_p = next(ext_root.glob("*/three.min.js"), None)
             gltf_p = next(ext_root.glob("*/GLTFLoader.js"), None)
+            A = assets_mod()
+            glb_b64 = None
+            if A is not None:
+                try:
+                    glb_file, _mime = A.asset_path(pid, aid)
+                    glb_b64 = base64.b64encode(Path(glb_file).read_bytes()).decode("ascii")
+                except Exception:  # noqa: BLE001
+                    glb_b64 = None
+            if glb_b64 is None:
+                return self._send(404, b"3D model not found", "text/plain")
             if three_p and gltf_p and three_p.exists() and gltf_p.exists():
                 three_js = three_p.read_text(encoding="utf-8")
                 gltf_js = gltf_p.read_text(encoding="utf-8")
@@ -258,7 +269,8 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
   addEventListener('pointerup', function(){{ drag=false; }});
   addEventListener('pointermove', function(e){{ if(drag){{ pivot.rotation.y += (e.clientX-lx)*0.015; lx=e.clientX; }} }});
   var mixer=null, last=performance.now();
-  fetch('/asset/{pid}/{aid}').then(function(res){{ return res.arrayBuffer(); }}).then(function(buf){{
+  // The model is embedded: the card iframe is sandboxed (opaque origin), so a fetch back to the server would be blocked.
+  Promise.resolve((function(){{ var b = atob('{glb_b64}'), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }})()).then(function(buf){{
     new THREE.GLTFLoader().parse(buf, '', function(gltf){{
       var root = gltf.scene || (gltf.scenes && gltf.scenes[0]);
       if(!root) return;

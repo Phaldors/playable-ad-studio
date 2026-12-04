@@ -135,3 +135,20 @@ def test_export_dialog_downloads_json_and_csv(tmp_path):
         assert txt.splitlines()[0].startswith("run,variant,decision") and '"güzel, ""iyi"""' in txt
         b.close()
     srv.shutdown()
+
+
+def test_glb_preview_embeds_the_model_instead_of_fetching_it(served, tmp_path, monkeypatch):
+    """The card iframe is sandboxed (opaque origin), so a fetch back to the server is blocked and the preview stays empty.
+    The model must be embedded in the preview page itself."""
+    import base64
+    from studio import assets
+    if not list((ROOT / "studio" / "ext_modules").glob("*/three.min.js")):
+        pytest.skip("local three.js bundle (ext_modules) is not in the repository")
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Glb Pack", "t", True)
+    glb = b"glTF" + bytes(range(60))
+    a = assets.add_model3d(pk["id"], glb, "character_3d")
+    base, _, _ = served
+    html = urllib.request.urlopen(f"{base}/glb-preview/{pk['id']}/{a['id']}").read().decode()
+    assert base64.b64encode(glb).decode() in html
+    assert "fetch('/asset/" not in html
