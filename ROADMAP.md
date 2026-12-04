@@ -28,7 +28,7 @@ Goal: a stranger can clone the repository, run it, and get the same result the R
 | --- | --- |
 | Clean-clone install test | In a fresh virtual environment on a clean checkout, the documented setup works and the offline tests pass; the steps are scripted and run in CI |
 | Docker verification | `docker compose up` starts the studio and n8n; a generated ad passes the gates inside the container; the README note is replaced by the verified result |
-| Shorten the full suite | Measured on 2026-12-05: `tests/test_render_gates.py` took 864 s with 8 workers. Each gate check is mostly fixed waiting (about 29 s per variant, even on an idle machine), so workers sit idle. Splitting the 17 per-game sweeps into one test per variant cut it to 668 s (8 workers), and 16 workers cut it to 345 s. Remaining: run the whole suite with `-n 16` and record the real time, then make that the documented command. Exit: the full suite finishes in about 35 minutes or less |
+| Shorten the full suite | **Done 2026-12-05.** The full run took about 61 minutes with 8 workers. Each gate check is mostly fixed waiting (about 29 s per variant), so workers sat idle and the 17 per-game sweeps bunched up at the end. The sweeps are now one test per variant and the documented command uses 16 workers: 1,057 tests pass in 8 minutes 17 seconds (16 fail, all in a local-only game module). Exit criterion was 35 minutes or less |
 | Weekly full-suite CI | A scheduled workflow runs the browser tests (the fast job stays on every push); failures are visible on the repository |
 
 ## Milestone 2: Measure better

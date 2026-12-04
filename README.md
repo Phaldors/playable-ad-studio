@@ -146,10 +146,10 @@ One-shot pipeline from the command line (brief → variants → gates → review
 .venv/bin/python -m studio.pipeline examples/gem_crush.json --variants 4
 ```
 
-Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (827 collected on 2026-12-04, including two local-only game modules that are not in the repository; every game is exercised in a real browser, so the sequential run takes well over an hour; with 8 parallel workers the full suite took 61 minutes on an 18-core Mac):
+Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (1,073 collected on 2026-12-05, including two local-only game modules that are not in the repository; every game is exercised in a real browser and each gate check is mostly fixed waiting, so the sequential run takes well over an hour; with 16 parallel workers the full suite took 8 minutes 17 seconds on an 18-core Mac, with 1,057 passing and 16 failing, all in a local-only game module):
 
 ```bash
-.venv/bin/python -m pytest tests -q -n 8 --timeout=1800   # parallel (pytest-xdist); the per-module "15 variants" gate sweeps take ~4 minutes each, so do not use a short timeout
+.venv/bin/python -m pytest tests -q -n 16 --timeout=1800   # parallel (pytest-xdist); each gate check waits ~30 s in real time, so more workers than cores helps
 ```
 
 Verified: in a fresh virtual environment, `pip install -r requirements.txt` resolves and the offline tests (`test_config`, `test_orchestrator`, `test_revise`, 49 tests) pass, and `python -m studio.pipeline --help` runs. The browser-based tests and the live pipeline also need Chrome and Ollama and were not re-run on a clean machine.
