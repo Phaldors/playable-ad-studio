@@ -6,6 +6,8 @@ By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable 
 
 **▶ 1080p Showcase Video: [youtu.be/S5SolqEbBIk](https://youtu.be/S5SolqEbBIk)** · Local rebuild: `python scripts/build_showcase_1080p.py`
 
+**🎮 Play the demos in your browser (no install): [phaldors.github.io/playable-ad-studio/play](https://phaldors.github.io/playable-ad-studio/play/)** · Match-3, Block Blast, Bottle Sort, Merge Up; rebuild with `python scripts/build_pages.py`
+
 ### Flagship Playable Ads (Local FLUX.2 2D Art + RL Balanced)
 
 Real unedited renders from the pipeline (single-file offline HTML5 playables with local FLUX.2 2D assets, reactive AI mascots, Visual Objective HUDs, and RL Q-Learning balance verification):

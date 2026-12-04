@@ -31,11 +31,14 @@ DEMOS = [  # (module, title, blurb, local run folder with the flagship config)
 ]
 
 
+TITLES = {"match3": "Gem Rush", "block_blast": "Block Blast", "bottle_sort": "Magic Sort", "merge_up": "Cozy Bakery"}   # in-game titles for the public demos
+
+
 def load_config(module, run):
     mf = ROOT / "runs" / run / "manifest.json"
-    if mf.exists():
-        return json.loads(mf.read_text(encoding="utf-8"))["config"]
-    return EXAMPLES[module]
+    cfg = json.loads(mf.read_text(encoding="utf-8"))["config"] if mf.exists() else json.loads(json.dumps(EXAMPLES[module]))
+    cfg.setdefault("texts", {})["title"] = TITLES[module]
+    return cfg
 
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
