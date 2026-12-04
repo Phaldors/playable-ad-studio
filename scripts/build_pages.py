@@ -1,0 +1,75 @@
+"""Writes the playable demos served by GitHub Pages: docs/play/<module>.html and docs/play/index.html.
+
+Only built-in example configs are used (no local plugin modules, no uploaded asset packs), and every
+page must pass the gate suite before it is written.
+
+Run: python scripts/build_pages.py
+"""
+import html
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+from studio.checks import check_playable  # noqa: E402
+from studio.config import validate_config  # noqa: E402
+from studio.example import EXAMPLES  # noqa: E402
+from studio.render import render_html  # noqa: E402
+
+OUT = ROOT / "docs" / "play"
+DEMOS = [
+    ("match3", "Match-3", "Swipe gems to line up three or more. Boosters, combos, a goal and a move limit."),
+    ("block_blast", "Block Blast", "Drag pieces onto the grid and clear lines before the board fills up."),
+    ("bottle_sort", "Bottle Sort", "Pour colours between tubes until every tube holds one colour."),
+    ("merge_up", "Merge Up", "Slide and merge matching tiles to reach the target."),
+]
+
+PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playable Ad Studio: playable demos</title>
+<style>
+:root{{color-scheme:light dark}}
+body{{margin:0;font:16px/1.5 -apple-system,Helvetica,Arial,sans-serif;background:#0d1117;color:#e6edf3}}
+main{{max-width:880px;margin:0 auto;padding:32px 20px 56px}}
+h1{{font-size:26px;margin:0 0 6px}} p.lead{{color:#9aa7b8;margin:0 0 28px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}}
+a.card{{display:block;background:#161b22;border:1px solid #30363d;border-radius:12px;padding:18px;color:inherit;text-decoration:none}}
+a.card:hover{{border-color:#8f7ad1}} a.card b{{display:block;font-size:18px;margin-bottom:6px}}
+a.card span{{color:#9aa7b8;font-size:14px}} a.card i{{display:block;margin-top:12px;font-style:normal;color:#8f7ad1;font-weight:600}}
+small{{display:block;margin-top:28px;color:#8b95a5}} small a{{color:#8f7ad1}}
+</style></head><body><main>
+<h1>Playable Ad Studio: try the playables</h1>
+<p class="lead">Each one is a single offline HTML file produced by the pipeline from a validated config. Best on a phone; sound starts after your first tap.</p>
+<div class="grid">
+{cards}
+</div>
+<small>These are the unedited default examples, with no uploaded art packs. Source and write-up:
+<a href="https://github.com/Phaldors/playable-ad-studio">github.com/Phaldors/playable-ad-studio</a>.</small>
+</main></body></html>
+"""
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    cards = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="chrome", headless=True)
+        for module, title, blurb in DEMOS:
+            cfg, err = validate_config(EXAMPLES[module])
+            assert not err, (module, err)
+            f = OUT / f"{module}.html"
+            f.write_text(render_html(cfg), encoding="utf-8")
+            c = check_playable(browser, f, module)
+            assert c["ok"], (module, c["failed"])
+            print(module, "OK", f"{f.stat().st_size // 1024} KB", flush=True)
+            cards.append(f'<a class="card" href="{module}.html"><b>{html.escape(title)}</b><span>{html.escape(blurb)}</span><i>Play →</i></a>')
+        browser.close()
+    (OUT / "index.html").write_text(PAGE.format(cards="\n".join(cards)), encoding="utf-8")
+    print("wrote", OUT / "index.html")
+
+
+if __name__ == "__main__":
+    main()
