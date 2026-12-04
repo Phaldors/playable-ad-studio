@@ -892,6 +892,7 @@ function renderRuns(){
     return '<div class="run" style="cursor:pointer" onclick="openTweaker(\'' + r.id + '\')"><div class="run-top"><div><h4 style="margin:0">' + (m ? (m.emoji || '') + ' ' : '') + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:11.5px;margin-top:2px">' + esc(r.id) + '</div></div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()"><span class="chip ' + passCls + '">' + passTxt + '</span>' +
       '<details class="rmore"><summary title="More actions">⋯</summary><div class="rmenu" style="left:auto;right:0">' +
       '<button class="sec" onclick="report(\'' + r.id + '\')">📄 ' + t('report') + '</button>' +
+      '<a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec">📦 ' + t('ab_btn') + '</button></a>' +
       '<button class="sec danger" onclick="delRun(\'' + r.id + '\')">🗑 ' + t('delrun') + '</button>' +
       '</div></details></div></div>' +
       '<div class="chips2"><span class="chip acc">' + esc(r.module || '?') + '</span>' + metaChips + '</div>' +

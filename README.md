@@ -22,7 +22,7 @@ Real unedited renders from the pipeline (single-file offline HTML5 playables wit
 | | | |
 | --- | --- | --- |
 | **15** game templates, hand-written and gate-tested | **21** checks in real Chrome (17 gates + playability + 3 informational; G11 is checked by hand) | **800+** tests, every game exercised in a browser |
-| **Local FLUX.2 AI Studio** (2D painterly tiles, boosters, 7+ reactive AI mascots, scenes + contrast gate) | **6 ad-network export** (AppLovin, Unity, IronSource, Meta, Google, Mintegral) + **9:16 MP4 Video Ad Generator** | **SQL Star Schema + Live MMP CSV**, **4-Game RL Q-Learning** &amp; **Hybrid RRF RAG** — **0** cloud calls |
+| **Local FLUX.2 AI Studio** (2D painterly tiles, boosters, 7+ reactive AI mascots, scenes + contrast gate) | **6 ad-network export** (AppLovin, Unity, IronSource, Meta, Google, Mintegral) + **9:16 MP4 Video Ad Generator** | **SQL Star Schema + CSV ingestion** (synthetic by default), **4-Game RL Q-Learning** &amp; **Hybrid RRF RAG** — **0** cloud calls in the core pipeline |
 
 ![The 15 example games, first frame of each](docs/img/games.jpg)
 
@@ -49,21 +49,26 @@ brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (valid
 - **Local Multimodal AI Asset Studio (`studio/artgen.py`, `#ai` tab):** Generates 2D painterly tiles, 4 Match-3 boosters (`row/col/bomb/color`), reactive mascots (`idle/happy/sad`), and full-bleed backgrounds locally with `mflux` / `FLUX.2-klein-base-4B`, gated by alpha-edge quality and per-sprite WCAG contrast checks.
 - **Flagship 4-Game Feel (`match3`, `block_blast`, `bottle_sort`, `merge_up`):** Scripted opening 4-match rocket setup, booster combos, laser beams & shockwaves, dynamic `5×5 / 6×6` grid + 2-HP wooden crates, Visual Objective HUDs, Fly-to-HUD particles, low-move near-miss pulse + sad mascot, and 4 procedural theme music loops (`royal_harp`, `cozy_ukulele`, `dungeon_tension`, `arcade_rush`).
 - **Playable-to-Video Ad Generator (`studio/videogen.py`, `/api/run/<run>/video`):** One-click headless Chrome CDP 2× screencast + smart gameplay auto-player (`bestMove` / `bestPlace` / solver) + synthesized AAC soundtrack (4 themes) + optional social Hook Banner + `ffmpeg` H.264 (`yuv420p`, `+faststart`) MP4 export in **9:16 Portrait**, **1:1 Square**, and **16:9 Landscape** with inline Studio preview.
-- **6-Network Ad Export Packager (`studio/export.py`):** One-click SDK wrapping + static compliance report (`PASS/WARN/FAIL`) for **AppLovin MAX**, **Unity Ads**, **IronSource / LevelPlay**, **Meta**, **Google Ads**, and **Mintegral** (single HTML or ZIP + `COMPLIANCE_REPORT.md`).
-- **Live No-Code Polish Tweaker (`/api/tweak/render`):** Instant (<50 ms, 0 LLM calls) editing of title, hook, CTA, colors, style, mascot, music theme, and game difficulty params with live phone preview and direct network export.
-- **SQL Warehouse & UA Creative Attribution (`studio/analytics.py`, `#ana` tab):** In-memory SQLite analytical warehouse (`runs`, `variants`, `decisions` + Star Schema `dim_creatives`, `dim_networks`, `fact_ad_events`) with SQL CTE + window-function KPIs, Vision Judge vs. Human agreement (`Precision / Recall / F1`), IPM / CTR / CPI / D7 ROAS rollup, Monte Carlo **Bayesian Beta-Binomial A/B Winner** promotion to RAG, and a safe read-only SQL explorer.
+- **6-Network Ad Export Packager (`studio/export.py`):** One-click wrapper per network plus a static compliance report (`PASS/WARN/FAIL`) for **AppLovin MAX**, **Unity Ads**, **IronSource / LevelPlay**, **Meta**, **Google Ads**, and **Mintegral** (single HTML or ZIP + `COMPLIANCE_REPORT.md`). The wrappers are checked against stubs, not against the real network SDKs.
+- **Project Studio (`review/home.html`, `review/server.py`):** the Studio tab lists every production; opening one gives a phone preview (`9:16 · 16:9 · 3:4 · 4:3`), live parameter sliders, an A/B compare of two variants, approve/reject with a note, `Save as new variant` / `Overwrite`, and one export menu (all 6 networks + RL report as a ZIP, or a single network).
+- **Local AI & QA card (`/api/tweak/qa`, `/vlm-qa`, `/vlm-fix`, `/ai-hooks`):** runs entirely on local Ollama. `Gate QA` runs the headless-Chrome gate suite on the current config and reports every sub-check (36 results across portrait and landscape). `VLM Visual QA` takes a 9:16 and a 16:9 screenshot and asks the local vision model (`gemma4:26b`, fallback `qwen3-vl`) for a 0-100 score, `PASS/WARN/FAIL` and findings. `Auto-Fix with AI` applies schema-validated hook/CTA/style/parameter fixes from those findings, and `4 UA Hooks` writes four hook angles (curiosity, challenge, urgency, satisfaction) in EN/TR/ES/DE. **The VLM score is advisory: its accuracy on this task has not been measured** (only the injected-defect judge and the hook-match flagger were, see the results table).
+- **RL Auto-Balance (`/api/tweak/rl-balance`):** the Q-Learning simulator re-runs as the sliders move and `Easy / Sweet Spot / Hard` presets search the parameters for a target win rate. The simulator's states and actions are hand-chosen abstractions and are not calibrated against human players.
+- **n8n pipeline and Docker (`/api/tweak/n8n-workflow`, `docker-compose.yml`):** generates an importable 10-node n8n workflow (webhook → RL balance → gate QA → VLM QA → save variant + export, or auto-fix on failure) that calls the studio's local endpoints. `docker-compose.yml` starts the studio and n8n side by side; the Docker setup is not exercised in CI.
+- **3D `.glb` and audio packs (`studio/assets.py`):** asset packs can carry `.glb` models (magic-byte check, 2.5 MB cap, sandboxed turntable preview) and uploaded music.
+- **Live No-Code Polish Tweaker (`/api/tweak/render`):** Instant editing (0 LLM calls; server-side render measured at a median of 5 ms, max 14 ms over 25 requests on one Mac) of title, hook, CTA, colors, style, mascot, music theme, and game difficulty params with live phone preview, a palette contrast readout and direct network export.
+- **SQL Warehouse & UA Creative Attribution (`studio/analytics.py`, `#ana` tab):** In-memory SQLite analytical warehouse (`runs`, `variants`, `decisions` + Star Schema `dim_creatives`, `dim_networks`, `fact_ad_events`) with SQL CTE + window-function KPIs, Vision Judge vs. Human agreement (`Precision / Recall / F1`), IPM / CTR / CPI / D7 ROAS rollup, Monte Carlo **Bayesian Beta-Binomial A/B Winner** promotion to RAG, and a safe read-only SQL explorer. Attribution rows come from an uploaded MMP/BigQuery-style CSV or, by default, a generated sample: no real ad-network data is connected.
 - **dbt + BigQuery UA Warehouse ([`warehouse_dbt/`](warehouse_dbt/README.md)):** Layered dbt analytics project (`staging` → `intermediate` → `marts`, 7 models) mirroring the studio's Star Schema with 7-day rolling IPM windows, BigQuery `event_date` partitioning & `[network_id, module]` clustering, and **42 automated schema & singular data-quality tests** (`unique`, `not_null`, `relationships`, funnel monotonicity, ROAS consistency) verified on both local DuckDB (CI) and Google BigQuery Sandbox (synthetic attribution data).
 - **Multi-Game RL Gameplay Difficulty Simulator (`studio/sim_agent.py`):** Tabular TD Q-Learning vs. Greedy vs. Random gameplay simulation across **Match-3**, **Block Blast**, **Bottle Sort**, and **Merge Up** measuring Win Rate %, Near-Miss conversion tension, and difficulty balance — interactive in `#ana` and automatically attached to `/review` cards.
 - **Hybrid RRF RAG Creative Memory (`studio/rag.py`):** Indexes human-approved creatives and promoted **Bayesian UA Winners** using TF-IDF + optional local Ollama dense embeddings fused via Reciprocal Rank Fusion (`k=60`) and injects top winning examples into new LLM briefs.
 
 <table>
 <tr>
-<td align="center"><img src="docs/img/studio_dark_runs.jpg" width="420"><br><sub><b>Studio Runs &amp; Distribution</b>: Preview, Live Tweaker, 6-Network Ad Export, 9:16 Video Ad MP4, and HITL Review</sub></td>
+<td align="center"><img src="docs/img/studio_v2_runs.jpg" width="420"><br><sub><b>Studio</b>: every production with gate status; opening one launches Project Studio</sub></td>
 <td align="center"><img src="docs/img/studio_ai_assets.jpg" width="420"><br><sub><b>Local FLUX.2 AI Asset Studio</b>: 2D painterly tiles, boosters, reactive mascots, and scenes — zero cloud calls</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/img/studio_tweaker.jpg" width="420"><br><sub><b>Live No-Code Polish Tweaker</b>: Swap 2D AI asset packs, reactive mascots, music themes, and difficulty in &lt;50 ms</sub></td>
-<td align="center"><img src="docs/img/studio_analytics_rl.jpg" width="420"><br><sub><b>SQL Warehouse, UA Bayesian Attribution &amp; 4-Game RL</b>: Live MMP CSV / Star Schema IPM-ROAS, Bayesian winner → RAG</sub></td>
+<td align="center"><img src="docs/img/studio_v2_project.jpg" width="420"><br><sub><b>Project Studio</b>: live preview, sliders, RL Auto-Balance and the Local AI &amp; QA card (VLM Visual QA result shown)</sub></td>
+<td align="center"><img src="docs/img/studio_analytics_rl.jpg" width="420"><br><sub><b>SQL Warehouse, UA Bayesian Attribution &amp; 4-Game RL</b>: CSV (synthetic by default) / Star Schema IPM-ROAS, Bayesian winner → RAG</sub></td>
 </tr>
 </table>
 
@@ -113,7 +118,7 @@ Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tu
 - **Why did it fail?** The report explains each failed gate in plain language (likely cause + fix) from a rule table: `studio/explain.py`. Rules, not guesses.
 - **Single-axis A/B package:** `python -m studio.ab runs/<run> [--check]` writes a zip with `control.html` plus one file per axis (palette, CTA, hook, ...), each differing from the control in exactly one thing, with hypotheses and optional gate results. Traffic split and analysis stay with the ad network.
 - **Brand kit import:** `python -m studio.pipeline brief.json --brand-kit kit.json` takes colours, forbidden phrases, font and language; colours are kept unless contrast rules force a change (the change is reported), and the palette axis stays locked. No logo import (use an asset pack).
-- **Studio UI:** the Create form has a language menu and brand-colour pickers (kept unless contrast rules force a change; the change is shown), and every run card has an **A/B package** download (no gate check there; use `--check` on the CLI for that).
+- **Studio UI:** the Create form has a language menu and brand-colour pickers (kept unless contrast rules force a change; the change is shown), and every run card has an **A/B package** download under the `⋯` menu (no gate check there; use `--check` on the CLI for that).
 - **A/B results:** `python -m studio.abresults results.csv --manifest <ab>/manifest.json` compares each arm with the control (two-proportion z-test, Bonferroni-adjusted, Wilson intervals). With fewer than 1,000 impressions or 20 successes per arm it refuses to give a verdict ("insufficient sample"), and it prints how many impressions you would need for a 10% lift.
 - **Logo in the brand kit:** `"logo"`, `"owner"` and `"rights_confirmed": true` put the logo into its own asset pack (shown on the end screen); without the explicit rights statement the logo is refused.
 - **Performance probe (advisory, not a gate):** `python -m studio.perf file.html` measures frame times and long tasks with the CPU slowed 4x in desktop Chrome. It approximates a weaker phone and does not replace a real-device test.
@@ -136,6 +141,8 @@ python3.12 -m venv .venv
 .venv/bin/python review/server.py 8767        # studio UI: http://localhost:8767
 ```
 
+Optional: `docker compose up` starts the studio (`:8767`) and n8n (`:5678`); the container reaches Ollama on the host through `host.docker.internal:11434`. Ollama itself is not containerised.
+
 One-shot pipeline from the command line (brief → variants → gates → review prep → report):
 
 ```bash
@@ -153,7 +160,9 @@ Verified: in a fresh virtual environment, `pip install -r requirements.txt` reso
 ## Repository map
 
 - `studio/`: config schema, game templates (`modules/`, `ext_modules/`), gates, orchestrator, revision loop, pipeline
-- `review/`: studio server and UI (create, runs, assets, human review)
+- `review/`: studio server and UI (Studio, Project Studio, assets, human review)
+- `warehouse_dbt/`: dbt + BigQuery/DuckDB analytics project on synthetic attribution data
+- `Dockerfile`, `docker-compose.yml`: studio + n8n containers
 - `experiments/`: numbered spikes with raw results (VLM judge, code generation, orchestrator, golden set, playtest agent, style LoRA)
 - `docs/`: architecture decisions, article, security notes, duration data, module guide
 - `scripts/`: gallery, test asset pack, demo video builder

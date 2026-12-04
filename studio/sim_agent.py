@@ -269,7 +269,7 @@ class QLearningAgent:
         if self.rng.random() < eps:
             return self.rng.choice(moves)
         qrow = self._row(state)
-        best_act = max({m["action"] for m in moves}, key=lambda a: qrow[a])
+        best_act = max(sorted({m["action"] for m in moves}), key=lambda a: qrow[a])
         cands = [m for m in moves if m["action"] == best_act]
         return max(cands, key=lambda m: (m["len"], m["blocker"]))
 
@@ -542,7 +542,7 @@ class BlockBlastQAgent:
         if self.rng.random() < eps:
             return self.rng.choice(moves)
         qrow = self._row(s)
-        best_act = max({m["action"] for m in moves}, key=lambda a: qrow[a])
+        best_act = max(sorted({m["action"] for m in moves}), key=lambda a: qrow[a])
         cands = [m for m in moves if m["action"] == best_act]
         return max(cands, key=lambda m: (m["lines"], m["adj"]))
 
@@ -752,7 +752,7 @@ class BottleSortQAgent:
         if self.rng.random() < eps:
             return self.rng.choice(moves)
         row = self._row(s)
-        best = max({m["action"] for m in moves}, key=lambda a: row[a])
+        best = max(sorted({m["action"] for m in moves}), key=lambda a: row[a])
         cands = [m for m in moves if m["action"] == best]
         return max(cands, key=lambda m: (m["gain"], m["amt"]))
 
@@ -920,7 +920,7 @@ class MergeUpQAgent:
         if self.rng.random() < eps:
             return self.rng.choice(moves)
         row = self._row(s)
-        best = max({m["action"] for m in moves}, key=lambda a: row[a])
+        best = max(sorted({m["action"] for m in moves}), key=lambda a: row[a])
         cands = [m for m in moves if m["action"] == best]
         return max(cands, key=lambda m: m["lv"])
 

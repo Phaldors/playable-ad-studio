@@ -134,3 +134,20 @@ def test_bottle_sort_and_merge_up_rl_simulators_and_endpoints():
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_simulation_is_reproducible_across_hash_seeds():
+    """The agents break Q-value ties between action names; a set iteration order made results depend on PYTHONHASHSEED (a flaky win-rate test)."""
+    import json
+    import os
+    import subprocess
+    import sys
+    code = ("import json; from studio import sim_agent as s; "
+            "o = s.simulate_level(s.LevelSpec(size=6, kinds=4, moves=12, goal=300, ice=3, crates=3), episodes=40, train_episodes=60); "
+            "print(json.dumps([(p['policy'], p['win_rate_pct'], p['near_miss_rate_pct'], p['avg_score']) for p in o['policies']]))")
+    outs = []
+    for seed in ("1", "3", "6"):
+        r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
+                           env={**os.environ, "PYTHONHASHSEED": seed}, cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        outs.append(json.loads(r.stdout.strip().splitlines()[-1]))
+    assert outs[0] == outs[1] == outs[2]
