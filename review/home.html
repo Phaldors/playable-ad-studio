@@ -272,6 +272,9 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
 .ana-tabs button{border:none;background:transparent;color:var(--mut);padding:7px 14px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
 .ana-tabs button:hover{color:var(--fg)}
 .ana-tabs button.on{background:var(--card);color:var(--acc2);box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.ana-tabs .ana-sep{align-self:center;padding:0 6px 0 12px;margin-left:6px;border-left:1px dashed var(--line);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.ana-tabs button.synth{border:1px dashed var(--line)}
+.synth-note{margin:0 0 10px;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);background:rgba(245,158,11,.08);font-size:12.5px;color:var(--mut)}
 .sticky-card{position:sticky;top:76px;align-self:start}
 @media(max-width:960px){.sticky-card{position:static}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
@@ -279,7 +282,7 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
 <div class="bgfx"><i></i><i></i><i></i></div>
 <header>
  <div class="brand"><img src="/logo.svg" alt=""><div class="wm">Playable Ad <span>Studio</span><small data-i="tagline"></small></div></div>
- <nav><button id="t-runs" class="on" onclick="tab('runs')" data-i="tab_runs"></button><button id="t-assets" onclick="tab('assets')" data-i="tab_assets"></button><button id="t-gen" onclick="tab('gen')" data-i="tab_gen"></button><button id="t-ai" onclick="tab('ai')" data-i="tab_ai"></button><button id="t-ana" onclick="tab('ana')" data-i="tab_ana"></button></nav>
+ <nav><button id="t-gen" onclick="tab('gen')" data-i="tab_gen"></button><button id="t-runs" class="on" onclick="tab('runs')" data-i="tab_runs"></button><button id="t-assets" onclick="tab('assets')" data-i="tab_assets"></button><button id="t-ai" onclick="tab('ai')" data-i="tab_ai"></button><button id="t-ana" onclick="tab('ana')" data-i="tab_ana"></button></nav>
  <div class="lang" id="lang"><button id="l-en" onclick="setLang('en')">EN</button><button id="l-tr" onclick="setLang('tr')">TR</button></div>
  <button type="button" class="tbtn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
  <div class="chips" id="chips"></div>
@@ -481,9 +484,10 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
 <section id="p-ana" style="display:none">
  <div class="ana-tabs" id="anaTabs">
   <button type="button" class="on" data-at="overview" onclick="anaSub('overview')">📊 Overview &amp; Judge</button>
-  <button type="button" data-at="ua" onclick="anaSub('ua')">🚀 UA &amp; Bayesian A/B</button>
   <button type="button" data-at="rl" onclick="anaSub('rl')">🎮 RL Simulator (4 Games)</button>
-  <button type="button" data-at="sql" onclick="anaSub('sql')">🧠 SQL &amp; RAG Memory</button>
+  <span class="ana-sep" data-i="ana_sep" title="The attribution tables behind these two tabs are synthetic (generated or uploaded by you); no real ad network is connected">Data lab · synthetic UA ▸</span>
+  <button type="button" class="synth" data-at="ua" onclick="anaSub('ua')">🚀 UA &amp; Bayesian A/B</button>
+  <button type="button" class="synth" data-at="sql" onclick="anaSub('sql')">🧠 SQL &amp; RAG Memory</button>
  </div>
  <div class="ana-pane" id="ap-overview">
   <div class="kpis" id="anaKpis"></div>
@@ -511,6 +515,7 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
   </div>
  </div>
  <div class="ana-pane" id="ap-ua" style="display:none">
+  <div class="synth-note" data-i="syn_ua" data-h="1"></div>
   <div class="card">
    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
     <div><h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">📊 UA Creative Telemetry &amp; Bayesian A/B Attribution <span id="uaSrcBadge" class="chip warn" title="Deterministic telemetry modulated by real Chrome gate + VLM judge signals; upload AppsFlyer/Adjust/BigQuery CSV for live data">Simulated UA Feed · MMP/BigQuery Schema</span></h2><p class="s" style="margin:0">Star-Schema warehouse (<code>fact_ad_events</code> JOIN <code>dim_creatives</code> JOIN <code>dim_networks</code>) with Monte Carlo Beta-Binomial win probabilities.</p></div>
@@ -549,6 +554,7 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
   </div>
  </div>
  <div class="ana-pane" id="ap-sql" style="display:none">
+  <div class="synth-note" data-i="syn_sql" data-h="1"></div>
   <div class="card">
    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
     <div><h2>Live SQL Warehouse Explorer (Read-Only)</h2><p class="s" style="margin:0">Query tables <code>runs</code>, <code>variants</code>, <code>decisions</code>, and Star Schema (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>).</p></div>
@@ -591,8 +597,8 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
 <script>
 /* ---------------- i18n: varsayılan İngilizce, isteğe bağlı Türkçe ---------------- */
 var I = {
- tagline:['Self-Hosted Playable & UA Creative Factory','Self-Hosted Playable & UA Kreatif Stüdyosu'], tab_gen:['✨ AI Quick-Start','✨ AI Hızlı Başlat'], tab_runs:['🎮 Studio','🎮 Stüdyo'], tab_assets:['📦 Assets','📦 Varlıklar'], tab_ai:['🎨 AI Art','🎨 AI Görsel'], tab_ana:['📊 Analytics','📊 Analitik'], tab_review:['Review →','İnceleme →'],
- new_title:['✨ AI Quick-Start','✨ AI Hızlı Başlat'], new_sub:['Pick a playable template, attach a 2D/3D Asset Pack, and let local AI seed themed variants & run 36-gate QA.','Bir playable şablonu seç, 2D/3D Asset Pack bağla; yerel AI temalı varyantları üretip 36 kapıdan geçirsin.'],
+ tagline:['Local AI Studio for Playable Ads','Playable Reklamlar için Yerel AI Stüdyosu'], tab_gen:['✨ Create','✨ Üret'], tab_runs:['🎮 Studio','🎮 Stüdyo'], tab_assets:['📦 Assets','📦 Varlıklar'], tab_ai:['🎨 AI Art','🎨 AI Görsel'], tab_ana:['📊 Insights','📊 İçgörüler'], ana_sep:['Data lab · synthetic UA ▸','Veri laboratuvarı · sentetik UA ▸'], syn_ua:['<b>Synthetic data.</b> The attribution rows (impressions, installs, spend, D7 revenue) are generated for this demo or come from a CSV you upload. No real ad network or MMP is connected, so these numbers say nothing about real campaign performance.','<b>Sentetik veri.</b> Atıf satırları (gösterim, kurulum, harcama, 7. gün geliri) bu demo için üretilir ya da yüklediğin bir CSV den gelir. Gerçek bir reklam ağı ya da MMP bağlı değil, bu sayılar gerçek kampanya performansı hakkında bir şey söylemez.'], syn_sql:['<b>Mixed data.</b> <code>runs</code>, <code>variants</code> and <code>decisions</code> are real records of this studio; the Star Schema tables (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>) hold synthetic attribution data.','<b>Karışık veri.</b> <code>runs</code>, <code>variants</code> ve <code>decisions</code> bu stüdyonun gerçek kayıtları; yıldız şema tabloları (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>) sentetik atıf verisi içerir.'], tab_review:['Review →','İnceleme →'],
+ new_title:['✨ Create','✨ Üret'], new_sub:['Pick a playable template, attach a 2D/3D Asset Pack, and let local AI seed themed variants & run 36-gate QA.','Bir playable şablonu seç, 2D/3D Asset Pack bağla; yerel AI temalı varyantları üretip 36 kapıdan geçirsin.'],
  preset_l:['Start from a ready brief','Hazır brief ile başla'], fill:['Fill','Doldur'], gname_l:['Game name (fictional, max 40 chars)','Oyun adı (kurgusal, en çok 40 karakter)'], cta_l:['CTA text (max 20)','CTA metni (en çok 20)'],
  genre_l:['Genre','Tür'], aud_l:['Audience','Kitle'], tone_l:['Tone','Ton'], h_type:['Game type','Oyun türü'], mod_l:['Module (locked choice)','Modül (kilitli seçim)'],
  mech_l:['How is it played? (your own description; the system picks a fitting module)','Oyun nasıl oynanır? (kendi tarifin; sistem uygun modülü seçer)'],
@@ -1994,8 +2000,9 @@ function loadUa(){
       }).join('') + '</table>') : '<div class="empty">No UA telemetry yet.</div>';
     $('uaTop').innerHTML = (u.top_creatives && u.top_creatives.length) ? ('<table class="atbl"><tr><th>Creative</th><th>Module</th><th>IPM</th><th>D7 ROAS</th><th>Bayesian P(beat)</th></tr>' +
       u.top_creatives.slice(0, 6).map(function(c){
-        var cls = c.p_beat_baseline_pct >= 80 ? 'ok' : (c.p_beat_baseline_pct >= 50 ? 'acc' : 'warn');
-        return '<tr><td><b>' + esc(c.game_name) + '</b> <small style="color:var(--mut)">' + esc(c.variant_id) + '</small></td><td>' + esc(c.module) + '</td><td><b>' + c.ipm + '</b></td><td>' + c.d7_roas_pct + '%</td><td><span class="chip ' + cls + '">' + c.p_beat_baseline_pct + '%</span></td></tr>';
+        var pb = c.p_beat_baseline_pct, cls = pb == null ? 'warn' : (pb >= 80 ? 'ok' : (pb >= 50 ? 'acc' : 'warn'));
+        var pbTxt = pb == null ? 'n/a · small sample' : (pb >= 99.9 ? '&gt;99.9%' : pb + '%');
+        return '<tr><td><b>' + esc(c.game_name) + '</b> <small style="color:var(--mut)">' + esc(c.variant_id) + '</small></td><td>' + esc(c.module) + '</td><td><b>' + c.ipm + '</b></td><td>' + c.d7_roas_pct + '%</td><td><span class="chip ' + cls + '" title="Monte Carlo, 1200 draws; shown as &gt;99.9% when every draw won. n/a below 1000 impressions or 20 installs.">' + pbTxt + '</span></td></tr>';
       }).join('') + '</table>') : '<div class="empty">No creatives yet.</div>';
   });
 }
@@ -2004,7 +2011,7 @@ function promoteUa(){
   api('/api/analytics/ua/promote', { method: 'POST' }).then(function(r){
     b.disabled = false;
     if(r.error){ $('uaMeta').textContent = 'Error: ' + r.error; return; }
-    $('uaMeta').textContent = '✓ Promoted ' + r.promoted + ' Bayesian UA winners into Hybrid RRF RAG Creative Memory!';
+    $('uaMeta').textContent = r.promoted ? ('✓ Promoted ' + r.promoted + ' Bayesian UA winners (P(beat baseline) ≥ 65%) into Hybrid RRF RAG Creative Memory.') : ('Nothing promoted. ' + (r.note || ''));
     loadUa(); runRag();
   }).catch(function(e){ b.disabled = false; $('uaMeta').textContent = String(e); });
 }

@@ -119,3 +119,18 @@ def test_analytics_http_endpoints(tmp_path, monkeypatch):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_promotion_requires_evidence(tmp_path, monkeypatch):
+    """No promotion without a sufficient sample and P(beat baseline) >= 65%; the old behaviour promoted the top creatives anyway."""
+    from studio import analytics as AN
+    weak = {"top_creatives": [{"creative_id": "a", "p_beat_baseline_pct": None}, {"creative_id": "b", "p_beat_baseline_pct": 40.0}]}
+    monkeypatch.setattr(AN, "compute_ua_attribution", lambda d: weak)
+    out = AN.promote_ua_winners(tmp_path)
+    assert out["ok"] and out["promoted"] == 0 and "nothing was promoted" in out["note"]
+    assert not (tmp_path / "_ua_winners.json").exists()            # nothing written, previous winners untouched
+    strong = {"top_creatives": [{"creative_id": "a", "p_beat_baseline_pct": 90.0}, {"creative_id": "b", "p_beat_baseline_pct": None}]}
+    monkeypatch.setattr(AN, "compute_ua_attribution", lambda d: strong)
+    out = AN.promote_ua_winners(tmp_path)
+    assert out["promoted"] == 1 and out["winners"][0]["creative_id"] == "a"
+    assert (tmp_path / "_ua_winners.json").exists()

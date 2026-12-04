@@ -394,6 +394,11 @@ def run_readonly_sql(runs_dir: Path, sql: str, limit: int = 100) -> dict:
         con.close()
 
 
+MIN_IMPRESSIONS = 1000   # below these, no Bayesian verdict is shown or promoted
+MIN_INSTALLS = 20
+PROMOTE_MIN_P = 65.0
+
+
 def _bayesian_prob_beat(ins_a: int, imp_a: int, ins_b: int, imp_b: int, draws: int = 1200) -> float:
     """Monte Carlo Beta-Binomial P(IPM_a > IPM_b) in percent."""
     rng = random.Random(ins_a * 31 + imp_a * 7 + ins_b)
@@ -451,6 +456,9 @@ def compute_ua_attribution(runs_dir: Path) -> dict:
             """).fetchall()
         ]
         for cr in creatives:
+            if int(cr["impressions"]) < MIN_IMPRESSIONS or int(cr["installs"]) < MIN_INSTALLS:
+                cr["p_beat_baseline_pct"] = None        # too little data for a verdict (same floor as studio.abresults)
+                continue
             cr["p_beat_baseline_pct"] = _bayesian_prob_beat(
                 int(cr["installs"]), int(cr["impressions"]), base_ins, max(1, base_imps)
             )
@@ -521,8 +529,11 @@ def sample_ua_csv(runs_dir: Path) -> str:
 def promote_ua_winners(runs_dir: Path, top_k: int = 5) -> dict:
     """Promote top Bayesian UA winners into runs_dir/_ua_winners.json so Hybrid RRF RAG indexes them."""
     ua = compute_ua_attribution(runs_dir)
-    cands = [c for c in ua["top_creatives"] if c["p_beat_baseline_pct"] >= 65.0] or ua["top_creatives"]
+    cands = [c for c in ua["top_creatives"] if c["p_beat_baseline_pct"] is not None and c["p_beat_baseline_pct"] >= PROMOTE_MIN_P]
     winners = cands[:max(1, top_k)]
+    if not winners:
+        # no evidence, no promotion (and the previous winners file is left as it is)
+        return {"ok": True, "promoted": 0, "winners": [], "note": f"No creative reached P(beat baseline) >= {PROMOTE_MIN_P:.0f}% with at least {MIN_IMPRESSIONS} impressions and {MIN_INSTALLS} installs; nothing was promoted."}
     runs_dir.mkdir(parents=True, exist_ok=True)
     out_p = runs_dir / "_ua_winners.json"
     out_p.write_text(json.dumps(winners, indent=2, ensure_ascii=False), encoding="utf-8")
