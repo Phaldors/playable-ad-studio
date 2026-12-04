@@ -185,15 +185,18 @@ def _components(mask: Image.Image, n: int = 96):
     return sorted(sizes, reverse=True)
 
 
+BG_MIN_STD = 3.0   # was 12.0, which rejected deliberately smooth seamless textures (std 4-7) from the raw style
+
+
 def quality(img_rgba: Image.Image, role: str = "tile", bg_hex: str | None = None, min_contrast: float = 2.0) -> tuple[bool, dict]:
     """Gate: for foreground roles check subject size, margin, one connected subject, clean keyed border, and optional
-    per-sprite contrast against target tile/background hex. For `background`, check dimensions and non-flat variance."""
+    per-sprite contrast against target tile/background hex. For `background`, check dimensions and non-flat variance (BG_MIN_STD: a flat fill is ~0, smooth textures measure ~4-7 and must pass)."""
     if role == "background":
         rgb = img_rgba.convert("RGB")
         w, h = rgb.size
         std = sum(ImageStat.Stat(rgb).stddev) / 3.0
         stats = {"width": w, "height": h, "std": round(std, 1)}
-        return (w >= 256 and h >= 256 and std >= 12.0), stats
+        return (w >= 256 and h >= 256 and std >= BG_MIN_STD), stats
     a = img_rgba.getchannel("A")
     w, h = a.size
     mask = a.point(lambda v: 255 if v > 40 else 0)

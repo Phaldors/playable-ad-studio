@@ -69,6 +69,17 @@ def test_background_quality_gate(tmp_path):
     ok_scene, st_scene = artgen.quality(scene, role="background")
     assert ok_scene is True and st_scene["std"] >= 12.0
 
+    # smooth seamless texture (measured std 4-7 on real FLUX output) must pass; a flat fill with faint noise must not
+    import random
+    rnd = random.Random(1)
+    tex = Image.new("RGB", (512, 384))
+    tex.putdata([(170 + rnd.randint(-9, 9), 50 + rnd.randint(-9, 9), 40 + rnd.randint(-9, 9)) for _ in range(512 * 384)])
+    ok_tex, st_tex = artgen.quality(tex, role="background")
+    assert ok_tex is True and 3.0 <= st_tex["std"] < 12.0, st_tex
+    faint = Image.new("RGB", (512, 384), (170, 50, 40))
+    faint.putdata([(170 + rnd.randint(-1, 1), 50, 40) for _ in range(512 * 384)])
+    assert artgen.quality(faint, role="background")[0] is False
+
 
 def test_import_into_pack_with_fake_generator_and_retry(tmp_path, monkeypatch):
     monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
