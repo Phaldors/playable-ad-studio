@@ -2,7 +2,7 @@
 
 By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable mobile-game ads, tests them in a real browser, flags problems with deterministic gates and a vision-language judge, and puts them in front of a human reviewer. No cloud API, no API keys: the LLMs run through [Ollama](https://ollama.com).
 
-> **Status: active end-to-end showcase** (Nov–Dec 2026 · CI green · 800+ tests). See [How it was built](#how-it-was-built) and [docs/ARTICLE.md](docs/ARTICLE.md).
+> **Status: active end-to-end showcase** (Nov–Dec 2026). See [How it was built](#how-it-was-built) and [docs/ARTICLE.md](docs/ARTICLE.md).
 
 **▶ 1080p Showcase Video: [youtu.be/S5SolqEbBIk](https://youtu.be/S5SolqEbBIk)** · Local rebuild: `python scripts/build_showcase_1080p.py`
 
@@ -30,20 +30,15 @@ Real unedited renders from the pipeline (single-file offline HTML5 playables wit
 
 ## What it does
 
-```
-brief.json ─► orchestrator (LangGraph + local LLM) ─► config JSON (validated)
-                │ validate / repair (max 2) / contrast tool / auto-fix
-                ▼
-        game template + config ─► single-file HTML playable (offline)
-                ▼
-   gates G1–G17 + checks G18–G20 (headless Chrome, portrait + landscape)
-                ▼
-   review prep: forbidden-phrase warnings, VLM "does the hook match the game" flagger
-                ▼
-   studio UI: human accepts / revises / rejects ─► revision loop (≤3 rounds) ─► new variant
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
+  <img alt="Architecture: brief to orchestrator to validated config to game template to single-file HTML, then gates, VLM flagger, human review and revision loop; Studio v2 tools sit on top of the same configs" src="docs/architecture.svg">
+</picture>
 
-![Architecture](docs/architecture.svg)
+1. A brief goes to a LangGraph orchestrator; the local LLM fills a **config**, never game code. The config is validated and repaired (at most 2 rounds).
+2. A hand-written game template plus the config becomes a single-file offline HTML playable.
+3. Gates run in headless Chrome (portrait and landscape). A VLM judge only flags; it never blocks.
+4. A human accepts, revises or rejects in the Studio UI. Revisions loop at most 3 times, and every new variant passes the gates again.
 
 ### Studio Capabilities
 - **Local Multimodal AI Asset Studio (`studio/artgen.py`, `#ai` tab):** Generates 2D painterly tiles, 4 Match-3 boosters (`row/col/bomb/color`), reactive mascots (`idle/happy/sad`), and full-bleed backgrounds locally with `mflux` / `FLUX.2-klein-base-4B`, gated by alpha-edge quality and per-sprite WCAG contrast checks.
@@ -149,7 +144,7 @@ One-shot pipeline from the command line (brief → variants → gates → review
 .venv/bin/python -m studio.pipeline examples/gem_crush.json --variants 4
 ```
 
-Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (790; every game is exercised in a real browser, so the sequential run takes well over an hour; with 8 parallel workers the full suite took ~42 minutes on an 18-core Mac, last measured 2026-11-13):
+Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (827 collected on 2026-12-04, including two local-only game modules that are not in the repository; every game is exercised in a real browser, so the sequential run takes well over an hour; with 8 parallel workers the full suite took 61 minutes on an 18-core Mac):
 
 ```bash
 .venv/bin/python -m pytest tests -q -n 8 --timeout=1800   # parallel (pytest-xdist); the per-module "15 variants" gate sweeps take ~4 minutes each, so do not use a short timeout
@@ -165,7 +160,7 @@ Verified: in a fresh virtual environment, `pip install -r requirements.txt` reso
 - `Dockerfile`, `docker-compose.yml`: studio + n8n containers
 - `experiments/`: numbered spikes with raw results (VLM judge, code generation, orchestrator, golden set, playtest agent, style LoRA)
 - `docs/`: architecture decisions, article, security notes, duration data, module guide
-- `scripts/`: gallery, test asset pack, demo video builder
+- `scripts/`: gallery, test asset pack, demo video builder, architecture diagram generator
 - `tests/`: gates, game logic, orchestrator with a fake LLM, studio server
 
 ## Project documents
