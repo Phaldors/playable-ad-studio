@@ -1,11 +1,14 @@
 """Writes the playable demos served by GitHub Pages: docs/play/<module>.html and docs/play/index.html.
 
-Only built-in example configs are used (no local plugin modules, no uploaded asset packs), and every
-page must pass the gate suite before it is written.
+Each demo is re-rendered with the current game templates from a finished local run (its saved config,
+including the art pack the run used, which is embedded into the single HTML file). When that run is not
+on this machine the built-in example config is used instead. No local plugin modules. Every page must
+pass the gate suite before it is written.
 
 Run: python scripts/build_pages.py
 """
 import html
+import json
 import sys
 from pathlib import Path
 
@@ -20,12 +23,19 @@ from studio.example import EXAMPLES  # noqa: E402
 from studio.render import render_html  # noqa: E402
 
 OUT = ROOT / "docs" / "play"
-DEMOS = [
-    ("match3", "Match-3", "Swipe gems to line up three or more. Boosters, combos, a goal and a move limit."),
-    ("block_blast", "Block Blast", "Drag pieces onto the grid and clear lines before the board fills up."),
-    ("bottle_sort", "Bottle Sort", "Pour colours between tubes until every tube holds one colour."),
-    ("merge_up", "Merge Up", "Slide and merge matching tiles to reach the target."),
+DEMOS = [  # (module, title, blurb, local run folder with the flagship config)
+    ("match3", "Match-3", "Swipe gems to line up three or more. Boosters, combos, a goal and a move limit.", "gem-rush-demo-v2-4915a7"),
+    ("block_blast", "Block Blast", "Drag pieces onto the grid and clear lines before the board fills up.", "block-blast-flagship-584a65"),
+    ("bottle_sort", "Bottle Sort", "Pour colours between tubes until every tube holds one colour.", "magic-sort-flagship-1bef75"),
+    ("merge_up", "Merge Up", "Slide and merge matching tiles to reach the target.", "cozy-bakery-merge-b5aa6f"),
 ]
+
+
+def load_config(module, run):
+    mf = ROOT / "runs" / run / "manifest.json"
+    if mf.exists():
+        return json.loads(mf.read_text(encoding="utf-8"))["config"]
+    return EXAMPLES[module]
 
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -46,7 +56,7 @@ small{{display:block;margin-top:28px;color:#8b95a5}} small a{{color:#8f7ad1}}
 <div class="grid">
 {cards}
 </div>
-<small>These are the unedited default examples, with no uploaded art packs. Source and write-up:
+<small>Unedited renders from the pipeline with local FLUX.2 art. Source and write-up:
 <a href="https://github.com/Phaldors/playable-ad-studio">github.com/Phaldors/playable-ad-studio</a>.</small>
 </main></body></html>
 """
@@ -57,8 +67,8 @@ def main():
     cards = []
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
-        for module, title, blurb in DEMOS:
-            cfg, err = validate_config(EXAMPLES[module])
+        for module, title, blurb, run in DEMOS:
+            cfg, err = validate_config(load_config(module, run))
             assert not err, (module, err)
             f = OUT / f"{module}.html"
             f.write_text(render_html(cfg), encoding="utf-8")
