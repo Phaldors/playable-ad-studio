@@ -796,6 +796,7 @@ function applyLang(){
   $('steps').innerHTML = t('steps').map(function(x){ return '<li>' + x + '</li>'; }).join('');
   var so = $('sound').options; so[0].textContent = t('snd_on'); so[1].textContent = t('snd_off');
   if(OPT){ fillOptions(); } if(window.fillPresets){ var pi = $('preset').value; fillPresets(); $('preset').value = pi; } onPack(); est(); status(); if(!CUR_PACK && $('packView')){ $('packView').innerHTML = '<div class="empty">' + t('pick_pack') + '</div>'; }
+  tplRelabel(); if($('p-run').style.display !== 'none' && RW.data){ rwDraw(true); }
   if($('p-runs').style.display !== 'none'){ refresh(); } if($('p-assets').style.display !== 'none'){ loadPacks(); }
 }
 var OPT = null, TIMER = null, OFFS = {}, JOBLOG = {}, FINAL = {}, PACKS = [], CUR_PACK = null, LOAD = null, ROLES = null, STAGED = [];
@@ -1059,6 +1060,15 @@ function tplLoadPools(){
     $('tpl_title').placeholder = TPL.example.title || ''; $('tpl_cta').placeholder = TPL.example.cta || 'PLAY FREE'; $('tpl_hook').placeholder = TPL.example.hook || ''; $('tpl_win').placeholder = TPL.example.win || '';
     tplBuildAxes(); tplChanged();
   });
+}
+function tplRelabel(){
+  if(!$('tplAxes') || !$('ax_hook')){ return; }
+  TPL_AXES.forEach(function(ax){
+    var lab = $('ax_on_' + ax) && $('ax_on_' + ax).parentNode; if(lab){ lab.lastChild.textContent = ' ' + t('tpl_vary') + ': ' + t('ax_' + ax); }
+    var bt = $('ax_' + ax).querySelector('.tpl-axis-h button'); if(bt){ bt.textContent = t('tpl_builtin'); }
+    var ta = $('ax_v_' + ax); if(ta && ta.tagName === 'TEXTAREA'){ ta.placeholder = t('tpl_lines'); ta.setAttribute('aria-label', t('ax_' + ax)); }
+  });
+  tplPlan();
 }
 function tplBuildAxes(){
   var P = TPL.pools || {};
