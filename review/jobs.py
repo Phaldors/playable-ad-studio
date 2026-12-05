@@ -34,6 +34,14 @@ def artgen_cmd():
     return [str(py if py.exists() else "python3"), "-m", "studio.artgen"]
 
 
+def template_cmd():
+    env = os.environ.get("STUDIO_TEMPLATE_CMD")
+    if env:
+        return shlex.split(env)
+    py = ROOT / ".venv" / "bin" / "python"
+    return [str(py if py.exists() else "python3"), "-m", "studio.templaterun"]
+
+
 def default_cmd():
     env = os.environ.get("STUDIO_PIPELINE_CMD")
     if env:
@@ -95,6 +103,21 @@ class JobManager:
         (self.dir / jid).mkdir(parents=True)
         (self.dir / jid / "brief.json").write_text(json.dumps(brief, ensure_ascii=False, indent=1), encoding="utf-8")
         job = {"id": jid, "status": "queued", "created": time.time(), "brief": brief, "options": {k: o.get(k) for k in ("model", "judge_model", "no_judge", "lang", "generate_assets", "asset_style")}, "run_id": None, "error": None}
+        with self.wlock:
+            self._write(jid, job)
+        with self.cv:
+            self.queue.append(jid)
+            self.cv.notify()
+        return job
+
+    def submit_template(self, spec: dict, gates: bool = True) -> dict:
+        """Template run (studio/templaterun.py): a template plus a variant matrix, no brief and no model. `spec` must already be normalised by the caller."""
+        jid = uuid.uuid4().hex[:10]
+        (self.dir / jid).mkdir(parents=True)
+        (self.dir / jid / "spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
+        title = ((spec.get("base") or {}).get("title") or spec["module"])[:40]
+        job = {"id": jid, "kind": "template", "status": "queued", "created": time.time(), "brief": {"game_name": title, "genre": spec["module"], "max_variants": spec.get("limit", 0)},
+               "options": {"gates": bool(gates)}, "error": None}
         with self.wlock:
             self._write(jid, job)
         with self.cv:
@@ -208,6 +231,9 @@ class JobManager:
             return self._run_revise(jid, j)
         if j.get("kind") == "artgen":
             return self._run_artgen(jid, j)
+        if j.get("kind") == "template":
+            cmd = template_cmd() + [str(self.dir / jid / "spec.json"), "--out", str(self.runs)] + ([] if o.get("gates", True) else ["--no-gates"])
+            return self._run_pipeline_like(jid, cmd)
         cmd = self.cmd + [str(self.dir / jid / "brief.json"), "--out", str(self.runs)]
         if o.get("model"):
             cmd += ["--model", o["model"]]
@@ -221,6 +247,10 @@ class JobManager:
             cmd += ["--generate-assets"]
             if o.get("asset_style") in ("royal2d", "jelly2d", "2d", "3d"):
                 cmd += ["--asset-style", o["asset_style"]]
+        return self._run_pipeline_like(jid, cmd)
+
+    def _run_pipeline_like(self, jid, cmd):
+        """Runs a command that ends with `Rapor: <run>/report.md` (the brief pipeline and the template run) and records the result."""
         self._update(jid, status="running", started=time.time(), cmd=" ".join(shlex.quote(c) for c in cmd))
         logf = open(self.dir / jid / "log.txt", "wb")
         env = {**os.environ, "PYTHONUNBUFFERED": "1"}

@@ -255,6 +255,7 @@ def test_home_ui_module_lock_style_describe_own_assets_and_loading_screen(app, t
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(base + "/?lang=tr#gen")                                                                     # Create sekmesi artık açılış sekmesi değil
         pg.wait_for_selector("#module option >> nth=1", state="attached")
+        pg.click("#m-brief")                                                                                # Create opens in template mode; these checks are about the brief form
         pg.wait_for_function("document.getElementById('modhint').innerText.includes('kilitli')")   # seçenekler yüklendikten sonra onModule() çalışır
         assert not pg.is_visible("#core_mechanic")                                                # Studio v2: "kendin tarif et" seçeneği yok, form ilk modülle açılır
         assert pg.input_value("#module") == "tap_score"
@@ -307,6 +308,7 @@ def test_home_ui_english_default_toggle_and_module_emojis(app):
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(base + "/#gen")
         pg.wait_for_selector("#module option >> nth=1", state="attached")
+        pg.click("#m-brief")                                                                                # Create opens in template mode; this check is about the brief form
         assert pg.inner_text("#t-gen") == "✨ Create" and pg.inner_text("#go") == "Generate"
         opts = pg.eval_on_selector_all("#module option", "e => e.map(x => x.textContent)")
         assert not any("🔒" in o for o in opts) and any(o.startswith("💎") and "Match-3" in o for o in opts) and any(o.startswith("🧪") and "Tube sort" in o for o in opts)
@@ -356,7 +358,10 @@ def test_preview_handles_run_without_variants_and_has_tablet_landscape_devices(a
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(base + "/#runs")
-        pg.wait_for_selector(".run")
+        pg.wait_for_selector("#runHideDemo")
+        pg.wait_for_function("ALL_RUNS.length > 0")
+        assert pg.locator(".run").count() == 0                                                         # demo/test runs are hidden by default
+        pg.uncheck("#runHideDemo")
         pg.wait_for_selector(".run")
         pg.evaluate("preview('demo-aaa111')")                                                          # Studio kartı artık Project Studio'yu açar; önizleme modalı job listesinden ve yükleme ekranından açılır
         pg.wait_for_selector("#pv")

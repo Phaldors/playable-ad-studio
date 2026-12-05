@@ -96,3 +96,28 @@ def test_tweak_render_and_export_http_endpoints(tmp_path, monkeypatch):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_tweak_save_does_not_claim_the_gates_passed(tmp_path, monkeypatch):
+    """A tweaked config that is saved as a new variant has not been through the gates, so the manifest must not say it passed."""
+    from review import server
+
+    runs = tmp_path / "runs"
+    rdir = runs / "20261201_save"
+    (rdir / "variants").mkdir(parents=True)
+    (rdir / "manifest.json").write_text('{"status":"ok","variants":[]}', encoding="utf-8")
+    monkeypatch.setattr(server, "RUNS", runs)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), server.H)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        cfg = AdConfig.model_validate(EXAMPLES["match3"]).model_dump()
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/tweak/save", data=json.dumps({"run_id": "20261201_save", "as_new": True, "config": cfg}).encode(),
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req) as resp:
+            assert json.loads(resp.read().decode())["ok"] is True
+        entry = json.loads((rdir / "manifest.json").read_text(encoding="utf-8"))["variants"][0]
+        assert entry["ok"] is None and entry["checked"] is False and entry["failed"] == []
+    finally:
+        srv.shutdown()
+        srv.server_close()

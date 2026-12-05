@@ -26,6 +26,7 @@ RUNS = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE.parent / "runs"
 RUN_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]*$")
 VAR_RE = re.compile(r"^v\d{2,3}$")
 DECISIONS = {"kabul", "revize", "ret"}
+APPROVED = {"kabul", "onay"}   # review page writes "kabul"; the Project Studio / A/B pick writes "onay"
 STATIC_MODULES = ["tap_score", "memory", "catch", "sort", "runner", "drag_drop", "match3", "bottle_sort"]
 VISUAL_STYLES = [   # görsel stil hazırları: stil kelimeleri (LLM'e) + önerilen kilitler. Şirket adı yok: tarz kelimelerle tarif edilir.
     {"id": "glossy", "label": "Zengin ve parlak (mücevher, altın çerçeve)", "label_en": "Rich & glossy (jewels, gold trim)", "words": "rich glossy jewels, gold trim, deep gradients, polished and premium",
@@ -389,6 +390,34 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                 return self._send(404, {"error": "run not found"})
             from studio import ledger
             return self._send(200, ledger.verify(d / "decisions.jsonl"))
+        mapp = re.match(r"^/api/run/([A-Za-z0-9_-]+)/export-approved$", p)
+        if mapp:
+            d = run_dir(mapp.group(1))
+            if not d:
+                return self._send(404, {"error": "run not found"})
+            q = parse_qs(urlparse(self.path).query)
+            from studio import export as EX
+            ids = [v for v, r in latest_decisions(d).items() if r["decision"] in APPROVED]
+            try:
+                gates = {v["id"]: v.get("ok") for v in json.loads((d / "manifest.json").read_text(encoding="utf-8")).get("variants", [])}
+            except (OSError, ValueError):
+                gates = {}
+            items = []
+            for vid in sorted(ids):
+                fp = d / "variants" / f"{vid}.html"
+                if VAR_RE.match(vid) and fp.exists():
+                    items.append({"id": vid, "html": fp.read_text(encoding="utf-8", errors="replace"), "gates_ok": gates.get(vid)})
+            net = (q.get("network", ["all"])[0] or "all")
+            try:
+                data, _ = EX.export_batch_zip(items, None if net == "all" else [net], stem=d.name, store_url=q.get("store_url", [None])[0])
+            except ValueError as e:
+                return self._send(400, {"error": str(e) if items else "no approved variants in this run yet"})
+            self.send_response(200)
+            self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Disposition", f'attachment; filename="{d.name}_approved_{net}.zip"')
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            return self.wfile.write(data)
         mcfg = re.match(r"^/api/run/([A-Za-z0-9_-]+)/config/([A-Za-z0-9_-]+)$", p)
         if mcfg:
             d = run_dir(mcfg.group(1))
@@ -428,6 +457,13 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
             if local_p.exists():
                 items = items + json.loads(local_p.read_text())
             return self._send(200, items)
+        if p == "/api/template-pools":
+            from studio import templaterun as TR
+            q = parse_qs(urlparse(self.path).query)
+            mod = (q.get("module") or [""])[0]
+            if mod not in TR.MODULES:
+                return self._send(404, {"error": "unknown template"})
+            return self._send(200, {"module": mod, "pools": TR.pools(mod, (q.get("language") or ["en"])[0]), "max": TR.MAX_TEMPLATE_VARIANTS, "palettes": TR.V.PALETTES, "example": (TR.EXAMPLES[mod].get("texts") or {})})
         if p == "/api/status":
             return self._send(200, {**ollama_status(), **manager().busy()})
         if p == "/api/jobs":
@@ -460,7 +496,7 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                     cfg = m.get("config") or {}
                     out.append({"id": d.name, "game": (m.get("brief") or {}).get("game_name"), "status": m.get("status"), "variants": len(m.get("variants", [])),
                                 "module": m.get("module"), "style": cfg.get("style"), "scene": cfg.get("scene"), "font": cfg.get("font"), "character": cfg.get("character"),
-                                "passed": sum(1 for v in m.get("variants", []) if v.get("ok")), "sec": m.get("sec"),
+                                "passed": sum(1 for v in m.get("variants", []) if v.get("ok")), "sec": m.get("sec"), "mtime": int((d / "manifest.json").stat().st_mtime),
                                 "decided": len(latest_decisions(d)), "pending": len(pending_revisions(d)), "prepared": (d / "review" / "review.json").exists()})
             return self._send(200, out)
         m = re.match(r"^/api/run/([^/]+)$", p)
@@ -551,7 +587,7 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                     pack_style = A.gen_style(m.group(1))                  # the style that filled the pack wins over the Tweaker's current one
                     style = pack_style or r.get("style") or "royal2d"
                     job = manager().submit_artgen(m.group(1), {a["role"]: subject}, style=style, bg_hex=bg,
-                                                  seeds=int(r.get("seeds") or 3), replace=m.group(2), seed_base=100)
+                                                  seeds=int(r.get("seeds") or 3), replace=m.group(2), seed_base=max(100, min(900, int(r.get("seed_base") or 100))))
                     return self._send(200, {"ok": True, "id": job["id"]})
                 m = re.match(r"^/api/pack/([a-z0-9-]+)/asset/([a-f0-9]{10})/(accept|discard)$", u.path)
                 if m:
@@ -1406,7 +1442,7 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                         man = json.loads(man_p.read_text(encoding="utf-8"))
                         vs = man.setdefault("variants", [])
                         existing = next((x for x in vs if x.get("id") == vid), None)
-                        entry = {"id": vid, "ok": True, "size_kb": sz_kb, "axes": ["tweaked"], "hook": (cfg.texts.hook if cfg.texts else "")}
+                        entry = {"id": vid, "ok": None, "checked": False, "failed": [], "size_kb": sz_kb, "axes": ["tweaked"], "hook": (cfg.texts.hook if cfg.texts else "")}
                         if existing is not None:
                             existing.update(entry)
                         else:
@@ -1444,6 +1480,22 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                 return self._send(400, {"error": " · ".join(msgs)})
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:260] or repr(e)[:200]})
+        if self.path in ("/api/template-plan", "/api/template-run"):
+            from studio import templaterun as TR
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                assert 0 < n <= 30000
+                r = json.loads(self.rfile.read(n))
+                spec = TR.normalise_spec(r.get("spec"))
+                plan = TR.plan(spec)
+                if self.path == "/api/template-plan":
+                    return self._send(200, {"ok": True, **plan})
+                job = manager().submit_template(spec, gates=(r.get("options") or {}).get("gates", True) is not False)
+            except TR.SpecError as e:
+                return self._send(400, {"error": str(e)})
+            except Exception as e:  # noqa: BLE001
+                return self._send(400, {"error": repr(e)[:150]})
+            return self._send(200, {"ok": True, "id": job["id"], **plan})
         if self.path == "/api/generate":
             try:
                 n = int(self.headers.get("Content-Length", 0))

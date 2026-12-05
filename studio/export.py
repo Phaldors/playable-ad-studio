@@ -225,6 +225,35 @@ def export_all_zip(html: str, stem: str = "playable", store_url: str | None = No
     return buf.getvalue(), reports
 
 
+def export_batch_zip(items: list[dict], networks: list[str] | None = None, stem: str = "playable", store_url: str | None = None) -> tuple[bytes, list[dict]]:
+    """One ZIP for many variants: <network>/<variant>_<network>.<ext> plus a Markdown report with one row per variant and network.
+
+    `items` = [{"id": "v03", "html": "...", "gates_ok": True|False|None}]. `networks` = None means all six.
+    """
+    nets = list(NETWORKS) if not networks else networks
+    bad = [n for n in nets if n not in NETWORKS]
+    if bad:
+        raise ValueError(f"unknown network: {', '.join(bad)}")
+    if not items:
+        raise ValueError("no variants to export")
+    safe = re.sub(r"[^a-zA-Z0-9_-]+", "_", stem).strip("_") or "playable"
+    gate = {True: "passed", False: "FAILED", None: "not checked"}
+    buf = io.BytesIO()
+    rows: list[dict] = []
+    lines = [f"# Ad network export report — {safe}", "", f"{len(items)} approved variant(s), {len(nets)} network(s).", "",
+             "| Variant | Gates | Network | Format | Size | Status | SDK |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for it in items:
+            vid = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(it["id"])).strip("_") or "v"
+            for net in nets:
+                data, fname, _, comp = export_bundle(it["html"], net, stem=f"{safe}_{vid}", store_url=store_url)
+                zf.writestr(f"{net}/{fname}", data)
+                rows.append({"variant": vid, "network": net, **comp})
+                lines.append(f"| {vid} | {gate[it.get('gates_ok')]} | {comp['name']} | `{comp['format']}` | {comp['size_kb']} KB / {comp['limit_mb']:g} MB | **{comp['status'].upper()}** | {comp['sdk']} |")
+        zf.writestr("EXPORT_REPORT.md", "\n".join(lines) + "\n")
+    return buf.getvalue(), rows
+
+
 def check_all_networks(html: str, store_url: str | None = None) -> list[dict]:
     """Return compliance summaries for all 6 networks."""
     return [check_compliance(wrap_html(html, net, store_url=store_url), net) for net in NETWORKS]

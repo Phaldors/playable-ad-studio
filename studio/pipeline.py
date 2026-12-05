@@ -57,7 +57,7 @@ def build_report(run_dir: Path, lang: str = "tr") -> str:
         names = {"pick_module": T("modül seçimi", "module pick"), "draft": T("config taslağı (LLM + doğrulama)", "config draft (LLM + validation)"), "render_check": T("render + kapılar", "render + gates"), "variants": T("varyantlar", "variants")}
         L.append(f"- {T('Süre dağılımı', 'Time per stage')}: " + ", ".join(f"{names.get(k, k)} {v} {T('sn', 's')}" for k, v in tm.items() if k in names) + (f" · {man['tokens']} {T('çıktı token (config)', 'output tokens (config)')}" if man.get("tokens") else ""))
     g = man.get("gates") or {}
-    L.append(f"- {T('Ana varyant kapıları', 'Main variant gates')} G1–G17: {T('geçti', 'passed') if g.get('ok') else T('KALDI', 'FAILED') + ': ' + ', '.join(g.get('failed', [])[:5])}")
+    L.append(f"- {T('Ana varyant kapıları', 'Main variant gates')} G1–G17: {T('geçti', 'passed') if g.get('ok') else (T('denetlenmedi', 'not checked') if g.get('ok') is None else T('KALDI', 'FAILED') + ': ' + ', '.join(g.get('failed', [])[:5]))}")
     if man["status"] != "ok":
         L += ["", f"**{T('Hat durdu', 'Pipeline stopped')}:** {'; '.join(man.get('errors') or [man['status']])[:300]}", ""]
         return "\n".join(L)
@@ -86,7 +86,7 @@ def build_report(run_dir: Path, lang: str = "tr") -> str:
         hm = ({"yes": T("uyumlu", "fits"), "partly": T("KISMEN", "PARTLY"), "no": T("UYMUYOR", "DOES NOT FIT")}).get(j.get("hook_match"), "—" if not j else T("hata", "error"))
         bh = ", ".join(f"{h['rule']}→{h['field']}" for h in r.get("brand_hits", [])) or "—"
         flagged += bool(r.get("brand_hits")) or j.get("hook_match") in ("partly", "no")
-        L.append(f"| {v['id']} | {', '.join(v['axes']) or T('ana', 'base')} | {'✓' if v['ok'] else '✗ ' + ','.join(v['failed'][:2])} | {bh} | {hm} |")
+        L.append(f"| {v['id']} | {', '.join(v['axes']) or T('ana', 'base')} | {'✓' if v['ok'] else ('?' if v['ok'] is None else '✗ ' + ','.join(v['failed'][:2]))} | {bh} | {hm} |")
     L += ["", f"**{T('İnsan incelemesi gereken uyarılı varyant', 'Flagged variants for human review')}:** {flagged}/{len(vs)}" if rev else T("_Uyarılar hazırlanmadı (--no-judge)._", "_Warnings were not prepared (--no-judge)._"), ""]
     for v in vs:
         j = (rev.get(v["id"]) or {}).get("judge") or {}
