@@ -152,3 +152,21 @@ def test_glb_preview_embeds_the_model_instead_of_fetching_it(served, tmp_path, m
     html = urllib.request.urlopen(f"{base}/glb-preview/{pk['id']}/{a['id']}").read().decode()
     assert base64.b64encode(glb).decode() in html
     assert "fetch('/asset/" not in html
+
+
+def test_host_guard_allows_only_configured_extra_hosts(served, monkeypatch):
+    """Docker: the n8n container calls the studio as "studio:<port>". That Host is refused unless STUDIO_ALLOWED_HOSTS names it."""
+    base, _, _ = served
+    port = base.rsplit(":", 1)[1]
+
+    def status(host):
+        req = urllib.request.Request(base + "/api/runs", headers={"Host": f"{host}:{port}"})
+        try:
+            return urllib.request.urlopen(req).status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    monkeypatch.delenv("STUDIO_ALLOWED_HOSTS", raising=False)
+    assert status("studio") == 403 and status("evil.example") == 403
+    monkeypatch.setenv("STUDIO_ALLOWED_HOSTS", "studio")
+    assert status("studio") == 200 and status("evil.example") == 403

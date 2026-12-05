@@ -6,6 +6,7 @@ Security: it listens on 127.0.0.1 only and checks Host/Origin (see docs/SECURITY
 import base64
 import hashlib
 import json
+import os
 import re
 import sys
 import threading
@@ -173,6 +174,7 @@ class H(BaseHTTPRequestHandler):
         durum değiştiren isteklerde tarayıcı 'cross-site' diyorsa red. Sunucu yalnız 127.0.0.1'de dinler; bu denetim tarayıcı üzerinden gelen saldırıyı kapatır."""
         port = self.server.server_address[1]
         hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        hosts |= {f"{n.strip().lower()}:{port}" for n in os.environ.get("STUDIO_ALLOWED_HOSTS", "").split(",") if n.strip()}   # Docker: the n8n container calls "studio:8767"
         if (self.headers.get("Host") or "").lower() not in hosts:
             self._send(403, {"error": "unexpected Host header"}); return False
         origin = self.headers.get("Origin")
@@ -755,7 +757,7 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                 raw_cfg = dict(body.get("config") or {})
                 run_id = str(body.get("run_id") or "demo-run")
                 vid = str(body.get("variant") or "v00")
-                base_url = str(body.get("base_url") or "http://127.0.0.1:8767").rstrip("/").replace("://localhost", "://127.0.0.1")
+                base_url = str(body.get("base_url") or os.environ.get("N8N_STUDIO_URL") or "http://127.0.0.1:8767").rstrip("/").replace("://localhost", "://127.0.0.1")
                 title = (raw_cfg.get("texts") or {}).get("title") or raw_cfg.get("module") or "Playable"
                 base_cfg_js = json.dumps(raw_cfg, ensure_ascii=False)
                 prep_code = (
@@ -1485,4 +1487,5 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8767
     print(f"İnceleme: http://localhost:{port}  (runs: {RUNS})", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
+    # Loopback only by default. In Docker, STUDIO_HOST=0.0.0.0 lets the port mapping reach it (compose publishes it on 127.0.0.1 of the host only).
+    ThreadingHTTPServer((os.environ.get("STUDIO_HOST", "127.0.0.1"), port), H).serve_forever()

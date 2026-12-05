@@ -3,12 +3,15 @@ services:
     build: .
     container_name: playable-ad-studio
     ports:
-      - "8767:8767"
+      - "127.0.0.1:8767:8767"   # host-local only: the studio has no login
     volumes:
       - ./runs:/app/runs
       - ./assets:/app/assets
     environment:
       - OLLAMA_HOST=http://host.docker.internal:11434
+      - STUDIO_HOST=0.0.0.0
+      - STUDIO_ALLOWED_HOSTS=studio
+      - N8N_STUDIO_URL=http://studio:8767
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
@@ -17,7 +20,7 @@ services:
     image: n8nio/n8n:latest
     container_name: playable-ad-n8n
     ports:
-      - "5678:5678"
+      - "127.0.0.1:5678:5678"
     environment:
       - N8N_HOST=localhost
       - N8N_PORT=5678
