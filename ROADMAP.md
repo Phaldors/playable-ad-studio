@@ -26,7 +26,7 @@ Goal: a stranger can clone the repository, run it, and get the same result the R
 
 | Item | Exit criterion |
 | --- | --- |
-| Clean-clone install test | In a fresh virtual environment on a clean checkout, the documented setup works and the offline tests pass; the steps are scripted and run in CI |
+| Clean-clone install test | **Done 2026-12-05 (local).** `scripts/clean_install_check.sh` clones the committed state, builds a fresh virtual environment, installs `requirements.txt`, runs the CLI and the tests. The full suite passed from a clean clone (1,032 passed, 1 skipped, 0 failed), so no test depends on files outside git. Remaining: the CI fast job already does a clean install on Linux for the offline tests; the weekly full run has not been observed yet |
 | Docker verification | `docker compose up` starts the studio and n8n; a generated ad passes the gates inside the container; the README note is replaced by the verified result |
 | Shorten the full suite | **Done 2026-12-05.** The full run took about 61 minutes with 8 workers. Each gate check is mostly fixed waiting (about 29 s per variant), so workers sat idle and the 17 per-game sweeps bunched up at the end. The sweeps are now one test per variant and the documented command uses 16 workers: 1,057 tests pass in 8 minutes 17 seconds (16 fail, all in a local-only game module). Exit criterion was 35 minutes or less |
 | Weekly full-suite CI | A scheduled workflow runs the browser tests (the fast job stays on every push); failures are visible on the repository |

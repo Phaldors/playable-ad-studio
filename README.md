@@ -152,7 +152,7 @@ Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<r
 .venv/bin/python -m pytest tests -q -n 16 --timeout=1800   # parallel (pytest-xdist); each gate check waits ~30 s in real time, so more workers than cores helps
 ```
 
-Verified: in a fresh virtual environment, `pip install -r requirements.txt` resolves and the offline tests (`test_config`, `test_orchestrator`, `test_revise`, 49 tests) pass, and `python -m studio.pipeline --help` runs. The browser-based tests and the live pipeline also need Chrome and Ollama and were not re-run on a clean machine.
+Verified on 2026-12-05 from a clean clone of the repository (fresh Python 3.12 virtual environment, `pip install -r requirements.txt`): `python -m studio.pipeline --help` runs and the whole suite passes in a real browser (1,032 passed, 1 skipped, 0 failed, 7 minutes 33 seconds with 16 workers). Repeat it with `scripts/clean_install_check.sh` (offline tests, about a minute) or `scripts/clean_install_check.sh --full`. The live pipeline also needs Ollama and was not part of this check.
 
 ## Repository map
 
