@@ -25,6 +25,6 @@ else
     tests/test_config.py tests/test_orchestrator.py tests/test_orchestrator_fuzz.py tests/test_revise.py \
     tests/test_variants.py tests/test_ab_explain.py tests/test_abresults.py tests/test_studio_ab_brand.py \
     tests/test_brandkit_lang.py tests/test_analytics.py tests/test_sim_agent.py tests/test_rag.py \
-    tests/test_export_and_tweaker.py -k "not g18"
+    tests/test_export_and_tweaker.py tests/test_assetfix.py -k "not g18"
 fi
 echo "clean-clone check: PASSED"
