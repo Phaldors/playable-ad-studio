@@ -12,6 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com). The project is a 
 - Studio: opening a production now shows a full page (`#run/<id>`, survives reload) instead of a modal: card grid with first-frame thumbnails (made once per variant in the background, cached under `runs/<run>/thumbs/`), filter chips with counts (all, passed, failed, not checked, approved, undecided), approve and reject on every card, an inspector with a live preview, what differs from the base, the gate result and the decision, and an "Export approved (N)" button. A/B Compare, Video and QA Report stay as buttons on the page; Edit opens the existing tweaker. The preview is removed when you leave the page, so a playing game stops making sound.
 
 ### Changed (interface)
+- Edit is a panel inside the run page instead of the Project Studio modal: it opens on the selected variant, keeps all controls (content, look and sound, gameplay sliders, RL auto-balance, QA, save as new variant), and Back returns to the grid with the new variant listed. Leaving the page stops the preview and pending timers. A request cut off by a reload is no longer reported as an error.
 - No emoji anywhere in the interface: plain labels, plain status marks, one SVG icon for the theme toggle.
 - The Studio list shows a first-frame thumbnail on every production card; missing ones are generated in the background, one run at a time.
 - Modal content stays inside the viewport (the Project Studio modal cut off its buttons at 1024 px); A/B Compare's Back button returns to the run page.

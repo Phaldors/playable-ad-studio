@@ -78,7 +78,7 @@ Goal: the code is easy to change and explain.
 | API reference | Each `/api/*` route documented with request and response examples |
 | README summary | The Fix Assets section opens with a short summary (what it does, what was measured, what it cannot do) and the measurement detail moves below it |
 | UI: Productions preview | **Done 2026-12-06.** Each production card shows its first-frame thumbnail; Create shows a preview per template. Both are made once, in the background, and cached |
-| UI: run page | **Done 2026-12-06.** `#run/<id>` replaces the modal for review: variant grid, filters, approve/reject per card, inspector, Export approved. Not done: Edit still opens the old Project Studio modal; Assets, AI Art and Insights keep the old layout (emoji removed) |
+| UI: run page | **Done 2026-12-06.** `#run/<id>` replaces the modal for review: variant grid, filters, approve/reject per card, inspector, Export approved. Edit is now a panel inside the page (selected variant, Save as new variant, Back to the grid). Not done: Assets, AI Art and Insights keep the old layout (emoji removed) |
 | UI: Create game type | The game type is chosen in two places (list and cards); keep one, after the browser tests stop using the list |
 | UI: pack owner names | Pack owner names come from the user's own data; add an option to hide them in screenshots |
 | Template run: API and job | **Done 2026-12-05.** `/api/template-plan`, `/api/template-run` and `/api/template-pools` call `studio/templaterun.py`; the job queue runs it as a `template` job (a real subprocess, no Ollama needed); the run shows up in Productions. Tested end to end with gates off; the interface is the next item |
