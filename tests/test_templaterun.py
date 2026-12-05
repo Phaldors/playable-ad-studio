@@ -403,3 +403,37 @@ def test_template_preview_thumbnails_are_made_once_and_served(tmp_path, monkeypa
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_edit_opens_in_the_run_page_saves_a_new_variant_and_returns_to_the_grid(tmp_path, monkeypatch):
+    """Edit is a panel inside the run page (no modal): it opens on the selected variant, 'Save as new variant' adds a card after Back, and leaving stops the preview."""
+    from playwright.sync_api import sync_playwright
+    srv, port, runs = _server(tmp_path, monkeypatch)
+    base = f"http://127.0.0.1:{port}"
+    try:
+        m = T.run({"module": "match3", "base": {"title": "Edit Test"}, "matrix": {"palette": [1, 2]}}, runs, check_variants=False, log=lambda *_: None)
+        rid = Path(m["out"]).name
+        with sync_playwright() as p:
+            b = p.chromium.launch(channel="chrome", headless=True)
+            pg = b.new_page(viewport={"width": 1280, "height": 900})
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(f"{base}/#run/{rid}")
+            pg.wait_for_selector(".rw-card")
+            n = pg.locator(".rw-card").count()
+            pg.locator(".rw-card").nth(1).click()
+            pg.click("text=Edit this variant")
+            pg.wait_for_selector("#twVar")
+            assert pg.input_value("#twVar") == "v01" and not pg.is_visible("#rwGrid") and not pg.is_visible("#modal")
+            pg.wait_for_function("document.getElementById('twTitle').value !== ''")
+            pg.fill("#twTitle", "Edited Title")
+            pg.evaluate("twSave(true)")
+            pg.wait_for_function("document.getElementById('twSaveMsg').textContent.includes('Saved as')", timeout=30000)
+            pg.click("#rwEdit .rw-back")
+            pg.wait_for_function(f"document.querySelectorAll('.rw-card').length === {n + 1}", timeout=15000)
+            assert pg.locator("#twFrame").count() == 0 and not pg.is_visible("#rwEdit")
+            b.close()
+        assert not errs, errs
+    finally:
+        srv.shutdown()
+        srv.server_close()

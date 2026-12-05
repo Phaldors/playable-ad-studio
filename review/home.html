@@ -329,6 +329,9 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
 .tpl-left,.tpl-right{min-width:0}
 .tpl-left>h3:first-child,.tpl-right>h3:first-child{margin-top:14px}
 @media(max-width:1000px){.tpl-cols{grid-template-columns:minmax(0,1fr)}}
+.rw-edh{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.rw-edt{font-size:18px;font-weight:700}
+#rwEdit .tw-form{max-height:none}
 /* ---- Run page (variant workspace) ---- */
 .rw-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .rw-top h2{margin:0;font-size:20px}
@@ -487,6 +490,7 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
   <div class="rw-top"><button class="rw-back" onclick="tab('runs')" data-i="rw_back"></button><h2 id="rwTitle"></h2><span class="chip" id="rwMeta"></span><span class="rw-sp"></span>
     <button class="sec sm" id="rwCmp" data-i="rw_cmp"></button><button class="sec sm" id="rwVid" data-i="rw_video"></button><button class="sec sm" id="rwRep" data-i="rw_report"></button>
     <button class="primary" id="rwExp" style="padding:7px 14px;font-size:13px"></button></div>
+  <div id="rwEdit" style="display:none"></div>
   <div class="rw-bar" id="rwBar"></div>
   <div class="rw-body"><div class="rw-grid" id="rwGrid" role="list"></div><aside class="rw-insp" id="rwInsp" aria-live="polite"></aside></div>
 </section>
@@ -764,7 +768,7 @@ var I = {
  tpl_vary:['Vary','Değiştir'], tpl_builtin:['Use built-in set','Hazır seti kullan'], tpl_lines:['One value per line','Her satıra bir değer'],
  appr_btn:['Export approved ({0})','Onaylıları indir ({0})'], appr_tip:['One zip: every approved variant for all six ad networks, with a report','Tek zip: onaylanan her varyant, altı reklam ağı için, raporla birlikte'], appr_none:['Approve at least one variant first','Önce en az bir varyantı onayla'],
  tplbk:['Use brand colours (the palette axis is switched off while this is on)','Marka renklerini kullan (açıkken palet ekseni kapanır)'], tplbk_ok:['Colours pass the contrast rules unchanged.','Renkler kontrast kurallarını olduğu gibi geçiyor.'], tplbk_adj:['Adjusted to keep text and button readable: {0}','Okunabilirlik için ayarlandı: {0}'],
- rw_openrun:['Open →','Aç →'], rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video Ad (MP4)','Video Reklam (MP4)'], rw_report:['QA Report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
+ rw_openrun:['Open →','Aç →'], rw_editback:['← Variants','← Varyantlar'], rw_editing:['Editing {0}','{0} düzenleniyor'], rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video Ad (MP4)','Video Reklam (MP4)'], rw_report:['QA Report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
  tpl_plan:['{0} variant(s) · about {1} min of gate checks','{0} varyant · kapı kontrolü yaklaşık {1} dk'], tpl_plan_ng:['{0} variant(s) · no gate checks (preview only)','{0} varyant · kapı kontrolü yok (yalnız önizleme)'], tpl_plan_skip:[' · {0} combinations skipped (rules reject them)',' · {0} kombinasyon atlandı (kurallar reddediyor)'],
  tpl_go:['Generate variants','Varyantları üret'], tpl_nogates:['Skip gate checks (faster, variants are marked "not checked")','Kapı kontrolünü atla (daha hızlı, varyantlar "denetlenmedi" işaretlenir)'], tpl_none:['Pick a template first.','Önce bir şablon seç.'],
  ax_hook:['Hook','Hook'], ax_cta:['CTA text','CTA metni'], ax_palette:['Palette','Palet'], ax_style:['Style','Stil'], ax_scene:['Scene','Sahne'], ax_character:['Character','Karakter'], ax_difficulty:['Difficulty (scale)','Zorluk (ölçek)'],
@@ -810,7 +814,9 @@ var OPT = null, TIMER = null, OFFS = {}, JOBLOG = {}, FINAL = {}, PACKS = [], CU
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s == null ? '' : s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function api(p, o){return fetch(p, o).then(function(r){return r.json()})}
-function tab(x){ rwStop(); if($('p-run')){ $('p-run').style.display = 'none'; } ['gen','runs','assets','ai','ana'].forEach(function(y){ $('p-'+y).style.display = y === x ? '' : 'none'; $('t-'+y).classList.toggle('on', y === x); if(y === x){ $('t-'+y).setAttribute('aria-current', 'page'); } else { $('t-'+y).removeAttribute('aria-current'); } }); if(x === 'runs'){ skel(); refresh(); } if(x === 'assets'){ loadPacks(); } if(x === 'ai'){ initAiTab(); } if(x === 'ana'){ loadAnalytics(); } location.hash = x; }
+/* A request cut off by a reload or navigation is not an error worth reporting. */
+window.addEventListener('unhandledrejection', function(e){ var m = String((e.reason && e.reason.message) || e.reason || ''); if(/Failed to fetch|NetworkError|Load failed|aborted/i.test(m)){ e.preventDefault(); } });
+function tab(x){ rwLeave(); if($('p-run')){ $('p-run').style.display = 'none'; } ['gen','runs','assets','ai','ana'].forEach(function(y){ $('p-'+y).style.display = y === x ? '' : 'none'; $('t-'+y).classList.toggle('on', y === x); if(y === x){ $('t-'+y).setAttribute('aria-current', 'page'); } else { $('t-'+y).removeAttribute('aria-current'); } }); if(x === 'runs'){ skel(); refresh(); } if(x === 'assets'){ loadPacks(); } if(x === 'ai'){ initAiTab(); } if(x === 'ana'){ loadAnalytics(); } location.hash = x; }
 function skel(){ if(!$('jobs').innerHTML){ $('jobs').innerHTML = '<div class="skel"></div>'; } if(!$('runs').innerHTML){ $('runs').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; } }
 function mlabel(m){ return LANG === 'tr' ? m.label : (m.label_en || m.label); }
 function fillSel(id, vals, keep){ var cur = $(id).value; $(id).innerHTML = '<option value="">' + t('auto') + '</option>' + vals.map(function(v){ return '<option value="' + v + '">' + v + '</option>'; }).join(''); $(id).value = keep ? cur : ''; $(id).onchange = locks; }
@@ -1306,12 +1312,17 @@ function rthNext(){
 /* ---- Run page ---- */
 var RW = { id: '', data: null, filter: 'all', sel: '', thumbTimer: null, thumbTries: 0 };
 var RW_PAGES = ['gen', 'runs', 'assets', 'ai', 'ana'];
-function rwStop(){ var f = $('rwFrame'); if(f){ f.src = 'about:blank'; f.remove(); } }
+function rwStop(){ var f = $('rwFrame'); if(f){ f.src = 'about:blank'; f.remove(); } var e = $('twFrame'); if(e){ e.removeAttribute('srcdoc'); e.src = 'about:blank'; } }
+function rwLeave(){ rwStop(); clearTimeout(TW_T); clearTimeout(TW_RL_T); TW_CFG = null; var h = $('rwEdit'); if(h){ h.innerHTML = ''; h.style.display = 'none'; } if($('rwBar')){ $('rwBar').style.display = ''; var b = document.querySelector('#p-run .rw-body'); if(b){ b.style.display = ''; } } }
+function rwEditClose(){
+  var id = RW.id; rwLeave();
+  api('/api/run/' + encodeURIComponent(id)).then(function(r){ if(r.variants){ RW.data = r; if(!r.variants.some(function(v){ return v.id === RW.sel; })){ RW.sel = r.variants[0].id; } rwDraw(); } }).catch(function(){});
+}
 function rwApproved(v){ var d = v.decision && v.decision.decision; return d === 'kabul' || d === 'onay'; }
 function rwRejected(v){ var d = v.decision && v.decision.decision; return d === 'red' || d === 'ret'; }
 function rwGate(v){ return v.ok === true ? true : (v.ok === false ? false : null); }
 function showRun(id, fromHash, retry){
-  rwStop(); RW.id = id; RW.filter = 'all'; RW.sel = ''; RW.data = null;
+  rwLeave(); RW.id = id; RW.filter = 'all'; RW.sel = ''; RW.data = null;
   RW_PAGES.forEach(function(y){ $('p-' + y).style.display = 'none'; $('t-' + y).classList.toggle('on', y === 'runs'); $('t-' + y).removeAttribute('aria-current'); });
   $('p-run').style.display = '';
   $('rwGrid').innerHTML = '<div class="skel"></div>'; $('rwInsp').innerHTML = '';
@@ -1393,12 +1404,12 @@ function rwInspMeta(v, dif, gtxt, dtxt){
     '<div class="rw-k">' + esc(t('rw_decision')) + '</div><div class="rw-v">' + esc(dtxt) + '</div>' +
     '<div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><a href="/run/' + encodeURIComponent(RW.id) + '/variants/' + encodeURIComponent(v.id) + '.html" target="_blank" rel="noopener"><button class="sec sm">' + esc(t('rw_open')) + '</button></a><button class="sec sm" onclick="rwEdit()">' + esc(t('rw_edit')) + '</button></div>';
 }
-function rwEdit(){ rwStop(); var vid = RW.sel; openTweaker(RW.id); var n = 0, w = setInterval(function(){ var s = $('twVar'); if(s){ clearInterval(w); s.value = vid; if(typeof twLoad === 'function'){ twLoad(vid); } } else if(++n > 40){ clearInterval(w); } }, 150); }
+function rwEdit(){ rwStop(); openTweaker(RW.id, RW.sel); }
 window.addEventListener('hashchange', function(){
   var h = location.hash.slice(1);
   if(h.indexOf('run/') === 0){ var id = h.slice(4); if(RW.id !== id || $('p-run').style.display === 'none'){ showRun(id, true); } }
   else if(RW_PAGES.indexOf(h) >= 0 && $('p-' + h).style.display === 'none'){ tab(h); }
-  if(h.indexOf('run/') !== 0){ rwStop(); }
+  if(h.indexOf('run/') !== 0){ rwLeave(); }
 });
 /* ---- Live No-Code Polish Tweaker ---- */
 var TW_CFG = null, TW_HTML = '', TW_RUN = '', TW_VID = '', TW_DECS = {}, TW_DEV = 'pp';
@@ -1410,11 +1421,10 @@ function twSetDev(k){
   var maxH = Math.max(260, Math.floor(window.innerHeight * 0.74));
   var fit = Math.min(1, maxW / sp[2], maxH / sp[3]);
   var dw = Math.round(sp[2] * fit), dh = Math.round(sp[3] * fit);
-  var ph = $('twPhone'), fr = $('twFrame'), wr = $('twWrap'), md = $('twModal');
+  var ph = $('twPhone'), fr = $('twFrame'), wr = $('twWrap');
   if(ph){ ph.style.width = dw + 'px'; ph.style.height = dh + 'px'; }
   if(fr){ fr.style.width = sp[0] + 'px'; fr.style.height = sp[1] + 'px'; fr.style.transform = 'scale(' + (dw / sp[0]).toFixed(4) + ')'; }
   if(wr){ wr.style.gridTemplateColumns = window.innerWidth <= 900 ? 'minmax(0,1fr)' : (dw + 18) + 'px minmax(0,1fr)'; }
-  if(md){ md.style.width = 'min(' + Math.max(1000, dw + 640) + 'px, 96vw)'; }
   document.querySelectorAll('#twDevs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-td') === k); });
 }
 function twSyncDecBadge(){
@@ -1483,22 +1493,17 @@ function cmpPick(runId, vid, msgId){
     if(r.ok && $(msgId)){ $(msgId).textContent = '✓ ' + vid + ' Approved as Winner!'; refresh(); }
   });
 }
-function openTweaker(runId){
+function openTweaker(runId, vid){
   TW_RUN = runId;
   api('/api/run/' + runId).then(function(r){
     TW_DECS = r.decisions || {};
     var vs = r.variants || [];
-    if(!vs.length){ modal('<h2>Live Tweaker</h2><p class="s">No variants found.</p>'); return; }
+    if(!vs.length){ return; }
     var opts = vs.map(function(v){ return '<option value="' + esc(v.id) + '">' + esc(v.id) + '</option>'; }).join('');
     var projName = (r.brief && r.brief.game_name) || runId;
-    modal('<div id="twModal" style="width:min(1000px,96vw);transition:width .2s"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-right:28px;margin-bottom:6px">' +
-      '<div><h2 style="margin:0">' + esc(projName) + ' <span style="font-size:12px;font-weight:600;color:var(--mut)">· Project Studio</span></h2></div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-        '<button class="sec sm" id="twApprBtn" onclick="dlApproved(\'' + esc(runId) + '\')"></button>' +
-        '<button class="sec sm" onclick="openCompare(\'' + esc(runId) + '\')">A/B Compare</button>' +
-        '<button class="sec sm" onclick="openVideo(\'' + esc(runId) + '\')">Video Ad (MP4)</button>' +
-        '<button class="sec sm" onclick="report(\'' + esc(runId) + '\')">QA Report</button>' +
-      '</div></div>' +
+    var host = $('rwEdit'); if(!host){ return; }
+    $('rwBar').style.display = 'none'; document.querySelector('#p-run .rw-body').style.display = 'none'; host.style.display = '';
+    host.innerHTML = '<div id="twModal"><div class="rw-edh"><button class="rw-back" onclick="rwEditClose()">' + esc(t('rw_editback')) + '</button><span class="rw-edt">' + esc(t('rw_editing', projName)) + '</span></div>' +
       '<div class="tw-wrap" id="twWrap"><div style="display:flex;flex-direction:column;align-items:center">' +
         '<div id="twDevs" style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;justify-content:center">' +
           '<button class="sec sm on" data-td="pp" onclick="twSetDev(\'pp\')" title="Phone Portrait (9:16)">9:16</button>' +
@@ -1517,7 +1522,7 @@ function openTweaker(runId){
       '</div>' +
       '<div class="row2"><div><label>Variant</label><select id="twVar" onchange="twLoad(this.value)">' + opts + '</select></div>' +
       '<div><label>Export Target</label><select id="twNet"><option value="all_zip">All 6 Networks + RL (.zip)</option><option value="raw" selected>Standalone HTML</option><option value="applovin">AppLovin MAX</option><option value="unity">Unity Ads</option><option value="ironsource">IronSource / LevelPlay</option><option value="meta">Meta (Facebook)</option><option value="google">Google Ads</option><option value="mintegral">Mintegral</option></select></div></div>' +
-      '<details class="twgrp" open><summary>✏️ Content — title, CTA, hook, win text</summary>' +
+      '<details class="twgrp" open><summary>Content — title, CTA, hook, win text</summary>' +
       '<div class="row2"><div><label>Title</label><input id="twTitle" oninput="twDeb()"></div><div><label>CTA</label><input id="twCta" oninput="twDeb()"></div></div>' +
       '<div class="row2"><div><label>Hook</label><input id="twHook" oninput="twDeb()"></div><div><label>Win text</label><input id="twWin" oninput="twDeb()"></div></div>' +
       '</details>' +
@@ -1562,7 +1567,7 @@ function openTweaker(runId){
             '<button class="sec" id="twQaBtn" style="padding:4px 10px;font-size:11.5px" onclick="twRunQA()">QA checks</button>' +
             '<button class="sec" id="twVlmBtn" style="padding:4px 10px;font-size:11.5px" onclick="twRunVlmQA()">VLM Visual QA</button>' +
             '<button class="sec" id="twAfBtn" style="padding:4px 10px;font-size:11.5px" onclick="twScanAssets()" title="Check the selected asset pack for shadows, loose specks, bad framing and low contrast, and repair them">Fix Assets</button>' +
-            '<button class="sec" id="twHookBtn" style="padding:4px 10px;font-size:11.5px" onclick="twGenAiHooks()">✍️ 4 UA Hooks (A/B)</button>' +
+            '<button class="sec" id="twHookBtn" style="padding:4px 10px;font-size:11.5px" onclick="twGenAiHooks()">4 UA Hooks (A/B)</button>' +
           '</div>' +
         '</div>' +
         '<div id="twQaBadge" style="margin-top:6px;font-size:11.5px;font-weight:700"></div>' +
@@ -1576,7 +1581,7 @@ function openTweaker(runId){
         '<span style="position:relative;display:inline-block">' +
           '<button class="sec" id="twSaveBtn" onclick="event.stopPropagation();$(\'twSavePop\').style.display=$(\'twSavePop\').style.display===\'flex\'?\'none\':\'flex\'">Save ▾</button>' +
           '<div id="twSavePop" style="display:none;position:absolute;bottom:calc(100% + 6px);left:0;min-width:210px;flex-direction:column;gap:4px;padding:6px;border-radius:10px;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 26px rgba(0,0,0,.45);z-index:60">' +
-            '<button class="sec" style="width:100%;justify-content:flex-start;border:none;font-size:12.5px;color:#38bdf8" onclick="$(\'twSavePop\').style.display=\'none\';twSave(true)">➕ Save as New Variant (A/B)</button>' +
+            '<button class="sec" style="width:100%;justify-content:flex-start;border:none;font-size:12.5px;color:#38bdf8" onclick="$(\'twSavePop\').style.display=\'none\';twSave(true)">Save as New Variant (A/B)</button>' +
             '<button class="sec" style="width:100%;justify-content:flex-start;border:none;font-size:12.5px" onclick="$(\'twSavePop\').style.display=\'none\';twSave(false)">Overwrite current (<span id="twSaveCur">' + esc(vs[0].id) + '</span>)</button>' +
           '</div>' +
         '</span>' +
@@ -1584,8 +1589,9 @@ function openTweaker(runId){
         '<button class="sec" id="twN8nBtn" onclick="twExportN8n()">n8n JSON</button>' +
         '<span id="twSaveMsg" class="hint" style="margin:0"></span>' +
       '</div>' +
-      '</div></div></div>');
-    twLoad(vs[0].id);
+      '</div></div></div>';
+    var first = vid && vs.some(function(v){ return v.id === vid; }) ? vid : vs[0].id;
+    $('twVar').value = first; twLoad(first);
   });
 }
 var TW_T = null;
@@ -1730,7 +1736,7 @@ function twCollectConfig(){
   return c;
 }
 function twRender(){
-  if(!TW_CFG){ return; }
+  if(!TW_CFG || !$('twNet')){ return; }
   var c = twCollectConfig();
   var net = $('twNet').value;
   $('twErr').textContent = '';
@@ -2114,7 +2120,7 @@ function twGenAiHooks(){
   var b = $('twHookBtn'), out = $('twAiOut'), lang = ($('twLang') && $('twLang').value) || 'en';
   b.disabled = true;
   out.style.display = 'block';
-  out.innerHTML = '<div class="hint" style="margin:0;color:#c084fc">✍️ Generating 4 native UA hook &amp; CTA angles (' + esc(lang.toUpperCase()) + ') with local Ollama…</div>';
+  out.innerHTML = '<div class="hint" style="margin:0;color:#c084fc">Generating 4 native UA hook &amp; CTA angles (' + esc(lang.toUpperCase()) + ') with local Ollama…</div>';
   api('/api/tweak/ai-hooks', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: twCollectConfig(), language: lang })
@@ -2127,7 +2133,7 @@ function twGenAiHooks(){
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-size:10.5px;font-weight:800;color:#38bdf8;text-transform:uppercase">' + esc(v.angle) + '</span>' +
           '<div style="display:flex;gap:4px">' +
             '<button class="sec" style="padding:2px 7px;font-size:10.5px" onclick="twApplyAiHook(' + i + ')">Preview</button>' +
-            '<button class="sec" style="padding:2px 7px;font-size:10.5px;color:#22c55e;border-color:#22c55e55" onclick="twSaveAiHook(' + i + ')">➕ Save A/B</button>' +
+            '<button class="sec" style="padding:2px 7px;font-size:10.5px;color:#22c55e;border-color:#22c55e55" onclick="twSaveAiHook(' + i + ')">Save A/B</button>' +
           '</div></div>' +
         '<div style="font-size:12px;font-weight:700">"' + esc(v.hook) + '"</div>' +
         '<div style="font-size:11px;color:var(--mut)">CTA: <b>' + esc(v.cta) + '</b> · Win: ' + esc(v.win_text) + '</div>' +
