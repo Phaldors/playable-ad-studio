@@ -308,6 +308,11 @@ button:focus-visible,summary:focus-visible,a:focus-visible,.run:focus-visible,.p
 label.req::after{content:' *';color:#ef4444;font-weight:700}
 
 
+.rth-w{display:flex;gap:14px;align-items:flex-start}
+.rth{flex:0 0 58px;aspect-ratio:195/300;border-radius:8px;overflow:hidden;background:var(--surf);border:1px solid var(--line)}
+.rth img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.rth.miss img{display:none}
+.rth-b{flex:1;min-width:0}
 /* ---- Run page (variant workspace) ---- */
 .rw-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .rw-top h2{margin:0;font-size:20px}
@@ -1124,14 +1129,14 @@ function renderRuns(){
     var passCls = r.passed > 0 ? 'ok' : 'bad';
     var passTxt = r.passed > 0 ? (r.passed + '/' + r.variants + ' ' + t('gatesok')) : t('gatesfail');
     var metaChips = [r.style, r.scene, r.character].filter(function(x){ return x && x !== 'none'; }).map(function(x){ return '<span class="chip">' + esc(x) + '</span>'; }).join('');
-    return '<div class="run" style="cursor:pointer" tabindex="0" role="button" onkeydown="kbClick(event)" onclick="showRun(\'' + r.id + '\')"><div class="run-top"><div><h4 style="margin:0">' + '' + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:11.5px;margin-top:2px">' + esc(runDate(r)) + ' · ' + esc(r.id) + '</div></div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()"><span class="chip ' + passCls + '">' + passTxt + '</span>' +
+    return '<div class="run" style="cursor:pointer" tabindex="0" role="button" onkeydown="kbClick(event)" onclick="showRun(\'' + r.id + '\')"><div class="rth-w"><div class="rth"><img alt="" loading="lazy" src="/api/run/' + encodeURIComponent(r.id) + '/thumb/v00.jpg" data-run="' + esc(r.id) + '" onerror="rthMiss(this)"></div><div class="rth-b"><div class="run-top"><div><h4 style="margin:0">' + '' + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:11.5px;margin-top:2px">' + esc(runDate(r)) + ' · ' + esc(r.id) + '</div></div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()"><span class="chip ' + passCls + '">' + passTxt + '</span>' +
       '<details class="rmore"><summary title="More actions">⋯</summary><div class="rmenu" style="left:auto;right:0">' +
       '<button class="sec" onclick="report(\'' + r.id + '\')">' + t('report') + '</button>' +
       '<a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec">' + t('ab_btn') + '</button></a>' +
       '<button class="sec danger" onclick="delRun(\'' + r.id + '\')">' + t('delrun') + '</button>' +
       '</div></details></div></div>' +
       '<div class="chips2"><span class="chip acc">' + esc(r.module || '?') + '</span>' + metaChips + '</div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:6px"><span>' + (r.decided ? t('passed', r.passed, r.variants, r.decided) : t('nodec', r.passed, r.variants)) + (r.pending ? t('pendrev', r.pending) : '') + '</span><span style="color:var(--acc2);font-weight:700">Open Studio →</span></div></div>';
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:6px"><span>' + (r.decided ? t('passed', r.passed, r.variants, r.decided) : t('nodec', r.passed, r.variants)) + (r.pending ? t('pendrev', r.pending) : '') + '</span><span style="color:var(--acc2);font-weight:700">Open Studio →</span></div></div></div></div>';
   }).join('') : '<div class="empty">' + t('noruns') + '</div>';
 }
 function refresh(){
@@ -1241,6 +1246,22 @@ function genVideo(runId){
 }
 
 
+/* ---- Studio list thumbnails: made one run at a time, only for runs that have none yet ---- */
+var RTH = { queue: [], busy: false, seen: {} };
+function rthMiss(img){
+  img.parentNode.classList.add('miss'); var id = img.getAttribute('data-run');
+  if(RTH.seen[id] || RTH.queue.length >= 12){ return; } RTH.seen[id] = 1; RTH.queue.push(id); rthNext();
+}
+function rthNext(){
+  if(RTH.busy || !RTH.queue.length){ return; } RTH.busy = true; var id = RTH.queue.shift();
+  api('/api/run/' + encodeURIComponent(id) + '/thumbs', { method: 'POST' }).then(function(r){
+    var tries = 0, w = setInterval(function(){
+      var im = new Image(); im.onload = function(){ clearInterval(w); document.querySelectorAll('.rth img[data-run="' + id + '"]').forEach(function(e){ e.src = im.src; e.parentNode.classList.remove('miss'); }); RTH.busy = false; rthNext(); };
+      im.src = '/api/run/' + encodeURIComponent(id) + '/thumb/v00.jpg?t=' + Date.now();
+      if(++tries > 40){ clearInterval(w); RTH.busy = false; rthNext(); }
+    }, 2000);
+  }).catch(function(){ RTH.busy = false; });
+}
 /* ---- Run page ---- */
 var RW = { id: '', data: null, filter: 'all', sel: '', thumbTimer: null, thumbTries: 0 };
 var RW_PAGES = ['gen', 'runs', 'assets', 'ai', 'ana'];
