@@ -383,6 +383,20 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             return self.wfile.write(data)
+        mtt = re.match(r"^/api/template-thumb/([a-z0-9_]+)\.jpg$", p)
+        if mtt:
+            from studio import thumbs
+            fp = thumbs.template_thumb_path(RUNS, mtt.group(1))
+            if not fp.exists():
+                return self._send(404, {"error": "no thumbnail yet"})
+            data = fp.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "max-age=3600")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         mth = re.match(r"^/api/run/([A-Za-z0-9_-]+)/thumb/(v\d{2,3})\.jpg$", p)
         if mth:
             d = run_dir(mth.group(1))
@@ -629,6 +643,9 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": repr(e)[:150]})
             return self._send(404, {"error": "yok"})
+        if self.path == "/api/template-thumbs":
+            from studio import thumbs
+            return self._send(200, {"missing": thumbs.start_templates_background(RUNS)})
         mtp = re.match(r"^/api/run/([A-Za-z0-9_-]+)/thumbs$", self.path)
         if mtp:
             d = run_dir(mtp.group(1))

@@ -377,3 +377,29 @@ def test_run_page_grid_filters_inspector_and_approval(tmp_path, monkeypatch):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_template_preview_thumbnails_are_made_once_and_served(tmp_path, monkeypatch):
+    """Create's template cards: 404 before, one picture per template after, served as jpeg; an unknown name is refused."""
+    import urllib.error
+    import urllib.request
+
+    from studio import thumbs
+    srv, port, runs = _server(tmp_path, monkeypatch)
+    base = f"http://127.0.0.1:{port}"
+    try:
+        try:
+            urllib.request.urlopen(f"{base}/api/template-thumb/match3.jpg")
+            raise AssertionError("expected 404 before generation")
+        except urllib.error.HTTPError as e:
+            assert e.code == 404
+        assert "match3" in thumbs.template_missing(runs)
+        assert thumbs.make_templates(runs, ["match3", "not_a_template"]) == 1
+        with urllib.request.urlopen(f"{base}/api/template-thumb/match3.jpg") as r:
+            assert r.headers["Content-Type"] == "image/jpeg" and r.read(3) == b"\xff\xd8\xff"
+        assert "match3" not in thumbs.template_missing(runs)
+        code, out = _post(port, "/api/template-thumbs", {})
+        assert code == 200 and "missing" in out
+    finally:
+        srv.shutdown()
+        srv.server_close()
