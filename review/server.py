@@ -10,6 +10,7 @@ import os
 import re
 import sys
 import threading
+import time
 import urllib.request
 from urllib.parse import parse_qs
 from datetime import datetime
@@ -381,6 +382,13 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             return self.wfile.write(data)
+        mled = re.match(r"^/api/run/([A-Za-z0-9_-]+)/ledger$", p)
+        if mled:
+            d = run_dir(mled.group(1))
+            if not d:
+                return self._send(404, {"error": "run not found"})
+            from studio import ledger
+            return self._send(200, ledger.verify(d / "decisions.jsonl"))
         mcfg = re.match(r"^/api/run/([A-Za-z0-9_-]+)/config/([A-Za-z0-9_-]+)$", p)
         if mcfg:
             d = run_dir(mcfg.group(1))
@@ -1075,7 +1083,6 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
 
         if self.path == "/api/tweak/vlm-qa":
             try:
-                import time
                 t0 = time.time()
                 n = int(self.headers.get("Content-Length", 0))
                 assert 0 < n <= 4000000
@@ -1101,7 +1108,6 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
 
         if self.path == "/api/tweak/vlm-fix":
             try:
-                import time
                 import urllib.request
                 t0 = time.time()
                 n = int(self.headers.get("Content-Length", 0))
@@ -1214,7 +1220,6 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
 
         if self.path == "/api/tweak/ai-hooks":
             try:
-                import time
                 import urllib.request
                 t0 = time.time()
                 n = int(self.headers.get("Content-Length", 0))
@@ -1362,8 +1367,8 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                     "note": str(body.get("note") or "")[:200],
                     "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
                 }
-                with (d / "decisions.jsonl").open("a", encoding="utf-8") as fh:
-                    fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                from studio import ledger
+                ledger.append(d / "decisions.jsonl", rec)
                 return self._send(200, {"ok": True, "decision": rec, "decisions": latest_decisions(d)})
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": str(e)[:200]})
@@ -1534,8 +1539,8 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                                       "prepared": bool(rv)}}
         except Exception as e:  # noqa: BLE001
             return self._send(400, {"error": repr(e)[:150]})
-        with (d / "decisions.jsonl").open("a") as f:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        from studio import ledger
+        ledger.append(d / "decisions.jsonl", row)
         self._send(200, {"ok": True})
 
 
