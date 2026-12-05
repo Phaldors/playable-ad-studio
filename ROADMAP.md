@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-04. This is a plan, not a promise: items move when the evidence says they should. Each item has an exit criterion, and a claim only goes into the README after it has been measured.
+Last updated: 2026-12-05. This is a plan, not a promise: items move when the evidence says they should. Each item has an exit criterion, and a claim only goes into the README after it has been measured.
 
 ## Principles
 
@@ -9,7 +9,7 @@ Last updated: 2026-12-04. This is a plan, not a promise: items move when the evi
 3. **Measure before claiming.** Criteria are written down before a run (see experiments 007 and 012), and a missed criterion is reported as missed.
 4. **Everything runs locally.** No cloud API, no per-ad cost, creatives never leave the machine.
 
-## Where it stands (2026-12-04)
+## Where it stands (2026-12-05)
 
 | Area | State | Known limit |
 | --- | --- | --- |
@@ -27,9 +27,10 @@ Goal: a stranger can clone the repository, run it, and get the same result the R
 | Item | Exit criterion |
 | --- | --- |
 | Clean-clone install test | **Done 2026-12-05 (local).** `scripts/clean_install_check.sh` clones the committed state, builds a fresh virtual environment, installs `requirements.txt`, runs the CLI and the tests. The full suite passed from a clean clone (1,032 passed, 1 skipped, 0 failed), so no test depends on files outside git. Remaining: the CI fast job already does a clean install on Linux for the offline tests; the weekly full run has not been observed yet |
-| Docker verification | **Mostly done 2026-12-05.** The old setup did not build (Python 3.10 base image), the studio listened on loopback only inside the container, and n8n could not reach it. All three are fixed; both containers start and a generated ad passes the gates inside the container (arm64). Remaining: import the generated workflow into n8n and run it end to end, and try x86-64 (for example in CI) |
-| Shorten the full suite | **Done 2026-12-05.** The full run took about 61 minutes with 8 workers. Each gate check is mostly fixed waiting (about 29 s per variant), so workers sat idle and the 17 per-game sweeps bunched up at the end. The sweeps are now one test per variant and the documented command uses 16 workers: 1,057 tests pass in 8 minutes 17 seconds (16 fail, all in a local-only game module). Exit criterion was 35 minutes or less |
-| Weekly full-suite CI | A scheduled workflow runs the browser tests (the fast job stays on every push); failures are visible on the repository |
+| Docker verification | **Mostly done 2026-12-05.** The old setup did not build (Python 3.10 base image), the studio listened on loopback only inside the container, and n8n could not reach it. All three are fixed; both containers start and a generated ad passes the gates inside the container (arm64). Remaining: import the generated workflow into n8n and run it end to end. x86-64 is untested and not planned: there is no x86 machine to try it on, and CI has no Docker job |
+| Shorten the full suite | **Done 2026-12-05.** The full run took about 61 minutes with 8 workers. Each gate check is mostly fixed waiting (about 29 s per variant), so workers sat idle and the 17 per-game sweeps bunched up at the end. The sweeps are now one test per variant and the documented command uses 16 workers: 1,057 tests passed in 8 minutes 17 seconds then, and 1,129 pass in 8 minutes 23 seconds now (the 16 failures from a local-only game module were fixed). Exit criterion was 35 minutes or less |
+| Weekly full-suite CI | **Workflow in place, first run pending.** `.github/workflows/ci.yml` has a `browser` job on a Monday schedule and on manual dispatch; the fast job runs on every push and passed. The browser job was started by hand on 2026-12-05 and had not finished when this was written, so it has never been seen green. Done when one run passes on the repository |
+| CI action versions | `actions/checkout@v4` and `actions/setup-python@v5` run on Node 20, which GitHub is retiring; bump them and keep the fast and browser jobs green |
 
 ## Milestone 2: Measure better
 
@@ -40,7 +41,11 @@ Goal: replace each "simulated" or "advisory" caveat with a number.
 | VLM QA v2 (experiment 013) | Try a cropped button check, specific per-question prompts, and a prompt without the score hint. Re-run the same 108 items plus new ones, 3 repeats each. Pre-registered target: overall recall >= 70%, each of tiny, low-contrast and covered >= 50%, false flags <= 15%, consistency >= 85%. Report the result either way |
 | Human playtest of difficulty | 5 to 10 players try the four flagship games; compare measured win rate and time with the RL simulator's prediction; publish the table, including where they disagree |
 | Real network check | At least one exported package passes a real network's own validator; the README says which and how |
-| Automatic asset repair | Stage 1 done 2026-12-05: deterministic sprite repair (shadow, loose pieces, framing, contrast) with preview and restore. Stage 2 done 2026-12-05: sprites that cannot be repaired are regenerated in place with FLUX (shadow-free prompt, fresh seeds, accepted only if every check passes, original kept). Stage 3 done 2026-12-05: 3D models are measured and fitted into their slot by width, depth and height; follow-ups the same day: the slot table and `Assets.fit3d` / `Assets.fitShadow` live in the shared runtime (`studio/assets.py`, `studio/modules/assets.js`), tested in a real browser (`tests/test_fit3d.py`), and the VLM QA card shows the measured asset scan. Improvement round 2026-12-05: one-click repair that also regenerates with FLUX (img2img from the original plus the style LoRA, progress bar), gate verification with automatic undo, sparkle-safe fragment removal calibrated on 10 real packs, size consistency, texture downscaling, upload warnings. Open: mesh simplification and per-sprite contrast against the real scene. Exit for each stage: a test on the repository's own packs shows the repair removes the flagged problem without a new one |
+| Automatic asset repair | **Done 2026-12-05, with open items.** Stage 1: deterministic sprite repair (shadow, loose pieces with sparkle protection, framing, contrast, size consistency) with preview and restore, verified against the real ad's gates with automatic undo. Stage 2: sprites that cannot be repaired are regenerated with FLUX (edit model for cut-off and opaque sprites, style LoRA, hue correction, candidates scored by similarity to the original; clean but unsure results wait for the user's choice). Stage 3: 3D models are fitted into their slot, textures downscaled, and heavy models simplified when the optional `meshoptimizer` is installed; the slot table and `Assets.fit3d` / `Assets.fitShadow` are shared and tested in a real browser. Measured on real sprites: 12 and then 24 sprites with 20% to 50% cut off (23 of 24 whole, mean similarity to the full original 0.86), 4 of 4 opaque sprites, 12 edit steps as good as 30 on 10 sprites. Open: the 24-sprite check is one sample and one failed sprite led to a fix, mesh simplification was tried only on a synthetic sphere, contrast uses one colour or the pack's backdrop rather than real gameplay frames, animated sprite strips cannot be regenerated, and a 50% cut leaves little to copy (one star changed outline). Exit for each stage: a test on the repository's own packs shows the repair removes the flagged problem without a new one |
+| Asset repair: independent re-measure | Run the cut-off regeneration on at least 30 sprites that were not used to tune anything, with the failure message recorded; report how many come out whole, the similarity, and where it fails. Done when the README number comes from that run |
+| Asset repair: heavy 3D model | Run mesh simplification on one real model over 20,000 triangles and load the result in three.js; report size before and after and whether the texture looks stretched at the seams |
+| Asset repair: contrast on real frames | Judge sprite contrast against screenshots of the running ad instead of one colour; done when a low-contrast sprite on a gradient background is flagged and a readable one is not |
+| Asset repair: animated strips | Regenerate or repair a multi-frame sprite strip with consistent frames; today only static sprites can be regenerated |
 
 ## Milestone 3: Real data and brand input
 
@@ -61,6 +66,7 @@ Goal: the code is easy to change and explain.
 | Split `review/server.py` | Request handlers grouped by area (tweak, QA, export, analytics) with the same tests passing |
 | Split `review/home.html` | Scripts and styles in separate files; no behaviour change; UI screenshot checks pass |
 | API reference | Each `/api/*` route documented with request and response examples |
+| README summary | The Fix Assets section opens with a short summary (what it does, what was measured, what it cannot do) and the measurement detail moves below it |
 
 ## Exploring (no commitment)
 

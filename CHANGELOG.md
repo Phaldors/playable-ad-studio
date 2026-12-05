@@ -2,6 +2,18 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com). The project is a working prototype built over about six days (3-8 November 2026); see the README ("How it was built").
 
+## [Unreleased] - 2026-12-05
+
+### Added
+- **Fix Assets (asset repair):** one-click repair of sprites and 3D models in an asset pack, with before/after, restore and a check against the real ad's gates (automatic undo if a gate gets worse). Regeneration with local FLUX for sprites that cannot be repaired (cut off or opaque): edit model, style LoRA, hue correction, candidates scored by similarity to the original, and a choose-from-candidates step when the result is clean but not clearly the same sprite. Shared slot table and `Assets.fit3d` / `Assets.fitShadow` for 3D, texture downscaling, optional mesh simplification (`pip install .[mesh]`), shared FLUX worker (`studio/flux_worker.py`), upload warnings, VLM QA link.
+- Weekly and manual browser CI job (`.github/workflows/ci.yml`), clean-install check script.
+
+### Fixed
+- The straight-edge check for a copied cut rejected objects that are flat by nature (a cube, a gem's top); it now also needs the candidate to be no longer than the cut original.
+
+### Known limits (this round)
+- Cut-off regeneration was measured on 36 real sprites in two samples (23 of 24 whole in the independent one); a 50% cut can change the outline. Mesh simplification was tried only on a synthetic model. Contrast uses one colour or the pack's backdrop, not real gameplay frames. The first browser CI run had not finished when this was written.
+
 ## [Unreleased] - 2026-11-09
 
 ### Added
