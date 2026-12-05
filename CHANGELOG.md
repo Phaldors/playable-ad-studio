@@ -12,7 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com). The project is a 
 - The straight-edge check for a copied cut rejected objects that are flat by nature (a cube, a gem's top); it now also needs the candidate to be no longer than the cut original.
 
 ### Known limits (this round)
-- Cut-off regeneration was measured on 36 real sprites in two samples (23 of 24 whole in the independent one); a 50% cut can change the outline. Mesh simplification was tried only on a synthetic model. Contrast uses one colour or the pack's backdrop, not real gameplay frames. The first browser CI run had not finished when this was written.
+- Cut-off regeneration was measured on 36 real sprites in two samples (23 of 24 whole in the independent one); a 50% cut can change the outline. Mesh simplification was tried only on a synthetic model. Contrast uses one colour or the pack's backdrop, not real gameplay frames. The first browser CI run (manual dispatch) passed in 30 minutes.
 
 ## [Unreleased] - 2026-11-09
 
