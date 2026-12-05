@@ -35,3 +35,6 @@ warehouse_dbt/dbt_packages/
 # Local extension modules and custom presets (kept out of public repo)
 studio/ext_modules/*/
 review/presets.local.json
+
+# user asset packs stay local; sample packs that ship with the repo were added with `git add -f`
+assets/*/

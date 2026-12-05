@@ -12,6 +12,7 @@ dependencies = ["pydantic>=2.14,<3", "langgraph>=1.2", "pillow>=13", "playwright
 
 [project.optional-dependencies]
 dev = ["pytest>=9", "pytest-xdist>=3.8", "ruff"]
+mesh = ["meshoptimizer>=0.2", "numpy"]      # optional: lets Fix Assets simplify heavy 3D models
 
 [project.scripts]
 studio-pipeline = "studio.pipeline:main"

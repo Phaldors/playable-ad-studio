@@ -244,17 +244,34 @@ def test_regenerate_replaces_an_unrepairable_sprite_with_the_first_clean_candida
         return _flat_bg_sprite(out, empty=(seed == 101))            # first candidate is an empty generation and must be rejected
 
     rep = artgen.regenerate_asset(pk["id"], a["id"], "ruby gem", workdir=tmp_path / "w", generator=fake_gen, log=lambda *_: None)
-    assert rep["replaced"] and rep["seed"] == 102 and rep["problems_before"] >= 1
-    assert seen == [(101, True), (102, True), (103, True)]           # unusual seeds, shadow-free prompt; a valid but dissimilar candidate does not end the search
-    assert rep["tried"][1]["similarity"]["score"] < artgen.EARLY_STOP
-    rec = assets.get_pack(pk["id"])["assets"][0]
+    assert not rep["replaced"] and rep["pending"] == 1 and rep["problems_before"] >= 1
+    assert seen == [(101, True), (102, True), (103, True)]           # unusual seeds, shadow-free prompt
+    assert rep["tried"][1]["left"] == ["too_different"]              # clean red ball vs a green block: not the same sprite
+    assert assets.pack_sha(pk["id"]) == sha0                         # nothing was swapped in: the only clean candidate (text-only) is not clearly the same sprite
+    pend = assets.list_pending(pk["id"])
+    assert len(pend) == 1 and pend[0]["id"] == a["id"] and pend[0]["cands"][0]["seed"] == 103
+    rec = assets.accept_pending(pk["id"], a["id"], 103)              # the user picks it
     assert rec["alpha"] is True and rec["fixed"][0] == "regenerated" and assets.has_backup(pk["id"], a["id"])
+    assert assets.list_pending(pk["id"]) == []
     path, _ = assets.asset_path(pk["id"], a["id"])
     with Image.open(path) as im:
         assert assetfix.analyze(im, "item")["issues"] == []          # the new sprite passes every stage 1 check
     assert assets.pack_sha(pk["id"]) != sha0
     back = assets.restore_image(pk["id"], a["id"])                   # the opaque original comes back, flag included
     assert back["alpha"] is False and assets.pack_sha(pk["id"]) == sha0
+
+
+def test_pending_candidates_can_be_discarded_and_leave_the_pack_untouched(tmp_path, monkeypatch):
+    pk, a = _opaque_original(tmp_path, monkeypatch)
+    sha0 = assets.pack_sha(pk["id"])
+    im = Image.new("RGBA", (64, 64), (200, 60, 70, 255))
+    assets.save_pending(pk["id"], a["id"], [(7, 0.61, im), (8, 0.55, im)])
+    assert assets.pack_sha(pk["id"]) == sha0 and [c["seed"] for c in assets.list_pending(pk["id"])[0]["cands"]] == [7, 8]
+    assert assets.pending_image_path(pk["id"], a["id"], 7).exists()
+    assets.discard_pending(pk["id"], a["id"])
+    assert assets.list_pending(pk["id"]) == []
+    with pytest.raises(assets.AssetError):
+        assets.pending_image_path(pk["id"], a["id"], 7)
 
 
 def test_regenerate_keeps_the_original_when_no_candidate_is_good_enough(tmp_path, monkeypatch):
@@ -316,7 +333,7 @@ def test_an_opaque_original_goes_to_the_edit_model_to_drop_its_backdrop(tmp_path
     pk, a = _opaque_original(tmp_path, monkeypatch)
     seen = []
 
-    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", no_shadow=False, init=None, init_strength=0.0, edit=None, remove_bg=False):
+    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", no_shadow=False, init=None, init_strength=0.0, edit=None, remove_bg=False, steps=None):
         seen.append(("edit" if edit else "text", remove_bg))
         return _flat_bg_sprite(out, empty=True)
 
@@ -398,7 +415,7 @@ def test_a_cut_off_original_starts_loose_and_a_candidate_that_keeps_the_cut_is_r
     assert "cut_off" in [i["id"] for i in assetfix.analyze(Image.open(assets.asset_path(pk["id"], a["id"])[0]), "item")["issues"]]
     seen = []
 
-    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", no_shadow=False, init=None, init_strength=0.0, edit=None):
+    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", no_shadow=False, init=None, init_strength=0.0, edit=None, steps=None):
         seen.append("edit" if edit else ("img2img" if init else "text"))
         bg = Image.new("RGB", (512, 512), (236, 236, 236))
         full = Image.new("RGB", (512, 512), (236, 236, 236))
@@ -475,6 +492,7 @@ def test_generate_falls_back_to_the_one_shot_cli_when_the_worker_cannot_run(tmp_
     (fake_bin / "mflux-generate-flux2").write_text("")
     monkeypatch.setattr(artgen, "mflux_ready", lambda: (True, str(fake_bin / "mflux-generate-flux2")))
     monkeypatch.setattr(artgen, "_WORKER", None)
+    monkeypatch.setattr(artgen, "_sock_path", lambda: str(tmp_path / "none.sock"))     # never reach a real worker that may be running on this machine
     ran = []
     monkeypatch.setattr(artgen.subprocess, "run", lambda cmd, check=True: ran.append(cmd))      # no python next to the fake binary: the worker cannot start
     artgen.generate("ruby gem", tmp_path / "o.png", seed=5)
@@ -487,3 +505,77 @@ def test_a_naturally_flat_object_is_not_mistaken_for_a_copied_cut():
     assert artgen._copied_cut(["left"], ["left"]) is True            # straight on the cut side only: the cut was copied
     assert artgen._copied_cut(["left"], ["left", "right"]) is False  # a cube: flat on both sides
     assert artgen._copied_cut(["top"], ["bottom"]) is False
+
+
+def test_a_defect_free_but_very_different_edit_result_is_not_installed(tmp_path, monkeypatch):
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Diff", "t", True)
+    sp = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    ImageDraw.Draw(sp).ellipse([40, 40, 216, 216], fill=(200, 60, 70, 255))
+    a = assets.add_image(pk["id"], _png(sp), "item", [], "red ball")
+
+    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", no_shadow=False, **_kw):
+        im = Image.new("RGB", (384, 384), (230, 230, 230))
+        ImageDraw.Draw(im).rectangle((150, 60, 190, 330), fill=(30, 120, 220))        # a clean sprite, but a blue bar
+        im.save(out)
+        return out
+    rep = artgen.regenerate_asset(pk["id"], a["id"], "red ball", workdir=tmp_path / "w", generator=fake_gen, log=lambda *_: None)
+    assert [t["left"] for t in rep["tried"]][:2] == [["too_different"], ["too_different"]]
+    assert rep["tried"][2]["ok"] is True                                     # the text-only last resort is exempt from the check
+
+
+def test_the_shared_worker_serves_several_clients_in_turn_and_exits_when_idle(tmp_path):
+    from studio import flux_worker
+    import tempfile
+    sock = str(Path(tempfile.mkdtemp(prefix="pw")) / "w.sock")         # unix socket paths are limited to ~100 characters; pytest's tmp_path is longer
+    loads = []
+
+    class Fake(flux_worker.Worker):
+        def handle(self, req):
+            loads.append(req["seed"])
+            if req["seed"] == 13:
+                raise RuntimeError("boom")
+            return {"ok": True, "out": req["out"]}
+
+    t = threading.Thread(target=flux_worker.serve, args=(sock, 1.0, Fake(lambda *a: None)), daemon=True)
+    t.start()
+    for _ in range(100):
+        if Path(sock).exists():
+            break
+        time.sleep(0.05)
+    for who in range(2):                                              # two separate clients (two jobs), one server
+        c = artgen.FluxWorker(python="unused", sock=sock)
+        c.request({"seed": who, "out": f"o{who}.png"})
+        if who == 1:
+            with pytest.raises(RuntimeError, match="boom"):
+                c.request({"seed": 13, "out": "x.png"})
+        c.close()
+    assert loads == [0, 1, 13]
+    t.join(timeout=5)
+    assert not t.is_alive() and not Path(sock).exists()               # idle timeout: the model would be freed here
+
+
+def test_completion_tells_a_finished_object_from_a_copied_cut():
+    def ball(w):
+        im = Image.new("RGBA", (400, 400), (0, 0, 0, 0))
+        ImageDraw.Draw(im).ellipse([20, 100, 20 + w, 300], fill=(200, 60, 70, 255))
+        return im
+    cut = Image.new("RGBA", (400, 400), (0, 0, 0, 0))
+    ImageDraw.Draw(cut).pieslice([-80, 100, 120, 300], -90, 90, fill=(200, 60, 70, 255))      # right half of a 200 px ball
+    assert artgen.completion(ball(200), cut, ["left"]) > 1.5                                   # a whole ball is twice as wide
+    assert 0.9 < artgen.completion(cut, cut, ["left"]) < 1.1                                   # copying the cut adds nothing
+    assert artgen.completion(ball(200), cut, ["left", "top"]) is None
+
+
+def test_hue_drift_is_corrected_but_a_different_colour_is_left_alone():
+    def disc(rgb):
+        im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+        ImageDraw.Draw(im).ellipse([10, 10, 118, 118], fill=(*rgb, 255))
+        return im
+    green, cyan = disc((30, 190, 90)), disc((30, 190, 190))          # cyan is ~40 degrees from this green
+    fixed = artgen.shift_hue(cyan, green)
+    h_ref, h_fix, h_cyan = artgen._mean_hue(green), artgen._mean_hue(fixed), artgen._mean_hue(cyan)
+    assert abs(h_fix - h_ref) < 6 < abs(h_cyan - h_ref)
+    red = disc((220, 40, 40))                                        # red vs green is not drift: unchanged
+    assert artgen.shift_hue(red, green) is red
+    assert artgen._mean_hue(disc((128, 128, 128))) is None            # grey has no hue to match

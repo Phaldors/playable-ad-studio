@@ -1448,10 +1448,11 @@ function twScanAssets(){
   var b = $('twAfBtn'); if(b){ b.disabled = true; }
   out.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">Measuring every 2D sprite in the pack…</div>';
   api('/api/pack/' + encodeURIComponent(pid) + '/fix-scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bg_hex: bg }) })
+    .then(function(r){ return api('/api/pack/' + encodeURIComponent(pid) + '/pending').then(function(p){ TW_AF.pending = (p && p.pending) || []; return r; }).catch(function(){ TW_AF.pending = []; return r; }); })
     .then(function(r){ if(b){ b.disabled = false; } twRenderAssetFix(pid, r); })
     .catch(function(e){ if(b){ b.disabled = false; } out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ ' + esc(String(e)) + '</div>'; });
 }
-var TW_AF = { open: false, ids: [], backups: [], regen: [] }, TW_REGEN = { running: false };
+var TW_AF = { open: false, ids: [], backups: [], regen: [], pending: [] }, TW_REGEN = { running: false };
 function afChip(i, good){ return '<span title="' + esc(i.detail) + '" style="font-size:10.5px;padding:1px 7px;border-radius:99px;border:1px solid ' + (good ? '#22c55e66' : '#f59e0b88') + ';color:' + (good ? '#4ade80' : '#f59e0b') + '">' + esc(AF_LABEL[i.id] || i.id) + '</span>'; }
 function twRenderAssetFix(pid, r, note){
   var out = $('twAssetFix');
@@ -1495,7 +1496,24 @@ function twRenderAssetFix(pid, r, note){
     (backups.length > 1 ? '<div style="margin:6px 0"><button class="sec" style="padding:2px 9px;font-size:11px" onclick="twRestoreAll(\'' + pid + '\')">↩ Restore all originals (' + backups.length + ')</button></div>' : '') +
     (regen ? '<div style="display:flex;gap:6px;align-items:center;margin:6px 0;font-size:11px;color:var(--mut)">New images use local FLUX (about 40 s per attempt), style <select id="afStyle" style="width:auto;font-size:11px;padding:2px 6px"><option>royal2d</option><option>jelly2d</option><option>2d</option><option>3d</option><option>raw</option></select></div>' : '') +
     list + mlist + '<div class="hint" style="margin:6px 0 0;font-size:10.5px">Every original is kept and can be restored. Changing a pack makes earlier ads built from it fail the G17 check until they are regenerated. Removing loose pieces can also remove decorative sparkles: check the previews.</div></details>' : '';
-  out.innerHTML = (note || '') + top + details;
+  var checker2 = 'background:repeating-conic-gradient(#8883 0 25%,transparent 0 50%) 0 0/12px 12px;border-radius:6px';
+  var pend = (TW_AF.pending || []).map(function(p){
+    var cands = p.cands.map(function(c){
+      return '<div style="text-align:center"><img src="/asset/' + encodeURIComponent(pid) + '/' + p.id + '/pending/' + c.seed + '" style="width:64px;height:64px;object-fit:contain;' + checker2 + '">' +
+        '<div style="font-size:10px;color:var(--mut)">' + Math.round(100 * c.score) + '% like the original</div>' +
+        '<button class="sec" style="padding:2px 8px;font-size:11px" onclick="twPendingAccept(\'' + pid + '\',\'' + p.id + '\',' + c.seed + ')">Use this</button></div>';
+    }).join('');
+    return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--ln)"><div style="text-align:center"><img src="/asset/' + encodeURIComponent(pid) + '/' + p.id + '?t=' + Date.now() + '" style="width:64px;height:64px;object-fit:contain;' + checker2 + '"><div style="font-size:10px;color:var(--mut)">original</div></div><span>→</span>' + cands +
+      '<button class="sec" style="padding:2px 8px;font-size:11px;margin-left:auto" onclick="twPendingDiscard(\'' + pid + '\',\'' + p.id + '\')">Keep the original</button></div>';
+  }).join('');
+  var pendBox = pend ? '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,.10);border:1px solid #f59e0b66"><div style="font-size:12px"><b style="color:#f59e0b">Your choice needed</b> · the new picture is clean but does not clearly look like the original. Nothing was changed yet.</div>' + pend + '</div>' : '';
+  out.innerHTML = (note || '') + top + pendBox + details;
+}
+function twPendingAccept(pid, aid, seed){
+  api('/api/pack/' + encodeURIComponent(pid) + '/asset/' + aid + '/accept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seed: seed }) }).then(function(){ twScanAssets(); });
+}
+function twPendingDiscard(pid, aid){
+  api('/api/pack/' + encodeURIComponent(pid) + '/asset/' + aid + '/discard', { method: 'POST' }).then(function(){ twScanAssets(); });
 }
 function twApplyAssetFix(pid){
   var ids = TW_AF.ids.slice(), regen = TW_AF.regen.slice();
@@ -1533,6 +1551,7 @@ function twAutoRegen(pid, items){
   var style = ($('afStyle') || {}).value || (ts === 'jelly' ? 'jelly2d' : 'royal2d');
   function finish(){
     TW_REGEN.running = false;
+    api('/api/pack/' + encodeURIComponent(pid) + '/pending').then(function(p){ var n = ((p && p.pending) || []).length; if(n){ afProgress(n + ' new image(s) wait for your choice below (they do not clearly look like the original)' + (bad.length ? ' · no image passed the checks for: ' + esc(bad.join(', ')) : ''), 1, 'bad'); } }).catch(function(){});
     afProgress('Generated ' + ok + ' of ' + total + ' new image(s)' + (bad.length ? ' · no image passed the checks for: ' + esc(bad.join(', ')) + ' (the originals are untouched)' : ''), 1, bad.length ? 'bad' : 'ok');
     twScanAssets();
   }

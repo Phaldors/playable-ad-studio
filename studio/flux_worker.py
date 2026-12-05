@@ -65,5 +65,45 @@ def main(inp=None, out=None, worker: Worker | None = None) -> int:
     return 0
 
 
+def serve(sock_path: str, idle: float = 600.0, worker: Worker | None = None) -> int:
+    """Long-lived mode: listen on a unix socket, answer one JSON-line request per connection line, exit after `idle` seconds without a connection so the
+    several GB of model weights are freed. Requests are handled one at a time (one GPU)."""
+    import os
+    import socket
+    w = worker or Worker()
+    if os.path.exists(sock_path):
+        os.unlink(sock_path)
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(sock_path)
+    os.chmod(sock_path, 0o600)
+    srv.listen(4)
+    srv.settimeout(idle)
+    try:
+        while True:
+            try:
+                conn, _ = srv.accept()
+            except socket.timeout:
+                return 0
+            with conn, conn.makefile("rw", encoding="utf-8") as f:
+                for line in f:
+                    if not line.strip():
+                        continue
+                    try:
+                        reply = w.handle(json.loads(line))
+                    except Exception as e:  # noqa: BLE001
+                        reply = {"ok": False, "error": repr(e)[:300]}
+                    f.write(json.dumps(reply) + "\n")
+                    f.flush()
+    finally:
+        srv.close()
+        try:
+            os.unlink(sock_path)
+        except OSError:
+            pass
+
+
 if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "--serve":
+        sys.stdout = sys.stderr
+        raise SystemExit(serve(sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 600.0))
     raise SystemExit(main())

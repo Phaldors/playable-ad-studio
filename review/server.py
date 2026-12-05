@@ -309,6 +309,12 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                 m = re.match(r"^/api/pack/([a-z0-9-]+)$", p)
                 if m:
                     return self._send(200, A.get_pack(m.group(1)))
+                m = re.match(r"^/api/pack/([a-z0-9-]+)/pending$", p)
+                if m:
+                    return self._send(200, {"pending": A.list_pending(m.group(1))})
+                m = re.match(r"^/asset/([a-z0-9-]+)/([a-f0-9]{10})/pending/(\d{1,6})$", p)
+                if m:
+                    return self._send(200, A.pending_image_path(m.group(1), m.group(2), int(m.group(3))).read_bytes(), "image/png")
                 m = re.match(r"^/asset/([a-z0-9-]+)/([a-f0-9]{10})$", p)
                 if m:
                     f, mime = A.asset_path(m.group(1), m.group(2))
@@ -533,11 +539,19 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                             subject = ""
                     subject = subject or a["role"]
                     bg = r.get("bg_hex") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(r.get("bg_hex") or "")) else None
+                    bg = bg or assetfix.pack_backdrop(A, m.group(1))
                     pack_style = A.gen_style(m.group(1))                  # the style that filled the pack wins over the Tweaker's current one
                     style = pack_style or r.get("style") or "royal2d"
                     job = manager().submit_artgen(m.group(1), {a["role"]: subject}, style=style, bg_hex=bg,
                                                   seeds=int(r.get("seeds") or 3), replace=m.group(2), seed_base=100)
                     return self._send(200, {"ok": True, "id": job["id"]})
+                m = re.match(r"^/api/pack/([a-z0-9-]+)/asset/([a-f0-9]{10})/(accept|discard)$", u.path)
+                if m:
+                    if m.group(3) == "discard":
+                        A.discard_pending(m.group(1), m.group(2))
+                        return self._send(200, {"ok": True})
+                    r = json.loads(body or b"{}")
+                    return self._send(200, A.accept_pending(m.group(1), m.group(2), int(r.get("seed", -1))))
                 m = re.match(r"^/api/pack/([a-z0-9-]+)/asset/([a-f0-9]{10})/restore$", u.path)
                 if m:
                     return self._send(200, A.restore_image(m.group(1), m.group(2)))

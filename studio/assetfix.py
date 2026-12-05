@@ -26,7 +26,7 @@ import struct
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageFilter, ImageStat
 
 from . import artgen
 from . import assets as _assets
@@ -318,8 +318,24 @@ def role_targets(assets_mod, pack_id: str) -> dict:
     return out
 
 
+def pack_backdrop(assets_mod, pack_id: str) -> str | None:
+    """Mean colour of the pack's own background picture, '#rrggbb', or None. Contrast is judged against what the sprites are drawn over; when the caller
+    gives no colour, the pack's backdrop is a better reference than none (the ad's palette colour still wins when it is given)."""
+    for a in assets_mod.get_pack(pack_id)["assets"]:
+        if a["kind"] == "image" and a["role"] == "background":
+            try:
+                path, _ = assets_mod.asset_path(pack_id, a["id"])
+                with Image.open(path) as im:
+                    r, g, b = ImageStat.Stat(im.convert("RGB").resize((64, 64))).mean
+                return "#%02x%02x%02x" % (round(r), round(g), round(b))
+            except (OSError, ValueError):
+                return None
+    return None
+
+
 def scan_pack(assets_mod, pack_id: str, bg_hex: str | None = None) -> dict:
     """Dry run over every static 2D sprite in the pack. Nothing is written."""
+    bg_hex = bg_hex or pack_backdrop(assets_mod, pack_id)
     pack = assets_mod.get_pack(pack_id)
     rows = []
     skipped = 0
@@ -345,6 +361,7 @@ def scan_pack(assets_mod, pack_id: str, bg_hex: str | None = None) -> dict:
 
 
 def apply_fixes(assets_mod, pack_id: str, ids: list[str], bg_hex: str | None = None) -> dict:
+    bg_hex = bg_hex or pack_backdrop(assets_mod, pack_id)
     done, failed = [], []
     pack = assets_mod.get_pack(pack_id)
     by_id = {a["id"]: a for a in pack["assets"]}
@@ -519,6 +536,145 @@ def shrink_textures(raw: bytes, max_px: int = TEX_MAX) -> tuple[bytes, int] | No
         return None
 
 
+_CT = {5120: "b", 5121: "B", 5122: "h", 5123: "H", 5125: "I", 5126: "f"}
+_NCOMP = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 4, "MAT3": 9, "MAT4": 16}
+
+
+def _read_accessor(j: dict, binary: bytes, idx: int):
+    """numpy array (count, components) of a plain (non-sparse) accessor, honouring the buffer view's stride."""
+    import numpy as np
+    acc = j["accessors"][idx]
+    if "sparse" in acc or "bufferView" not in acc:
+        raise ValueError("sparse accessor")
+    bv = j["bufferViews"][acc["bufferView"]]
+    dt = np.dtype("<" + _CT[acc["componentType"]])
+    n = _NCOMP[acc["type"]]
+    stride = bv.get("byteStride") or dt.itemsize * n
+    base = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    raw = np.frombuffer(binary, dtype=np.uint8, count=stride * (acc["count"] - 1) + dt.itemsize * n, offset=base)
+    rows = np.lib.stride_tricks.as_strided(raw, shape=(acc["count"], dt.itemsize * n), strides=(stride, 1))
+    return np.ascontiguousarray(rows).view(dt).reshape(acc["count"], n)
+
+
+def simplify_glb(raw: bytes, max_tris: int = HEAVY_TRIS) -> tuple[bytes, dict] | None:
+    """Reduce the triangle count of a heavy model to about `max_tris` with meshoptimizer (an optional dependency; None when it is missing, the file is
+    compressed or has a shape this does not handle). Only positions drive the error (the package's attribute-aware call does not work), so a very strong reduction can stretch a texture along UV seams; vertices
+    that are no longer used are dropped and every accessor and buffer view that nothing refers to is removed, so the file really gets smaller.
+    Returns (new bytes, {'before', 'after', 'bytes_before', 'bytes_after'}) or None."""
+    try:
+        import meshoptimizer as mo
+        import numpy as np
+    except ImportError:
+        return None
+    try:
+        j, binary = _glb_parts(raw)
+        if len(j.get("buffers", [])) != 1 or j.get("extensionsRequired") or any(sk.get("extensions") for sk in j.get("skins", [])):
+            return None
+        prims = [pr for m in j.get("meshes", []) for pr in m["primitives"]]
+        tris = lambda pr: (j["accessors"][pr["indices"]]["count"] if "indices" in pr else j["accessors"][pr["attributes"]["POSITION"]]["count"]) // 3  # noqa: E731
+        total = sum(tris(pr) for pr in prims)
+        if total <= max_tris:
+            return None
+        ratio = max_tris / total
+        simplified = 0
+        for pr in prims:
+            t = tris(pr)
+            if t < 300 or pr.get("mode", 4) != 4 or "indices" not in pr or pr.get("extensions"):
+                continue
+            pos = _read_accessor(j, binary, pr["attributes"]["POSITION"]).astype(np.float32)
+            idx = _read_accessor(j, binary, pr["indices"]).astype(np.uint32).ravel()
+            target = max(3 * 100, int(len(idx) * ratio) // 3 * 3)
+            dest = np.zeros(len(idx), dtype=np.uint32)
+            n = mo.simplify(dest, idx, pos, target_index_count=target, target_error=0.02)
+            new_idx = dest[:n]
+            if n < 9 or n >= len(idx):
+                continue
+            used, inverse = np.unique(new_idx, return_inverse=True)
+            groups = [("attributes", pr["attributes"])] + [("target", t_) for t_ in pr.get("targets", [])]
+            for _, group in groups:
+                for name, ai in list(group.items()):
+                    arr = _read_accessor(j, binary, ai)[used]
+                    old = j["accessors"][ai]
+                    dt = np.dtype("<" + _CT[old["componentType"]])
+                    j["bufferViews"].append({"buffer": 0, "byteLength": arr.size * dt.itemsize, "target": 34962, "_data": arr.astype(dt).tobytes()})
+                    new = {k: v for k, v in old.items() if k not in ("bufferView", "byteOffset", "min", "max", "count")}
+                    new.update(bufferView=len(j["bufferViews"]) - 1, count=len(used))
+                    if name == "POSITION":
+                        arr32 = arr.astype(np.float32)
+                        new["min"], new["max"] = arr32.min(axis=0).tolist(), arr32.max(axis=0).tolist()
+                    j["accessors"].append(new)
+                    group[name] = len(j["accessors"]) - 1
+            ict, idt = (5123, "<u2") if len(used) < 65535 else (5125, "<u4")
+            data = inverse.astype(idt).tobytes()
+            j["bufferViews"].append({"buffer": 0, "byteLength": len(data), "target": 34963, "_data": data})
+            j["accessors"].append({"bufferView": len(j["bufferViews"]) - 1, "componentType": ict, "count": int(n), "type": "SCALAR"})
+            pr["indices"] = len(j["accessors"]) - 1
+            simplified += 1
+        if not simplified:
+            return None
+        # drop accessors nothing refers to, then buffer views nothing refers to, and rebuild the binary chunk
+        refs = set()
+        for m in j["meshes"]:
+            for pr in m["primitives"]:
+                refs.update(pr["attributes"].values())
+                if "indices" in pr:
+                    refs.add(pr["indices"])
+                for t_ in pr.get("targets", []):
+                    refs.update(t_.values())
+        for an in j.get("animations", []):
+            for sm in an.get("samplers", []):
+                refs.update((sm["input"], sm["output"]))
+        for sk in j.get("skins", []):
+            if "inverseBindMatrices" in sk:
+                refs.add(sk["inverseBindMatrices"])
+        keep = sorted(refs)
+        amap = {o: i for i, o in enumerate(keep)}
+        accessors = [j["accessors"][o] for o in keep]
+        for m in j["meshes"]:
+            for pr in m["primitives"]:
+                pr["attributes"] = {k: amap[v] for k, v in pr["attributes"].items()}
+                if "indices" in pr:
+                    pr["indices"] = amap[pr["indices"]]
+                for t_ in pr.get("targets", []):
+                    for k in list(t_):
+                        t_[k] = amap[t_[k]]
+        for an in j.get("animations", []):
+            for sm in an.get("samplers", []):
+                sm["input"], sm["output"] = amap[sm["input"]], amap[sm["output"]]
+        for sk in j.get("skins", []):
+            if "inverseBindMatrices" in sk:
+                sk["inverseBindMatrices"] = amap[sk["inverseBindMatrices"]]
+        used_bv = {a["bufferView"] for a in accessors if "bufferView" in a} | {im["bufferView"] for im in j.get("images", []) if "bufferView" in im}
+        for a in accessors:
+            if "sparse" in a:
+                return None
+        new_bin, bvmap, views = bytearray(), {}, []
+        for ob, bv in enumerate(j["bufferViews"]):
+            if ob not in used_bv:
+                continue
+            chunk = bv.pop("_data", None)
+            if chunk is None:
+                chunk = binary[bv.get("byteOffset", 0):bv.get("byteOffset", 0) + bv["byteLength"]]
+            new_bin += b"\x00" * (-len(new_bin) % 4)
+            bv["byteOffset"], bv["byteLength"] = len(new_bin), len(chunk)
+            new_bin += chunk
+            bvmap[ob] = len(views)
+            views.append(bv)
+        for a in accessors:
+            if "bufferView" in a:
+                a["bufferView"] = bvmap[a["bufferView"]]
+        for im in j.get("images", []):
+            if "bufferView" in im:
+                im["bufferView"] = bvmap[im["bufferView"]]
+        j["accessors"], j["bufferViews"] = accessors, views
+        j["buffers"][0]["byteLength"] = len(new_bin)
+        out = _pack_glb(j, bytes(new_bin))
+        after = glb_info(out)["tris"]
+        return out, {"before": glb_info(raw)["tris"], "after": after, "bytes_before": len(raw), "bytes_after": len(out)}
+    except (ValueError, KeyError, IndexError, TypeError, OSError, struct.error):
+        return None
+
+
 def repair_glb(raw: bytes, role: str) -> tuple[bytes, list] | None:
     """Everything the Studio can fix in a model file: textures over TEX_MAX are downscaled and the slot fit is baked in. (bytes, applied ids) or None."""
     out, applied = raw, []
@@ -526,11 +682,24 @@ def repair_glb(raw: bytes, role: str) -> tuple[bytes, list] | None:
     if sh:
         out = sh[0]
         applied.append("big_textures")
+    sim = simplify_glb(out)
+    if sim:
+        out = sim[0]
+        applied.append("heavy")
     fit = fit_glb(out, role)
     if fit:
         out = fit[0]
         applied.append("oversize")
     return (out, applied) if applied else None
+
+
+def _have_meshopt() -> bool:
+    try:
+        import meshoptimizer  # noqa: F401
+        import numpy  # noqa: F401
+        return True
+    except ImportError:
+        return False
 
 
 def analyze_glb(raw: bytes, role: str) -> dict:
@@ -558,7 +727,9 @@ def analyze_glb(raw: bytes, role: str) -> dict:
         issues.append({"id": "big_textures", "fixable": True, "auto": False,
                        "detail": f"{len(big)} texture(s) up to {max(max(w, h) for w, h in big)} px; repair downscales them to {TEX_MAX} px (the ad is one file with a size budget)"})
     if info["tris"] > HEAVY_TRIS:
-        issues.append({"id": "heavy", "fixable": False, "auto": False, "detail": f"{info['tris']:,} triangles; keep a playable ad under about {HEAVY_TRIS:,}"})
+        can = _have_meshopt()
+        issues.append({"id": "heavy", "fixable": can, "auto": False,
+                       "detail": f"{info['tris']:,} triangles; keep a playable ad under about {HEAVY_TRIS:,}" + ("; repair simplifies it" if can else " (install meshoptimizer to simplify it automatically)")})
     return {"issues": issues, "stats": stats}
 
 
@@ -595,7 +766,7 @@ def scan_models(assets_mod, pack_id: str) -> list:
         path, _ = assets_mod.asset_path(pack_id, a["id"])
         res = analyze_glb(path.read_bytes(), a["role"])
         out.append({"id": a["id"], "role": a["role"], "label": a.get("label", ""), "issues": res["issues"], "stats": res["stats"],
-                    "repairable": any(i["id"] in ("oversize", "big_textures") for i in res["issues"]), "has_backup": assets_mod.has_backup(pack_id, a["id"]),
+                    "repairable": any(i["id"] in ("oversize", "big_textures", "heavy") and i.get("fixable") for i in res["issues"]), "has_backup": assets_mod.has_backup(pack_id, a["id"]),
                     "fixed_before": bool(a.get("fixed"))})
     return out
 

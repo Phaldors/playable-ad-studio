@@ -228,6 +228,28 @@ def test_regenerate_endpoint_queues_one_replace_job_with_fresh_seeds(served, tmp
     assert [q[1] for q in queued[1:]] == [{"tile": "green gem"}, {"tile": "tile"}]
 
 
+def test_pending_candidates_are_listed_served_accepted_or_discarded_over_http(served, tmp_path, monkeypatch):
+    import io
+    import urllib.request
+    from PIL import Image
+    from studio import assets
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Pending API", "t", True)
+    buf = io.BytesIO(); Image.new("RGB", (64, 64), (10, 200, 10)).save(buf, "PNG")
+    a = assets.add_image(pk["id"], buf.getvalue(), "tile", [], "green")
+    base, _, _mod = served
+    im = Image.new("RGBA", (64, 64), (200, 60, 70, 255))
+    assets.save_pending(pk["id"], a["id"], [(11, 0.6, im), (12, 0.55, im)])
+    got = json.loads(urllib.request.urlopen(f"{base}/api/pack/{pk['id']}/pending").read())
+    assert got["pending"][0]["id"] == a["id"] and [c["seed"] for c in got["pending"][0]["cands"]] == [11, 12]
+    png = urllib.request.urlopen(f"{base}/asset/{pk['id']}/{a['id']}/pending/11").read()
+    assert png[:4] == b"\x89PNG"
+    rec = _post(f"{base}/api/pack/{pk['id']}/asset/{a['id']}/accept", {"seed": 11})
+    assert rec["fixed"][0] == "regenerated" and assets.list_pending(pk["id"]) == []
+    assets.save_pending(pk["id"], a["id"], [(13, 0.5, im)])
+    assert _post(f"{base}/api/pack/{pk['id']}/asset/{a['id']}/discard", {}) == {"ok": True} and assets.list_pending(pk["id"]) == []
+
+
 def test_home_page_script_is_valid_javascript(tmp_path):
     """A syntax error in review/home.html leaves a blank page (it happened once), so parse the biggest inline script with node when available."""
     import re

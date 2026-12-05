@@ -287,8 +287,65 @@ def delete_asset(pack_id: str, aid: str) -> None:
     (_dir(pack_id) / a["file"]).unlink(missing_ok=True)
     (_dir(pack_id) / f"{aid}.orig.webp").unlink(missing_ok=True)
     (_dir(pack_id) / f"{aid}.orig.glb").unlink(missing_ok=True)
+    discard_pending(pack_id, aid)
     p["assets"] = [x for x in p["assets"] if x["id"] != aid]
     _write(pack_id, p)
+
+
+def _pending_dir(pack_id: str, aid: str) -> Path:
+    if not AID_RE.match(aid or ""):
+        raise AssetError("geçersiz varlık kimliği")
+    return _dir(pack_id) / "pending" / aid
+
+
+def save_pending(pack_id: str, aid: str, cands: list) -> list:
+    """Park regenerated candidates [(seed, similarity, PIL image)] for the user to choose from; the pack itself is not touched (pack_sha does not change)."""
+    a = next((x for x in _read(pack_id)["assets"] if x["id"] == aid), None)
+    if not a or a["kind"] != "image":
+        raise AssetError("görsel varlık bulunamadı")
+    discard_pending(pack_id, aid)
+    d = _pending_dir(pack_id, aid)
+    d.mkdir(parents=True)
+    meta = []
+    for seed, score, im in cands[:3]:
+        im.convert("RGBA").save(d / f"{int(seed)}.png", "PNG")
+        meta.append({"seed": int(seed), "score": round(float(score), 3)})
+    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    return meta
+
+
+def list_pending(pack_id: str) -> list:
+    root = _dir(pack_id) / "pending"
+    out = []
+    if not root.exists():
+        return out
+    by_id = {a["id"]: a for a in _read(pack_id)["assets"]}
+    for d in sorted(root.iterdir()):
+        a, mf = by_id.get(d.name), d / "meta.json"
+        if a and mf.exists():
+            out.append({"id": d.name, "role": a["role"], "label": a.get("label", ""), "cands": json.loads(mf.read_text(encoding="utf-8"))})
+    return out
+
+
+def pending_image_path(pack_id: str, aid: str, seed: int) -> Path:
+    f = _pending_dir(pack_id, aid) / f"{int(seed)}.png"
+    if not f.exists():
+        raise AssetError("aday bulunamadı")
+    return f
+
+
+def accept_pending(pack_id: str, aid: str, seed: int) -> dict:
+    from PIL import Image
+    with Image.open(pending_image_path(pack_id, aid, seed)) as im:
+        im.load()
+        rec = replace_image(pack_id, aid, im, ["regenerated"], alpha=True)
+    discard_pending(pack_id, aid)
+    return rec
+
+
+def discard_pending(pack_id: str, aid: str) -> None:
+    import shutil
+    shutil.rmtree(_pending_dir(pack_id, aid), ignore_errors=True)
 
 
 def _backup_path(pack_id: str, aid: str) -> Path:

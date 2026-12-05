@@ -240,19 +240,57 @@ def quality(img_rgba: Image.Image, role: str = "tile", bg_hex: str | None = None
     return ok, stats
 
 
-class FluxWorker:
-    """One long-lived studio/flux_worker.py process in the mflux venv: the model is loaded once per run instead of once per image (35-60 s each).
-    Any failure raises, and generate() then falls back to the one-shot CLI."""
+WORKER_IDLE = 600.0     # the shared worker frees its model after this many seconds without a request
 
-    def __init__(self, python: str):
-        self.proc = subprocess.Popen([python, str(Path(__file__).with_name("flux_worker.py"))], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+
+def _sock_path() -> str:
+    import hashlib
+    return f"/tmp/pa_flux_{hashlib.sha1(str(VENV).encode()).hexdigest()[:10]}.sock"     # one worker per mflux environment (short path: unix sockets are limited to ~100 chars)
+
+
+class FluxWorker:
+    """Client of ONE shared flux_worker.py server (mflux venv) that outlives this process: the model stays loaded between jobs (loading takes 35-60 s) and
+    the server exits by itself after WORKER_IDLE seconds. If it is not running it is started detached. Any failure raises and generate() then falls back
+    to the one-shot CLI."""
+
+    def __init__(self, python: str, sock: str | None = None, idle: float = WORKER_IDLE):
+        import socket
+        self.sock_path = sock or _sock_path()
+        self.python, self.idle = python, idle
+        self.sock = None
+        for attempt in range(2):
+            try:
+                self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                self.sock.connect(self.sock_path)
+                break
+            except OSError:
+                self.sock.close()
+                self.sock = None
+                if attempt:
+                    raise
+                self._spawn()
+        self.f = self.sock.makefile("rw", encoding="utf-8")
+
+    def _spawn(self) -> None:
+        import socket
+        import time
+        subprocess.Popen([self.python, str(Path(__file__).with_name("flux_worker.py")), "--serve", self.sock_path, str(self.idle)],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        for _ in range(100):                                  # the socket appears as soon as Python starts; the model loads lazily on the first request
+            probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            try:
+                probe.connect(self.sock_path)
+                probe.close()
+                return
+            except OSError:
+                probe.close()
+                time.sleep(0.1)
+        raise RuntimeError("flux worker did not start")
 
     def request(self, req: dict) -> None:
-        if self.proc.poll() is not None:
-            raise RuntimeError("flux worker exited")
-        self.proc.stdin.write(json.dumps(req) + "\n")
-        self.proc.stdin.flush()
-        line = self.proc.stdout.readline()
+        self.f.write(json.dumps(req) + "\n")
+        self.f.flush()
+        line = self.f.readline()
         if not line:
             raise RuntimeError("flux worker closed")
         rep = json.loads(line)
@@ -261,21 +299,21 @@ class FluxWorker:
 
     def close(self) -> None:
         try:
-            self.proc.stdin.close()
-            self.proc.wait(timeout=10)
+            self.f.close()
+            self.sock.close()
         except Exception:  # noqa: BLE001
-            self.proc.kill()
+            pass
 
 
 _WORKER: FluxWorker | None = None
 
 
 def _worker(python: str) -> FluxWorker | None:
-    """The shared worker, started on first use; None when disabled (PA_FLUX_WORKER=0) or it cannot start."""
+    """This process's connection to the shared worker; None when disabled (PA_FLUX_WORKER=0) or it cannot be reached."""
     global _WORKER
     if os.environ.get("PA_FLUX_WORKER", "1") == "0":
         return None
-    if _WORKER is None or _WORKER.proc.poll() is not None:
+    if _WORKER is None:
         try:
             _WORKER = FluxWorker(python)
             atexit.register(_WORKER.close)
@@ -407,8 +445,43 @@ def edit_prompt(subject: str, style: str = "royal2d", remove_bg: bool = False) -
             f"highlights and flat shading as the reference, centered, plain medium grey background" + NO_SHADOW_TAIL)   # medium grey: a white outline must not look like the backdrop
 
 
+def _mean_hue(im: Image.Image) -> float | None:
+    """Saturation-weighted circular mean hue (0..255, PIL's HSV scale) of the clearly coloured opaque pixels, None for a grey sprite."""
+    import math
+    rgba = im.convert("RGBA")
+    hsv = rgba.convert("RGB").convert("HSV").getdata()
+    alpha = rgba.getchannel("A").getdata()
+    sx = sy = tot = 0.0
+    for (h, s, v), a in zip(hsv, alpha):
+        if a > 200 and s > 80 and v > 60:
+            ang = h / 255 * 2 * math.pi
+            sx += s * math.cos(ang)
+            sy += s * math.sin(ang)
+            tot += s
+    if tot < 1 or math.hypot(sx, sy) / tot < 0.2:          # no dominant hue (several colours cancel out): leave it alone
+        return None
+    return (math.atan2(sy, sx) % (2 * math.pi)) / (2 * math.pi) * 255
+
+
+def shift_hue(img: Image.Image, ref: Image.Image, max_shift: float = 40.0, min_shift: float = 6.0) -> Image.Image:
+    """Rotate the hue of `img` so its dominant hue meets the reference's. The gain in match_colors cannot turn cyan back into green; this can."""
+    a, b = _mean_hue(img), _mean_hue(ref)
+    if a is None or b is None:
+        return img
+    d = (b - a + 127.5) % 255 - 127.5                      # shortest way round the hue circle
+    if abs(d) < min_shift or abs(d) > max_shift:           # tiny: not worth touching; huge: a different object colour, not drift
+        return img
+    rgba = img.convert("RGBA")
+    h, sat, val = rgba.convert("RGB").convert("HSV").split()
+    h = h.point(lambda x: int((x + d) % 256))
+    out = Image.merge("HSV", (h, sat, val)).convert("RGB").convert("RGBA")
+    out.putalpha(rgba.getchannel("A"))
+    return out
+
+
 def match_colors(img: Image.Image, ref: Image.Image, limit: tuple = (0.75, 1.33)) -> Image.Image:
-    """Pull the mean colour of the opaque pixels of `img` toward that of `ref` with a per-channel gain (the edit model tends to drift in hue)."""
+    """Pull the mean colour of the opaque pixels of `img` toward that of `ref`: first the dominant hue (shift_hue), then a per-channel gain (the edit model drifts in hue)."""
+    img = shift_hue(img, ref)
     def mean(im):
         px = [p for p in im.convert("RGBA").getdata() if p[3] > 200]
         return [sum(p[i] for p in px) / len(px) for i in range(3)] if px else None
@@ -476,6 +549,21 @@ def _aligned_masks(cand: Image.Image, ref: Image.Image, cut_sides: list, size: i
     return a.resize((size, size)), b.resize((size, size)), rs.size
 
 
+def completion(cand: Image.Image, ref: Image.Image, cut_sides: list) -> float | None:
+    """How much longer than the original's visible part the candidate is along the cut direction, once both have the same size across it (a completed object is
+    clearly longer, a copied cut is about 1.0). None when the cut touches both axes or the shapes are unreadable."""
+    horiz = bool(set(cut_sides) & {"left", "right"})
+    vert = bool(set(cut_sides) & {"top", "bottom"})
+    rb, cb = ref.convert("RGBA").getchannel("A").getbbox(), cand.convert("RGBA").getchannel("A").getbbox()
+    if not rb or not cb or horiz == vert:
+        return None
+    rw, rh, cw, ch = rb[2] - rb[0], rb[3] - rb[1], cb[2] - cb[0], cb[3] - cb[1]
+    return (cw * rh / ch) / rw if horiz else (ch * rw / cw) / rh
+
+
+MIN_COMPLETION = 1.12     # below this the candidate is no longer than the cut original: nothing was added
+
+
 def similarity(cand: Image.Image, ref: Image.Image, cut_sides: list | None = None) -> dict:
     """How much a regenerated sprite still looks like the original: silhouette overlap on the part the original shows (iou) and mean-colour distance (colour, 0..1),
     combined into `score` 0..1. Used to pick the closest of several valid candidates, never to accept a flawed one."""
@@ -508,6 +596,10 @@ def _copied_cut(cut_sides: list, flats: list) -> bool:
     return any(s in flats and _OPPOSITE[s] not in flats for s in cut_sides)
 
 
+MIN_SIMILARITY = 0.5   # measured valid candidates scored 0.83-1.0; below this an edit/img2img result is a different picture (the text-only last resort is exempt: it has no reference)
+EDIT_STEPS = 12    # measured on 10 real cut-off sprites: 12 steps gave the same quality as 30 (similarity 0.88 vs 0.88, all 10 completed) in 41% less time
+REGEN_STEPS = int(os.environ.get("PA_REGEN_STEPS", "0") or 0)     # 0 = generate()'s default (30); fewer steps are faster
+CONFIDENT_SIM = 0.75    # at or above this the best candidate is installed straight away; below it the user picks from the candidates
 EARLY_STOP = 0.85      # a valid candidate this close to the original ends the search; below it the remaining seeds are tried and the closest valid one wins
 
 
@@ -546,7 +638,7 @@ def regenerate_asset(pack_id: str, aid: str, subject: str, lora: Path | None = N
                 make_init(im, bg=EDIT_BG if was_cut else None).save(init_path)
                 ref_img = im.convert("RGBA")
     use_edit = was_cut or was_opaque
-    best = None                                                        # (score, seed, result, applied, tried-entry)
+    best, valids = None, []                                            # best = (score, seed, result, tried-entry); valids = every defect-free candidate
     for n, seed in enumerate(seeds):
         extra = {}
         sched = CUT_STRENGTHS if was_cut else REFERENCE_STRENGTHS
@@ -560,26 +652,35 @@ def regenerate_asset(pack_id: str, aid: str, subject: str, lora: Path | None = N
         elif init_path and strength > 0:
             mode = "img2img"
             extra = {"init": init_path, "init_strength": strength}
-        raw_path = gen(subject, wd / f"regen_{aid}_{seed}.png", lora, seed=seed, style=style, role=role, no_shadow=True, **extra)
+        raw_path = gen(subject, wd / f"regen_{aid}_{seed}.png", lora, seed=seed, style=style, role=role, no_shadow=True, **extra, **({"steps": REGEN_STEPS or EDIT_STEPS} if (REGEN_STEPS or mode == "edit") else {}))
         cand = key_out(Image.open(raw_path))
         if use_edit and mode == "edit" and ref_img is not None:
             cand = match_colors(cand, ref_img)
         res = assetfix.fix_image(cand, role, bg_hex)
         ok, st = quality(res["image"], role=role, bg_hex=bg_hex, min_contrast=2.0)
         left = [i["id"] for i in res["remaining"]]
-        if was_cut and _copied_cut(cut_sides, assetfix.flat_edges(res["image"])):
+        if was_cut and _copied_cut(cut_sides, assetfix.flat_edges(res["image"])) and (completion(res["image"], ref_img, cut_sides) or 0) < MIN_COMPLETION:
             left.append("flat_cut")                                   # the candidate copied the cut edge: not a completed sprite
         valid = ok and not left
         sim = similarity(res["image"], ref_img, cut_sides) if (valid and ref_img is not None) else {}
+        if valid and sim and mode != "text" and sim["score"] < MIN_SIMILARITY:
+            left.append("too_different")                              # defect-free but no longer the same sprite: do not swap it in silently
+            valid = False
         log(f"{role} {aid} seed {seed} {mode} {strength:g}: {'valid' if valid else 'rejected'} problems left={left} similarity={sim.get('score', '-')} {st}")
         entry = {"seed": seed, "ok": valid, "left": left, "strength": strength, "mode": mode, **({"similarity": sim} if sim else {})}
         tried.append(entry)
         if valid:
             score = sim.get("score", 0.0)
+            valids.append((seed, score, res["image"], res))
             if best is None or score > best[0]:
                 best = (score, seed, res, entry)
             if score >= EARLY_STOP or ref_img is None:
                 break
+    if best and ref_img is not None and best[0] < CONFIDENT_SIM:
+        # defect-free but not clearly the same sprite: park the candidates for the user to choose (or keep the original) instead of swapping silently
+        ranked = sorted(valids, key=lambda v: -v[1])
+        assets.save_pending(pack_id, aid, [(v[0], v[1], v[2]) for v in ranked])
+        return {"replaced": False, "pending": len(ranked[:3]), "problems_before": base, "tried": tried, "similarity": {"score": best[0]}}
     if best:
         score, seed, res, entry = best
         assets.replace_image(pack_id, aid, res["image"], ["regenerated"] + res["applied"], alpha=True)
@@ -614,6 +715,9 @@ def main() -> int:
             ap.error("--replace needs exactly one subject in --spec")
         rep = regenerate_asset(a.pack, a.replace, next(iter(subjects.values())), lora=lora, workdir=Path(a.workdir) if a.workdir else None,
                                seeds=seeds, style=a.style, bg_hex=a.bg_hex)
+        if rep.get("pending"):
+            print(f"Artgen pending: {rep['pending']} candidate(s) for asset {a.replace} in pack {a.pack} wait for your choice")
+            return 0
         print(f"Artgen complete: {1 if rep['replaced'] else 0}/1 regenerated asset {a.replace} in pack {a.pack}")
         return 0 if rep["replaced"] else 1
     rep = import_into_pack(a.pack, subjects, lora=lora, workdir=Path(a.workdir) if a.workdir else None,

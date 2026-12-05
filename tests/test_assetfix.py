@@ -313,3 +313,83 @@ def test_oversized_textures_are_found_and_shrunk_without_disturbing_the_rest_of_
     assert assetfix.repair_glb(fixed, "prop_3d") is None
     both, applied = assetfix.repair_glb(make_textured_glb(dims=(3.0, 2.0, 1.0)), "machine_3d")
     assert applied == ["big_textures", "oversize"] and assetfix.glb_textures(both) == [(0, 1024, 512)]
+
+
+def test_contrast_is_judged_against_the_packs_own_background_when_no_colour_is_given(tmp_path, monkeypatch):
+    from studio import assets
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Back", "t", True)
+    assert assetfix.pack_backdrop(assets, pk["id"]) is None
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (200, 200, 200)).save(buf, "PNG")
+    assets.add_image(pk["id"], buf.getvalue(), "background", [], "grey wall")
+    assert assetfix.pack_backdrop(assets, pk["id"]) == "#c8c8c8"
+    sp = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    ImageDraw.Draw(sp).ellipse([40, 40, 216, 216], fill=(205, 205, 205, 255))             # light sprite on a light wall
+    b2 = io.BytesIO()
+    sp.save(b2, "PNG")
+    assets.add_image(pk["id"], b2.getvalue(), "item", [], "pale ball")
+    rows = assetfix.scan_pack(assets, pk["id"])["assets"]
+    assert any(i["id"] == "low_contrast" for r in rows for i in r["issues"])
+
+
+def _heavy_sphere_glb(n=160):
+    """A textured UV sphere (about 2*n*n triangles) with positions, normals, UVs and a PNG texture, as a binary glTF."""
+    import numpy as np
+    lat, lon = np.meshgrid(np.linspace(0, np.pi, n + 1), np.linspace(0, 2 * np.pi, n + 1), indexing="ij")
+    pos = np.stack([np.sin(lat) * np.cos(lon), np.cos(lat), np.sin(lat) * np.sin(lon)], -1).reshape(-1, 3).astype("<f4")
+    uv = np.stack([lon / (2 * np.pi), lat / np.pi], -1).reshape(-1, 2).astype("<f4")
+    idx = []
+    for i in range(n):
+        for k in range(n):
+            a = i * (n + 1) + k
+            idx += [a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2]
+    idx = np.array(idx, dtype="<u4")
+    buf = io.BytesIO()
+    Image.new("RGB", (32, 32), (200, 80, 40)).save(buf, "PNG")
+    parts = [pos.tobytes(), pos.tobytes(), uv.tobytes(), idx.tobytes(), buf.getvalue()]
+    binary, views, off = b"", [], 0
+    for p_ in parts:
+        binary += b"\x00" * (-len(binary) % 4)
+        views.append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(p_)})
+        binary += p_
+    j = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
+         "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2}, "indices": 3, "material": 0}]}],
+         "materials": [{"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}}}], "textures": [{"source": 0}], "images": [{"bufferView": 4, "mimeType": "image/png"}],
+         "accessors": [{"bufferView": 0, "componentType": 5126, "count": len(pos), "type": "VEC3", "min": pos.min(0).tolist(), "max": pos.max(0).tolist()},
+                       {"bufferView": 1, "componentType": 5126, "count": len(pos), "type": "VEC3"},
+                       {"bufferView": 2, "componentType": 5126, "count": len(uv), "type": "VEC2"},
+                       {"bufferView": 3, "componentType": 5125, "count": len(idx), "type": "SCALAR"}],
+         "bufferViews": views, "buffers": [{"byteLength": len(binary)}]}
+    return assetfix._pack_glb(j, binary)
+
+
+def test_a_heavy_textured_model_is_simplified_and_stays_a_valid_smaller_file():
+    pytest.importorskip("meshoptimizer")
+    raw = _heavy_sphere_glb()
+    info = assetfix.glb_info(raw)
+    assert info["tris"] > assetfix.HEAVY_TRIS * 2
+    res = assetfix.analyze_glb(raw, "character_3d")
+    assert any(i["id"] == "heavy" and i["fixable"] for i in res["issues"])
+    out, rep = assetfix.simplify_glb(raw)
+    after = assetfix.glb_info(out)
+    assert after["tris"] <= assetfix.HEAVY_TRIS * 1.15 and rep["after"] == after["tris"] and len(out) < len(raw) * 0.6
+    assert all(abs(a - b) < 0.05 for a, b in zip(after["dims"], info["dims"]))              # the silhouette is kept
+    j, binary = assetfix._glb_parts(out)
+    assert len(j["accessors"]) == 4 and len(j["bufferViews"]) == 5                           # nothing orphaned is left behind
+    assert set(j["meshes"][0]["primitives"][0]["attributes"]) == {"POSITION", "NORMAL", "TEXCOORD_0"}
+    uv = assetfix._read_accessor(j, binary, j["meshes"][0]["primitives"][0]["attributes"]["TEXCOORD_0"])
+    assert uv.min() >= -1e-4 and uv.max() <= 1 + 1e-4                                        # texture coordinates are intact
+    assert assetfix.glb_textures(out)[0][1:] == (32, 32)                                     # the texture survived the rebuild
+    # glTF structure a viewer relies on: every accessor lies inside its buffer view, every index points at a real vertex, views are 4-byte aligned
+    pr = j["meshes"][0]["primitives"][0]
+    nverts = j["accessors"][pr["attributes"]["POSITION"]]["count"]
+    for acc in j["accessors"]:
+        bv = j["bufferViews"][acc["bufferView"]]
+        need = acc["count"] * assetfix._NCOMP[acc["type"]] * {5126: 4, 5125: 4, 5123: 2}[acc["componentType"]]
+        assert need <= bv["byteLength"] and bv["byteOffset"] + bv["byteLength"] <= len(binary) and bv["byteOffset"] % 4 == 0
+    assert assetfix._read_accessor(j, binary, pr["indices"]).max() < nverts
+    assert all(j["accessors"][v]["count"] == nverts for v in pr["attributes"].values())
+    assert assetfix.simplify_glb(out) is None                                                # already light: nothing to do
+    rep2 = assetfix.repair_glb(raw, "character_3d")
+    assert "heavy" in rep2[1]
