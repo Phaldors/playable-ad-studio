@@ -313,6 +313,18 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
 .rth img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .rth.miss img{display:none}
 .rth-b{flex:1;min-width:0}
+
+.tplg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px}
+.tplg button{font:inherit;font-size:12px;font-weight:600;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px;transition:border-color .15s}
+.tplg button:hover{border-color:var(--line2)}
+.tplg button.on{border:2px solid var(--acc);padding:5px}
+.tplg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tplg .tph{width:100%;aspect-ratio:195/300;border-radius:8px;overflow:hidden;background:var(--surf)}
+.tplg .tph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.tplg .tph.miss img{display:none}
+.tplg .tpn{padding:0 2px 2px;line-height:1.25}
+.tpl-bar{position:sticky;bottom:0;margin:14px -4px -4px;padding:12px 4px 8px;background:linear-gradient(to bottom,transparent,var(--card) 18px);z-index:5}
+.tpl-bar .tpl-plan{margin:0}
 /* ---- Run page (variant workspace) ---- */
 .rw-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .rw-top h2{margin:0;font-size:20px}
@@ -370,7 +382,7 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
    <div id="tplMode">
     <p class="s" style="margin-top:10px" data-i="tpl_intro"></p>
     <h3 data-i="tpl_pick"></h3>
-    <div class="mgrid" id="tplGrid"></div>
+    <div class="tplg" id="tplGrid" role="group"></div>
     <h3 data-i="tpl_base"></h3>
     <div class="row3"><div><label data-i="tpl_title"></label><input id="tpl_title" maxlength="40" oninput="tplChanged()"></div><div><label data-i="cta_l"></label><input id="tpl_cta" maxlength="20" oninput="tplChanged()"></div><div><label data-i="f_lang"></label><select id="tpl_lang" onchange="tplLangChanged()"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="de">Deutsch</option></select></div></div>
     <div class="row2" style="margin-top:6px"><div><label data-i="tpl_hook"></label><input id="tpl_hook" maxlength="60" oninput="tplChanged()"></div><div><label data-i="tpl_win"></label><input id="tpl_win" maxlength="40" oninput="tplChanged()"></div></div>
@@ -381,8 +393,8 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
     <h3 data-i="tpl_matrix"></h3>
     <p class="s" data-i="tpl_matrix_s"></p>
     <div id="tplAxes"></div>
-    <div class="tpl-plan" id="tplPlan" aria-live="polite"></div>
-    <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="primary" id="tplGo" onclick="tplGenerate()" data-i="tpl_go"></button><label class="check" style="margin:0"><input type="checkbox" id="tpl_nogates" onchange="tplChanged()" aria-labelledby="tpl_nogates_l"><span id="tpl_nogates_l" data-i="tpl_nogates"></span></label></div>
+    <div class="tpl-bar"><div class="tpl-plan" id="tplPlan" aria-live="polite"></div>
+    <div style="margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="primary" id="tplGo" onclick="tplGenerate()" data-i="tpl_go"></button><label class="check" style="margin:0"><input type="checkbox" id="tpl_nogates" onchange="tplChanged()" aria-labelledby="tpl_nogates_l"><span id="tpl_nogates_l" data-i="tpl_nogates"></span></label></div></div>
     <div class="err" id="tplErr"></div>
    </div>
    <div id="briefMode" style="display:none">
@@ -719,7 +731,7 @@ var I = {
  steps:[['<b>Module:</b> yours if locked, otherwise the best fit for your description','<b>Config:</b> text, palette, difficulty, style, scene, font, character; validation and repair','<b>Gates G1–G17:</b> size, contrast, CTA, MRAID, touch','<b>Variants:</b> palette, CTA, hook, difficulty, style, scene, character A/B','<b>Warnings:</b> forbidden-phrase rule + hook–game judge (a warning, not a decision)','<b>Report and human sign-off:</b> Accept / Revise / Reject'],
   ['<b>Modül:</b> kilitlediysen o, yoksa tarifine uygun olan','<b>Config yazımı:</b> metin, palet, zorluk, stil, sahne, font, karakter; doğrulama ve onarım','<b>Kapılar G1–G17:</b> boyut, kontrast, CTA, MRAID, dokunmatik','<b>Varyantlar:</b> palet, CTA, hook, zorluk, stil, sahne, karakter A/B','<b>Uyarılar:</b> yasaklı ifade kuralı + hook–oyun hakemi (uyarı, karar değil)','<b>Rapor ve insan onayı:</b> Kabul / Revize / Ret']],
  h_sum:['Your selections','Seçimlerin özeti'], h_notes:['Notes','Notlar'], notes:['One production runs at a time; the rest wait in the queue. Don\'t type company or character names: the visual language is described with words. To add a new game type see <code>docs/ADDING_A_MODULE.md</code>.','Aynı anda tek üretim çalışır, diğerleri sırada bekler. Şirket adı ya da karakteri yazma: görsel dil kelimelerle tarif edilir. Yeni oyun türü eklemek için <code>docs/ADDING_A_MODULE.md</code>.'],
- jobs_t:['Jobs','İşler'], jobs_s:['Running and queued productions.','Çalışan ve sıradaki üretimler.'], runs_t:['Productions','Üretimler'], runs_s:['Open Tweaker for RL Auto-Balance, 3D/2D Asset Packs, 21-check QA, and multi-network export — or A/B Compare variants live.','RL Auto-Balance, 3D/2D Asset Pack, 21 kontrollü QA ve çoklu ağ çıkışı için Tweaker\'ı aç ya da varyantları yan yana A/B karşılaştır.'],
+ jobs_t:['Jobs','İşler'], jobs_s:['Running and queued productions.','Çalışan ve sıradaki üretimler.'], runs_t:['Productions','Üretimler'], runs_s:['Open a production to review its variants, approve the ones you want and export them for the ad networks.','Bir üretimi aç; varyantlarını incele, istediklerini onayla ve reklam ağları için indir.'],
  packs_t:['Asset packs','Varlık paketleri'], packs_s:['The studio\'s artists upload their own art and sounds here.','Firmanın sanatçıları kendi çizim ve seslerini buraya yükler.'], newpack:['+ New pack','+ Yeni paket'],
  np_name_l:['Pack name','Paket adı'], np_owner_l:['Company / artist','Firma / sanatçı'], np_note_l:['Note (optional)','Not (isteğe bağlı)'], np_rights:['I have the right to use these assets in ads and I allow their use.','Bu varlıkları reklamda kullanma hakkına sahibim ve kullanılmasına izin veriyorum.'], np_create:['Create pack','Paketi oluştur'],
  pick_pack:['Pick a pack or create a new one.','Bir paket seç ya da yeni paket oluştur.'], no_pack:['No packs yet.','Henüz paket yok.'], none_pack:['None (built-in art and sound)','Yok (yerleşik görsel ve ses)'], imgs:['images','görsel'], snds:['sounds','ses'],
@@ -740,12 +752,12 @@ var I = {
  nojobs:['No jobs yet. Start one from the "Create" tab.','Henüz iş yok. "Üret" sekmesinden başlat.'], noruns:['No productions yet.','Henüz üretim yok.'],
  passed:['{0}/{1} variants passed the automatic gates · {2} human decisions','{0}/{1} varyant otomatik kapılardan geçti · {2} insan kararı'], gatesok:['gates ✓','kapı ✓'], mode_tpl:['From a template','Şablondan'], mode_brief:['From a brief','Brief\'ten'],
  tpl_intro:['Pick a template that fits the game, set a few fields, choose what should change, and get many variants checked by the gates. No brief and no local model needed.','Oyuna uyan bir şablon seç, birkaç alan doldur, nelerin değişeceğini seç; kapılardan geçmiş çok sayıda varyant al. Brief ve yerel model gerekmez.'],
- tpl_pick:['Template','Şablon'], tpl_base:['Base settings','Temel ayarlar'], tpl_title:['Title','Başlık'], tpl_hook:['Hook','Hook'], tpl_win:['Win text','Kazanma metni'],
- tpl_matrix:['What should change','Neler değişsin'], tpl_matrix_s:['Each axis you switch on multiplies the variants (for example 3 hooks x 2 CTAs x 3 palettes = 18). The base settings above are always variant v00.','Açtığın her eksen varyant sayısını çarpar (örnek: 3 hook x 2 CTA x 3 palet = 18). Yukarıdaki temel ayarlar her zaman v00 olur.'],
+ tpl_pick:['1. Template','1. Şablon'], tpl_base:['2. Base settings','2. Temel ayarlar'], tpl_title:['Title','Başlık'], tpl_hook:['Hook','Hook'], tpl_win:['Win text','Kazanma metni'],
+ tpl_matrix:['3. What should change','3. Neler değişsin'], tpl_matrix_s:['Each axis you switch on multiplies the variants (for example 3 hooks x 2 CTAs x 3 palettes = 18). The base settings above are always variant v00.','Açtığın her eksen varyant sayısını çarpar (örnek: 3 hook x 2 CTA x 3 palet = 18). Yukarıdaki temel ayarlar her zaman v00 olur.'],
  tpl_vary:['Vary','Değiştir'], tpl_builtin:['Use built-in set','Hazır seti kullan'], tpl_lines:['One value per line','Her satıra bir değer'],
  appr_btn:['Export approved ({0})','Onaylıları indir ({0})'], appr_tip:['One zip: every approved variant for all six ad networks, with a report','Tek zip: onaylanan her varyant, altı reklam ağı için, raporla birlikte'], appr_none:['Approve at least one variant first','Önce en az bir varyantı onayla'],
  tplbk:['Use brand colours (the palette axis is switched off while this is on)','Marka renklerini kullan (açıkken palet ekseni kapanır)'], tplbk_ok:['Colours pass the contrast rules unchanged.','Renkler kontrast kurallarını olduğu gibi geçiyor.'], tplbk_adj:['Adjusted to keep text and button readable: {0}','Okunabilirlik için ayarlandı: {0}'],
- rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video Ad (MP4)','Video Reklam (MP4)'], rw_report:['QA Report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
+ rw_openrun:['Open →','Aç →'], rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video Ad (MP4)','Video Reklam (MP4)'], rw_report:['QA Report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
  tpl_plan:['{0} variant(s) · about {1} min of gate checks','{0} varyant · kapı kontrolü yaklaşık {1} dk'], tpl_plan_ng:['{0} variant(s) · no gate checks (preview only)','{0} varyant · kapı kontrolü yok (yalnız önizleme)'], tpl_plan_skip:[' · {0} combinations skipped (rules reject them)',' · {0} kombinasyon atlandı (kurallar reddediyor)'],
  tpl_go:['Generate variants','Varyantları üret'], tpl_nogates:['Skip gate checks (faster, variants are marked "not checked")','Kapı kontrolünü atla (daha hızlı, varyantlar "denetlenmedi" işaretlenir)'], tpl_none:['Pick a template first.','Önce bir şablon seç.'],
  ax_hook:['Hook','Hook'], ax_cta:['CTA text','CTA metni'], ax_palette:['Palette','Palet'], ax_style:['Style','Stil'], ax_scene:['Scene','Sahne'], ax_character:['Character','Karakter'], ax_difficulty:['Difficulty (scale)','Zorluk (ölçek)'],
@@ -1018,9 +1030,21 @@ function setMode(m){
   $('m-tpl').classList.toggle('on', m === 'tpl'); $('m-brief').classList.toggle('on', m === 'brief'); $('m-tpl').setAttribute('aria-pressed', m === 'tpl'); $('m-brief').setAttribute('aria-pressed', m === 'brief');
   if(m === 'tpl'){ tplBuildGrid(); }
 }
+function tplThumbs(){
+  if(TPL.thumbTimer){ clearInterval(TPL.thumbTimer); }
+  api('/api/template-thumbs', { method: 'POST' }).then(function(r){
+    if(!r.missing){ return; } var tries = 0;
+    TPL.thumbTimer = setInterval(function(){
+      var miss = document.querySelectorAll('#tplGrid .tph.miss');
+      if(!miss.length || ++tries > 60){ clearInterval(TPL.thumbTimer); return; }
+      miss.forEach(function(el){ var im = new Image(), img = el.querySelector('img'); im.onload = function(){ img.src = im.src; el.classList.remove('miss'); }; im.src = img.getAttribute('src').split('?')[0] + '?t=' + Date.now(); });
+    }, 3000);
+  }).catch(function(){});
+}
 function tplBuildGrid(){
   if(!OPT || !$('tplGrid')){ return; }
-  $('tplGrid').innerHTML = OPT.module.map(function(m){ return '<button type="button" data-tm="' + esc(m.id) + '" onclick="tplPick(\'' + esc(m.id) + '\')">' + esc(mlabel(m)) + '</button>'; }).join('');
+  $('tplGrid').innerHTML = OPT.module.map(function(m){ return '<button type="button" data-tm="' + esc(m.id) + '" onclick="tplPick(\'' + esc(m.id) + '\')"><div class="tph"><img alt="" loading="lazy" src="/api/template-thumb/' + encodeURIComponent(m.id) + '.jpg" onerror="this.parentNode.classList.add(\'miss\')"></div><div class="tpn">' + esc(mlabel(m)) + '</div></button>'; }).join('');
+  tplThumbs();
   if(!TPL.module || !OPT.module.some(function(m){ return m.id === TPL.module; })){ TPL.module = ''; if(OPT.module[0]){ tplPick(OPT.module[0].id); } }
   else { tplMarkGrid(); }
 }
@@ -1136,7 +1160,7 @@ function renderRuns(){
       '<button class="sec danger" onclick="delRun(\'' + r.id + '\')">' + t('delrun') + '</button>' +
       '</div></details></div></div>' +
       '<div class="chips2"><span class="chip acc">' + esc(r.module || '?') + '</span>' + metaChips + '</div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:6px"><span>' + (r.decided ? t('passed', r.passed, r.variants, r.decided) : t('nodec', r.passed, r.variants)) + (r.pending ? t('pendrev', r.pending) : '') + '</span><span style="color:var(--acc2);font-weight:700">Open Studio →</span></div></div></div></div>';
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:6px"><span>' + (r.decided ? t('passed', r.passed, r.variants, r.decided) : t('nodec', r.passed, r.variants)) + (r.pending ? t('pendrev', r.pending) : '') + '</span><span style="color:var(--acc2);font-weight:700">' + t('rw_openrun') + '</span></div></div></div></div>';
   }).join('') : '<div class="empty">' + t('noruns') + '</div>';
 }
 function refresh(){
@@ -1307,7 +1331,7 @@ function rwThumbs(){
       if(!miss.length || ++RW.thumbTries > 60){ clearInterval(RW.thumbTimer); return; }
       miss.forEach(function(el){ var id = el.getAttribute('data-miss'), im = new Image(); im.onload = function(){ if(el.parentNode){ el.outerHTML = rwThumb({ id: id }); } }; im.src = '/api/run/' + encodeURIComponent(RW.id) + '/thumb/' + id + '.jpg?t=' + Date.now(); });
     }, 2500);
-  });
+}).catch(function(){});
 }
 function rwDecide(vid, kind, ev){
   ev.stopPropagation();
@@ -1315,7 +1339,7 @@ function rwDecide(vid, kind, ev){
     if(!r.ok || !r.decisions){ return; }
     RW.data.variants.forEach(function(v){ v.decision = r.decisions[v.id] || v.decision || null; });
     rwDraw();
-  });
+  }).catch(function(){});
 }
 function rwSelect(vid){ RW.sel = vid; rwDraw(true); }
 function rwDraw(keepFrame){

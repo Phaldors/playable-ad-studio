@@ -11,6 +11,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com). The project is a 
 ### Added (run page)
 - Studio: opening a production now shows a full page (`#run/<id>`, survives reload) instead of a modal: card grid with first-frame thumbnails (made once per variant in the background, cached under `runs/<run>/thumbs/`), filter chips with counts (all, passed, failed, not checked, approved, undecided), approve and reject on every card, an inspector with a live preview, what differs from the base, the gate result and the decision, and an "Export approved (N)" button. A/B Compare, Video and QA Report stay as buttons on the page; Edit opens the existing tweaker. The preview is removed when you leave the page, so a playing game stops making sound.
 
+### Changed (interface)
+- No emoji anywhere in the interface: plain labels, plain status marks, one SVG icon for the theme toggle.
+- The Studio list shows a first-frame thumbnail on every production card; missing ones are generated in the background, one run at a time.
+- Modal content stays inside the viewport (the Project Studio modal cut off its buttons at 1024 px); A/B Compare's Back button returns to the run page.
+
 ### Added (brand colours in template mode)
 - Create, "From a template": a "Use brand colours" switch with three colour pickers (primary, accent, CTA). The colours go through the same contrast fixing as the brief path (`studio/brandkit.py`), the base variant `v00` and every other variant carry them, and the palette axis is switched off while it is on (it would replace the brand colours). A note says when a colour had to be adjusted. Still brief-path only: forbidden phrases, font and logo from a brand-kit file.
 
