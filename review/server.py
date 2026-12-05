@@ -383,6 +383,20 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             return self.wfile.write(data)
+        mth = re.match(r"^/api/run/([A-Za-z0-9_-]+)/thumb/(v\d{2,3})\.jpg$", p)
+        if mth:
+            d = run_dir(mth.group(1))
+            from studio import thumbs
+            fp = d and thumbs.thumb_path(d, mth.group(2))
+            if not fp or not fp.exists():
+                return self._send(404, {"error": "no thumbnail yet"})
+            data = fp.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "max-age=3600")
+            self.end_headers()
+            return self.wfile.write(data)
         mled = re.match(r"^/api/run/([A-Za-z0-9_-]+)/ledger$", p)
         if mled:
             d = run_dir(mled.group(1))
@@ -615,6 +629,13 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
             except Exception as e:  # noqa: BLE001
                 return self._send(400, {"error": repr(e)[:150]})
             return self._send(404, {"error": "yok"})
+        mtp = re.match(r"^/api/run/([A-Za-z0-9_-]+)/thumbs$", self.path)
+        if mtp:
+            d = run_dir(mtp.group(1))
+            if not d:
+                return self._send(404, {"error": "run not found"})
+            from studio import thumbs
+            return self._send(200, {"missing": thumbs.start_background(d)})
         if self.path == "/api/brandkit":
             try:
                 n = int(self.headers.get("Content-Length", 0))
