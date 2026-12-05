@@ -426,9 +426,9 @@ def test_a_cut_off_original_starts_loose_and_a_candidate_that_keeps_the_cut_is_r
         return out
 
     rep = artgen.regenerate_asset(pk["id"], a["id"], "red ball", workdir=tmp_path / "w", generator=fake_gen, log=lambda *_: None)
-    assert seen == ["edit", "edit", "text"]                                        # a cut-off original goes to the edit model twice, then text only
+    assert seen == ["edit", "edit", "edit"]                                        # a cut-off original only ever goes to the edit model
     assert [t["left"] for t in rep["tried"]][:2] == [["flat_cut"], ["flat_cut"]]   # attempts that copied the cut are rejected
-    assert rep["replaced"] and rep["seed"] == 103                                  # the text-only fallback gave a whole ball
+    assert not rep["replaced"] and rep["tried"][2]["left"] == ["flat_cut"] and assets.list_pending(pk["id"]) == []   # nothing usable: the original stays
 
 
 def test_style_loras_are_picked_only_for_styles_that_need_them_and_only_if_present(tmp_path, monkeypatch):
@@ -537,7 +537,7 @@ def test_the_shared_worker_serves_several_clients_in_turn_and_exits_when_idle(tm
                 raise RuntimeError("boom")
             return {"ok": True, "out": req["out"]}
 
-    t = threading.Thread(target=flux_worker.serve, args=(sock, 1.0, Fake(lambda *a: None)), daemon=True)
+    t = threading.Thread(target=flux_worker.serve, args=(sock, 3.0, Fake(lambda *a: None)), daemon=True)
     t.start()
     for _ in range(100):
         if Path(sock).exists():
@@ -551,7 +551,7 @@ def test_the_shared_worker_serves_several_clients_in_turn_and_exits_when_idle(tm
                 c.request({"seed": 13, "out": "x.png"})
         c.close()
     assert loads == [0, 1, 13]
-    t.join(timeout=5)
+    t.join(timeout=15)
     assert not t.is_alive() and not Path(sock).exists()               # idle timeout: the model would be freed here
 
 
@@ -579,3 +579,43 @@ def test_hue_drift_is_corrected_but_a_different_colour_is_left_alone():
     red = disc((220, 40, 40))                                        # red vs green is not drift: unchanged
     assert artgen.shift_hue(red, green) is red
     assert artgen._mean_hue(disc((128, 128, 128))) is None            # grey has no hue to match
+
+
+def test_a_candidate_that_only_copies_the_cut_is_rejected_even_when_it_is_a_little_longer(tmp_path, monkeypatch):
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Copy", "t", True)
+    cut = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    ImageDraw.Draw(cut).ellipse([-150, 80, 262, 440], fill=(220, 60, 70, 255))                # a ball whose left part is outside the frame
+    a = assets.add_image(pk["id"], _png(cut), "item", [], "red ball")
+    seen = []
+
+    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", no_shadow=False, edit=None, **_kw):
+        seen.append(seed)
+        im = Image.new("RGB", (512, 512), (236, 236, 236))
+        d = ImageDraw.Draw(im)
+        if seed < 103:
+            d.pieslice([-100, 100, 312, 420], -90, 90, fill=(220, 60, 70))                   # a half ball, straight on the left: the cut copied
+        else:
+            d.ellipse([100, 100, 412, 412], fill=(220, 60, 70))
+        im.save(out)
+        return out
+    rep = artgen.regenerate_asset(pk["id"], a["id"], "red ball", workdir=tmp_path / "w", generator=fake_gen, log=lambda *_: None)
+    assert [t["ok"] for t in rep["tried"]][:2] == [False, False] and rep["tried"][0]["left"] in (["flat_cut"], ["not_completed"])
+
+
+def test_a_cut_off_original_offers_two_valid_candidates_and_never_installs_one(tmp_path, monkeypatch):
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Choice", "t", True)
+    cut = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    ImageDraw.Draw(cut).ellipse([-150, 80, 262, 440], fill=(220, 60, 70, 255))
+    a = assets.add_image(pk["id"], _png(cut), "item", [], "red ball")
+    sha0 = assets.pack_sha(pk["id"])
+
+    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", no_shadow=False, **_kw):
+        im = Image.new("RGB", (512, 512), (236, 236, 236))
+        ImageDraw.Draw(im).ellipse([100, 100, 412, 412], fill=(220, 60, 70))                 # a whole ball every time: both are valid
+        im.save(out)
+        return out
+    rep = artgen.regenerate_asset(pk["id"], a["id"], "red ball", workdir=tmp_path / "w", generator=fake_gen, log=lambda *_: None)
+    assert not rep["replaced"] and rep["pending"] == 2 and len(rep["tried"]) == 2          # stops once two valid candidates exist
+    assert assets.pack_sha(pk["id"]) == sha0

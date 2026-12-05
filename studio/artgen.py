@@ -523,7 +523,8 @@ REFERENCE_STRENGTHS = (0.6, 0.4, 0.0)
 # the plum, 0.2 completed both but lost the style), so those start looser and a candidate that still ends in a straight line is rejected.
 CUT_STRENGTHS = (0.3, 0.2, 0.0)
 # ... and the edit model does better than img2img here: it completes the part while looking at the real picture, so cut-off originals try "edit" twice first
-CUT_MODES = ("edit", "edit", "text")
+CUT_MODES = ("edit", "edit", "edit")   # no text-only last resort for a cut-off original: it ignores the picture and gave an unrelated character in 2 of 56 real cases
+OPAQUE_MODES = ("edit", "edit", "text")      # an opaque original keeps the text-only last resort (4 of 4 real ones came out right on the first edit)
 EDIT_BG = (120, 120, 120)   # the init picture's backdrop for the edit model; keyed out afterwards, and far from both white outlines and dark bodies
 
 
@@ -562,6 +563,7 @@ def completion(cand: Image.Image, ref: Image.Image, cut_sides: list) -> float | 
 
 
 MIN_COMPLETION = 1.12     # below this the candidate is no longer than the cut original: nothing was added
+FLAT_MIN_COMPLETION = 1.5  # a straight edge on the cut side is only believed natural (a gem's flat top) when the object is clearly longer than what the original showed
 
 
 def similarity(cand: Image.Image, ref: Image.Image, cut_sides: list | None = None) -> dict:
@@ -599,6 +601,9 @@ def _copied_cut(cut_sides: list, flats: list) -> bool:
 MIN_SIMILARITY = 0.5   # measured valid candidates scored 0.83-1.0; below this an edit/img2img result is a different picture (the text-only last resort is exempt: it has no reference)
 EDIT_STEPS = 12    # measured on 10 real cut-off sprites: 12 steps gave the same quality as 30 (similarity 0.88 vs 0.88, all 10 completed) in 41% less time
 REGEN_STEPS = int(os.environ.get("PA_REGEN_STEPS", "0") or 0)     # 0 = generate()'s default (30); fewer steps are faster
+# A cut-off original is NEVER installed without the user's choice: on 54 hand-rated results about 18% were visibly wrong (a different object, a copied cut, artefacts), and none of the measures
+# (similarity, colour distance, outline darkness, detail, colour histogram) told them from the good ones. The user picks from CUT_CHOICES valid candidates or keeps the original.
+CUT_CHOICES = 2
 CONFIDENT_SIM = 0.75    # at or above this the best candidate is installed straight away; below it the user picks from the candidates
 EARLY_STOP = 0.85      # a valid candidate this close to the original ends the search; below it the remaining seeds are tried and the closest valid one wins
 
@@ -645,7 +650,8 @@ def regenerate_asset(pack_id: str, aid: str, subject: str, lora: Path | None = N
         strength = sched[min(n, len(sched) - 1)] if init_path else 0.0
         mode = "text"
         if init_path and use_edit:
-            mode = CUT_MODES[min(n, len(CUT_MODES) - 1)]
+            modes = CUT_MODES if was_cut else OPAQUE_MODES
+            mode = modes[min(n, len(modes) - 1)]
             strength = 0.0
             if mode == "edit":
                 extra = {"edit": init_path, **({"remove_bg": True} if was_opaque else {})}
@@ -659,8 +665,12 @@ def regenerate_asset(pack_id: str, aid: str, subject: str, lora: Path | None = N
         res = assetfix.fix_image(cand, role, bg_hex)
         ok, st = quality(res["image"], role=role, bg_hex=bg_hex, min_contrast=2.0)
         left = [i["id"] for i in res["remaining"]]
-        if was_cut and _copied_cut(cut_sides, assetfix.flat_edges(res["image"])) and (completion(res["image"], ref_img, cut_sides) or 0) < MIN_COMPLETION:
-            left.append("flat_cut")                                   # the candidate copied the cut edge: not a completed sprite
+        if was_cut and ref_img is not None:
+            comp = completion(res["image"], ref_img, cut_sides)
+            if _copied_cut(cut_sides, assetfix.flat_edges(res["image"])) and (comp or 0) < FLAT_MIN_COMPLETION:
+                left.append("flat_cut")                               # straight on the cut side and not much longer than the original: the cut was copied
+            elif comp is not None and comp < MIN_COMPLETION:
+                left.append("not_completed")                          # nothing was added in the cut direction, whatever the edge looks like (a ragged copy)
         valid = ok and not left
         sim = similarity(res["image"], ref_img, cut_sides) if (valid and ref_img is not None) else {}
         if valid and sim and mode != "text" and sim["score"] < MIN_SIMILARITY:
@@ -674,9 +684,9 @@ def regenerate_asset(pack_id: str, aid: str, subject: str, lora: Path | None = N
             valids.append((seed, score, res["image"], res))
             if best is None or score > best[0]:
                 best = (score, seed, res, entry)
-            if score >= EARLY_STOP or ref_img is None:
+            if ref_img is None or (was_cut and len(valids) >= CUT_CHOICES) or (not was_cut and score >= EARLY_STOP):
                 break
-    if best and ref_img is not None and best[0] < CONFIDENT_SIM:
+    if best and ref_img is not None and (was_cut or best[0] < CONFIDENT_SIM):
         # defect-free but not clearly the same sprite: park the candidates for the user to choose (or keep the original) instead of swapping silently
         ranked = sorted(valids, key=lambda v: -v[1])
         assets.save_pending(pack_id, aid, [(v[0], v[1], v[2]) for v in ranked])
