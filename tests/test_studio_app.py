@@ -297,8 +297,8 @@ def test_home_ui_module_lock_style_describe_own_assets_and_loading_screen(app, t
         b.close()
 
 
-def test_home_ui_english_default_toggle_and_module_emojis(app):
-    """Site varsayılan İngilizce; EN/TR düğmesi dili değiştirir ve hatırlar; modül seçeneklerinde kilit yerine oyuna uygun emoji; logo + favicon."""
+def test_home_ui_english_default_toggle_and_no_emoji(app):
+    """Site varsayılan İngilizce; EN/TR düğmesi dili değiştirir ve hatırlar; arayüzde emoji yok (tek ikon seti kararı); logo + favicon."""
     from playwright.sync_api import sync_playwright
     base, _ = app
     with sync_playwright() as p:
@@ -309,20 +309,20 @@ def test_home_ui_english_default_toggle_and_module_emojis(app):
         pg.goto(base + "/#gen")
         pg.wait_for_selector("#module option >> nth=1", state="attached")
         pg.click("#m-brief")                                                                                # Create opens in template mode; this check is about the brief form
-        assert pg.inner_text("#t-gen") == "✨ Create" and pg.inner_text("#go") == "Generate"
+        assert pg.inner_text("#t-gen") == "Create" and pg.inner_text("#go") == "Generate"
         opts = pg.eval_on_selector_all("#module option", "e => e.map(x => x.textContent)")
-        assert not any("🔒" in o for o in opts) and any(o.startswith("💎") and "Match-3" in o for o in opts) and any(o.startswith("🧪") and "Tube sort" in o for o in opts)
+        assert not any("🔒" in o for o in opts) and any(o.strip() == "Match-3" for o in opts) and any(o.strip() == "Tube sort" for o in opts)
         pg.select_option("#module", "match3")
-        assert "locked" in pg.inner_text("#modhint") and pg.inner_text("#modem") == "💎"
+        assert "locked" in pg.inner_text("#modhint") and pg.inner_text("#modem") == ""
         assert pg.eval_on_selector("header .brand img", "e => e.naturalWidth > 0")                  # logo yüklendi
         assert base and pg.evaluate("fetch('/logo.svg').then(r => r.headers.get('content-type'))") == "image/svg+xml"
         pg.click("#l-tr")
-        assert pg.inner_text("#t-gen") == "✨ Üret" and "kilitli" in pg.inner_text("#modhint")
+        assert pg.inner_text("#t-gen") == "Üret" and "kilitli" in pg.inner_text("#modhint")
         assert any("Kilitli".lower() not in o.lower() and "Eşleştir" in o or "Match-3" in o for o in pg.eval_on_selector_all("#module option", "e => e.map(x => x.textContent)"))
         pg.reload(); pg.wait_for_selector("#module option >> nth=1", state="attached")
-        assert pg.inner_text("#t-gen") == "✨ Üret"                                                   # tercih hatırlandı
+        assert pg.inner_text("#t-gen") == "Üret"                                                   # tercih hatırlandı
         pg.click("#l-en")
-        assert pg.inner_text("#t-gen") == "✨ Create"
+        assert pg.inner_text("#t-gen") == "Create"
         assert not errs, errs
         b.close()
 

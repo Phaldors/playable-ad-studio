@@ -307,6 +307,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible,.run:focus-visible,.p
 .tpl-plan.bad{background:rgba(239,68,68,.12);color:#ef4444}
 label.req::after{content:' *';color:#ef4444;font-weight:700}
 
+
 /* ---- Run page (variant workspace) ---- */
 .rw-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .rw-top h2{margin:0;font-size:20px}
@@ -352,7 +353,7 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
  <div class="brand"><img src="/logo.svg" alt=""><div class="wm">Playable Ad <span>Studio</span><small data-i="tagline"></small></div></div>
  <nav aria-label="Main"><button id="t-gen" onclick="tab('gen')" data-i="tab_gen"></button><button id="t-runs" class="on" onclick="tab('runs')" data-i="tab_runs"></button><button id="t-assets" onclick="tab('assets')" data-i="tab_assets"></button><button id="t-ai" onclick="tab('ai')" data-i="tab_ai"></button><button id="t-ana" onclick="tab('ana')" data-i="tab_ana"></button></nav>
  <div class="lang" id="lang"><button id="l-en" onclick="setLang('en')">EN</button><button id="l-tr" onclick="setLang('tr')">TR</button></div>
- <button type="button" class="tbtn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+ <button type="button" class="tbtn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
  <div class="chips" id="chips"></div>
 </header>
 <main>
@@ -384,7 +385,7 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
    <div style="display:flex;gap:8px"><select id="preset" aria-label="Ready brief"></select><button class="sec" onclick="loadPreset()" data-i="fill"></button></div>
    <div id="tryEx" class="hint" style="margin:8px 0;display:none"><button type="button" class="primary" onclick="tryExample()" data-i="tryex"></button> <span data-i="tryex_s"></span></div>
    <h3>Brief</h3>
-   <div class="row3"><div><label data-i="gname_l"></label><input id="game_name" maxlength="40"></div><div><label data-i="cta_l"></label><input id="cta_text" maxlength="20" placeholder="PLAY FREE"></div><div><label data-i="f_lang"></label><select id="language" onchange="locks()"><option value="en">🇬🇧 English</option><option value="tr">🇹🇷 Türkçe</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option></select></div></div>
+   <div class="row3"><div><label data-i="gname_l"></label><input id="game_name" maxlength="40"></div><div><label data-i="cta_l"></label><input id="cta_text" maxlength="20" placeholder="PLAY FREE"></div><div><label data-i="f_lang"></label><select id="language" onchange="locks()"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="de">Deutsch</option></select></div></div>
    <div style="margin-top:6px"><label data-i="store_l"></label><input id="store_url" maxlength="280" placeholder="https://apps.apple.com/app/id… · https://play.google.com/store/apps/details?id=…"></div>
    <div class="row3"><div><label data-i="genre_l"></label><input id="genre" placeholder="match-3 puzzle"></div><div><label data-i="aud_l"></label><input id="audience" placeholder="adults"></div><div><label data-i="tone_l"></label><input id="tone" placeholder="sparkly, exciting"></div></div>
    <div class="mod-head"><h3 data-i="h_type"></h3><select id="module" onchange="onModule()" aria-label="Module"></select></div>
@@ -512,18 +513,18 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
    <div style="margin-top:8px"><label data-i="ai_prompt_l"></label>
     <div style="display:flex;gap:8px">
      <input id="aiPrompt" style="flex:1" placeholder="e.g. flat brick floor, golden crown, pembe mermer zemin…" onkeydown="if(event.key==='Enter'){event.preventDefault();aiAddItem();}">
-     <button class="sec" id="aiEnhBtn" onclick="aiEnhancePrompt()" title="Expand short idea into a studio FLUX.2 prompt using local Ollama">✨ Enhance</button>
+     <button class="sec" id="aiEnhBtn" onclick="aiEnhancePrompt()" title="Expand short idea into a studio FLUX.2 prompt using local Ollama">Enhance</button>
      <button class="sec" onclick="aiAddItem()" data-i="ai_add_btn"></button>
     </div>
     <div class="hint" id="aiEnhMsg" style="margin-top:4px"></div>
    </div>
    <div class="hint" style="margin-top:10px" data-i="ai_presets_l"></div>
    <div class="ai-presets">
-    <button class="sec sm" onclick="aiPreset('royal_tiles')">💎 Match-3 Royal (4 Tiles + BG)</button>
-    <button class="sec sm" onclick="aiPreset('boosters')">🚀 Match-3 Boosters (4)</button>
-    <button class="sec sm" onclick="aiPreset('mascot')">🦊 Reactive Mascot (3 Moods)</button>
-    <button class="sec sm" onclick="aiPreset('dungeon')">⚔️ Dungeon Rescue Pack</button>
-    <button class="sec sm" onclick="aiPreset('bakery')">🧁 Cozy Bakery Merge (6)</button>
+    <button class="sec sm" onclick="aiPreset('royal_tiles')">Match-3 Royal (4 Tiles + BG)</button>
+    <button class="sec sm" onclick="aiPreset('boosters')">Match-3 Boosters (4)</button>
+    <button class="sec sm" onclick="aiPreset('mascot')">Reactive Mascot (3 Moods)</button>
+    <button class="sec sm" onclick="aiPreset('dungeon')">Dungeon Rescue Pack</button>
+    <button class="sec sm" onclick="aiPreset('bakery')">Cozy Bakery Merge (6)</button>
    </div>
    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
     <h3 style="margin:0"><span data-i="ai_queue_l"></span> (<span id="aiCount">0</span>)</h3>
@@ -533,7 +534,7 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
    <div class="row2">
     <div><label data-i="ag_style"></label>
      <select id="aiStyle">
-      <option value="raw" selected>✨ Free Prompt (No Override)</option>
+      <option value="raw" selected>Free Prompt (No Override)</option>
       <option value="royal2d">royal2d (Hand-painted 2D Royal)</option>
       <option value="jelly2d">jelly2d (Soft 2D Jelly)</option>
       <option value="2d">2d (Classic 2D)</option>
@@ -581,11 +582,11 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
 </section>
 <section id="p-ana" style="display:none">
  <div class="ana-tabs" id="anaTabs">
-  <button type="button" class="on" data-at="overview" onclick="anaSub('overview')">📊 Overview &amp; Judge</button>
-  <button type="button" data-at="rl" onclick="anaSub('rl')">🎮 RL Simulator (4 Games)</button>
+  <button type="button" class="on" data-at="overview" onclick="anaSub('overview')">Overview &amp; Judge</button>
+  <button type="button" data-at="rl" onclick="anaSub('rl')">RL Simulator (4 Games)</button>
   <span class="ana-sep" data-i="ana_sep" title="The attribution tables behind these two tabs are synthetic (generated or uploaded by you); no real ad network is connected">Data lab · synthetic UA ▸</span>
-  <button type="button" class="synth" data-at="ua" onclick="anaSub('ua')">🚀 UA &amp; Bayesian A/B</button>
-  <button type="button" class="synth" data-at="sql" onclick="anaSub('sql')">🧠 SQL &amp; RAG Memory</button>
+  <button type="button" class="synth" data-at="ua" onclick="anaSub('ua')">UA &amp; Bayesian A/B</button>
+  <button type="button" class="synth" data-at="sql" onclick="anaSub('sql')">SQL &amp; RAG Memory</button>
  </div>
  <div class="ana-pane" id="ap-overview">
   <div class="kpis" id="anaKpis"></div>
@@ -616,13 +617,13 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
   <div class="synth-note" data-i="syn_ua" data-h="1"></div>
   <div class="card">
    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-    <div><h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">📊 UA Creative Telemetry &amp; Bayesian A/B Attribution <span id="uaSrcBadge" class="chip warn" title="Deterministic telemetry modulated by real Chrome gate + VLM judge signals; upload AppsFlyer/Adjust/BigQuery CSV for live data">Simulated UA Feed · MMP/BigQuery Schema</span></h2><p class="s" style="margin:0">Star-Schema warehouse (<code>fact_ad_events</code> JOIN <code>dim_creatives</code> JOIN <code>dim_networks</code>) with Monte Carlo Beta-Binomial win probabilities.</p></div>
+    <div><h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">UA Creative Telemetry &amp; Bayesian A/B Attribution <span id="uaSrcBadge" class="chip warn" title="Deterministic telemetry modulated by real Chrome gate + VLM judge signals; upload AppsFlyer/Adjust/BigQuery CSV for live data">Simulated UA Feed · MMP/BigQuery Schema</span></h2><p class="s" style="margin:0">Star-Schema warehouse (<code>fact_ad_events</code> JOIN <code>dim_creatives</code> JOIN <code>dim_networks</code>) with Monte Carlo Beta-Binomial win probabilities.</p></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
      <input type="file" aria-label="UA data CSV file" id="uaCsvFile" accept=".csv,text/csv" style="display:none" onchange="uploadUaCsv(this)">
-     <button class="sec sm" onclick="$('uaCsvFile').click()">⬆ Upload MMP CSV</button>
-     <a href="/api/analytics/ua/sample.csv" download><button class="sec sm">⬇ Sample CSV</button></a>
+     <button class="sec sm" onclick="$('uaCsvFile').click()">Upload MMP CSV</button>
+     <a href="/api/analytics/ua/sample.csv" download><button class="sec sm">Sample CSV</button></a>
      <button class="sec sm" id="uaResetBtn" style="display:none" onclick="resetUaCsv()">↺ Simulated</button>
-     <button class="primary" id="uaPromBtn" onclick="promoteUa()">🚀 Promote Top UA Winners → RAG Memory</button>
+     <button class="primary" id="uaPromBtn" onclick="promoteUa()">Promote Top UA Winners → RAG Memory</button>
     </div>
    </div>
    <div id="uaMeta" class="hint" style="margin-top:8px"></div>
@@ -635,12 +636,12 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
  <div class="ana-pane" id="ap-rl" style="display:none">
   <div class="card">
    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-    <div><h2>🎮 Multi-Game RL Gameplay Simulator (Random vs. Greedy vs. Q-Learning)</h2><p class="s" style="margin:0">Simulate player policies across 4 flagship puzzle genres to measure Win Rate %, Near-Miss tension, and difficulty balance.</p></div>
+    <div><h2>Multi-Game RL Gameplay Simulator (Random vs. Greedy vs. Q-Learning)</h2><p class="s" style="margin:0">Simulate player policies across 4 flagship puzzle genres to measure Win Rate %, Near-Miss tension, and difficulty balance.</p></div>
     <select aria-label="Game to simulate" id="simGame" onchange="onSimGame()" style="width:auto;min-width:190px;font-weight:700">
-     <option value="match3">💎 Match-3 Puzzle</option>
-     <option value="block_blast">🧱 Block Blast</option>
-     <option value="bottle_sort">🧪 Bottle Sort</option>
-     <option value="merge_up">✨ Merge Up</option>
+     <option value="match3">Match-3 Puzzle</option>
+     <option value="block_blast">Block Blast</option>
+     <option value="bottle_sort">Bottle Sort</option>
+     <option value="merge_up">Merge Up</option>
     </select>
    </div>
    <div id="simFields" style="margin-top:10px"></div>
@@ -668,11 +669,11 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
    <div id="anaSqlOut" style="overflow:auto;margin-top:10px"></div>
   </div>
   <div class="card" style="margin-top:18px">
-   <h2>🧠 RAG Creative Memory (Hybrid RRF Vector Retrieval)</h2>
+   <h2>RAG Creative Memory (Hybrid RRF Vector Retrieval)</h2>
    <p class="s">TF-IDF + optional Ollama Dense Embeddings fused via RRF (<code>k=60</code>) over human-approved creatives and promoted Bayesian UA winners.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
     <input id="ragQ" style="flex:1;min-width:220px" value="royal gem match-3 golden crown" placeholder="e.g. dungeon knight rescue, cozy bakery merge..." onkeydown="if(event.key==='Enter'){event.preventDefault();runRag();}">
-    <button class="primary" onclick="runRag()">🔍 Retrieve Top Winners</button>
+    <button class="primary" onclick="runRag()">Retrieve Top Winners</button>
    </div>
    <div id="ragMeta" class="hint" style="margin-top:8px"></div>
    <div id="ragOut" style="margin-top:8px;overflow:auto"></div>
@@ -695,8 +696,8 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
 <script>
 /* ---------------- i18n: varsayılan İngilizce, isteğe bağlı Türkçe ---------------- */
 var I = {
- tagline:['Local AI Studio for Playable Ads','Playable Reklamlar için Yerel AI Stüdyosu'], tab_gen:['✨ Create','✨ Üret'], tab_runs:['🎮 Studio','🎮 Stüdyo'], tab_assets:['📦 Assets','📦 Varlıklar'], tab_ai:['🎨 AI Art','🎨 AI Görsel'], tab_ana:['📊 Insights','📊 İçgörüler'], ana_sep:['Data lab · synthetic UA ▸','Veri laboratuvarı · sentetik UA ▸'], syn_ua:['<b>Synthetic data.</b> The attribution rows (impressions, installs, spend, D7 revenue) are generated for this demo or come from a CSV you upload. No real ad network or MMP is connected, so these numbers say nothing about real campaign performance.','<b>Sentetik veri.</b> Atıf satırları (gösterim, kurulum, harcama, 7. gün geliri) bu demo için üretilir ya da yüklediğin bir CSV den gelir. Gerçek bir reklam ağı ya da MMP bağlı değil, bu sayılar gerçek kampanya performansı hakkında bir şey söylemez.'], syn_sql:['<b>Mixed data.</b> <code>runs</code>, <code>variants</code> and <code>decisions</code> are real records of this studio; the Star Schema tables (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>) hold synthetic attribution data.','<b>Karışık veri.</b> <code>runs</code>, <code>variants</code> ve <code>decisions</code> bu stüdyonun gerçek kayıtları; yıldız şema tabloları (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>) sentetik atıf verisi içerir.'], tab_review:['Review →','İnceleme →'],
- new_title:['✨ Create','✨ Üret'], new_sub:['Pick a template, choose what should vary (hook, CTA, palette…), and get up to 30 variants, each run through the automatic checks. Or start from a brief.','Bir şablon seç, neyin değişeceğini belirle (hook, CTA, palet…); 30 varyanta kadar üretilsin, her biri otomatik kontrolden geçsin. İstersen brief ile başla.'],
+ tagline:['Local AI Studio for Playable Ads','Playable Reklamlar için Yerel AI Stüdyosu'], tab_gen:['Create','Üret'], tab_runs:['Studio','Stüdyo'], tab_assets:['Assets','Varlıklar'], tab_ai:['AI Art','AI Görsel'], tab_ana:['Insights','İçgörüler'], ana_sep:['Data lab · synthetic UA ▸','Veri laboratuvarı · sentetik UA ▸'], syn_ua:['<b>Synthetic data.</b> The attribution rows (impressions, installs, spend, D7 revenue) are generated for this demo or come from a CSV you upload. No real ad network or MMP is connected, so these numbers say nothing about real campaign performance.','<b>Sentetik veri.</b> Atıf satırları (gösterim, kurulum, harcama, 7. gün geliri) bu demo için üretilir ya da yüklediğin bir CSV den gelir. Gerçek bir reklam ağı ya da MMP bağlı değil, bu sayılar gerçek kampanya performansı hakkında bir şey söylemez.'], syn_sql:['<b>Mixed data.</b> <code>runs</code>, <code>variants</code> and <code>decisions</code> are real records of this studio; the Star Schema tables (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>) hold synthetic attribution data.','<b>Karışık veri.</b> <code>runs</code>, <code>variants</code> ve <code>decisions</code> bu stüdyonun gerçek kayıtları; yıldız şema tabloları (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>) sentetik atıf verisi içerir.'], tab_review:['Review →','İnceleme →'],
+ new_title:['Create','Üret'], new_sub:['Pick a template, choose what should vary (hook, CTA, palette…), and get up to 30 variants, each run through the automatic checks. Or start from a brief.','Bir şablon seç, neyin değişeceğini belirle (hook, CTA, palet…); 30 varyanta kadar üretilsin, her biri otomatik kontrolden geçsin. İstersen brief ile başla.'],
  preset_l:['Start from a ready brief','Hazır brief ile başla'], fill:['Fill','Doldur'], gname_l:['Game name (fictional, max 40 chars)','Oyun adı (kurgusal, en çok 40 karakter)'], cta_l:['CTA text (max 20)','CTA metni (en çok 20)'],
  genre_l:['Genre','Tür'], aud_l:['Audience','Kitle'], tone_l:['Tone','Ton'], h_type:['Game type','Oyun türü'], mod_l:['Module (locked choice)','Modül (kilitli seçim)'],
  mech_l:['How is it played? (your own description; the system picks a fitting module)','Oyun nasıl oynanır? (kendi tarifin; sistem uygun modülü seçer)'],
@@ -726,7 +727,7 @@ var I = {
  tips:[['<b>Gates G1–G17</b> check size, contrast, CTA and touch behaviour; a variant that fails never ships.','<b>The judge is only a warning.</b> It flags a hook that does not match the game; you decide.','<b>Variants</b> are built as A/B over palette, CTA, hook, difficulty, style, scene and character.','<b>Forbidden phrases</b> are checked strictly by word match.','<b>Sound</b> is synthesized with Web Audio; if the artist pack has sounds, those are used instead.','<b>The same config gives the same game:</b> seeded generation makes results replayable.','<b>Artist assets</b> replace the built-in emoji and art for the roles the chosen pack contains.','<b>Error repair:</b> if a config is rejected the error is fed back to the model and retried.'],
   ['<b>Kapılar G1–G17</b> boyutu, kontrastı, CTA\'yı ve dokunmatik davranışı denetler; geçmeyen varyant yayınlanmaz.','<b>Hakem yalnızca uyarıdır.</b> Hook ile oyunun uyuşmadığını işaretler, kararı sen verirsin.','<b>Varyantlar</b> palet, CTA, hook, zorluk, stil, sahne ve karakter üzerinden A/B olarak üretilir.','<b>Yasaklı ifadeler</b> kelime eşleşmesiyle kesin olarak kontrol edilir.','<b>Ses</b> Web Audio ile sentezlenir; sanatçı paketinde ses varsa onun sesi kullanılır.','<b>Aynı config aynı oyunu verir:</b> tohumlu üretim sayesinde sonuçlar tekrar oynatılabilir.','<b>Sanatçı varlıkları</b> seçili pakette olan rollerde yerleşik emoji ve çizimin yerine geçer.','<b>Hata onarımı:</b> config reddedilirse hata mesajı modele geri verilir ve yeniden denenir.']],
  ld_title:['Building your game…','Oyunun üretiliyor…'], ld_variants:['variants','varyant'], ld_bg:['Continue in background','Arka planda devam et'], cancel:['Cancel','İptal'], queued:['Queued: #{0} (starts when the previous production ends)','Sırada: #{0} (önceki üretim bitince başlar)'],
- ready:['Ready!','Hazır!'], built:['{0} is ready','{0} üretildi'], readytip:['🎉 You can preview it, open it for human sign-off, or read the report.','🎉 Önizleyebilir, insan onayına açabilir ya da raporu okuyabilirsin.'],
+ ready:['Ready!','Hazır!'], built:['{0} is ready','{0} üretildi'], readytip:['You can preview it, open it for human sign-off, or read the report.','Önizleyebilir, insan onayına açabilir ya da raporu okuyabilirsin.'],
  preview:['Preview','Önizle'], review:['Review','İncele'], report:['Report','Rapor'], newgen:['New production','Yeni üretim'], delrun:['Delete','Sil'], dev_pp:['Phone ↕','Telefon ↕'], dev_pl:['Phone ↔','Telefon ↔'], dev_tp:['Tablet ↕','Tablet ↕'], dev_tl:['Tablet ↔','Tablet ↔'], nogates:['This run stopped at the gates ({0}); showing its main game, which did not pass.','Bu üretim kapılarda durdu ({0}); geçemeyen ana oyun gösteriliyor.'], nogame:['No playable was produced for this run.','Bu üretim için oyun üretilemedi.'], confirm_run:['Delete this production? It is moved to the trash folder (runs/_trash), not erased.','Bu üretim silinsin mi? Kalıcı silinmez, runs/_trash klasörüne taşınır.'], cancelled:['Cancelled','İptal edildi'], failed:['Production failed','Üretim başarısız'],
  failtip:['See the log in the "Runs" tab for details. You can change the brief and try again.','Ayrıntı için "Üretimler" sekmesindeki günlüğe bak. Brief\'i değiştirip tekrar deneyebilirsin.'], back:['Back to form','Forma dön'], seelog:['View log','Günlüğü gör'],
  confirm_cancel:['Cancel this production?','Bu üretim iptal edilsin mi?'], ollama_ok:['Ollama running','Ollama çalışıyor'], ollama_off:['Ollama off','Ollama kapalı'], missing:['missing','yok'], running:['production running','üretim çalışıyor'], idle:['idle','boşta'], queuedn:['{0} queued','{0} sırada'], noserver:['server unreachable','sunucuya ulaşılamıyor'],
@@ -737,13 +738,13 @@ var I = {
  tpl_pick:['Template','Şablon'], tpl_base:['Base settings','Temel ayarlar'], tpl_title:['Title','Başlık'], tpl_hook:['Hook','Hook'], tpl_win:['Win text','Kazanma metni'],
  tpl_matrix:['What should change','Neler değişsin'], tpl_matrix_s:['Each axis you switch on multiplies the variants (for example 3 hooks x 2 CTAs x 3 palettes = 18). The base settings above are always variant v00.','Açtığın her eksen varyant sayısını çarpar (örnek: 3 hook x 2 CTA x 3 palet = 18). Yukarıdaki temel ayarlar her zaman v00 olur.'],
  tpl_vary:['Vary','Değiştir'], tpl_builtin:['Use built-in set','Hazır seti kullan'], tpl_lines:['One value per line','Her satıra bir değer'],
- appr_btn:['📦 Export approved ({0})','📦 Onaylıları indir ({0})'], appr_tip:['One zip: every approved variant for all six ad networks, with a report','Tek zip: onaylanan her varyant, altı reklam ağı için, raporla birlikte'], appr_none:['Approve at least one variant first','Önce en az bir varyantı onayla'],
+ appr_btn:['Export approved ({0})','Onaylıları indir ({0})'], appr_tip:['One zip: every approved variant for all six ad networks, with a report','Tek zip: onaylanan her varyant, altı reklam ağı için, raporla birlikte'], appr_none:['Approve at least one variant first','Önce en az bir varyantı onayla'],
  tplbk:['Use brand colours (the palette axis is switched off while this is on)','Marka renklerini kullan (açıkken palet ekseni kapanır)'], tplbk_ok:['Colours pass the contrast rules unchanged.','Renkler kontrast kurallarını olduğu gibi geçiyor.'], tplbk_adj:['Adjusted to keep text and button readable: {0}','Okunabilirlik için ayarlandı: {0}'],
  rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video Ad (MP4)','Video Reklam (MP4)'], rw_report:['QA Report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
  tpl_plan:['{0} variant(s) · about {1} min of gate checks','{0} varyant · kapı kontrolü yaklaşık {1} dk'], tpl_plan_ng:['{0} variant(s) · no gate checks (preview only)','{0} varyant · kapı kontrolü yok (yalnız önizleme)'], tpl_plan_skip:[' · {0} combinations skipped (rules reject them)',' · {0} kombinasyon atlandı (kurallar reddediyor)'],
  tpl_go:['Generate variants','Varyantları üret'], tpl_nogates:['Skip gate checks (faster, variants are marked "not checked")','Kapı kontrolünü atla (daha hızlı, varyantlar "denetlenmedi" işaretlenir)'], tpl_none:['Pick a template first.','Önce bir şablon seç.'],
  ax_hook:['Hook','Hook'], ax_cta:['CTA text','CTA metni'], ax_palette:['Palette','Palet'], ax_style:['Style','Stil'], ax_scene:['Scene','Sahne'], ax_character:['Character','Karakter'], ax_difficulty:['Difficulty (scale)','Zorluk (ölçek)'],
- gatesok:['gates ✓','kapı ✓'], tryex:['✨ Try an example','✨ Örnekle dene'], tryex_s:['Fills the selected ready brief; then press Generate.','Seçili hazır brief\'i doldurur; sonra Üret\'e bas.'], aiwarn_off:['Ollama is not running, so a production would fail. Start it (command: ollama serve) and this message goes away.','Ollama çalışmıyor, üretim başarısız olur. Başlat (komut: ollama serve); bu uyarı kendiliğinden kaybolur.'], aiwarn_miss:['Models missing: {0}. Install them with ollama pull, or the production may fail.','Eksik modeller: {0}. ollama pull ile kur, yoksa üretim başarısız olabilir.'], fixbadge:['{0} to fix','{0} düzeltilecek'], fixbadge_tip:['Open the pack and use Fix Assets','Paketi aç ve Fix Assets kullan'], ana_read:['How to read this:','Nasıl okunur:'], ana_few:['Only {0} human decisions so far: the rates are indicative, not conclusive.','Şimdilik yalnızca {0} insan kararı var: oranlar yön gösterir, kesin sonuç değildir.'], ana_recall:['The judge catches only {0}% of the variants a human did not accept, so weak variants still need human review.','Hakem, insanın kabul etmediği varyantların yalnızca %{0}\'ini yakalıyor; zayıf varyantlar için insan onayı şart.'], ana_gap:['Automatic gates pass {0}% but humans accept {1}%: passing the gates does not mean a variant is good.','Otomatik kapılar %{0} geçiriyor ama insanlar %{1} kabul ediyor: kapıdan geçmek iyi olduğu anlamına gelmez.'], hidefail:['Hide failed','Başarısızları gizle'], hidedemo:['Hide demos & tests','Demo ve testleri gizle'], gatesfail:['gates ✗','kapı ✗'], nodec:['{0}/{1} variants passed the automatic gates · awaiting human review','{0}/{1} varyant otomatik kapılardan geçti · insan onayı bekliyor'], pendrev:[' · {0} revisions waiting',' · {0} revizyon bekliyor'], notprep:[' · warnings not prepared',' · uyarılar hazırlanmadı'], loadbrief:['Load brief','Brief\'i yükle'],
+ gatesok:['gates ✓','kapı ✓'], tryex:['Try an example','Örnekle dene'], tryex_s:['Fills the selected ready brief; then press Generate.','Seçili hazır brief\'i doldurur; sonra Üret\'e bas.'], aiwarn_off:['Ollama is not running, so a production would fail. Start it (command: ollama serve) and this message goes away.','Ollama çalışmıyor, üretim başarısız olur. Başlat (komut: ollama serve); bu uyarı kendiliğinden kaybolur.'], aiwarn_miss:['Models missing: {0}. Install them with ollama pull, or the production may fail.','Eksik modeller: {0}. ollama pull ile kur, yoksa üretim başarısız olabilir.'], fixbadge:['{0} to fix','{0} düzeltilecek'], fixbadge_tip:['Open the pack and use Fix Assets','Paketi aç ve Fix Assets kullan'], ana_read:['How to read this:','Nasıl okunur:'], ana_few:['Only {0} human decisions so far: the rates are indicative, not conclusive.','Şimdilik yalnızca {0} insan kararı var: oranlar yön gösterir, kesin sonuç değildir.'], ana_recall:['The judge catches only {0}% of the variants a human did not accept, so weak variants still need human review.','Hakem, insanın kabul etmediği varyantların yalnızca %{0}\'ini yakalıyor; zayıf varyantlar için insan onayı şart.'], ana_gap:['Automatic gates pass {0}% but humans accept {1}%: passing the gates does not mean a variant is good.','Otomatik kapılar %{0} geçiriyor ama insanlar %{1} kabul ediyor: kapıdan geçmek iyi olduğu anlamına gelmez.'], hidefail:['Hide failed','Başarısızları gizle'], hidedemo:['Hide demos & tests','Demo ve testleri gizle'], gatesfail:['gates ✗','kapı ✗'], nodec:['{0}/{1} variants passed the automatic gates · awaiting human review','{0}/{1} varyant otomatik kapılardan geçti · insan onayı bekliyor'], pendrev:[' · {0} revisions waiting',' · {0} revizyon bekliyor'], notprep:[' · warnings not prepared',' · uyarılar hazırlanmadı'], loadbrief:['Load brief','Brief\'i yükle'],
  briefloaded:['Brief loaded into the form; edit it and generate again.','Brief forma yüklendi; değiştirip yeniden üretebilirsin.'], nobrief:['No brief found for this run.','Bu run için brief bulunamadı.'], axis:['Changed axis: ','Değişen eksen: '], mainvar:['Main variant','Ana varyant'], norep:['No report.','Rapor yok.'],
  delpack:['Delete pack','Paketi sil'], rights_ok:['rights declared','haklar beyanı yapıldı'], budget:['The ad is a single HTML file, so pack size is limited: {0} / {1} KB','Reklam tek dosya HTML olduğu için paket boyutu sınırlı: {0} / {1} KB'],
  dropt:['<b>Drag files here</b> or click<br><small>Images: PNG, JPEG, WebP, GIF (SVG not accepted) · Audio: MP3, OGG, WAV, M4A (max {0} KB). Give each file a role and tags.</small>','<b>Dosyaları buraya sürükle</b> ya da tıkla<br><small>Görsel: PNG, JPEG, WebP, GIF (SVG kabul edilmez) · Ses: MP3, OGG, WAV, M4A (en çok {0} KB). Her dosyaya rol ve etiket ver.</small>'],
@@ -754,19 +755,19 @@ var I = {
  ai_pack_l:['Target Asset Pack','Hedef Varlık Paketi'], ai_newpack:['+ New Pack','+ Yeni Paket'], ai_add_t:['Add Custom Asset','Özel Varlık Ekle'],
  ai_role_l:['Role','Rol'], ai_tag_l:['Tag / Mood (optional)','Etiket / İfade (isteğe bağlı)'], ai_prompt_l:['Describe what to generate (English recommended)','Ne üretmek istediğini yaz (İngilizce önerilir)'],
  ai_add_btn:['+ Add to Queue','+ Kuyruğa Ekle'], ai_presets_l:['Or start from a 1-click hyper-casual preset:','Ya da tek tıkla hazır hyper-casual seti ekle:'],
- ai_queue_l:['Generation Queue','Üretim Kuyruğu'], ai_clear:['Clear','Temizle'], ai_gen_btn:['✨ Generate with Local AI','✨ Yerel AI ile Üret'],
+ ai_queue_l:['Generation Queue','Üretim Kuyruğu'], ai_clear:['Clear','Temizle'], ai_gen_btn:['Generate with Local AI','Yerel AI ile Üret'],
  ai_gal_t:['Pack Preview Gallery','Paket Önizleme Galerisi'], ai_gal_s:['Generated assets appear here automatically.','Üretilen varlıklar burada otomatik görünür.'],
  ai_use_btn:['Use in Create →','Üret\'te Kullan →'], ai_open_btn:['Open in Assets','Varlıklarda Aç'],
  ai_empty_q:['Queue is empty. Type any prompt above or pick a preset.','Kuyruk boş. Yukarıdan istediğini yaz ya da hazır bir set seç.'],
  ai_no_pack:['Select or create a target pack first.','Önce hedef bir paket seç veya oluştur.'],
- gen_ai_art:['✨ Auto-generate custom 2D AI art for this brief (local FLUX.2)','✨ Bu brief için özel 2D AI varlıkları otomatik üret (yerel FLUX.2)'],
- am_bi_t:['⚡ Built-in Art','⚡ Yerleşik Çizim'], am_bi_s:['Fast · built-in vectors & icons','Hızlı · yerleşik vektör ve ikonlar'],
- am_pk_t:['📦 Existing Pack','📦 Hazır Paket'], am_pk_s:['Use a saved AI or artist pack','Kayıtlı AI veya sanatçı paketi kullan'],
- am_ai_t:['✨ Generate with Local AI','✨ Yerel AI ile Üret'], am_ai_s:['Custom 2D art for this brief (FLUX.2)','Bu brief\'e özel 2D çizim üret (FLUX.2)'],
+ gen_ai_art:['Auto-generate custom 2D AI art for this brief (local FLUX.2)','Bu brief için özel 2D AI varlıkları otomatik üret (yerel FLUX.2)'],
+ am_bi_t:['Built-in Art','Yerleşik Çizim'], am_bi_s:['Fast · built-in vectors & icons','Hızlı · yerleşik vektör ve ikonlar'],
+ am_pk_t:['Existing Pack','Hazır Paket'], am_pk_s:['Use a saved AI or artist pack','Kayıtlı AI veya sanatçı paketi kullan'],
+ am_ai_t:['Generate with Local AI','Yerel AI ile Üret'], am_ai_s:['Custom 2D art for this brief (FLUX.2)','Bu brief\'e özel 2D çizim üret (FLUX.2)'],
  ai_plan_t:['What local FLUX.2 will generate for this brief:','Yerel FLUX.2 bu brief için şunları üretecek:'],
  ai_plan_custom:['Customize prompts in AI Studio →','AI Studio\'da özelleştir →'],
  ai_plan_body:['<ul><li>4 themed 2D game tiles / items matched to your brief</li><li>Reactive 2D mascot (idle, happy, sad expressions)</li><li>Full 2D background scene — automatically saved as a new pack (+3–4 min)</li></ul>','<ul><li>Brief\'ine uygun 4 adet özel 2D oyun taşı / öğesi</li><li>Oyuna tepki veren 2D maskot (idle, happy, sad ifadeleri)</li><li>Tam ekran 2D arka plan sahnesi — otomatik yeni paket olarak kaydedilir (+3–4 dk)</li></ul>'],
- go_ai:['✨ Generate Playable + AI Art','✨ Oyunu + AI Görselleri Üret']
+ go_ai:['Generate Playable + AI Art','Oyunu + AI Görselleri Üret']
 };
 var LANG = 'en';
 try { var q = /[?&]lang=(en|tr)/.exec(location.search); LANG = q ? q[1] : (localStorage.getItem('pas_lang') || 'en'); } catch(e){}
@@ -790,8 +791,8 @@ function mlabel(m){ return LANG === 'tr' ? m.label : (m.label_en || m.label); }
 function fillSel(id, vals, keep){ var cur = $(id).value; $(id).innerHTML = '<option value="">' + t('auto') + '</option>' + vals.map(function(v){ return '<option value="' + v + '">' + v + '</option>'; }).join(''); $(id).value = keep ? cur : ''; $(id).onchange = locks; }
 function fillOptions(){
   var o = OPT, cm = $('module').value || (o.module[0] && o.module[0].id) || '', cs = $('vstyle').value;
-  $('module').innerHTML = o.module.map(function(m){ return '<option value="' + m.id + '">' + (m.emoji || '🎮') + ' ' + esc(mlabel(m)) + (m.builtin ? '' : ' (' + t('plugin') + ')') + '</option>'; }).join(''); $('module').value = cm;
-  $('mgrid').innerHTML = o.module.map(function(m){ return '<button type="button" data-m="' + m.id + '" onclick="pickMod(\'' + m.id + '\')"><span>' + (m.emoji || '🎮') + '</span>' + esc(mlabel(m)) + '</button>'; }).join('');
+  $('module').innerHTML = o.module.map(function(m){ return '<option value="' + m.id + '">' + esc(mlabel(m)) + (m.builtin ? '' : ' (' + t('plugin') + ')') + '</option>'; }).join(''); $('module').value = cm;
+  $('mgrid').innerHTML = o.module.map(function(m){ return '<button type="button" data-m="' + m.id + '" onclick="pickMod(\'' + m.id + '\')">' + esc(mlabel(m)) + '</button>'; }).join('');
   $('vstyle').innerHTML = '<option value="">' + t('own_style') + '</option>' + o.visual_styles.map(function(v){ return '<option value="' + v.id + '">' + esc(LANG === 'tr' ? v.label : (v.label_en || v.label)) + '</option>'; }).join(''); $('vstyle').value = cs;
   fillSel('preferred_style', o.style, true); fillSel('preferred_scene', o.scene, true); fillSel('preferred_font', o.font, true); fillSel('preferred_character', o.character, true); onModule(true);
 }
@@ -799,7 +800,7 @@ function pickMod(id){ $('module').value = id; onModule(); }
 /* ---------------- başlangıç ---------------- */
 function applyTheme(dark){
   document.documentElement.classList.toggle('dark', !!dark);
-  var b = $('themeBtn'); if(b){ b.textContent = dark ? '☀️' : '🌙'; }
+  var b = $('themeBtn'); if(b){ b.innerHTML = dark ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'; }
 }
 function toggleTheme(){
   var next = !document.documentElement.classList.contains('dark');
@@ -821,7 +822,7 @@ function onModule(quiet){
   var id = $('module').value, m = id && modInfo(id);
   $('mechWrap').style.display = id ? 'none' : '';
   document.querySelectorAll('#mgrid button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-m') === id); });
-  $('modem').textContent = m ? (m.emoji || '🎮') : '✎';
+  $('modem').textContent = '';
   $('modhint').innerHTML = m ? t('modhint1', esc(mlabel(m)), esc(m.mechanic)) : t('modhint0');
   locks();
 }
@@ -853,7 +854,7 @@ function onPack(fromMode){
     else if(!id && ART_MODE === 'pack'){ ART_MODE = 'builtin'; ['builtin','pack','ai'].forEach(function(k){ var b = $('am-' + k); if(b){ b.classList.toggle('on', k === 'builtin'); } }); }
   }
   if($('packPickWrap')){ $('packPickWrap').style.display = (ART_MODE === 'pack') ? '' : 'none'; }
-  $('pkhint').innerHTML = p ? '📦 ' + t('pkhint1', esc(p.name), esc(p.owner), p.images, p.audio) : t('pkhint0');
+  $('pkhint').innerHTML = p ? '' + t('pkhint1', esc(p.name), esc(p.owner), p.images, p.audio) : t('pkhint0');
   locks(); est();
 }
 function setBrief(b){
@@ -872,7 +873,7 @@ function tryExample(){ loadPreset(); var g = $('go'); if(g){ g.scrollIntoView({ 
 document.addEventListener('DOMContentLoaded', function(){ if($('game_name')){ $('game_name').addEventListener('input', syncTry); } setTimeout(syncTry, 400); });
 function locks(){
   var out = [], map = { preferred_style: 'l_style', preferred_scene: 'l_scene', preferred_font: 'l_font', preferred_character: 'l_char' };
-  if($('module').value){ var m = OPT && modInfo($('module').value); out.push('<span class="chip acc">' + t('l_module') + ': ' + (m ? (m.emoji || '') + ' ' : '') + esc($('module').value) + '</span>'); }
+  if($('module').value){ var m = OPT && modInfo($('module').value); out.push('<span class="chip acc">' + t('l_module') + ': ' + '' + esc($('module').value) + '</span>'); }
   Object.keys(map).forEach(function(k){ if($(k) && $(k).value){ out.push('<span class="chip acc">' + t(map[k]) + ': ' + esc($(k).value) + '</span>'); } });
   if($('sound') && $('sound').value === '0'){ out.push('<span class="chip acc">' + t('l_muted') + '</span>'); }
   if($('asset_pack') && $('asset_pack').value){ out.push('<span class="chip acc">' + t('l_pack') + ': ' + esc($('asset_pack').value) + '</span>'); }
@@ -915,9 +916,9 @@ var LOGTR = [[/\[modül\]/g, '[module]'], [/müşteri tercihi/g, 'your choice'],
 function trLog(s){ if(LANG !== 'en'){ return s; } LOGTR.forEach(function(r){ s = s.replace(r[0], r[1]); }); return s; }
 function stageIdx(tx){ var d = -1; STAGES.forEach(function(s, i){ if(s[1].test(tx)){ d = i; } }); return d; }
 function startLoading(id, brief){
-  var m = brief.preferred_module && modInfo(brief.preferred_module), em = m ? (m.emoji || '🎮') : '🎮';
+  var m = brief.preferred_module && modInfo(brief.preferred_module), em = '';
   LOAD = { id: id, offset: 0, log: '', t0: Date.now(), tip: 0, done: false, brief: brief }; JOBLOG[id] = ''; OFFS[id] = 0;
-  var sp = $('orbit').querySelectorAll('span'); sp[0].textContent = em; sp[1].textContent = '✨';
+  var sp = $('orbit').querySelectorAll('span'); sp[0].textContent = em; sp[1].textContent = '';
   $('lbox').className = 'lbox'; $('loading').classList.add('on'); $('ltitle').innerHTML = esc(t('ld_title')) + ' <span class="dots"><i></i><i></i><i></i></span>'; $('lsub').textContent = (brief.game_name || '') + ' · ' + brief.max_variants + ' ' + t('ld_variants');
   $('lbtn').innerHTML = '<button class="sec" onclick="bg()">' + t('ld_bg') + '</button><button class="sec danger" onclick="cancelLoad()">' + t('cancel') + '</button>';
   renderLoad('', 'running', 0); tipTick(); pollLoad();
@@ -942,7 +943,7 @@ function pollLoad(){
     setTimeout(pollLoad, 1000);
   }).catch(function(){ setTimeout(pollLoad, 2000); });
 }
-function tipTick(){ if(!LOAD || LOAD.done){ return; } var T = t('tips'); $('ltip').innerHTML = '💡 ' + T[LOAD.tip % T.length]; LOAD.tip++; setTimeout(tipTick, 6500); }
+function tipTick(){ if(!LOAD || LOAD.done){ return; } var T = t('tips'); $('ltip').innerHTML = '' + T[LOAD.tip % T.length]; LOAD.tip++; setTimeout(tipTick, 6500); }
 function finishLoad(r){
   $('lbox').className = 'lbox done'; $('ltitle').textContent = t('ready'); $('lsub').textContent = t('built', LOAD.brief.game_name || ''); renderLoad(LOAD.log, 'done', 0); $('ltip').innerHTML = t('readytip');
   var id = r.run_id; confetti();
@@ -987,7 +988,7 @@ function jobHtml(j){
   var dur = j.finished && j.started ? Math.round(j.finished - j.started) + ' ' + t('sec') : (j.started ? Math.round(Date.now() / 1000 - j.started) + ' ' + t('sec') : '');
   var btns = '';
   if(j.status === 'running' || j.status === 'queued'){ btns += '<button class="sec danger" onclick="cancelJob(\'' + j.id + '\')">' + t('cancel') + '</button>'; }
-  if(j.status === 'done' && j.run_id && j.kind !== 'artgen'){ btns += '<button class="sec" onclick="preview(\'' + j.run_id + '\')">' + t('preview') + '</button> <button class="sec" onclick="openTweaker(\'' + j.run_id + '\')">🎛️ Tweaker</button> <button class="sec" onclick="openExport(\'' + j.run_id + '\')">📦 Ad Export</button> <button class="sec" onclick="openVideo(\'' + j.run_id + '\')">🎬 Video Ad</button> <a href="/review?run=' + esc(j.run_id) + '"><button class="sec">' + t('review') + '</button></a> <button class="sec" onclick="report(\'' + j.run_id + '\')">' + t('report') + '</button>'; }
+  if(j.status === 'done' && j.run_id && j.kind !== 'artgen'){ btns += '<button class="sec" onclick="preview(\'' + j.run_id + '\')">' + t('preview') + '</button> <button class="sec" onclick="openTweaker(\'' + j.run_id + '\')">Tweaker</button> <button class="sec" onclick="openExport(\'' + j.run_id + '\')">Ad Export</button> <button class="sec" onclick="openVideo(\'' + j.run_id + '\')">Video Ad</button> <a href="/review?run=' + esc(j.run_id) + '"><button class="sec">' + t('review') + '</button></a> <button class="sec" onclick="report(\'' + j.run_id + '\')">' + t('report') + '</button>'; }
   var isOpen = ($('jlog-' + j.id) && $('jlog-' + j.id).open) ? ' open' : '';
   return '<div class="job" id="job-' + j.id + '"><div class="top"><b>' + esc(b.game_name) + '</b><span class="chip ' + cls + '">' + st + (j.position ? ' (#' + j.position + ')' : '') + '</span><span class="chip">' + esc(b.genre) + '</span><span class="chip">' + (b.max_variants || '') + ' ' + t('ld_variants') + '</span><span class="chip">' + dur + '</span><span style="margin-left:auto;display:flex;gap:8px">' + btns + '</span></div>' +
     (j.status !== 'queued' ? '<div class="stages">' + stages + '</div><div class="bar"><i style="width:' + pct + '%"></i></div><details id="jlog-' + j.id + '"' + isOpen + ' style="margin-top:6px"><summary style="cursor:pointer;font-size:11.5px;color:var(--mut);font-weight:600">Technical log</summary><pre class="log" id="log-' + j.id + '">' + esc(trLog(log)) + '</pre></details>' : '') +
@@ -1014,7 +1015,7 @@ function setMode(m){
 }
 function tplBuildGrid(){
   if(!OPT || !$('tplGrid')){ return; }
-  $('tplGrid').innerHTML = OPT.module.map(function(m){ return '<button type="button" data-tm="' + esc(m.id) + '" onclick="tplPick(\'' + esc(m.id) + '\')"><span>' + (m.emoji || '🎮') + '</span>' + esc(mlabel(m)) + '</button>'; }).join('');
+  $('tplGrid').innerHTML = OPT.module.map(function(m){ return '<button type="button" data-tm="' + esc(m.id) + '" onclick="tplPick(\'' + esc(m.id) + '\')">' + esc(mlabel(m)) + '</button>'; }).join('');
   if(!TPL.module || !OPT.module.some(function(m){ return m.id === TPL.module; })){ TPL.module = ''; if(OPT.module[0]){ tplPick(OPT.module[0].id); } }
   else { tplMarkGrid(); }
 }
@@ -1123,11 +1124,11 @@ function renderRuns(){
     var passCls = r.passed > 0 ? 'ok' : 'bad';
     var passTxt = r.passed > 0 ? (r.passed + '/' + r.variants + ' ' + t('gatesok')) : t('gatesfail');
     var metaChips = [r.style, r.scene, r.character].filter(function(x){ return x && x !== 'none'; }).map(function(x){ return '<span class="chip">' + esc(x) + '</span>'; }).join('');
-    return '<div class="run" style="cursor:pointer" tabindex="0" role="button" onkeydown="kbClick(event)" onclick="showRun(\'' + r.id + '\')"><div class="run-top"><div><h4 style="margin:0">' + (m ? (m.emoji || '') + ' ' : '') + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:11.5px;margin-top:2px">' + esc(runDate(r)) + ' · ' + esc(r.id) + '</div></div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()"><span class="chip ' + passCls + '">' + passTxt + '</span>' +
+    return '<div class="run" style="cursor:pointer" tabindex="0" role="button" onkeydown="kbClick(event)" onclick="showRun(\'' + r.id + '\')"><div class="run-top"><div><h4 style="margin:0">' + '' + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:11.5px;margin-top:2px">' + esc(runDate(r)) + ' · ' + esc(r.id) + '</div></div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()"><span class="chip ' + passCls + '">' + passTxt + '</span>' +
       '<details class="rmore"><summary title="More actions">⋯</summary><div class="rmenu" style="left:auto;right:0">' +
-      '<button class="sec" onclick="report(\'' + r.id + '\')">📄 ' + t('report') + '</button>' +
-      '<a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec">📦 ' + t('ab_btn') + '</button></a>' +
-      '<button class="sec danger" onclick="delRun(\'' + r.id + '\')">🗑 ' + t('delrun') + '</button>' +
+      '<button class="sec" onclick="report(\'' + r.id + '\')">' + t('report') + '</button>' +
+      '<a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec">' + t('ab_btn') + '</button></a>' +
+      '<button class="sec danger" onclick="delRun(\'' + r.id + '\')">' + t('delrun') + '</button>' +
       '</div></details></div></div>' +
       '<div class="chips2"><span class="chip acc">' + esc(r.module || '?') + '</span>' + metaChips + '</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:6px"><span>' + (r.decided ? t('passed', r.passed, r.variants, r.decided) : t('nodec', r.passed, r.variants)) + (r.pending ? t('pendrev', r.pending) : '') + '</span><span style="color:var(--acc2);font-weight:700">Open Studio →</span></div></div>';
@@ -1172,14 +1173,14 @@ function openExport(runId){
     var vs = r.variants || [];
     if(!vs.length){ modal('<h2>Ad Network Export</h2><p class="s">No variants found in this run.</p>'); return; }
     var opts = vs.map(function(v){ return '<option value="' + esc(v.id) + '">' + esc(v.id) + (v.ok ? ' ✓' : (v.ok === null ? ' ?' : ' ✗')) + '</option>'; }).join('');
-    modal('<div style="width:min(820px,90vw)"><h2>📦 Ad Network Export — ' + esc((r.brief || {}).game_name || runId) + '</h2>' +
+    modal('<div style="width:min(820px,90vw)"><h2>Ad Network Export — ' + esc((r.brief || {}).game_name || runId) + '</h2>' +
       '<p class="s">Package this playable with network SDK adapters and static compliance checks.</p>' +
       '<div class="row2"><div><label>Variant</label><select id="expVar" onchange="loadCompliance(\'' + runId + '\')">' + opts + '</select></div>' +
       '<div><label>Store URL override (optional)</label><input id="expUrl" placeholder="https://apps.apple.com/app/id..." onchange="loadCompliance(\'' + runId + '\')"></div></div>' +
       '<div id="expGrid" class="exp-grid"></div>' +
       '<div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">' +
       '<small style="color:var(--mut)">Includes MRAID 2.0, dapi.js, FbPlayableAd, ExitApi & Mintegral adapters + COMPLIANCE_REPORT.md</small>' +
-      '<button class="primary" onclick="dlExport(\'' + runId + '\',\'all\')">📦 Download All 6 Networks (.zip)</button></div></div>');
+      '<button class="primary" onclick="dlExport(\'' + runId + '\',\'all\')">Download All 6 Networks (.zip)</button></div></div>');
     loadCompliance(runId);
   });
 }
@@ -1191,7 +1192,7 @@ function loadCompliance(runId){
     var list = res.networks || [];
     $('expGrid').innerHTML = list.map(function(n){
       var cls = n.status === 'pass' ? 'ok' : (n.status === 'warn' ? 'warn' : 'bad');
-      var notes = (n.checks || []).map(function(c){ return (c.ok ? '✓ ' : (c.warn_only ? '⚠ ' : '✗ ')) + c.name + (c.detail ? ' (' + c.detail + ')' : ''); }).join('<br>');
+      var notes = (n.checks || []).map(function(c){ return (c.ok ? '✓ ' : (c.warn_only ? '! ' : '✗ ')) + c.name + (c.detail ? ' (' + c.detail + ')' : ''); }).join('<br>');
       return '<div class="exp-card"><div class="top"><b>' + esc(n.name) + '</b><span class="chip ' + cls + '">' + n.status.toUpperCase() + ' · ' + n.size_kb + ' KB</span></div>' +
         '<small>' + esc(n.sdk) + ' · .' + esc(n.format) + '</small><small>' + notes + '</small>' +
         '<button class="sec sm" style="margin-top:auto" onclick="dlExport(\'' + runId + '\',\'' + n.network + '\')">Download .' + esc(n.format) + '</button></div>';
@@ -1207,9 +1208,9 @@ function dlExport(runId, net){
 function openVideo(runId){
   api('/api/run/' + runId).then(function(r){
     var vs = r.variants || [];
-    if(!vs.length){ modal('<h2>🎬 Video Ad Generator</h2><p class="s">No variants found in this run.</p>'); return; }
+    if(!vs.length){ modal('<h2>Video Ad Generator</h2><p class="s">No variants found in this run.</p>'); return; }
     var opts = vs.map(function(v){ return '<option value="' + esc(v.id) + '">' + esc(v.id) + (v.ok ? ' ✓' : (v.ok === null ? ' ?' : ' ✗')) + '</option>'; }).join('');
-    modal('<div style="width:min(760px,92vw)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-right:28px;margin-bottom:4px"><h2 style="margin:0">🎬 Video Ad Generator (MP4) — ' + esc((r.brief || {}).game_name || runId) + '</h2><button class="sec sm" onclick="closeModal();showRun(\'' + esc(runId) + '\')">← Back to Studio</button></div>' +
+    modal('<div style="width:min(760px,92vw)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-right:28px;margin-bottom:4px"><h2 style="margin:0">Video Ad Generator (MP4) — ' + esc((r.brief || {}).game_name || runId) + '</h2><button class="sec sm" onclick="closeModal();showRun(\'' + esc(runId) + '\')">← Back to Studio</button></div>' +
       '<p class="s">Record live automated gameplay of any variant directly into a social-ready H.264 MP4 (TikTok, Reels, Shorts, Meta, YouTube).</p>' +
       '<div class="row3"><div><label>Variant</label><select id="vidVar">' + opts + '</select></div>' +
       '<div><label>Aspect Ratio</label><select id="vidAsp"><option value="9:16">9:16 Portrait (TikTok / Reels)</option><option value="1:1">1:1 Square (Meta Feed)</option><option value="16:9">16:9 Landscape (YouTube)</option></select></div>' +
@@ -1218,7 +1219,7 @@ function openVideo(runId){
       '<div><label>Social Hook Banner (optional)</label><input id="vidHook" placeholder="e.g. Only 3% can beat this!" maxlength="80"></div></div>' +
       '<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:500"><input type="checkbox" id="vidAuto" checked style="width:auto"> Auto-play smart game moves &amp; capture End-Card CTA</label>' +
       '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
-      '<button class="primary" id="vidGo" onclick="genVideo(\'' + runId + '\')">🎬 Render MP4 Video Ad</button>' +
+      '<button class="primary" id="vidGo" onclick="genVideo(\'' + runId + '\')">Render MP4 Video Ad</button>' +
       '<span id="vidSt" class="hint" style="margin:0"></span></div>' +
       '<div id="vidOut" style="margin-top:14px"></div></div>');
   });
@@ -1235,9 +1236,10 @@ function genVideo(runId){
     st.textContent = '✓ Ready · ' + res.width + '×' + res.height + ' · ' + res.size_kb + ' KB · audio: ' + (res.audio || 'none') + ' (' + res.elapsed_sec + 's)';
     out.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)">' +
       '<video src="' + esc(res.url) + '?t=' + Date.now() + '" controls autoplay loop playsinline style="max-height:420px;max-width:100%;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)"></video>' +
-      '<a href="' + esc(res.url) + '?dl=1" download="' + esc(res.filename) + '"><button class="primary">⬇ Download ' + esc(res.filename) + ' (' + res.size_kb + ' KB)</button></a></div>';
+      '<a href="' + esc(res.url) + '?dl=1" download="' + esc(res.filename) + '"><button class="primary">Download ' + esc(res.filename) + ' (' + res.size_kb + ' KB)</button></a></div>';
   }).catch(function(e){ b.disabled = false; st.textContent = 'Error: ' + e; });
 }
+
 
 /* ---- Run page ---- */
 var RW = { id: '', data: null, filter: 'all', sel: '', thumbTimer: null, thumbTries: 0 };
@@ -1389,10 +1391,10 @@ function twDecide(decision){
 function openCompare(runId){
   api('/api/run/' + runId).then(function(r){
     var vs = r.variants || [];
-    if(!vs.length){ modal('<h2>⚖️ A/B Compare</h2><p class="s">No variants found.</p>'); return; }
+    if(!vs.length){ modal('<h2>A/B Compare</h2><p class="s">No variants found.</p>'); return; }
     var vA = vs[0].id, vB = (vs[1] || vs[0]).id;
     var opts = function(sel){ return vs.map(function(v){ return '<option value="' + esc(v.id) + '"' + (v.id === sel ? ' selected' : '') + '>' + esc(v.id) + (v.ok ? ' ✓' : (v.ok === null ? ' ?' : '')) + '</option>'; }).join(''); };
-    modal('<div style="width:min(860px,94vw)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-right:28px;margin-bottom:4px"><h2 style="margin:0">⚖️ Side-by-Side A/B Compare — ' + esc((r.brief || {}).game_name || runId) + '</h2><button class="sec sm" onclick="openTweaker(\'' + esc(runId) + '\')">← Back to Studio</button></div>' +
+    modal('<div style="width:min(860px,94vw)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-right:28px;margin-bottom:4px"><h2 style="margin:0">Side-by-Side A/B Compare — ' + esc((r.brief || {}).game_name || runId) + '</h2><button class="sec sm" onclick="openTweaker(\'' + esc(runId) + '\')">← Back to Studio</button></div>' +
       '<p class="s">Play two variants simultaneously and pick the winner for your UA campaign.</p>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px">' +
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px">' +
@@ -1428,19 +1430,19 @@ function openTweaker(runId){
     var opts = vs.map(function(v){ return '<option value="' + esc(v.id) + '">' + esc(v.id) + '</option>'; }).join('');
     var projName = (r.brief && r.brief.game_name) || runId;
     modal('<div id="twModal" style="width:min(1000px,96vw);transition:width .2s"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-right:28px;margin-bottom:6px">' +
-      '<div><h2 style="margin:0">🎛️ ' + esc(projName) + ' <span style="font-size:12px;font-weight:600;color:var(--mut)">· Project Studio</span></h2></div>' +
+      '<div><h2 style="margin:0">' + esc(projName) + ' <span style="font-size:12px;font-weight:600;color:var(--mut)">· Project Studio</span></h2></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
         '<button class="sec sm" id="twApprBtn" onclick="dlApproved(\'' + esc(runId) + '\')"></button>' +
-        '<button class="sec sm" onclick="openCompare(\'' + esc(runId) + '\')">⚖️ A/B Compare</button>' +
-        '<button class="sec sm" onclick="openVideo(\'' + esc(runId) + '\')">🎬 Video Ad (MP4)</button>' +
-        '<button class="sec sm" onclick="report(\'' + esc(runId) + '\')">📄 QA Report</button>' +
+        '<button class="sec sm" onclick="openCompare(\'' + esc(runId) + '\')">A/B Compare</button>' +
+        '<button class="sec sm" onclick="openVideo(\'' + esc(runId) + '\')">Video Ad (MP4)</button>' +
+        '<button class="sec sm" onclick="report(\'' + esc(runId) + '\')">QA Report</button>' +
       '</div></div>' +
       '<div class="tw-wrap" id="twWrap"><div style="display:flex;flex-direction:column;align-items:center">' +
         '<div id="twDevs" style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;justify-content:center">' +
-          '<button class="sec sm on" data-td="pp" onclick="twSetDev(\'pp\')" title="Phone Portrait (9:16)">📱 9:16</button>' +
-          '<button class="sec sm" data-td="pl" onclick="twSetDev(\'pl\')" title="Phone Landscape (16:9)">📱 16:9</button>' +
-          '<button class="sec sm" data-td="tp" onclick="twSetDev(\'tp\')" title="Tablet Portrait (3:4)">📲 3:4</button>' +
-          '<button class="sec sm" data-td="tl" onclick="twSetDev(\'tl\')" title="Tablet Landscape (4:3)">📲 4:3</button>' +
+          '<button class="sec sm on" data-td="pp" onclick="twSetDev(\'pp\')" title="Phone Portrait (9:16)">9:16</button>' +
+          '<button class="sec sm" data-td="pl" onclick="twSetDev(\'pl\')" title="Phone Landscape (16:9)">16:9</button>' +
+          '<button class="sec sm" data-td="tp" onclick="twSetDev(\'tp\')" title="Tablet Portrait (3:4)">3:4</button>' +
+          '<button class="sec sm" data-td="tl" onclick="twSetDev(\'tl\')" title="Tablet Landscape (4:3)">4:3</button>' +
         '</div>' +
         '<div class="phone" id="twPhone" style="width:330px;height:682px"><iframe id="twFrame" style="width:390px;height:806px;transform:scale(0.846)"></iframe></div>' +
         '<div id="twSize" class="hint" style="text-align:center"></div></div>' +
@@ -1452,29 +1454,29 @@ function openTweaker(runId){
         '<button class="sec" style="padding:4px 10px;font-size:11.5px;border-color:#ef444466;color:#f87171" onclick="twDecide(\'rejected\')">✗ Reject</button>' +
       '</div>' +
       '<div class="row2"><div><label>Variant</label><select id="twVar" onchange="twLoad(this.value)">' + opts + '</select></div>' +
-      '<div><label>Export Target</label><select id="twNet"><option value="all_zip">📦 All 6 Networks + RL (.zip)</option><option value="raw" selected>Standalone HTML</option><option value="applovin">AppLovin MAX</option><option value="unity">Unity Ads</option><option value="ironsource">IronSource / LevelPlay</option><option value="meta">Meta (Facebook)</option><option value="google">Google Ads</option><option value="mintegral">Mintegral</option></select></div></div>' +
+      '<div><label>Export Target</label><select id="twNet"><option value="all_zip">All 6 Networks + RL (.zip)</option><option value="raw" selected>Standalone HTML</option><option value="applovin">AppLovin MAX</option><option value="unity">Unity Ads</option><option value="ironsource">IronSource / LevelPlay</option><option value="meta">Meta (Facebook)</option><option value="google">Google Ads</option><option value="mintegral">Mintegral</option></select></div></div>' +
       '<details class="twgrp" open><summary>✏️ Content — title, CTA, hook, win text</summary>' +
       '<div class="row2"><div><label>Title</label><input id="twTitle" oninput="twDeb()"></div><div><label>CTA</label><input id="twCta" oninput="twDeb()"></div></div>' +
       '<div class="row2"><div><label>Hook</label><input id="twHook" oninput="twDeb()"></div><div><label>Win text</label><input id="twWin" oninput="twDeb()"></div></div>' +
       '</details>' +
-      '<details class="twgrp"><summary>🎨 Look &amp; sound — pack, mascot, style, language, music, palette</summary>' +
+      '<details class="twgrp"><summary>Look &amp; sound — pack, mascot, style, language, music, palette</summary>' +
       '<div class="row2"><div><label>Asset Pack (2D / 3D .glb &amp; Audio)</label><select id="twPack" onchange="twOnPack()"></select></div>' +
-      '<div><label>Character / Mascot (2D AI)</label><select id="twChar" onchange="twRender()"><option value="pack">✨ AI Pack Mascot</option><option value="fox">🦊 Fox (AI)</option><option value="cat">🐱 Cat (AI)</option><option value="bear">🐻 Bear (AI)</option><option value="knight">⚔️ Knight (AI)</option><option value="robot">🤖 Robot (AI)</option><option value="alien">👽 Alien (AI)</option><option value="blob">🫧 Blob (AI)</option><option value="none">None</option></select></div></div>' +
+      '<div><label>Character / Mascot (2D AI)</label><select id="twChar" onchange="twRender()"><option value="pack">AI Pack Mascot</option><option value="fox">Fox (AI)</option><option value="cat">Cat (AI)</option><option value="bear">Bear (AI)</option><option value="knight">Knight (AI)</option><option value="robot">Robot (AI)</option><option value="alien">Alien (AI)</option><option value="blob">Blob (AI)</option><option value="none">None</option></select></div></div>' +
       '<div class="row3"><div><label>Style</label><select id="twStyle" onchange="twRender()"><option value="polished">polished</option><option value="jelly">jelly</option><option value="chunky">chunky</option></select></div>' +
-      '<div><label>Language</label><select id="twLang" onchange="twOnLang()"><option value="en">🇬🇧 English</option><option value="tr">🇹🇷 Türkçe</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option></select></div>' +
+      '<div><label>Language</label><select id="twLang" onchange="twOnLang()"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="de">Deutsch</option></select></div>' +
       '<div><label>Sound</label><select id="twSound" onchange="twRender()"><option value="1">On</option><option value="0">Off</option></select></div></div>' +
-      '<div class="row3"><div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (pack or synth)</option><option value="pack">📦 Pack Music (uploaded)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
+      '<div class="row3"><div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (pack or synth)</option><option value="pack">Pack Music (uploaded)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
       '<div><label>Scene (fallback)</label><select id="twScene" onchange="twRender()"><option value="castle">castle</option><option value="candy">candy</option><option value="forest">forest</option><option value="ocean">ocean</option><option value="space">space</option><option value="desert">desert</option><option value="city">city</option><option value="none">none</option></select></div>' +
       '<div><label>Palette <small id="twConBadge" style="color:#22c55e;font-weight:700">WCAG AA ✓</small></label><div style="display:flex;gap:6px"><input type="color" id="twBg" title="Primary BG" onchange="twRender()"><input type="color" id="twAcc" title="Accent" onchange="twRender()"><input type="color" id="twCtaBg" title="CTA BG" onchange="twRender()"></div></div></div>' +
       '</details>' +
-      '<details class="twgrp" open><summary>🎚️ Gameplay — level and difficulty parameters</summary>' + '<div id="twParams" class="row3" style="margin-top:8px;gap:10px"></div>' + '</details>' +
+      '<details class="twgrp" open><summary>Gameplay — level and difficulty parameters</summary>' + '<div id="twParams" class="row3" style="margin-top:8px;gap:10px"></div>' + '</details>' +
       '<div id="twRlBox" style="margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(15,23,42,.38)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-          '<div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px">🤖 RL Difficulty &amp; Auto-Balance <span id="twRlBadge" style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(148,163,184,.18);color:var(--mut)">Not evaluated</span></div>' +
+          '<div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px">RL Difficulty &amp; Auto-Balance <span id="twRlBadge" style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(148,163,184,.18);color:var(--mut)">Not evaluated</span></div>' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
-            '<button class="sec" style="padding:4px 9px;font-size:11.5px" id="twRlEasyBtn" onclick="twRlRun(\'auto\',\'easy\')">🟢 Easy</button>' +
-            '<button class="primary" style="padding:4px 9px;font-size:11.5px" id="twRlAutoBtn" onclick="twRlRun(\'auto\',\'sweet_spot\')">✨ Sweet Spot</button>' +
-            '<button class="sec" style="padding:4px 9px;font-size:11.5px;border-color:#ef444466;color:#fca5a5" id="twRlHardBtn" onclick="twRlRun(\'auto\',\'hard\')">🔥 Hard</button>' +
+            '<button class="sec" style="padding:4px 9px;font-size:11.5px" id="twRlEasyBtn" onclick="twRlRun(\'auto\',\'easy\')">Easy</button>' +
+            '<button class="primary" style="padding:4px 9px;font-size:11.5px" id="twRlAutoBtn" onclick="twRlRun(\'auto\',\'sweet_spot\')">Sweet Spot</button>' +
+            '<button class="sec" style="padding:4px 9px;font-size:11.5px;border-color:#ef444466;color:#fca5a5" id="twRlHardBtn" onclick="twRlRun(\'auto\',\'hard\')">Hard</button>' +
           '</div>' +
         '</div>' +
         '<div id="twRlMetrics" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">' +
@@ -1493,31 +1495,31 @@ function openTweaker(runId){
       '</div>' +
       '<div id="twAiCard" style="margin-top:10px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(168,85,247,.07),rgba(56,189,248,.06))">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
-          '<div style="display:flex;align-items:center;gap:7px"><b style="font-size:12.5px">🧠 Local AI &amp; QA</b><span id="twAiTag" style="font-size:10.5px;padding:2px 8px;border-radius:999px;font-weight:700;background:rgba(168,85,247,.16);color:#c084fc">100% Local · $0</span></div>' +
+          '<div style="display:flex;align-items:center;gap:7px"><b style="font-size:12.5px">Local AI &amp; QA</b><span id="twAiTag" style="font-size:10.5px;padding:2px 8px;border-radius:999px;font-weight:700;background:rgba(168,85,247,.16);color:#c084fc">100% Local · $0</span></div>' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
-            '<button class="sec" id="twQaBtn" style="padding:4px 10px;font-size:11.5px" onclick="twRunQA()">🛡️ QA checks</button>' +
-            '<button class="sec" id="twVlmBtn" style="padding:4px 10px;font-size:11.5px" onclick="twRunVlmQA()">👁️ VLM Visual QA</button>' +
-            '<button class="sec" id="twAfBtn" style="padding:4px 10px;font-size:11.5px" onclick="twScanAssets()" title="Check the selected asset pack for shadows, loose specks, bad framing and low contrast, and repair them">🖼️ Fix Assets</button>' +
+            '<button class="sec" id="twQaBtn" style="padding:4px 10px;font-size:11.5px" onclick="twRunQA()">QA checks</button>' +
+            '<button class="sec" id="twVlmBtn" style="padding:4px 10px;font-size:11.5px" onclick="twRunVlmQA()">VLM Visual QA</button>' +
+            '<button class="sec" id="twAfBtn" style="padding:4px 10px;font-size:11.5px" onclick="twScanAssets()" title="Check the selected asset pack for shadows, loose specks, bad framing and low contrast, and repair them">Fix Assets</button>' +
             '<button class="sec" id="twHookBtn" style="padding:4px 10px;font-size:11.5px" onclick="twGenAiHooks()">✍️ 4 UA Hooks (A/B)</button>' +
           '</div>' +
         '</div>' +
         '<div id="twQaBadge" style="margin-top:6px;font-size:11.5px;font-weight:700"></div>' +
-        '<div id="twVlmNote" class="hint" style="margin:6px 0 0;font-size:11px">👁️ <b>VLM Visual QA is advisory.</b> Measured on 108 test ads (experiment 012): it flags a missing (12/12) or off-screen (12/12) CTA, but <b>not reliably</b> a covered (5/12), washed-out (1/12) or tiny (0/12) one. A PASS is not a readability check; the gate QA decides.</div>' +
+        '<div id="twVlmNote" class="hint" style="margin:6px 0 0;font-size:11px"><b>VLM Visual QA is advisory.</b> Measured on 108 test ads (experiment 012): it flags a missing (12/12) or off-screen (12/12) CTA, but <b>not reliably</b> a covered (5/12), washed-out (1/12) or tiny (0/12) one. A PASS is not a readability check; the gate QA decides.</div>' +
         '<div id="twAssetFix" style="margin-top:8px;display:none"></div>' +
         '<div id="twAiOut" style="margin-top:8px;display:none"></div>' +
       '</div>' +
       '<div class="err" id="twErr"></div>' +
       '<div style="margin-top:12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center">' +
-        '<button class="primary" onclick="twRender()">⚡ Update Preview</button>' +
+        '<button class="primary" onclick="twRender()">Update Preview</button>' +
         '<span style="position:relative;display:inline-block">' +
-          '<button class="sec" id="twSaveBtn" onclick="event.stopPropagation();$(\'twSavePop\').style.display=$(\'twSavePop\').style.display===\'flex\'?\'none\':\'flex\'">💾 Save ▾</button>' +
+          '<button class="sec" id="twSaveBtn" onclick="event.stopPropagation();$(\'twSavePop\').style.display=$(\'twSavePop\').style.display===\'flex\'?\'none\':\'flex\'">Save ▾</button>' +
           '<div id="twSavePop" style="display:none;position:absolute;bottom:calc(100% + 6px);left:0;min-width:210px;flex-direction:column;gap:4px;padding:6px;border-radius:10px;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 26px rgba(0,0,0,.45);z-index:60">' +
             '<button class="sec" style="width:100%;justify-content:flex-start;border:none;font-size:12.5px;color:#38bdf8" onclick="$(\'twSavePop\').style.display=\'none\';twSave(true)">➕ Save as New Variant (A/B)</button>' +
-            '<button class="sec" style="width:100%;justify-content:flex-start;border:none;font-size:12.5px" onclick="$(\'twSavePop\').style.display=\'none\';twSave(false)">💾 Overwrite current (<span id="twSaveCur">' + esc(vs[0].id) + '</span>)</button>' +
+            '<button class="sec" style="width:100%;justify-content:flex-start;border:none;font-size:12.5px" onclick="$(\'twSavePop\').style.display=\'none\';twSave(false)">Overwrite current (<span id="twSaveCur">' + esc(vs[0].id) + '</span>)</button>' +
           '</div>' +
         '</span>' +
-        '<button class="sec" id="twZipBtn" onclick="twDownload()">⬇ Export</button>' +
-        '<button class="sec" id="twN8nBtn" onclick="twExportN8n()">⚡ n8n JSON</button>' +
+        '<button class="sec" id="twZipBtn" onclick="twDownload()">Export</button>' +
+        '<button class="sec" id="twN8nBtn" onclick="twExportN8n()">n8n JSON</button>' +
         '<span id="twSaveMsg" class="hint" style="margin:0"></span>' +
       '</div>' +
       '</div></div></div>');
@@ -1563,7 +1565,7 @@ function twLoad(vid){
     TW_ORIG_TEXTS = Object.assign({}, cfg.texts || {});
     TW_ORIG_LANG = cfg.language || 'en';
     if($('twPack')){
-      $('twPack').innerHTML = '<option value="">None (built-in art)</option>' + packs.map(function(p){ return '<option value="' + esc(p.id) + '">✨ ' + esc(p.name) + '</option>'; }).join('');
+      $('twPack').innerHTML = '<option value="">None (built-in art)</option>' + packs.map(function(p){ return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
       $('twPack').value = cfg.asset_pack || '';
     }
     $('twTitle').value = (cfg.texts || {}).title || '';
@@ -1761,7 +1763,7 @@ function twRunQA(){
   var b = $('twQaBtn'), badge = $('twQaBadge');
   b.disabled = true;
   badge.style.color = '#38bdf8';
-  badge.textContent = '🛡️ Running 36 headless Chrome strict gates…';
+  badge.textContent = 'Running 36 headless Chrome strict gates…';
   api('/api/tweak/qa', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: twCollectConfig() })
@@ -1770,11 +1772,11 @@ function twRunQA(){
     if(!r.ok){ badge.style.color = '#ef4444'; badge.textContent = '✗ QA Error: ' + (r.error || 'failed'); return; }
     if(r.all_pass && r.strict){
       badge.style.color = '#22c55e';
-      badge.textContent = '✅ ' + r.passed + '/' + r.total + ' Chrome Strict Gates PASS (' + r.size_kb + ' KB · MRAID · Portrait/Landscape)';
+      badge.textContent = '✓ ' + r.passed + '/' + r.total + ' Chrome Strict Gates PASS (' + r.size_kb + ' KB · MRAID · Portrait/Landscape)';
     } else {
       badge.style.color = '#f59e0b';
       var fails = (r.failed || []).map(function(x){ return gateLabel(x.gate); }).join(', ');
-      badge.textContent = '⚠️ ' + r.passed + '/' + r.total + ' PASS · Failed: ' + fails;
+      badge.textContent = '! ' + r.passed + '/' + r.total + ' PASS · Failed: ' + fails;
     }
   }).catch(function(e){ b.disabled = false; badge.style.color = '#ef4444'; badge.textContent = '✗ QA Error: ' + e; });
 }
@@ -1810,14 +1812,14 @@ function twRenderAssetFix(pid, r, note){
   if(regen){ status += (status ? ' · ' : '') + '<b style="color:#f59e0b">' + regen + '</b> need a new image, generated automatically with FLUX (about 40 s each)'; }
   if(badModels){ status += ' · <b style="color:#f59e0b">' + badModels + '</b> 3D model(s) need a better file (see details)'; }
   var top = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="font-size:12px;flex:1;min-width:200px"><b>' + r.scanned + '</b> sprites and <b>' + (r.models || []).length + '</b> 3D models measured · ' + status + '</div>' +
-    ((fixIds.length || regen) ? '<button class="primary" style="padding:5px 14px;font-size:12px;white-space:nowrap" onclick="twApplyAssetFix(\'' + pid + '\')">🛠️ Repair automatically</button>' : '') + '</div>';
+    ((fixIds.length || regen) ? '<button class="primary" style="padding:5px 14px;font-size:12px;white-space:nowrap" onclick="twApplyAssetFix(\'' + pid + '\')">Repair automatically</button>' : '') + '</div>';
   var list = rows.map(function(a){
     var chips = a.issues.map(function(i){ return afChip(i, i.fixable); }).join(' ');
     var det = a.issues.map(function(i){ return esc(i.detail); }).join('; ');
     var checker = 'background:repeating-conic-gradient(#8883 0 25%,transparent 0 50%) 0 0/12px 12px;border-radius:6px';
     var after = a.changed ? '<span style="font-size:15px">→</span><img title="after repair" src="' + a.after_preview + '" style="width:48px;height:48px;object-fit:contain;' + checker + '">' : '';
     var regenRow = a.remaining.length ? '<div style="display:flex;gap:6px;align-items:center;margin:2px 0 6px 0;flex-wrap:wrap"><input id="afp_' + a.id + '" value="' + esc(a.label) + '" placeholder="Describe the sprite to generate" style="flex:1;min-width:160px;font-size:11.5px;padding:3px 7px">' +
-      '<button class="sec" style="padding:3px 9px;font-size:11px;white-space:nowrap" onclick="twRegen(\'' + pid + '\',\'' + a.id + '\')" title="Generate a new shadow-free sprite with local FLUX; it replaces this one only if it passes every check, and the original is kept">✨ Regenerate with FLUX</button><span id="afs_' + a.id + '" class="hint" style="margin:0;font-size:10.5px"></span></div>' : '';
+      '<button class="sec" style="padding:3px 9px;font-size:11px;white-space:nowrap" onclick="twRegen(\'' + pid + '\',\'' + a.id + '\')" title="Generate a new shadow-free sprite with local FLUX; it replaces this one only if it passes every check, and the original is kept">Regenerate with FLUX</button><span id="afs_' + a.id + '" class="hint" style="margin:0;font-size:10.5px"></span></div>' : '';
     return '<div style="border-top:1px solid var(--ln);padding:6px 0"><div style="display:flex;gap:8px;align-items:center">' +
       '<img src="/asset/' + encodeURIComponent(pid) + '/' + a.id + '?t=' + Date.now() + '" style="width:48px;height:48px;object-fit:contain;' + checker + '">' + after +
       '<div style="flex:1;min-width:0"><div style="font-size:11.5px"><b>' + esc(a.role) + '</b> ' + esc(a.label) + (a.fixed_before ? ' <i style="color:var(--mut)">(repaired)</i>' : '') + '</div><div style="margin:2px 0">' + chips + '</div><div class="hint" style="margin:0;font-size:10.5px">' + det + '</div></div>' +
@@ -1827,7 +1829,7 @@ function twRenderAssetFix(pid, r, note){
     var st = m.stats || {}, d = st.dims, fd = st.fit_dims;
     var chips = m.issues.map(function(i){ return afChip(i, i.auto || i.fixable); }).join(' ');
     var line = d ? d.join(' × ') + ' (' + (st.tris || 0) + ' triangles)' + (fd && m.repairable ? ' → <b>' + fd.join(' × ') + '</b> after repair' : '') : '';
-    return '<div style="border-top:1px solid var(--ln);padding:6px 0;display:flex;gap:8px;align-items:center"><span style="font-size:22px;width:48px;text-align:center">🧊</span>' +
+    return '<div style="border-top:1px solid var(--ln);padding:6px 0;display:flex;gap:8px;align-items:center"><span style="font-size:22px;width:48px;text-align:center"></span>' +
       '<div style="flex:1;min-width:0"><div style="font-size:11.5px"><b>' + esc(m.role) + '</b> ' + esc(m.label) + (m.fixed_before ? ' <i style="color:var(--mut)">(repaired)</i>' : '') + '</div><div style="margin:2px 0">' + chips + '</div>' +
       '<div class="hint" style="margin:0;font-size:10.5px">' + line + (m.issues.length ? ' · ' + m.issues.map(function(i){ return esc(i.detail); }).join('; ') : '') + '</div></div>' +
       (m.has_backup ? '<button class="sec" style="padding:2px 8px;font-size:11px;white-space:nowrap" onclick="twRestoreAsset(\'' + pid + '\',\'' + m.id + '\')">↩ Restore original</button>' : '') + '</div>';
@@ -1874,8 +1876,8 @@ function twApplyAssetFix(pid){
       var v = r.verify, undone = v && v.reverted;
       var msg = undone ?
         '<div style="padding:6px 9px;border-radius:8px;background:rgba(245,158,11,.12);border:1px solid #f59e0b66;font-size:11.5px;color:#f59e0b;margin-bottom:8px"><b>↩ Repair undone.</b> In the real ad it made ' + v.new.map(esc).join(', ') + ' fail, so the pack is exactly as it was. Try the regenerate option in Details instead.</div>' :
-        '<div style="padding:6px 9px;border-radius:8px;background:rgba(34,197,94,.12);border:1px solid #22c55e55;font-size:11.5px;color:#4ade80;margin-bottom:8px"><b>✅ Repaired ' + r.fixed.length + ' asset(s).</b> ' +
-        (v ? 'Checked in the real ad: no gate got worse. ' : '') + (r.failed.length ? r.failed.length + ' skipped. ' : '') + 'Originals are kept under Details. <button class="sec" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="twRender()">🔁 Re-render preview</button></div>';
+        '<div style="padding:6px 9px;border-radius:8px;background:rgba(34,197,94,.12);border:1px solid #22c55e55;font-size:11.5px;color:#4ade80;margin-bottom:8px"><b>✓ Repaired ' + r.fixed.length + ' asset(s).</b> ' +
+        (v ? 'Checked in the real ad: no gate got worse. ' : '') + (r.failed.length ? r.failed.length + ' skipped. ' : '') + 'Originals are kept under Details. <button class="sec" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="twRender()">Re-render preview</button></div>';
       return rescan(msg).then(function(s){ if(s && TW_AF.regen.length){ twAutoRegen(pid, TW_AF.regen.slice()); } });
     });
 }
@@ -1962,7 +1964,7 @@ function twRunVlmQA(){
   var b = $('twVlmBtn'), out = $('twAiOut');
   b.disabled = true;
   out.style.display = 'block';
-  out.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">👁️ Capturing 9:16 + 16:9 screenshots and running local Vision LLM audit… (~6–12s)</div>';
+  out.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">Capturing 9:16 + 16:9 screenshots and running local Vision LLM audit… (~6–12s)</div>';
   api('/api/tweak/vlm-qa', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: twCollectConfig() })
@@ -1972,11 +1974,11 @@ function twRunVlmQA(){
     TW_VLM_LAST = r;
     var vc = r.verdict === 'PASS' ? '#22c55e' : (r.verdict === 'WARN' ? '#f59e0b' : '#ef4444');
     var checks = (r.checks || []).map(function(c){
-      var ic = c.status === 'pass' ? '✅' : (c.status === 'warn' ? '⚠️' : '❌');
+      var ic = c.status === 'pass' ? '✓' : (c.status === 'warn' ? '!' : '✗');
       return '<div style="font-size:11.5px;padding:4px 7px;border-radius:7px;background:rgba(15,23,42,.22);border:1px solid var(--line)"><b>' + ic + ' ' + esc(c.name) + ':</b> <span style="color:var(--mut)">' + esc(c.detail) + '</span></div>';
     }).join('');
-    var sugs = (r.suggestions || []).length ? '<div style="margin-top:6px;font-size:11.5px;color:var(--mut)"><b>💡 Suggestions:</b> ' + r.suggestions.map(function(s){ return esc(s); }).join(' · ') + '</div>' : '';
-    var fixBtn = (r.verdict !== 'PASS' || r.score < 92) ? '<button class="primary" id="twFixBtn" style="margin-left:auto;padding:3px 11px;font-size:11.5px" onclick="twApplyVlmFix()">🔧 Auto-Fix with AI</button>' : '';
+    var sugs = (r.suggestions || []).length ? '<div style="margin-top:6px;font-size:11.5px;color:var(--mut)"><b>Suggestions:</b> ' + r.suggestions.map(function(s){ return esc(s); }).join(' · ') + '</div>' : '';
+    var fixBtn = (r.verdict !== 'PASS' || r.score < 92) ? '<button class="primary" id="twFixBtn" style="margin-left:auto;padding:3px 11px;font-size:11.5px" onclick="twApplyVlmFix()">Auto-Fix with AI</button>' : '';
     out.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
       '<span style="font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:' + vc + '26;color:' + vc + ';border:1px solid ' + vc + '66">' + esc(r.verdict) + ' · ' + r.score + '/100</span>' +
       '<span style="font-size:11px;font-weight:700;color:' + (r.portrait_ok ? '#22c55e' : '#ef4444') + '">9:16 ' + (r.portrait_ok ? '✓' : '✗') + '</span>' +
@@ -1996,7 +1998,7 @@ function twVlmAssetHint(){
   var box = $('twVlmAssets'), pid = $('twPack') && $('twPack').value;
   if(!box){ return; }
   if(!pid){ box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">🖼️ Measuring the asset pack…</div>';
+  box.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">Measuring the asset pack…</div>';
   var bg = (twCollectConfig().theme || {}).bg || '';
   api('/api/pack/' + encodeURIComponent(pid) + '/fix-scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bg_hex: bg }) }).then(function(r){
     if(r.error){ box.innerHTML = ''; return; }
@@ -2005,22 +2007,22 @@ function twVlmAssetHint(){
     if(r.fixable){ parts.push('<b style="color:#22c55e">' + r.fixable + '</b> sprite(s) can be repaired automatically'); }
     if(r.needs_regeneration){ parts.push('<b style="color:#f59e0b">' + r.needs_regeneration + '</b> need regeneration'); }
     if(fit){ parts.push('<b style="color:#f59e0b">' + fit + '</b> 3D model(s) with a size problem'); }
-    if(!parts.length){ box.innerHTML = '<div class="hint" style="margin:0;color:#4ade80">🖼️ Asset scan (measured): no sprite or 3D model needs repair.</div>'; return; }
-    box.innerHTML = '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 9px;border-radius:8px;background:rgba(245,158,11,.10);border:1px solid #f59e0b55;font-size:11.5px"><span>🖼️ <b>Asset scan (measured):</b> ' + parts.join(' · ') + '</span>' +
-      '<button class="sec" style="margin-left:auto;padding:3px 10px;font-size:11px" onclick="twOpenAssetFix()">🖼️ Open Fix Assets</button></div>';
+    if(!parts.length){ box.innerHTML = '<div class="hint" style="margin:0;color:#4ade80">Asset scan (measured): no sprite or 3D model needs repair.</div>'; return; }
+    box.innerHTML = '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 9px;border-radius:8px;background:rgba(245,158,11,.10);border:1px solid #f59e0b55;font-size:11.5px"><span><b>Asset scan (measured):</b> ' + parts.join(' · ') + '</span>' +
+      '<button class="sec" style="margin-left:auto;padding:3px 10px;font-size:11px" onclick="twOpenAssetFix()">Open Fix Assets</button></div>';
   }).catch(function(){ box.innerHTML = ''; });
 }
 function twOpenAssetFix(){ twScanAssets(); var a = $('twAssetFix'); if(a){ a.scrollIntoView({block: 'nearest'}); } }
 function twApplyVlmFix(){
   if(!TW_CFG || !TW_VLM_LAST){ return; }
   var b = $('twFixBtn'), fo = $('twFixOut');
-  if(b){ b.disabled = true; b.textContent = '🔧 Fixing…'; }
+  if(b){ b.disabled = true; b.textContent = 'Fixing…'; }
   if(fo){ fo.style.display = 'block'; fo.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">Applying AI-recommended fixes to copy, style &amp; onboarding parameters…</div>'; }
   api('/api/tweak/vlm-fix', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: twCollectConfig(), audit: TW_VLM_LAST })
   }).then(function(r){
-    if(b){ b.disabled = false; b.textContent = '🔧 Auto-Fix with AI'; }
+    if(b){ b.disabled = false; b.textContent = 'Auto-Fix with AI'; }
     if(!r.ok || !r.patch){ if(fo) fo.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ Auto-Fix Error: ' + esc(r.error || 'failed') + '</div>'; return; }
     var p = r.patch;
     if(p.texts){
@@ -2039,11 +2041,11 @@ function twApplyVlmFix(){
     twRender();
     if(fo){
       fo.innerHTML = '<div style="padding:7px 9px;border-radius:8px;background:rgba(34,197,94,.12);border:1px solid #22c55e55;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
-        '<div style="font-size:11.5px;color:#4ade80"><b>✅ Applied AI Fixes (' + r.elapsed_sec + 's):</b> ' + (r.changes || []).map(esc).join(' · ') + '</div>' +
-        '<button class="sec" style="padding:3px 9px;font-size:11px;border-color:#22c55e66;color:#4ade80" onclick="twRunVlmQA()">🔁 Re-Check VLM QA</button>' +
+        '<div style="font-size:11.5px;color:#4ade80"><b>✓ Applied AI Fixes (' + r.elapsed_sec + 's):</b> ' + (r.changes || []).map(esc).join(' · ') + '</div>' +
+        '<button class="sec" style="padding:3px 9px;font-size:11px;border-color:#22c55e66;color:#4ade80" onclick="twRunVlmQA()">Re-Check VLM QA</button>' +
       '</div>';
     }
-  }).catch(function(e){ if(b){ b.disabled = false; b.textContent = '🔧 Auto-Fix with AI'; } if(fo) fo.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ Auto-Fix Error: ' + esc(String(e)) + '</div>'; });
+  }).catch(function(e){ if(b){ b.disabled = false; b.textContent = 'Auto-Fix with AI'; } if(fo) fo.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ Auto-Fix Error: ' + esc(String(e)) + '</div>'; });
 }
 function twGenAiHooks(){
   if(!TW_CFG){ return; }
@@ -2195,7 +2197,7 @@ function badgePacks(ids){
     api('/api/pack/' + ids[i] + '/fix-scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function(r){
       var n = r && !r.error ? (r.fixable || 0) + (r.models_fixable || 0) + (r.needs_regeneration || 0) : 0;
       var el = document.querySelector('.pk[data-pk="' + ids[i] + '"] small');
-      if(n && el && !el.querySelector('.fixbadge')){ el.insertAdjacentHTML('beforeend', ' · <span class="fixbadge" style="color:#f59e0b;font-weight:700" title="' + esc(t('fixbadge_tip')) + '">🔧 ' + t('fixbadge', n) + '</span>'); }
+      if(n && el && !el.querySelector('.fixbadge')){ el.insertAdjacentHTML('beforeend', ' · <span class="fixbadge" style="color:#f59e0b;font-weight:700" title="' + esc(t('fixbadge_tip')) + '">' + t('fixbadge', n) + '</span>'); }
     }).catch(function(){}).then(function(){ next(i + 1); });
   })(0);
 }
@@ -2215,7 +2217,7 @@ function openPack(id, keep){
     var roleHelp = ROLES.image_roles.map(function(r){ return '<b>' + r.id + '</b>: ' + esc(r.help); }).join(' · ');
     $('packView').innerHTML = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">' + esc(p.name) + '</h2><span class="chip">' + esc(p.owner) + '</span><span class="chip ok">' + t('rights_ok') + '</span><button class="sec sm danger" style="margin-left:auto" onclick="delPack(\'' + id + '\')">' + t('delpack') + '</button></div>' +
       '<div class="hint">' + t('budget', Math.round(used / 1000), Math.round(lim / 1000)) + '</div><div class="mbud"><i class="' + (used > lim * .8 ? 'hi' : '') + '" style="width:' + Math.min(100, 100 * used / lim) + '%"></i></div>' +
-      '<div class="drop" id="drop" onclick="$(\'fileIn\').click()">' + t('dropt', Math.round(ROLES.limits.audio_bytes / 1000)) + ' · 🧊 .glb 3D models supported</div><input type="file" id="fileIn" multiple style="display:none" accept="image/*,audio/*,.glb">' +
+      '<div class="drop" id="drop" onclick="$(\'fileIn\').click()">' + t('dropt', Math.round(ROLES.limits.audio_bytes / 1000)) + ' · .glb 3D models supported</div><input type="file" id="fileIn" multiple style="display:none" accept="image/*,audio/*,.glb">' +
       '<details id="agBox" style="margin-top:10px;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;background:var(--bg2)"><summary style="cursor:pointer;font-weight:600">' + t('ag_title') + ' <span id="agStat" class="chip" style="margin-left:8px">…</span></summary>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><label style="font-size:12px">' + t('ag_style') + '<select id="agStyle"><option value="royal2d">royal2d (2D painterly)</option><option value="jelly2d">jelly2d (2D soft)</option><option value="2d">2d (legacy)</option><option value="3d">3d (legacy)</option></select></label>' +
       '<label style="font-size:12px">' + t('ag_bg') + '<input id="agBg" placeholder="#2c1d4d"></label></div>' +
@@ -2369,18 +2371,18 @@ function aiEnhancePrompt(){
   var inp = $('aiPrompt'), btn = $('aiEnhBtn'), msg = $('aiEnhMsg');
   var raw = (inp && inp.value || '').trim();
   if(!raw){ if(inp) inp.focus(); return; }
-  if(btn){ btn.disabled = true; btn.textContent = '✨ Enhancing…'; }
+  if(btn){ btn.disabled = true; btn.textContent = 'Enhancing…'; }
   if(msg){ msg.textContent = 'Local AI is expanding your idea into a production FLUX.2 prompt…'; }
   api('/api/ai/enhance-prompt', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ prompt: raw, role: $('aiRole').value, style: $('aiStyle') ? $('aiStyle').value : 'royal2d' })
   }).then(function(r){
-    if(btn){ btn.disabled = false; btn.textContent = '✨ Enhance'; }
+    if(btn){ btn.disabled = false; btn.textContent = 'Enhance'; }
     if(!r.ok){ if(msg) msg.textContent = 'Error: ' + (r.error || 'failed'); return; }
     inp.value = r.enhanced;
     if(msg){ msg.style.color = '#22c55e'; msg.textContent = '✓ Enhanced with ' + (r.engine || 'Local AI') + ' — ready to Add to Queue!'; }
   }).catch(function(e){
-    if(btn){ btn.disabled = false; btn.textContent = '✨ Enhance'; }
+    if(btn){ btn.disabled = false; btn.textContent = 'Enhance'; }
     if(msg){ msg.textContent = 'Error: ' + e; }
   });
 }
@@ -2409,7 +2411,7 @@ function aiRenderQueue(){
   if(go){
     go.disabled = !AI_Q.length;
     go.style.opacity = AI_Q.length ? '1' : '.48';
-    go.textContent = AI_Q.length ? ('✨ Generate ' + AI_Q.length + ' Assets (~' + Math.max(1, Math.round(AI_Q.length * 0.5)) + ' min)') : t('ai_gen_btn');
+    go.textContent = AI_Q.length ? ('Generate ' + AI_Q.length + ' Assets (~' + Math.max(1, Math.round(AI_Q.length * 0.5)) + ' min)') : t('ai_gen_btn');
   }
   if(!AI_Q.length){ host.innerHTML = '<div class="empty" style="padding:14px">' + t('ai_empty_q') + '</div>'; return; }
   host.innerHTML = AI_Q.map(function(x, i){
@@ -2656,7 +2658,7 @@ function stage(files){
   Array.prototype.forEach.call(files, function(f){
     var isGlb = /\.glb$/i.test(f.name) || f.type === 'model/gltf-binary';
     var kind = isGlb ? 'model3d' : (/^audio\//.test(f.type) || /\.(mp3|ogg|wav|m4a)$/i.test(f.name) ? 'audio' : 'image'), idx = STAGED.length; STAGED.push(f);
-    var url = URL.createObjectURL(f), media = kind === 'image' ? '<img src="' + url + '" alt="">' : (kind === 'model3d' ? '🧊' : '🔊');
+    var url = URL.createObjectURL(f), media = kind === 'image' ? '<img src="' + url + '" alt="">' : (kind === 'model3d' ? '' : '');
     var row = document.createElement('div'); row.className = 'stg'; row.id = 'stg' + idx; row.setAttribute('data-kind', kind);
     row.innerHTML = '<div class="thumb">' + media + '</div><div><div style="font-size:12px;color:var(--mut)">' + esc(f.name) + ' · ' + Math.round(f.size / 1000) + ' KB</div><div class="f"><select>' + roleOpts(kind, kind === 'audio' ? 'pop' : (kind === 'model3d' ? 'character_3d' : 'item')) + '</select><input placeholder="' + t('tags_s') + '"><input placeholder="' + t('name_s') + '"></div><div class="stgmsg hint"></div></div>';
     host.appendChild(row);
@@ -2675,7 +2677,7 @@ function uploadStaged(){
     tg = tg.filter(function(x){ var m = /^frames(\d+)$/i.exec(x), n = /^fps(\d+)$/i.exec(x); if(m){ nf = +m[1]; return false; } if(n){ fp = +n[1]; return false; } return true; });
     var url = '/api/pack/' + pid + '/upload?kind=' + kind + '&role=' + encodeURIComponent(fl[0].value) + '&tags=' + encodeURIComponent(tg.join(',')) + '&label=' + encodeURIComponent(fl[2].value) + (kind === 'image' && nf > 1 ? '&frames=' + nf + '&fps=' + fp : '');
     fetch(url, { method: 'POST', body: f }).then(function(r){ return r.json(); }).then(function(r){
-      var m = row.querySelector('.stgmsg'); if(r.error){ m.style.color = 'var(--bad)'; m.textContent = r.error; } else { m.style.color = 'var(--ok)'; m.textContent = t('uploaded'); if(r.scan_issues && r.scan_issues.length){ m.style.color = '#f59e0b'; m.textContent += ' ⚠ ' + r.scan_issues.map(function(i){ return AF_LABEL[i.id] || i.id; }).join(', ') + ' (Fix Assets can handle it)'; } row.setAttribute('data-done', '1'); row.style.opacity = .5; }
+      var m = row.querySelector('.stgmsg'); if(r.error){ m.style.color = 'var(--bad)'; m.textContent = r.error; } else { m.style.color = 'var(--ok)'; m.textContent = t('uploaded'); if(r.scan_issues && r.scan_issues.length){ m.style.color = '#f59e0b'; m.textContent += ' ! ' + r.scan_issues.map(function(i){ return AF_LABEL[i.id] || i.id; }).join(', ') + ' (Fix Assets can handle it)'; } row.setAttribute('data-done', '1'); row.style.opacity = .5; }
       next();
     }).catch(function(e){ row.querySelector('.stgmsg').textContent = String(e); next(); });
   })();
