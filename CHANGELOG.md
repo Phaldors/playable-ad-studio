@@ -8,11 +8,55 @@ Format follows [Keep a Changelog](https://keepachangelog.com). The project is a 
 - **Fix Assets (asset repair):** one-click repair of sprites and 3D models in an asset pack, with before/after, restore and a check against the real ad's gates (automatic undo if a gate gets worse). Regeneration with local FLUX for sprites that cannot be repaired (cut off or opaque): edit model, style LoRA, hue correction, candidates scored by similarity to the original, and a choose-from-candidates step when the result is clean but not clearly the same sprite. Shared slot table and `Assets.fit3d` / `Assets.fitShadow` for 3D, texture downscaling, optional mesh simplification (`pip install .[mesh]`), shared FLUX worker (`studio/flux_worker.py`), upload warnings, VLM QA link.
 - Weekly and manual browser CI job (`.github/workflows/ci.yml`), clean-install check script.
 
+### Added (brand colours in template mode)
+- Create, "From a template": a "Use brand colours" switch with three colour pickers (primary, accent, CTA). The colours go through the same contrast fixing as the brief path (`studio/brandkit.py`), the base variant `v00` and every other variant carry them, and the palette axis is switched off while it is on (it would replace the brand colours). A note says when a colour had to be adjusted. Still brief-path only: forbidden phrases, font and logo from a brand-kit file.
+
+### Added (hardware notes)
+- `docs/HARDWARE.md`: what each feature needs (Chrome only for the template path; Ollama and models for the brief path; Apple silicon and `mflux` for FLUX art; `ffmpeg` for video), what was measured on the one Mac used, and what was not tested. `studio.doctor` also checks `ffmpeg` (optional).
+
+### Added (first-run check)
+- `python -m studio.doctor`: one screen that says what works and what is missing, with the fix for each (Python 3.12, packages, Chrome launch, writable `runs/`; Ollama and its two models only as optional, because the template path does not need them). Exit code 1 only when a required item is missing. `--no-chrome` skips the browser launch.
+
+### Changed (README, shorter front page)
+- New "Start here" section (what it is for, the template path, the brief path, what it is not) right after the title; Quick start, pipeline, results, gate status and repository map follow. Everything else moved unchanged under "Reference: everything else". Only the licence line was reworded (none, on purpose). Nothing was deleted.
+
+### Changed (README, data lab)
+- The SQL warehouse, dbt/BigQuery and RL simulator bullets moved out of "Studio Capabilities" into their own "Data lab (side project, synthetic data)" section with a note that no real campaign data is connected. Nothing was deleted.
+
+### Added (tamper-evident decision log)
+- `decisions.jsonl` lines are hash-chained (`studio/ledger.py`); `python -m studio.ledger runs/<run>` and `GET /api/run/<id>/ledger` report the first changed, removed or reordered line. Identity and roles are not part of this.
+
+### Fixed (tests)
+- Two browser tests opened the brief form, which is hidden now that Create starts in template mode; they switch to "From a brief" first.
+
+### Added (batch export of approved variants)
+- "Export approved (N)" in Project Studio and `GET /api/run/<id>/export-approved`: one zip, all approved variants, six networks, with an export report.
+
+### Fixed
+- Approve / Reject in Project Studio and "Pick Winner" in A/B Compare always failed with an error: `review/server.py` used `time` without importing it. Found by the new batch-export test.
+
+### Changed (template runs, parallel gate checks)
+- Gate checks of a template run now run in parallel (one Chrome per worker, up to 6; `--workers N` on the command line). 29 variants: 139 s instead of about 14 min. The time estimate in Create follows the worker count.
+
+### Added (template runs, Create mode)
+- Create now opens in "From a template" mode: template cards, base fields, a matrix of up to 7 axes (hook, CTA, palette, style, scene, character, difficulty), live count and time estimate, optional "Skip gate checks". The brief form is still there under "From a brief". Subtitle updated.
+
+### Added (template runs, first part)
+- `studio/templaterun.py`: a template plus a variant matrix (hooks, CTAs, palettes, style, scene, character, difficulty) gives up to 30 variants without a brief or a model; same `manifest.json` shape, so the Studio, A/B and export work on it. Checked with real gates: 3 variants in 88 s. Reachable through `/api/template-plan`, `/api/template-run` and `/api/template-pools` and the job queue; the Create switch is still to come.
+
+### Fixed
+- A variant saved from the Tweaker was recorded as having passed the gates without being checked; it is now recorded as not checked (shown with `?`).
+
+### Changed
+- **Interface clarity (product review):** production cards say "gates ✓" and "awaiting human review" instead of "PASS"; cards show their date; demo and test runs are hidden by default (a checkbox shows them); "36-gate" wording is now "21 automatic checks"; Turkish gate keys show an English label; Insights opens with a plain "how to read this" note; required Create fields are marked; the Studio form groups content and look-and-sound fields; packs in the Assets list show a "to fix" badge when Fix Assets has work to do.
+- **Small interface fixes:** the Project Studio no longer scrolls sideways in narrow windows (checked at 800 and 500 px); the gameplay sliders have their own group; Create shows a warning when Ollama is off or a model is missing; an "Try an example" button fills a ready brief and moves to Generate; keyboard use: cards open with Enter or Space, focus rings are visible, the main navigation marks the current page, and form fields without a label got one.
+- A cut-off sprite is never installed automatically any more: after rating 54 regenerated sprites by eye (18% poor, no measure told them apart) the panel shows up to two candidates beside the original with Use this / Try again / Keep the original. The text-only last resort is dropped for cut-off sprites; candidates that copy the cut are rejected by a completion rule.
+
 ### Fixed
 - The straight-edge check for a copied cut rejected objects that are flat by nature (a cube, a gem's top); it now also needs the candidate to be no longer than the cut original.
 
 ### Known limits (this round)
-- Cut-off regeneration was measured on 36 real sprites in two samples (23 of 24 whole in the independent one); a 50% cut can change the outline. Mesh simplification was tried only on a synthetic model. Contrast uses one colour or the pack's backdrop, not real gameplay frames. The first browser CI run (manual dispatch) passed in 30 minutes.
+- Cut-off regeneration was measured on 68 real sprites in three samples (23 of 24 and 31 of 32 whole in the two independent ones, the other one parked for a choice); a 50% cut can change the outline. Mesh simplification was tried on a synthetic model and one real model (DamagedHelmet, with the limit lowered); not seen in three.js. Contrast uses one colour or the pack's backdrop, not real gameplay frames. The first browser CI run (manual dispatch) passed in 30 minutes.
 
 ## [Unreleased] - 2026-11-09
 

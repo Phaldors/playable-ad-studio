@@ -1,12 +1,120 @@
 # Playable Ad Studio
 
-By **Yusuf Arda Kuş**. A local pipeline that turns a brand brief into playable mobile-game ads, tests them in a real browser, flags problems with deterministic gates and a vision-language judge, and puts them in front of a human reviewer. No cloud API, no API keys: the LLMs run through [Ollama](https://ollama.com).
+By **Yusuf Arda Kuş**. A local tool that turns one playable-ad idea into many checked variants: pick a game template, choose what should vary, and every variant is tested in a real browser, flagged by deterministic gates and a vision-language judge, then approved by a person. A short brief can drive it too, through a local LLM ([Ollama](https://ollama.com)). No cloud API, no API keys.
 
 > **Status: active end-to-end showcase** (Nov–Dec 2026). See [How it was built](#how-it-was-built) and [docs/ARTICLE.md](docs/ARTICLE.md).
 
 **▶ 1080p Showcase Video: [youtu.be/S5SolqEbBIk](https://youtu.be/S5SolqEbBIk)** · Local rebuild: `python scripts/build_showcase_1080p.py`
 
 **🎮 Play the demos in your browser (no install): [phaldors.github.io/playable-ad-studio/play](https://phaldors.github.io/playable-ad-studio/play/)** · Match-3, Block Blast, Bottle Sort, Merge Up; rebuild with `python scripts/build_pages.py`
+
+## Start here
+
+Playable ads are the short interactive ads that mobile games run to get installs. A user-acquisition (UA) or creative team needs many variants of one idea, fast, and every variant has to be checked before money goes behind it.
+
+**Main path, from a template (no LLM needed):** pick one of the 15 hand-written game templates, choose what should vary (hook, CTA text, palette, style, scene, character, difficulty; up to 30 variants) and generate. Every variant is checked in real Chrome (29 variants took 139 s with parallel checks on an 18-core Mac), a person approves, and **Export approved** gives one zip with all approved variants for six ad networks plus a report. Decisions are written to a hash-chained log, so a later edit is detectable.
+
+**Second path, from a brief:** a local LLM (through Ollama) turns a short brief into a validated config; the same templates, gates and review follow.
+
+**What this is not** (details in [Results, with their limits](#results-with-their-limits) and [Quality gates](#quality-gates-honest-status)):
+- Not tested in a real ad network: MRAID is checked against a stub I wrote.
+- No real campaign data. The Data lab part uses generated sample data.
+- The variants differ in text, colour and difficulty, not in game idea.
+- One local user: the decision log shows changes but there is no login or roles.
+- The "5x faster than by hand" idea has not been measured.
+
+
+## Quick start
+
+Requirements: Python 3.12, Google Chrome, Ollama with `gemma4:26b` (orchestrator) and `qwen3-vl:32b-instruct` (review judge). What needs which hardware, and what was measured where: [docs/HARDWARE.md](docs/HARDWARE.md).
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m studio.doctor                    # checks Python, packages, Chrome, Ollama and tells how to fix what is missing
+.venv/bin/python review/server.py 8767        # studio UI: http://localhost:8767
+```
+
+Optional: `docker compose up --build` starts the studio (`:8767`) and n8n (`:5678`), both published on the host's loopback only (the studio has no login); the container reaches Ollama on the host through `host.docker.internal:11434`. Ollama itself is not containerised. Verified on 2026-12-05 on Apple Silicon (arm64): both containers start, the studio and n8n answer on the host, n8n reaches the studio as `studio:8767`, and a generated playable passes all gates inside the container (the container uses Playwright's Chromium in place of Google Chrome, which has no Linux arm64 build). The earlier Docker setup did not build at all (its base image shipped Python 3.10); it was repaired as part of this check. The n8n flow itself (importing the generated workflow and running it end to end) and a Docker run on x86-64 were not tested.
+
+One-shot pipeline from the command line (brief → variants → gates → review prep → report):
+
+```bash
+.venv/bin/python -m studio.pipeline examples/gem_crush.json --variants 4
+```
+
+Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (1,160 collected on 2026-12-05, including two local-only game modules that are not in the repository; every game is exercised in a real browser and each gate check is mostly fixed waiting, so the sequential run takes well over an hour; with 16 parallel workers the full suite took 8 minutes 22 seconds on an 18-core Mac, with all 1,160 passing, 0 failing):
+
+```bash
+.venv/bin/python -m pytest tests -q -n 16 --timeout=1800   # parallel (pytest-xdist); each gate check waits ~30 s in real time, so more workers than cores helps
+```
+
+Verified on 2026-12-05 from a clean clone of the repository (fresh Python 3.12 virtual environment, `pip install -r requirements.txt`): `python -m studio.pipeline --help` runs and the whole suite passes in a real browser (1,032 passed, 1 skipped, 0 failed, 7 minutes 33 seconds with 16 workers). Repeat it with `scripts/clean_install_check.sh` (offline tests, about a minute) or `scripts/clean_install_check.sh --full`. The live pipeline also needs Ollama and was not part of this check.
+
+## What it does
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
+  <img alt="Architecture: brief to orchestrator to validated config to game template to single-file HTML, then gates, VLM flagger, human review and revision loop; Studio v2 tools sit on top of the same configs" src="docs/architecture.svg">
+</picture>
+
+1. A brief goes to a LangGraph orchestrator; the local LLM fills a **config**, never game code. The config is validated and repaired (at most 2 rounds).
+2. A hand-written game template plus the config becomes a single-file offline HTML playable.
+3. Gates run in headless Chrome (portrait and landscape). A VLM judge only flags; it never blocks.
+4. A human accepts, revises or rejects in the Studio UI. Revisions loop at most 3 times, and every new variant passes the gates again.
+
+## Results, with their limits
+
+| What | Result | Limit |
+| --- | --- | --- |
+| LLM writes the whole game (spike 003) | best model passes all gates 6/10, strict contrast 2/10 | 10 briefs, one generation each |
+| LLM fills a validated config (spike 004) | 5% valid on the first try, **20/20 after ≤2 repairs** (gemma4:26b, ~7 s/brief) | 20 briefs, one run |
+| VLM judge on real playable frames (spike 006) | **77%** of injected defects caught, 100% of good frames accepted; overlay only 7% | defects injected with CSS |
+| VLM judge vs my labels, semantic questions (spike 007) | cannot replace a human (kappa ≈ 0 on most questions) | one labeller (me), n=42 |
+| Orchestrator, 3 local models (exp. 011) | gemma4:26b valid after ≤ 2 repairs on 20/20 briefs vs qwen3:30b-a3b 14/20 and gpt-oss:20b 7/9 (15–20× slower) | 9–20 briefs per model, one run each; gpt-oss mostly failed on my token cap, not necessarily on ability |
+| Orchestrator in 4 languages (exp. 011) | valid after ≤ 2 repairs in 78 of 80 runs; first-try validity 55–75% in every language, no language effect detectable | 20 briefs per language, one run each, one model, texts not reviewed by native speakers |
+| Hook-vs-game flagger, pre-registered hold-out (spike 007) | 5/6 problem ads flagged, 1 false alarm in 12, binary kappa 0.75 | only 18 items, wide intervals |
+
+**The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 15 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
+
+## Quality gates (honest status)
+
+17 blocking gates plus informational checks (strict 3:1 contrast, text overflow G18, three extra screen sizes G19, colour-vision simulation G20) run in headless Chrome: file size, single file (no external requests), `mraid.open` on the CTA, clean load, CTA in the first frame, contrast, CTA size, not covered, orientation, no store opening on the first tap, timer after the first interaction, silence before the first interaction, WebGL fallback, load time, touch drag, exactly one `mraid.open`, config validity, plus a playability gate.
+
+- **15 of 17 are fully automated.** G11 is checked by hand; G13 applies only to WebGL games (ours do not use WebGL).
+- Validated with 10 deliberately broken fixtures. Two thresholds (G6 contrast, playability) were tuned after seeing pilot results.
+- **MRAID is tested against a stub I wrote, not a real ad network SDK**, and the store link in `studio/sdk.py` is a placeholder. Treat the output as "MRAID-shaped and offline", not production-ready.
+
+## Repository map
+
+- `studio/`: config schema, game templates (`modules/`, `ext_modules/`), gates, orchestrator, revision loop, pipeline
+- `review/`: studio server and UI (Studio, Project Studio, assets, human review)
+- `warehouse_dbt/`: data lab side project (dbt + BigQuery/DuckDB on synthetic attribution data)
+- `Dockerfile`, `docker-compose.yml`: studio + n8n containers
+- `experiments/`: numbered spikes with raw results (VLM judge, code generation, orchestrator, golden set, playtest agent, style LoRA)
+- `docs/`: architecture decisions, article, security notes, duration data, module guide
+- `scripts/`: gallery, test asset pack, demo video builder, architecture diagram generator
+- `tests/`: gates, game logic, orchestrator with a fake LLM, studio server
+
+## Project documents
+
+[Roadmap](ROADMAP.md) · [Architecture decisions](docs/decisions/README.md) · [Security notes](docs/SECURITY.md) · [Changelog](CHANGELOG.md) · [Third-party components](THIRD_PARTY.md) · [Duration data](docs/DURATION.md) · [Adding a game module](docs/ADDING_A_MODULE.md)
+
+**Licence:** none, on purpose: all rights are reserved. Third-party components keep their own licences (see THIRD_PARTY.md).
+
+## How it was built
+
+The experiment write-ups in `experiments/` say where each number comes from and how small the samples are.
+
+## Principles
+
+Only my own and CC0 material; no real company's ads or art are scraped, shared or used for training. Benchmarks here are synthetic and labelled as such. All game names are fictional.
+
+---
+
+# Reference: everything else
+
+The sections below describe the individual features in detail. They are kept as written; the part above is the short version.
 
 ### Flagship Playable Ads (Local FLUX.2 2D Art + RL Balanced)
 
@@ -30,18 +138,6 @@ Real unedited renders from the pipeline (single-file offline HTML5 playables wit
 
 *All 15 playable ad templates rendered with built-in 2D AI mascots, scenes, and quality gates.*
 
-## What it does
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
-  <img alt="Architecture: brief to orchestrator to validated config to game template to single-file HTML, then gates, VLM flagger, human review and revision loop; Studio v2 tools sit on top of the same configs" src="docs/architecture.svg">
-</picture>
-
-1. A brief goes to a LangGraph orchestrator; the local LLM fills a **config**, never game code. The config is validated and repaired (at most 2 rounds).
-2. A hand-written game template plus the config becomes a single-file offline HTML playable.
-3. Gates run in headless Chrome (portrait and landscape). A VLM judge only flags; it never blocks.
-4. A human accepts, revises or rejects in the Studio UI. Revisions loop at most 3 times, and every new variant passes the gates again.
-
 ### Studio Capabilities
 - **Local Multimodal AI Asset Studio (`studio/artgen.py`, `#ai` tab):** Generates 2D painterly tiles, 4 Match-3 boosters (`row/col/bomb/color`), reactive mascots (`idle/happy/sad`), and full-bleed backgrounds locally with `mflux` / `FLUX.2-klein-base-4B`, gated by alpha-edge quality and per-sprite WCAG contrast checks.
 - **Flagship 4-Game Feel (`match3`, `block_blast`, `bottle_sort`, `merge_up`):** Scripted opening 4-match rocket setup, booster combos, laser beams & shockwaves, dynamic `5×5 / 6×6` grid + 2-HP wooden crates, Visual Objective HUDs, Fly-to-HUD particles, low-move near-miss pulse + sad mascot, and 4 procedural theme music loops (`royal_harp`, `cozy_ukulele`, `dungeon_tension`, `arcade_rush`).
@@ -53,15 +149,12 @@ Real unedited renders from the pipeline (single-file offline HTML5 playables wit
 - **Fix Assets (`/api/pack/<id>/fix-scan`, `fix-apply`, `asset/<id>/restore`):** measures every 2D sprite in the selected asset pack with plain image maths (no model) and repairs what it can: detached shadows and loose specks, off-centre or badly framed sprites, and low contrast against the ad's background. Each repair is re-measured and offered only if it reduces the number of problems; you see before and after, choose which to apply, and the original is kept for one-click restore. Sprites that need new pixels (cut off, opaque) are listed, not touched. Changing a pack changes its hash, so earlier ads built from it fail the G17 check until regenerated. Checked on the repository's own packs: no false alarms on 5 of 9 packs; the findings elsewhere were detached grey shadows, decorative sparkles and low-contrast tiles. Sprites it cannot repair can be regenerated in place with local FLUX: a shadow-free prompt, fresh seeds, up to 3 attempts, and the new image replaces the old one only if it passes every check (tried on a real pack: an opaque placeholder became a clean transparent sprite on the first attempt, about 40 seconds). For 3D models (.glb) it reads each model's size (it agrees with three.js on the demo pack) and reports how the game fits it into its slot. The slot table (`SLOTS_3D` in `studio/assets.py`) is shared: it is embedded in the ad's pack data, and any 3D module can call `Assets.fit3d(THREE, root, role)` to fit a model by width, depth and height, and `Assets.fitShadow(THREE, light, scene)` to fit the sun's shadow frustum to what casts and receives shadows (on a local demo game the shadow texel went from 0.0195 to 0.0111 world units). The VLM Visual QA result also runs this measured scan next to it and links to the repair panel, because the VLM misses most sprite defects. One click on **Repair automatically** repairs what can be repaired, regenerates what cannot (cut-off or opaque sprites) with local FLUX and shows a progress bar; every original is kept and **Restore original** is in the Details panel. Details of how it was tuned and where it stops:
   - **Checked in the real ad.** With a Tweaker config, the repair is applied, the real ad's gates run before and after (about 30 s each), and the repair is undone exactly if a gate that passed before now fails.
   - **Calibrated on 83 sprites in 10 real packs.** The first version flagged a character's hand-made yellow sparkles as dust; a loose piece that is bright and coloured (saturation 0.3 or more) is now kept, grey or white pieces and dark shadow remnants are removed. A pure white sparkle cannot be told from a white speck.
-  - **Regeneration looks at the original picture** and uses the style LoRA that goes with the style (`~/pa_lora/jelly.safetensors` for `jelly2d`). A cut-off sprite goes to the FLUX.2 edit model (`mflux-generate-flux2-edit` with the base model already on disk), told to complete the missing part and keep the reference's style, colours and outline; the result's colours are pulled back to the original's mean colour, and a result that still ends in a straight line on the cut side is rejected. Other flawed sprites use img2img from the original (0.6, then 0.4), and the last attempt is text only. On an apple and a plum from a real jelly pack, both came out whole on the first attempt with the same shape, colours, highlight and outline; that was two sprites. A larger check then cut 35% off one side of 12 real sprites from 6 packs (royal and jelly styles; characters and tiles; each side three times) and ran the real pipeline: 10 of 12 came out whole on the first run; of the two failures one was a cube that the straight-edge check wrongly rejected (its edges are flat by nature; now a straight edge counts as a copied cut only if the opposite side is not straight too) and one stopped with an error that was not recorded. Rerun with the fix, both passed on the first try, so 12 of 12 in the end, though that rerun is the sample the fix was made on and the unrecorded error was not reproduced. 9 of the 12 passed on the first seed and the other 3 on the second. The result is compared with the original: the silhouette overlap on the visible part and the colour distance give a similarity (0 to 1); the valid candidates found were between 0.83 and 1.0, and against the full original the finished sprites scored 0.75 to 0.96. Of up to three attempts the valid one closest to the original is installed (the search ends early at 0.85). Opaque sprites go to the edit model too ("remove the background, keep the object exactly"). The model stays loaded between images of one run (`studio/flux_worker.py`, a JSON-lines worker in the mflux environment; `PA_FLUX_WORKER=0` or any failure falls back to one process per image): about 50 seconds per sprite with an unloaded model, less for the next ones. The style that filled a pack is stored in its record and used for regenerating its sprites. A second check used 24 other sprites from the same 6 packs, with 20%, 35% and 50% cut off (about 50 seconds per sprite on a warm model, longer when it needs more than one attempt): 23 of 24 came out whole (14 on the first seed, 9 on the second or third; one cactus only through the text-only last resort), mean similarity to the full original 0.86 (range 0.72 to 0.94), and one failed: a gem whose flat top is natural was rejected by the straight-edge check three times. The check now also requires that the candidate is no longer than the cut original along the cut direction (a copied cut adds nothing; the gem's candidates were 1.7 to 1.9 times longer), and the gem then passed, but with a colour drift towards cyan, so the repaired sprite is whole and the same shape class, not an exact copy. A cut of 50% leaves little to copy: a star came out with similarity 0.59 and a different outline. An edit result below 0.5 similarity is not installed (the text-only last resort is exempt), and a clean result below 0.75 is not installed silently either: the candidates (up to three) are parked next to the pack and the panel shows them beside the original with **Use this** and **Keep the original**; nothing changes until you choose (`/api/pack/<id>/pending`, `asset/<id>/accept`, `asset/<id>/discard`). The dominant hue of a result that drifted is rotated back towards the original's (up to 40 degrees; a different colour is left alone). The edit model runs 12 steps instead of 30: on 10 of the sprites above both settings completed all 10 with the same mean similarity to the full original (0.88 and 0.88) in 41% less time (335 s against 573 s in total). Opaque sprites (a real sprite flattened onto a coloured square) were tried on 4 real sprites: 4 of 4 came out transparent with the object kept (similarity 0.84 to 0.99 against the original). The worker is now one shared server (unix socket in /tmp, started on demand, gone after 10 minutes without a request), so the model stays loaded between jobs, not only inside one. With no colour given, contrast is judged against the mean colour of the pack's own background picture. Heavy 3D models (over 20,000 triangles) are simplified when the optional `meshoptimizer` package is installed (`pip install .[mesh]`): triangles are reduced to about the budget, unused vertices and orphaned data are dropped so the file really shrinks, and the result is checked for a valid glTF structure; on a synthetic textured sphere of 51,000 triangles it came out under 20,000 and under 60% of the size with the same silhouette. Only positions steer the error (the package's attribute-aware call is broken), so a very strong reduction can stretch a texture along UV seams, and it has not been tried on a real heavy model (the repository's own models are tiny) or loaded in three.js. Without the package heavy models are only reported. Not done: judging contrast on real gameplay frames instead of one colour (a repair is at least checked against the real ad's gates), regenerating animated sprite strips, the first weekly CI run, n8n end to end, and Docker on x86. Plain img2img kept the cut edge, and text only changed the style completely.
+  - **Regeneration looks at the original picture** and uses the style LoRA that goes with the style (`~/pa_lora/jelly.safetensors` for `jelly2d`). A cut-off sprite goes to the FLUX.2 edit model (`mflux-generate-flux2-edit` with the base model already on disk), told to complete the missing part and keep the reference's style, colours and outline; the result's colours are pulled back to the original's mean colour, and a result that still ends in a straight line on the cut side is rejected. Other flawed sprites use img2img from the original (0.6, then 0.4), and the last attempt is text only. On an apple and a plum from a real jelly pack, both came out whole on the first attempt with the same shape, colours, highlight and outline; that was two sprites. A larger check then cut 35% off one side of 12 real sprites from 6 packs (royal and jelly styles; characters and tiles; each side three times) and ran the real pipeline: 10 of 12 came out whole on the first run; of the two failures one was a cube that the straight-edge check wrongly rejected (its edges are flat by nature; now a straight edge counts as a copied cut only if the opposite side is not straight too) and one stopped with an error that was not recorded. Rerun with the fix, both passed on the first try, so 12 of 12 in the end, though that rerun is the sample the fix was made on and the unrecorded error was not reproduced. 9 of the 12 passed on the first seed and the other 3 on the second. The result is compared with the original: the silhouette overlap on the visible part and the colour distance give a similarity (0 to 1); the valid candidates found were between 0.83 and 1.0, and against the full original the finished sprites scored 0.75 to 0.96. Of up to three attempts the valid one closest to the original is installed (the search ends early at 0.85). Opaque sprites go to the edit model too ("remove the background, keep the object exactly"). The model stays loaded between images of one run (`studio/flux_worker.py`, a JSON-lines worker in the mflux environment; `PA_FLUX_WORKER=0` or any failure falls back to one process per image): about 50 seconds per sprite with an unloaded model, less for the next ones. The style that filled a pack is stored in its record and used for regenerating its sprites. A second check used 24 other sprites from the same 6 packs, with 20%, 35% and 50% cut off (about 50 seconds per sprite on a warm model, longer when it needs more than one attempt): 23 of 24 came out whole (14 on the first seed, 9 on the second or third; one cactus only through the text-only last resort), mean similarity to the full original 0.86 (range 0.72 to 0.94), and one failed: a gem whose flat top is natural was rejected by the straight-edge check three times. The check now also requires that the candidate is no longer than the cut original along the cut direction (a copied cut adds nothing; the gem's candidates were 1.7 to 1.9 times longer), and the gem then passed, but with a colour drift towards cyan, so the repaired sprite is whole and the same shape class, not an exact copy. A cut of 50% leaves little to copy: a star came out with similarity 0.59 and a different outline. A third check, on 32 sprites that had not been used for tuning or for either earlier check (13 from a pack of a different style, 7 in the 3D look with its own LoRA; 11, 10 and 11 sprites with 20%, 35% and 50% cut off), run after all the fixes above and with the error message recorded: 31 were installed straight away (25 on the first seed), the 32nd (50% cut off) produced three clean candidates of similarity 0.56 to 0.63 and was parked for the user's choice instead of installed, and none failed with an error. Installed results scored 0.83 on average against the full original (0.58 to 0.97), about 49 seconds per sprite. Looking at the pictures changed the picture of those numbers. 54 of the installed results from the two independent checks were rated by eye by one reviewer as good (22, same sprite and style), acceptable (22, same object but flatter or with details lost) or poor (10, 18%: a different object, artefacts, or the cut copied). The similarity score does not tell them apart (mean 0.92 for both good and poor), and neither did colour distance, outline darkness, detail or colour histogram: the ranges overlap completely. The only measurable defect was a copied cut, so a candidate is now also rejected when it is no longer than the cut original along the cut direction (below 1.12), or when it is straight on the cut side and shorter than 1.5 times that length; on 12 re-run sprites this removed the bomb and owl copies (the crate got no valid candidate, so its original stays). Over-completion (a head turned into a whole body, a different armour colour) is not caught by any check. Because of that, **a cut-off sprite is never installed automatically**: up to two valid candidates are shown beside the original and you pick one, ask for new ones (**Try again**) or keep the original; only unrepairable sprites that are not cut off (opaque ones) can still be installed without asking when the result is similar enough (0.75). The text-only last resort is no longer used for cut-off sprites: it ignored the picture and produced an unrelated character in 2 of 56 cases. An edit result below 0.5 similarity is not installed (the text-only last resort is exempt), and a clean result below 0.75 is not installed silently either: the candidates (up to three) are parked next to the pack and the panel shows them beside the original with **Use this** and **Keep the original**; nothing changes until you choose (`/api/pack/<id>/pending`, `asset/<id>/accept`, `asset/<id>/discard`). The dominant hue of a result that drifted is rotated back towards the original's (up to 40 degrees; a different colour is left alone). The edit model runs 12 steps instead of 30: on 10 of the sprites above both settings completed all 10 with the same mean similarity to the full original (0.88 and 0.88) in 41% less time (335 s against 573 s in total). Opaque sprites (a real sprite flattened onto a coloured square) were tried on 4 real sprites: 4 of 4 came out transparent with the object kept (similarity 0.84 to 0.99 against the original). The worker is now one shared server (unix socket in /tmp, started on demand, gone after 10 minutes without a request), so the model stays loaded between jobs, not only inside one. With no colour given, contrast is judged against the mean colour of the pack's own background picture. Heavy 3D models (over 20,000 triangles) are simplified when the optional `meshoptimizer` package is installed (`pip install .[mesh]`): triangles are reduced to about the budget, unused vertices and orphaned data are dropped so the file really shrinks, and the result is checked for a valid glTF structure; on a synthetic textured sphere of 51,000 triangles it came out under 20,000 and under 60% of the size with the same silhouette. Only positions steer the error (the package's attribute-aware call is broken), so a very strong reduction can stretch a texture along UV seams, and it was tried on one real textured model, the Khronos sample DamagedHelmet (15,452 triangles, so under the 20,000 limit; the limit was lowered for the test): at 8,000 triangles the vertex count went from 14,556 to 8,860, the dimensions and texture coordinates were kept and the mean gap between the old vertices and the nearest kept ones was 0.24% of the model's diagonal (a rough measure, not a surface distance); at 4,000 the mean gap was 0.67% and the height changed from 1.802 to 1.777. Most of the saving came from the textures, not the geometry (5 textures of 2048 px scaled to 1024 px took the file from 3.77 MB to 1.24 MB, simplification alone saved 0.2 MB). It was not loaded in three.js. Without the package heavy models are only reported. Not done: judging contrast on real gameplay frames instead of one colour (a repair is at least checked against the real ad's gates), regenerating animated sprite strips, the first weekly CI run, n8n end to end, and Docker on x86. Plain img2img kept the cut edge, and text only changed the style completely.
   - **Pack consistency:** a sprite much smaller or larger than the other sprites of its role (4 or more peers) is brought to their size. **3D:** textures over 1024 px are downscaled, models are baked to their slot. Not done: mesh simplification for models with too many triangles (needs a mesh decimator; they are only reported), and contrast measured against the real scene behind each sprite (the real-ad gate check after the repair covers the outcome instead).
   - **Upload warning:** a flawed sprite or model is flagged right in the upload row.
 - **n8n pipeline and Docker (`/api/tweak/n8n-workflow`, `docker-compose.yml`):** generates an importable 10-node n8n workflow (webhook → RL balance → gate QA → VLM QA → save variant + export, or auto-fix on failure) that calls the studio's local endpoints. `docker-compose.yml` starts the studio and n8n side by side; the Docker setup is not exercised in CI (verified by hand on 2026-12-05, see below).
 - **3D `.glb` and audio packs (`studio/assets.py`):** asset packs can carry `.glb` models (magic-byte check, 2.5 MB cap, sandboxed turntable preview) and uploaded music.
 - **Live No-Code Polish Tweaker (`/api/tweak/render`):** Instant editing (0 LLM calls; server-side render measured at a median of 5 ms, max 14 ms over 25 requests on one Mac) of title, hook, CTA, colors, style, mascot, music theme, and game difficulty params with live phone preview, a palette contrast readout and direct network export.
-- **SQL Warehouse & UA Creative Attribution (`studio/analytics.py`, Insights tab, "Data lab" section):** In-memory SQLite analytical warehouse (`runs`, `variants`, `decisions` + Star Schema `dim_creatives`, `dim_networks`, `fact_ad_events`) with SQL CTE + window-function KPIs, Vision Judge vs. Human agreement (`Precision / Recall / F1`), IPM / CTR / CPI / D7 ROAS rollup, Monte Carlo **Bayesian Beta-Binomial A/B Winner** promotion to RAG, and a safe read-only SQL explorer. Attribution rows come from an uploaded MMP/BigQuery-style CSV or, by default, a generated sample: no real ad-network data is connected.
-- **dbt + BigQuery UA Warehouse ([`warehouse_dbt/`](warehouse_dbt/README.md)):** Layered dbt analytics project (`staging` → `intermediate` → `marts`, 7 models) mirroring the studio's Star Schema with 7-day rolling IPM windows, BigQuery `event_date` partitioning & `[network_id, module]` clustering, and **42 automated schema & singular data-quality tests** (`unique`, `not_null`, `relationships`, funnel monotonicity, ROAS consistency) verified on both local DuckDB (CI) and Google BigQuery Sandbox (synthetic attribution data).
-- **Multi-Game RL Gameplay Difficulty Simulator (`studio/sim_agent.py`):** Tabular TD Q-Learning vs. Greedy vs. Random gameplay simulation across **Match-3**, **Block Blast**, **Bottle Sort**, and **Merge Up** measuring Win Rate %, Near-Miss conversion tension, and difficulty balance — interactive in the Insights tab and automatically attached to `/review` cards.
 - **Hybrid RRF RAG Creative Memory (`studio/rag.py`):** Indexes human-approved creatives and promoted **Bayesian UA Winners** using TF-IDF + optional local Ollama dense embeddings fused via Reciprocal Rank Fusion (`k=60`) and injects top winning examples into new LLM briefs. A UA winner is promoted only with at least 1,000 impressions, 20 installs and P(beat baseline) of 65% or more; otherwise nothing is promoted. The effect of the memory on output quality has not been measured.
 
 <table>
@@ -74,28 +167,6 @@ Real unedited renders from the pipeline (single-file offline HTML5 playables wit
 <td align="center"><img src="docs/img/studio_v2_insights.jpg" width="420"><br><sub><b>Insights: RL simulator</b> (Random vs Greedy vs Q-Learning). On this Match-3 level the greedy heuristic wins more often than the Q-Learning agent. The synthetic UA tables sit behind a separate &ldquo;Data lab&rdquo; label</sub></td>
 </tr>
 </table>
-
-**The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 15 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
-
-## Results, with their limits
-
-| What | Result | Limit |
-| --- | --- | --- |
-| LLM writes the whole game (spike 003) | best model passes all gates 6/10, strict contrast 2/10 | 10 briefs, one generation each |
-| LLM fills a validated config (spike 004) | 5% valid on the first try, **20/20 after ≤2 repairs** (gemma4:26b, ~7 s/brief) | 20 briefs, one run |
-| VLM judge on real playable frames (spike 006) | **77%** of injected defects caught, 100% of good frames accepted; overlay only 7% | defects injected with CSS |
-| VLM judge vs my labels, semantic questions (spike 007) | cannot replace a human (kappa ≈ 0 on most questions) | one labeller (me), n=42 |
-| Orchestrator, 3 local models (exp. 011) | gemma4:26b valid after ≤ 2 repairs on 20/20 briefs vs qwen3:30b-a3b 14/20 and gpt-oss:20b 7/9 (15–20× slower) | 9–20 briefs per model, one run each; gpt-oss mostly failed on my token cap, not necessarily on ability |
-| Orchestrator in 4 languages (exp. 011) | valid after ≤ 2 repairs in 78 of 80 runs; first-try validity 55–75% in every language, no language effect detectable | 20 briefs per language, one run each, one model, texts not reviewed by native speakers |
-| Hook-vs-game flagger, pre-registered hold-out (spike 007) | 5/6 problem ads flagged, 1 false alarm in 12, binary kappa 0.75 | only 18 items, wide intervals |
-
-## Quality gates (honest status)
-
-17 blocking gates plus informational checks (strict 3:1 contrast, text overflow G18, three extra screen sizes G19, colour-vision simulation G20) run in headless Chrome: file size, single file (no external requests), `mraid.open` on the CTA, clean load, CTA in the first frame, contrast, CTA size, not covered, orientation, no store opening on the first tap, timer after the first interaction, silence before the first interaction, WebGL fallback, load time, touch drag, exactly one `mraid.open`, config validity, plus a playability gate.
-
-- **15 of 17 are fully automated.** G11 is checked by hand; G13 applies only to WebGL games (ours do not use WebGL).
-- Validated with 10 deliberately broken fixtures. Two thresholds (G6 contrast, playability) were tuned after seeing pilot results.
-- **MRAID is tested against a stub I wrote, not a real ad network SDK**, and the store link in `studio/sdk.py` is a placeholder. Treat the output as "MRAID-shaped and offline", not production-ready.
 
 ## Look and art (local FLUX.2 2D AI + procedural fallbacks)
 
@@ -134,53 +205,10 @@ Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tu
 - **Rewards:** a coin counter (+10 per point) and a one-time "Halfway!" (`juice.rewards`).
 - **Game feel:** combo impact, "Almost there!", win stars, vibration after the first tap (`juice.haptics`), mascot reactions.
 
-## Quick start
+## Data lab (side project, synthetic data)
 
-Requirements: Python 3.12, Google Chrome, Ollama with `gemma4:26b` (orchestrator) and `qwen3-vl:32b-instruct` (review judge).
+Not part of the main flow above (brief or template, variants, gates, human decision, export). These three pieces study how such a studio could be measured. They run on **generated or uploaded sample data**: no real ad network, MMP or campaign is connected, so none of their numbers describe real campaign performance.
 
-```bash
-python3.12 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python review/server.py 8767        # studio UI: http://localhost:8767
-```
-
-Optional: `docker compose up --build` starts the studio (`:8767`) and n8n (`:5678`), both published on the host's loopback only (the studio has no login); the container reaches Ollama on the host through `host.docker.internal:11434`. Ollama itself is not containerised. Verified on 2026-12-05 on Apple Silicon (arm64): both containers start, the studio and n8n answer on the host, n8n reaches the studio as `studio:8767`, and a generated playable passes all gates inside the container (the container uses Playwright's Chromium in place of Google Chrome, which has no Linux arm64 build). The earlier Docker setup did not build at all (its base image shipped Python 3.10); it was repaired as part of this check. The n8n flow itself (importing the generated workflow and running it end to end) and a Docker run on x86-64 were not tested.
-
-One-shot pipeline from the command line (brief → variants → gates → review prep → report):
-
-```bash
-.venv/bin/python -m studio.pipeline examples/gem_crush.json --variants 4
-```
-
-Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (1,073 collected on 2026-12-05, including two local-only game modules that are not in the repository; every game is exercised in a real browser and each gate check is mostly fixed waiting, so the sequential run takes well over an hour; with 16 parallel workers the full suite took 8 minutes 17 seconds on an 18-core Mac, with 1,057 passing and 16 failing, all in a local-only game module):
-
-```bash
-.venv/bin/python -m pytest tests -q -n 16 --timeout=1800   # parallel (pytest-xdist); each gate check waits ~30 s in real time, so more workers than cores helps
-```
-
-Verified on 2026-12-05 from a clean clone of the repository (fresh Python 3.12 virtual environment, `pip install -r requirements.txt`): `python -m studio.pipeline --help` runs and the whole suite passes in a real browser (1,032 passed, 1 skipped, 0 failed, 7 minutes 33 seconds with 16 workers). Repeat it with `scripts/clean_install_check.sh` (offline tests, about a minute) or `scripts/clean_install_check.sh --full`. The live pipeline also needs Ollama and was not part of this check.
-
-## Repository map
-
-- `studio/`: config schema, game templates (`modules/`, `ext_modules/`), gates, orchestrator, revision loop, pipeline
-- `review/`: studio server and UI (Studio, Project Studio, assets, human review)
-- `warehouse_dbt/`: dbt + BigQuery/DuckDB analytics project on synthetic attribution data
-- `Dockerfile`, `docker-compose.yml`: studio + n8n containers
-- `experiments/`: numbered spikes with raw results (VLM judge, code generation, orchestrator, golden set, playtest agent, style LoRA)
-- `docs/`: architecture decisions, article, security notes, duration data, module guide
-- `scripts/`: gallery, test asset pack, demo video builder, architecture diagram generator
-- `tests/`: gates, game logic, orchestrator with a fake LLM, studio server
-
-## Project documents
-
-[Roadmap](ROADMAP.md) · [Architecture decisions](docs/decisions/README.md) · [Security notes](docs/SECURITY.md) · [Changelog](CHANGELOG.md) · [Third-party components](THIRD_PARTY.md) · [Duration data](docs/DURATION.md) · [Adding a game module](docs/ADDING_A_MODULE.md)
-
-**Licence:** none chosen yet; until the author picks one, all rights are reserved. Third-party components keep their own licences (see THIRD_PARTY.md).
-
-## How it was built
-
-The experiment write-ups in `experiments/` say where each number comes from and how small the samples are.
-
-## Principles
-
-Only my own and CC0 material; no real company's ads or art are scraped, shared or used for training. Benchmarks here are synthetic and labelled as such. All game names are fictional.
+- **SQL Warehouse & UA Creative Attribution (`studio/analytics.py`, Insights tab, "Data lab" section):** In-memory SQLite analytical warehouse (`runs`, `variants`, `decisions` + Star Schema `dim_creatives`, `dim_networks`, `fact_ad_events`) with SQL CTE + window-function KPIs, Vision Judge vs. Human agreement (`Precision / Recall / F1`), IPM / CTR / CPI / D7 ROAS rollup, Monte Carlo **Bayesian Beta-Binomial A/B Winner** promotion to RAG, and a safe read-only SQL explorer. Attribution rows come from an uploaded MMP/BigQuery-style CSV or, by default, a generated sample: no real ad-network data is connected.
+- **dbt + BigQuery UA Warehouse ([`warehouse_dbt/`](warehouse_dbt/README.md)):** Layered dbt analytics project (`staging` → `intermediate` → `marts`, 7 models) mirroring the studio's Star Schema with 7-day rolling IPM windows, BigQuery `event_date` partitioning & `[network_id, module]` clustering, and **42 automated schema & singular data-quality tests** (`unique`, `not_null`, `relationships`, funnel monotonicity, ROAS consistency) verified on both local DuckDB (CI) and Google BigQuery Sandbox (synthetic attribution data).
+- **Multi-Game RL Gameplay Difficulty Simulator (`studio/sim_agent.py`):** Tabular TD Q-Learning vs. Greedy vs. Random gameplay simulation across **Match-3**, **Block Blast**, **Bottle Sort**, and **Merge Up** measuring Win Rate %, Near-Miss conversion tension, and difficulty balance — interactive in the Insights tab and automatically attached to `/review` cards.
