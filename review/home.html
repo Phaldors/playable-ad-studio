@@ -1156,11 +1156,13 @@ function openTweaker(runId){
           '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
             '<button class="sec" id="twQaBtn" style="padding:4px 10px;font-size:11.5px" onclick="twRunQA()">🛡️ 36-Gate QA</button>' +
             '<button class="sec" id="twVlmBtn" style="padding:4px 10px;font-size:11.5px" onclick="twRunVlmQA()">👁️ VLM Visual QA</button>' +
+            '<button class="sec" id="twAfBtn" style="padding:4px 10px;font-size:11.5px" onclick="twScanAssets()" title="Check the selected asset pack for shadows, loose specks, bad framing and low contrast, and repair them">🖼️ Fix Assets</button>' +
             '<button class="sec" id="twHookBtn" style="padding:4px 10px;font-size:11.5px" onclick="twGenAiHooks()">✍️ 4 UA Hooks (A/B)</button>' +
           '</div>' +
         '</div>' +
         '<div id="twQaBadge" style="margin-top:6px;font-size:11.5px;font-weight:700"></div>' +
         '<div id="twVlmNote" class="hint" style="margin:6px 0 0;font-size:11px">👁️ <b>VLM Visual QA is advisory.</b> Measured on 108 test ads (experiment 012): it flags a missing (12/12) or off-screen (12/12) CTA, but <b>not reliably</b> a covered (5/12), washed-out (1/12) or tiny (0/12) one. A PASS is not a readability check; the gate QA decides.</div>' +
+        '<div id="twAssetFix" style="margin-top:8px;display:none"></div>' +
         '<div id="twAiOut" style="margin-top:8px;display:none"></div>' +
       '</div>' +
       '<div class="err" id="twErr"></div>' +
@@ -1436,6 +1438,160 @@ function twRunQA(){
   }).catch(function(e){ b.disabled = false; badge.style.color = '#ef4444'; badge.textContent = '✗ QA Error: ' + e; });
 }
 var TW_AI_HOOKS = [], TW_VLM_LAST = null;
+var AF_LABEL = { shadow: 'Shadow', fragments: 'Loose pieces', framing: 'Framing', low_contrast: 'Low contrast', cut_off: 'Cut off', no_alpha: 'No transparency', empty: 'Empty', size_outlier: 'Size differs from the others', heavy: 'Too many triangles', big_textures: 'Large textures', oversize: 'Oversize', flat: 'Flat' };
+function twScanAssets(){
+  var out = $('twAssetFix'), pid = $('twPack') && $('twPack').value;
+  if(!out){ return; }
+  out.style.display = 'block';
+  if(!pid){ out.innerHTML = '<div class="hint" style="margin:0">Pick an asset pack above first (built-in art has nothing to repair).</div>'; return; }
+  var bg = (twCollectConfig().theme || {}).bg || '';
+  var b = $('twAfBtn'); if(b){ b.disabled = true; }
+  out.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">Measuring every 2D sprite in the pack…</div>';
+  api('/api/pack/' + encodeURIComponent(pid) + '/fix-scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bg_hex: bg }) })
+    .then(function(r){ if(b){ b.disabled = false; } twRenderAssetFix(pid, r); })
+    .catch(function(e){ if(b){ b.disabled = false; } out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ ' + esc(String(e)) + '</div>'; });
+}
+var TW_AF = { open: false, ids: [], backups: [], regen: [] }, TW_REGEN = { running: false };
+function afChip(i, good){ return '<span title="' + esc(i.detail) + '" style="font-size:10.5px;padding:1px 7px;border-radius:99px;border:1px solid ' + (good ? '#22c55e66' : '#f59e0b88') + ';color:' + (good ? '#4ade80' : '#f59e0b') + '">' + esc(AF_LABEL[i.id] || i.id) + '</span>'; }
+function twRenderAssetFix(pid, r, note){
+  var out = $('twAssetFix');
+  if(r.error){ out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ ' + esc(r.error) + '</div>'; return; }
+  var rows = (r.assets || []).filter(function(a){ return a.issues.length || a.has_backup; });
+  var models = (r.models || []).filter(function(m){ return m.issues.length || m.has_backup; });
+  var fixIds = rows.filter(function(a){ return a.changed; }).map(function(a){ return a.id; }).concat(models.filter(function(m){ return m.repairable; }).map(function(m){ return m.id; }));
+  var backups = rows.filter(function(a){ return a.has_backup; }).map(function(a){ return a.id; }).concat(models.filter(function(m){ return m.has_backup; }).map(function(m){ return m.id; }));
+  var regenItems = rows.filter(function(a){ return a.remaining.length; }).map(function(a){ return { id: a.id, label: a.label, role: a.role }; });
+  TW_AF.ids = fixIds; TW_AF.backups = backups; TW_AF.regen = regenItems;
+  var regen = regenItems.length;
+  var badModels = models.filter(function(m){ return m.issues.some(function(i){ return !i.auto; }); }).length;
+  var status = fixIds.length ? '<b style="color:#22c55e">' + fixIds.length + '</b> can be repaired automatically' : (regen ? '' : '<span style="color:#4ade80">✓ nothing to repair</span>');
+  if(regen){ status += (status ? ' · ' : '') + '<b style="color:#f59e0b">' + regen + '</b> need a new image, generated automatically with FLUX (about 40 s each)'; }
+  if(badModels){ status += ' · <b style="color:#f59e0b">' + badModels + '</b> 3D model(s) need a better file (see details)'; }
+  var top = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="font-size:12px;flex:1;min-width:200px"><b>' + r.scanned + '</b> sprites and <b>' + (r.models || []).length + '</b> 3D models measured · ' + status + '</div>' +
+    ((fixIds.length || regen) ? '<button class="primary" style="padding:5px 14px;font-size:12px;white-space:nowrap" onclick="twApplyAssetFix(\'' + pid + '\')">🛠️ Repair automatically</button>' : '') + '</div>';
+  var list = rows.map(function(a){
+    var chips = a.issues.map(function(i){ return afChip(i, i.fixable); }).join(' ');
+    var det = a.issues.map(function(i){ return esc(i.detail); }).join('; ');
+    var checker = 'background:repeating-conic-gradient(#8883 0 25%,transparent 0 50%) 0 0/12px 12px;border-radius:6px';
+    var after = a.changed ? '<span style="font-size:15px">→</span><img title="after repair" src="' + a.after_preview + '" style="width:48px;height:48px;object-fit:contain;' + checker + '">' : '';
+    var regenRow = a.remaining.length ? '<div style="display:flex;gap:6px;align-items:center;margin:2px 0 6px 0;flex-wrap:wrap"><input id="afp_' + a.id + '" value="' + esc(a.label) + '" placeholder="Describe the sprite to generate" style="flex:1;min-width:160px;font-size:11.5px;padding:3px 7px">' +
+      '<button class="sec" style="padding:3px 9px;font-size:11px;white-space:nowrap" onclick="twRegen(\'' + pid + '\',\'' + a.id + '\')" title="Generate a new shadow-free sprite with local FLUX; it replaces this one only if it passes every check, and the original is kept">✨ Regenerate with FLUX</button><span id="afs_' + a.id + '" class="hint" style="margin:0;font-size:10.5px"></span></div>' : '';
+    return '<div style="border-top:1px solid var(--ln);padding:6px 0"><div style="display:flex;gap:8px;align-items:center">' +
+      '<img src="/asset/' + encodeURIComponent(pid) + '/' + a.id + '?t=' + Date.now() + '" style="width:48px;height:48px;object-fit:contain;' + checker + '">' + after +
+      '<div style="flex:1;min-width:0"><div style="font-size:11.5px"><b>' + esc(a.role) + '</b> ' + esc(a.label) + (a.fixed_before ? ' <i style="color:var(--mut)">(repaired)</i>' : '') + '</div><div style="margin:2px 0">' + chips + '</div><div class="hint" style="margin:0;font-size:10.5px">' + det + '</div></div>' +
+      (a.has_backup ? '<button class="sec" style="padding:2px 8px;font-size:11px;white-space:nowrap" onclick="twRestoreAsset(\'' + pid + '\',\'' + a.id + '\')">↩ Restore original</button>' : '') + '</div>' + regenRow + '</div>';
+  }).join('');
+  var mlist = models.map(function(m){
+    var st = m.stats || {}, d = st.dims, fd = st.fit_dims;
+    var chips = m.issues.map(function(i){ return afChip(i, i.auto || i.fixable); }).join(' ');
+    var line = d ? d.join(' × ') + ' (' + (st.tris || 0) + ' triangles)' + (fd && m.repairable ? ' → <b>' + fd.join(' × ') + '</b> after repair' : '') : '';
+    return '<div style="border-top:1px solid var(--ln);padding:6px 0;display:flex;gap:8px;align-items:center"><span style="font-size:22px;width:48px;text-align:center">🧊</span>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:11.5px"><b>' + esc(m.role) + '</b> ' + esc(m.label) + (m.fixed_before ? ' <i style="color:var(--mut)">(repaired)</i>' : '') + '</div><div style="margin:2px 0">' + chips + '</div>' +
+      '<div class="hint" style="margin:0;font-size:10.5px">' + line + (m.issues.length ? ' · ' + m.issues.map(function(i){ return esc(i.detail); }).join('; ') : '') + '</div></div>' +
+      (m.has_backup ? '<button class="sec" style="padding:2px 8px;font-size:11px;white-space:nowrap" onclick="twRestoreAsset(\'' + pid + '\',\'' + m.id + '\')">↩ Restore original</button>' : '') + '</div>';
+  }).join('');
+  var total = rows.length + models.length;
+  var details = total ? '<details id="afDetails" style="margin-top:8px"' + (TW_AF.open ? ' open' : '') + ' ontoggle="TW_AF.open = this.open"><summary style="cursor:pointer;font-size:12px;font-weight:700">Details (' + total + ')</summary>' +
+    (backups.length > 1 ? '<div style="margin:6px 0"><button class="sec" style="padding:2px 9px;font-size:11px" onclick="twRestoreAll(\'' + pid + '\')">↩ Restore all originals (' + backups.length + ')</button></div>' : '') +
+    (regen ? '<div style="display:flex;gap:6px;align-items:center;margin:6px 0;font-size:11px;color:var(--mut)">New images use local FLUX (about 40 s per attempt), style <select id="afStyle" style="width:auto;font-size:11px;padding:2px 6px"><option>royal2d</option><option>jelly2d</option><option>2d</option><option>3d</option><option>raw</option></select></div>' : '') +
+    list + mlist + '<div class="hint" style="margin:6px 0 0;font-size:10.5px">Every original is kept and can be restored. Changing a pack makes earlier ads built from it fail the G17 check until they are regenerated. Removing loose pieces can also remove decorative sparkles: check the previews.</div></details>' : '';
+  out.innerHTML = (note || '') + top + details;
+}
+function twApplyAssetFix(pid){
+  var ids = TW_AF.ids.slice(), regen = TW_AF.regen.slice();
+  if(!ids.length && !regen.length){ return; }
+  var bg = (twCollectConfig().theme || {}).bg || '';
+  var rescan = function(msg){ return api('/api/pack/' + encodeURIComponent(pid) + '/fix-scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bg_hex: bg }) }).then(function(s){ twRenderAssetFix(pid, s, msg); loadPacks && loadPacks(true); return s; }); };
+  if(!ids.length){ twAutoRegen(pid, regen); return; }
+  var cfg = null; try { cfg = twCollectConfig(); } catch(e){}
+  $('twAssetFix').insertAdjacentHTML('afterbegin', '<div class="hint" style="margin:0 0 6px;color:#38bdf8">Repairing ' + ids.length + ' asset(s)' + (cfg ? ' and checking the real ad before and after (about a minute)' : '') + '…</div>');
+  api('/api/pack/' + encodeURIComponent(pid) + '/fix-apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ids, bg_hex: bg, verify: !!cfg, config: cfg }) })
+    .then(function(r){
+      if(r.error){ $('twAssetFix').innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ ' + esc(r.error) + '</div>'; return; }
+      var v = r.verify, undone = v && v.reverted;
+      var msg = undone ?
+        '<div style="padding:6px 9px;border-radius:8px;background:rgba(245,158,11,.12);border:1px solid #f59e0b66;font-size:11.5px;color:#f59e0b;margin-bottom:8px"><b>↩ Repair undone.</b> In the real ad it made ' + v.new.map(esc).join(', ') + ' fail, so the pack is exactly as it was. Try the regenerate option in Details instead.</div>' :
+        '<div style="padding:6px 9px;border-radius:8px;background:rgba(34,197,94,.12);border:1px solid #22c55e55;font-size:11.5px;color:#4ade80;margin-bottom:8px"><b>✅ Repaired ' + r.fixed.length + ' asset(s).</b> ' +
+        (v ? 'Checked in the real ad: no gate got worse. ' : '') + (r.failed.length ? r.failed.length + ' skipped. ' : '') + 'Originals are kept under Details. <button class="sec" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="twRender()">🔁 Re-render preview</button></div>';
+      return rescan(msg).then(function(s){ if(s && TW_AF.regen.length){ twAutoRegen(pid, TW_AF.regen.slice()); } });
+    });
+}
+// The progress bar lives outside #twAssetFix so the panel can re-render while jobs run.
+function afProgress(text, frac, tone){
+  var bar = $('afProgress');
+  if(!bar){ bar = document.createElement('div'); bar.id = 'afProgress'; $('twAssetFix').insertAdjacentElement('afterend', bar); }
+  var col = tone === 'bad' ? '#f59e0b' : (tone === 'ok' ? '#22c55e' : '#38bdf8');
+  bar.style.cssText = 'margin-top:8px';
+  bar.innerHTML = '<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:3px"><span>' + text + '</span><span style="color:var(--mut)">' + Math.round(100 * frac) + '%</span></div>' +
+    '<div style="height:8px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden"><div style="height:100%;width:' + Math.round(100 * frac) + '%;background:' + col + ';border-radius:99px;transition:width .4s"></div></div>';
+}
+function twAutoRegen(pid, items){
+  if(TW_REGEN.running || !items.length){ return; }
+  TW_REGEN.running = true;
+  var total = items.length, done = 0, ok = 0, bad = [];
+  var bg = (twCollectConfig().theme || {}).bg || '', ts = ($('twStyle') || {}).value || '';
+  var style = ($('afStyle') || {}).value || (ts === 'jelly' ? 'jelly2d' : 'royal2d');
+  function finish(){
+    TW_REGEN.running = false;
+    afProgress('Generated ' + ok + ' of ' + total + ' new image(s)' + (bad.length ? ' · no image passed the checks for: ' + esc(bad.join(', ')) + ' (the originals are untouched)' : ''), 1, bad.length ? 'bad' : 'ok');
+    twScanAssets();
+  }
+  function next(){
+    var it = items.shift();
+    if(!it){ finish(); return; }
+    var name = esc(it.label || it.role);
+    afProgress('Generating ' + (done + 1) + ' of ' + total + ': ' + name + '…', done / total);
+    api('/api/pack/' + encodeURIComponent(pid) + '/asset/' + it.id + '/regenerate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject: it.label || it.role, style: style, bg_hex: bg, seeds: 3 }) }).then(function(r){
+      if(r.error){ bad.push(it.label || it.role); done++; return next(); }
+      var off = 0, tries = 0;
+      (function poll(){
+        api('/api/job/' + r.id + '?offset=' + off).then(function(j){
+          if(!j || (j.error && !j.status)){ setTimeout(poll, 2000); return; }
+          off = j.offset || off;
+          tries += (String(j.log || '').match(/ seed \d+ /g) || []).length;
+          if(j.status === 'done'){ ok++; done++; return next(); }
+          if(j.status === 'failed' || j.status === 'cancelled'){ bad.push(it.label || it.role); done++; return next(); }
+          afProgress('Generating ' + (done + 1) + ' of ' + total + ': ' + name + (j.status === 'running' ? ' (attempt ' + Math.min(3, tries + 1) + ' of 3)' : ' (waiting for the GPU queue)') + '…', (done + Math.min(0.9, (tries + (j.status === 'running' ? 0.4 : 0)) / 3)) / total);
+          setTimeout(poll, 1500);
+        }).catch(function(){ setTimeout(poll, 2500); });
+      })();
+    }).catch(function(){ bad.push(it.label || it.role); done++; next(); });
+  }
+  next();
+}
+function twRestoreAll(pid){
+  var ids = TW_AF.backups.slice();
+  (function next(){
+    var id = ids.shift();
+    if(!id){ twScanAssets(); return; }
+    api('/api/pack/' + encodeURIComponent(pid) + '/asset/' + id + '/restore', { method: 'POST' }).then(next);
+  })();
+}
+function twRegen(pid, aid){
+  var subj = ($('afp_' + aid).value || '').trim(), st = $('afs_' + aid);
+  if(!subj){ st.textContent = 'Describe the sprite first'; return; }
+  var bg = (twCollectConfig().theme || {}).bg || '', style = ($('afStyle') || {}).value || 'royal2d';
+  st.style.color = ''; st.textContent = 'queued…';
+  api('/api/pack/' + encodeURIComponent(pid) + '/asset/' + aid + '/regenerate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject: subj, style: style, bg_hex: bg, seeds: 3 }) }).then(function(r){
+    if(r.error){ st.style.color = '#ef4444'; st.textContent = r.error; return; }
+    var off = 0;
+    (function poll(){
+      api('/api/job/' + r.id + '?offset=' + off).then(function(j){
+        if(!j || (j.error && !j.status)){ return; }
+        off = j.offset || off;
+        if(j.status === 'done'){ st.style.color = '#4ade80'; st.textContent = '✓ replaced'; twScanAssets(); }
+        else if(j.status === 'failed' || j.status === 'cancelled'){ st.style.color = '#f59e0b'; st.textContent = 'no new image passed the checks, the original is untouched' + (j.error ? ' (' + j.error + ')' : ''); }
+        else { st.textContent = j.status === 'running' ? 'generating… up to 3 attempts' : 'queued…'; setTimeout(poll, 1500); }
+      });
+    })();
+  });
+}
+function twRestoreAsset(pid, aid){
+  api('/api/pack/' + encodeURIComponent(pid) + '/asset/' + aid + '/restore', { method: 'POST' }).then(function(r){
+    if(r.error){ alert(r.error); return; }
+    twScanAssets();
+  });
+}
 function twRunVlmQA(){
   if(!TW_CFG){ return; }
   var b = $('twVlmBtn'), out = $('twAiOut');
@@ -1465,9 +1621,31 @@ function twRunVlmQA(){
     '</div>' +
     (r.summary ? '<div style="font-size:12px;margin-bottom:6px">' + esc(r.summary) + '</div>' : '') +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">' + checks + '</div>' + sugs +
+    '<div id="twVlmAssets" style="margin-top:7px"></div>' +
     '<div id="twFixOut" style="margin-top:7px;display:none"></div>';
+    twVlmAssetHint();
   }).catch(function(e){ b.disabled = false; out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ VLM QA Error: ' + esc(String(e)) + '</div>'; });
 }
+function twVlmAssetHint(){
+  // The VLM misses most sprite defects (experiment 012), so the measured asset scan runs next to it and links to the repair panel.
+  var box = $('twVlmAssets'), pid = $('twPack') && $('twPack').value;
+  if(!box){ return; }
+  if(!pid){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">🖼️ Measuring the asset pack…</div>';
+  var bg = (twCollectConfig().theme || {}).bg || '';
+  api('/api/pack/' + encodeURIComponent(pid) + '/fix-scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bg_hex: bg }) }).then(function(r){
+    if(r.error){ box.innerHTML = ''; return; }
+    var fit = (r.models || []).filter(function(m){ return m.repairable || m.issues.some(function(i){ return !i.auto; }); }).length;
+    var parts = [];
+    if(r.fixable){ parts.push('<b style="color:#22c55e">' + r.fixable + '</b> sprite(s) can be repaired automatically'); }
+    if(r.needs_regeneration){ parts.push('<b style="color:#f59e0b">' + r.needs_regeneration + '</b> need regeneration'); }
+    if(fit){ parts.push('<b style="color:#f59e0b">' + fit + '</b> 3D model(s) with a size problem'); }
+    if(!parts.length){ box.innerHTML = '<div class="hint" style="margin:0;color:#4ade80">🖼️ Asset scan (measured): no sprite or 3D model needs repair.</div>'; return; }
+    box.innerHTML = '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 9px;border-radius:8px;background:rgba(245,158,11,.10);border:1px solid #f59e0b55;font-size:11.5px"><span>🖼️ <b>Asset scan (measured):</b> ' + parts.join(' · ') + '</span>' +
+      '<button class="sec" style="margin-left:auto;padding:3px 10px;font-size:11px" onclick="twOpenAssetFix()">🖼️ Open Fix Assets</button></div>';
+  }).catch(function(){ box.innerHTML = ''; });
+}
+function twOpenAssetFix(){ twScanAssets(); var a = $('twAssetFix'); if(a){ a.scrollIntoView({block: 'nearest'}); } }
 function twApplyVlmFix(){
   if(!TW_CFG || !TW_VLM_LAST){ return; }
   var b = $('twFixBtn'), fo = $('twFixOut');
@@ -2115,7 +2293,7 @@ function uploadStaged(){
     tg = tg.filter(function(x){ var m = /^frames(\d+)$/i.exec(x), n = /^fps(\d+)$/i.exec(x); if(m){ nf = +m[1]; return false; } if(n){ fp = +n[1]; return false; } return true; });
     var url = '/api/pack/' + pid + '/upload?kind=' + kind + '&role=' + encodeURIComponent(fl[0].value) + '&tags=' + encodeURIComponent(tg.join(',')) + '&label=' + encodeURIComponent(fl[2].value) + (kind === 'image' && nf > 1 ? '&frames=' + nf + '&fps=' + fp : '');
     fetch(url, { method: 'POST', body: f }).then(function(r){ return r.json(); }).then(function(r){
-      var m = row.querySelector('.stgmsg'); if(r.error){ m.style.color = 'var(--bad)'; m.textContent = r.error; } else { m.style.color = 'var(--ok)'; m.textContent = t('uploaded'); row.setAttribute('data-done', '1'); row.style.opacity = .5; }
+      var m = row.querySelector('.stgmsg'); if(r.error){ m.style.color = 'var(--bad)'; m.textContent = r.error; } else { m.style.color = 'var(--ok)'; m.textContent = t('uploaded'); if(r.scan_issues && r.scan_issues.length){ m.style.color = '#f59e0b'; m.textContent += ' ⚠ ' + r.scan_issues.map(function(i){ return AF_LABEL[i.id] || i.id; }).join(', ') + ' (Fix Assets can handle it)'; } row.setAttribute('data-done', '1'); row.style.opacity = .5; }
       next();
     }).catch(function(e){ row.querySelector('.stgmsg').textContent = String(e); next(); });
   })();

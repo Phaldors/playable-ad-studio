@@ -117,7 +117,8 @@ class JobManager:
             self.cv.notify()
         return job
 
-    def submit_artgen(self, pack_id: str, subjects: dict[str, str], style: str = "royal2d", bg_hex: str | None = None, seeds: int = 3) -> dict:
+    def submit_artgen(self, pack_id: str, subjects: dict[str, str], style: str = "royal2d", bg_hex: str | None = None, seeds: int = 3,
+                      replace: str | None = None, seed_base: int = 0) -> dict:
         """Yerel AI sprite/sahne üretimi (python -m studio.artgen); tek GPU kuyruğunda sırayla çalışır."""
         if not subjects or not isinstance(subjects, dict) or len(subjects) > 12:
             raise ValueError("1–12 arası geçerli rol/konu çifti gerekli")
@@ -126,12 +127,14 @@ class JobManager:
         if bg_hex and not re.match(r"^#[0-9a-fA-F]{6}$", bg_hex):
             raise ValueError("geçersiz hex renk (#RRGGBB)")
         seeds = max(1, min(5, int(seeds)))
+        if replace is not None and (not re.match(r"^[a-f0-9]{10}$", str(replace)) or len(subjects) != 1):
+            raise ValueError("replace needs one asset id and exactly one subject")
         jid = uuid.uuid4().hex[:10]
         (self.dir / jid).mkdir(parents=True)
         (self.dir / jid / "spec.json").write_text(json.dumps(subjects, ensure_ascii=False, indent=1), encoding="utf-8")
         job = {"id": jid, "kind": "artgen", "status": "queued", "created": time.time(),
                "brief": {"game_name": f"AI Assets · {pack_id}", "genre": style, "max_variants": len(subjects)},
-               "options": {"pack_id": pack_id, "style": style, "bg_hex": bg_hex, "seeds": seeds}, "run_id": pack_id, "error": None}
+               "options": {"pack_id": pack_id, "style": style, "bg_hex": bg_hex, "seeds": seeds, "replace": replace, "seed_base": int(seed_base)}, "run_id": pack_id, "error": None}
         with self.wlock:
             self._write(jid, job)
         with self.cv:
@@ -265,12 +268,15 @@ class JobManager:
 
     def _run_artgen(self, jid, j):
         o = j.get("options") or {}
-        seeds_str = ",".join(str(i) for i in range(1, int(o.get("seeds") or 3) + 1))
+        base = int(o.get("seed_base") or 0)
+        seeds_str = ",".join(str(i) for i in range(base + 1, base + int(o.get("seeds") or 3) + 1))
         cmd = artgen_cmd() + ["--pack", o["pack_id"], "--spec", str(self.dir / jid / "spec.json"),
                               "--style", o.get("style", "royal2d"), "--seeds", seeds_str,
                               "--workdir", str(self.dir / jid / "art")]
         if o.get("bg_hex"):
             cmd += ["--bg-hex", o["bg_hex"]]
+        if o.get("replace"):
+            cmd += ["--replace", o["replace"]]
         self._update(jid, status="running", started=time.time(), cmd=" ".join(shlex.quote(c) for c in cmd))
         logf = open(self.dir / jid / "log.txt", "wb")
         self.proc = subprocess.Popen(cmd, cwd=ROOT, stdout=logf, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONUNBUFFERED": "1"}, start_new_session=True)

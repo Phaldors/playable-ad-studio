@@ -489,9 +489,12 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                     tags = [t for t in (q.get("tags") or "").split(",") if t.strip()]
                     if q.get("kind") == "audio":
                         return self._send(200, A.add_audio(m.group(1), body, q.get("role", ""), tags, q.get("label", "")))
+                    from studio import assetfix
                     if q.get("kind") == "model3d":
-                        return self._send(200, A.add_model3d(m.group(1), body, q.get("role", "") or "character_3d", tags, q.get("label", "")))
-                    return self._send(200, A.add_image(m.group(1), body, q.get("role", ""), tags, q.get("label", ""), frames=int(q.get("frames") or 1), fps=int(q.get("fps") or 12)))
+                        rec = A.add_model3d(m.group(1), body, q.get("role", "") or "character_3d", tags, q.get("label", ""))
+                    else:
+                        rec = A.add_image(m.group(1), body, q.get("role", ""), tags, q.get("label", ""), frames=int(q.get("frames") or 1), fps=int(q.get("fps") or 12))
+                    return self._send(200, dict(rec, scan_issues=assetfix.scan_one(A, m.group(1), rec)))      # the Studio warns about a flawed upload right away
                 m = re.match(r"^/api/pack/([a-z0-9-]+)/asset/([a-f0-9]{10})$", u.path)
                 if m:
                     r = json.loads(body)
@@ -500,6 +503,44 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
                 if m:
                     A.delete_asset(m.group(1), m.group(2))
                     return self._send(200, {"ok": True})
+                m = re.match(r"^/api/pack/([a-z0-9-]+)/(fix-scan|fix-apply)$", u.path)
+                if m:
+                    from studio import assetfix
+                    r = json.loads(body or b"{}")
+                    bg = r.get("bg_hex") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(r.get("bg_hex") or "")) else None
+                    if m.group(2) == "fix-scan":
+                        return self._send(200, assetfix.scan_pack(A, m.group(1), bg))
+                    ids = [str(i) for i in (r.get("ids") or [])][:60]
+                    if r.get("verify") and isinstance(r.get("config"), dict):
+                        return self._send(200, assetfix.apply_fixes_verified(A, m.group(1), ids, bg, r["config"]))
+                    return self._send(200, assetfix.apply_fixes(A, m.group(1), ids, bg))
+                m = re.match(r"^/api/pack/([a-z0-9-]+)/asset/([a-f0-9]{10})/regenerate$", u.path)
+                if m:
+                    from studio import assetfix
+                    r = json.loads(body or b"{}")
+                    from studio import artgen
+                    a = next((x for x in A.get_pack(m.group(1))["assets"] if x["id"] == m.group(2)), None)
+                    if not a or a["kind"] != "image" or a["role"] not in assetfix.SPRITE_ROLES or a.get("frames", 1) > 1:
+                        return self._send(400, {"error": "only a static 2D sprite can be regenerated"})
+                    subject = artgen.clean_subject(" ".join(str(r.get("subject") or "").split())[:200])
+                    if len(subject) < 3 or subject.lower() == a["role"]:           # empty, or only defect words: let the local vision model name the sprite
+                        try:
+                            from studio import vlmqa
+                            vm = vlmqa.pick_model(ollama_status().get("models") or [])
+                            path, _ = A.asset_path(m.group(1), m.group(2))
+                            subject = artgen.clean_subject(vlmqa.describe_sprite(vm, path.read_bytes())) if vm else ""
+                        except Exception:  # noqa: BLE001
+                            subject = ""
+                    subject = subject or a["role"]
+                    bg = r.get("bg_hex") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(r.get("bg_hex") or "")) else None
+                    pack_style = A.gen_style(m.group(1))                  # the style that filled the pack wins over the Tweaker's current one
+                    style = pack_style or r.get("style") or "royal2d"
+                    job = manager().submit_artgen(m.group(1), {a["role"]: subject}, style=style, bg_hex=bg,
+                                                  seeds=int(r.get("seeds") or 3), replace=m.group(2), seed_base=100)
+                    return self._send(200, {"ok": True, "id": job["id"]})
+                m = re.match(r"^/api/pack/([a-z0-9-]+)/asset/([a-f0-9]{10})/restore$", u.path)
+                if m:
+                    return self._send(200, A.restore_image(m.group(1), m.group(2)))
                 m = re.match(r"^/api/pack/([a-z0-9-]+)/delete$", u.path)
                 if m:
                     A.delete_pack(m.group(1))

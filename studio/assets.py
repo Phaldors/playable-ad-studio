@@ -18,6 +18,10 @@ import shutil
 import time
 import uuid
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:   # Pillow is optional at import time (the review server runs without it and answers 501)
+    from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = Path(os.environ.get("STUDIO_ASSETS_DIR") or ROOT / "assets")
@@ -27,6 +31,9 @@ TAG_RE = re.compile(r"^[a-z0-9][a-z0-9:_ -]{0,29}$")
 IMAGE_ROLES = {"character": 384, "item": 256, "hazard": 256, "obstacle": 256, "tile": 256, "booster": 256, "background": 1080, "logo": 384, "none": 1080}
 AUDIO_EVENTS = ["tap", "pop", "coin", "match", "flip", "error", "win", "jump", "land", "whoosh", "pour", "snap", "bomb", "cta", "lose", "combo", "music", "none"]
 MODEL3D_ROLES = ["character_3d", "machine_3d", "cash_3d", "prop_3d", "none"]
+# (max width, target height, max depth) in world units per 3D role: the single source for the Studio report (assetfix.py) and for the
+# in-ad fit (Assets.fit3d in modules/assets.js, which reads it from the embedded pack data). A role without an entry is not resized.
+SLOTS_3D = {"character_3d": (1.0, 2.05, 0.7), "machine_3d": (1.38, 2.25, 1.38), "cash_3d": (0.95, 0.72, 0.8)}
 MOODS = ["idle", "happy", "sad", "wow"]
 LIMITS = {"image_bytes": 8_000_000, "audio_bytes": 300_000, "model3d_bytes": 2_500_000, "pack_bytes": 3_000_000, "render_bytes": 2_600_000, "max_assets": 60, "max_pixels": 24_000_000}
 ROLE_HELP = {"character": "Maskot/oyuncu. Etiket: idle, happy, sad, wow (ifade)", "item": "Toplanan/vurulan nesne (altın, yıldız…)", "hazard": "Kaçınılan nesne (bomba…)",
@@ -113,6 +120,18 @@ def delete_pack(pack_id: str) -> None:
     d = _dir(pack_id)
     _read(pack_id)
     shutil.rmtree(d)
+
+
+def set_gen_meta(pack_id: str, style: str) -> None:
+    """Remember which generation style filled this pack, so a later regeneration of one sprite matches the rest."""
+    d = _read(pack_id)
+    if d.get("gen_style") != style:
+        d["gen_style"] = style
+        _write(pack_id, d)
+
+
+def gen_style(pack_id: str) -> str | None:
+    return _read(pack_id).get("gen_style")
 
 
 def _check_budget(p: dict, add_bytes: int) -> None:
@@ -266,8 +285,99 @@ def delete_asset(pack_id: str, aid: str) -> None:
     if not a:
         raise AssetError("varlık bulunamadı")
     (_dir(pack_id) / a["file"]).unlink(missing_ok=True)
+    (_dir(pack_id) / f"{aid}.orig.webp").unlink(missing_ok=True)
+    (_dir(pack_id) / f"{aid}.orig.glb").unlink(missing_ok=True)
     p["assets"] = [x for x in p["assets"] if x["id"] != aid]
     _write(pack_id, p)
+
+
+def _backup_path(pack_id: str, aid: str) -> Path:
+    glb = _dir(pack_id) / f"{aid}.orig.glb"
+    return glb if glb.exists() else _dir(pack_id) / f"{aid}.orig.webp"
+
+
+def has_backup(pack_id: str, aid: str) -> bool:
+    return AID_RE.match(aid or "") is not None and _backup_path(pack_id, aid).exists()
+
+
+def replace_image(pack_id: str, aid: str, im: Image.Image, applied: list | None = None, alpha: bool | None = None) -> dict:
+    """Replace a static image asset with a repaired version. The first replacement keeps the original as <id>.orig.webp
+    (restore_image puts it back). Role, tags and label are unchanged; size and hash are updated, so pack_sha changes and
+    ads generated earlier with this pack are flagged by G17 and must be regenerated."""
+    if not AID_RE.match(aid or ""):
+        raise AssetError("geçersiz varlık kimliği")
+    p = _read(pack_id)
+    a = next((x for x in p["assets"] if x["id"] == aid), None)
+    if not a or a["kind"] != "image":
+        raise AssetError("görsel varlık bulunamadı")
+    if a.get("frames", 1) > 1:
+        raise AssetError("animasyonlu şeritler bu işlemle değiştirilemez")
+    has_alpha = a.get("alpha", True) if alpha is None else alpha        # a regenerated sprite is transparent even if the opaque original was not
+    im = im.convert("RGBA" if has_alpha else "RGB")
+    out = io.BytesIO()
+    im.save(out, "WEBP", quality=88, method=4)
+    raw = out.getvalue()
+    if sum(x["bytes"] for x in p["assets"] if x["id"] != aid) + len(raw) > LIMITS["pack_bytes"]:
+        raise AssetError(f"paket boyut sınırı aşılır ({LIMITS['pack_bytes'] // 1000} KB)")
+    cur, bak = _dir(pack_id) / a["file"], _backup_path(pack_id, aid)
+    if not bak.exists():
+        bak.write_bytes(cur.read_bytes())
+    cur.write_bytes(raw)
+    a.update(w=im.width, h=im.height, bytes=len(raw), sha=hashlib.sha256(raw).hexdigest()[:16], fixed=list(applied or []), alpha=has_alpha)
+    _write(pack_id, p)
+    return a
+
+
+def replace_model3d(pack_id: str, aid: str, data: bytes, applied: list | None = None) -> dict:
+    """Replace a .glb model with a repaired version; the first replacement keeps the original as <id>.orig.glb (restore_image puts it back)."""
+    if not AID_RE.match(aid or ""):
+        raise AssetError("geçersiz varlık kimliği")
+    if len(data) < 12 or data[:4] != b"glTF" or len(data) > LIMITS["model3d_bytes"]:
+        raise AssetError("geçerli bir .glb değil ya da çok büyük")
+    p = _read(pack_id)
+    a = next((x for x in p["assets"] if x["id"] == aid), None)
+    if not a or a["kind"] != "model3d":
+        raise AssetError("3D model bulunamadı")
+    if sum(x["bytes"] for x in p["assets"] if x["id"] != aid) + len(data) > LIMITS["pack_bytes"]:
+        raise AssetError(f"paket boyut sınırı aşılır ({LIMITS['pack_bytes'] // 1000} KB)")
+    cur, bak = _dir(pack_id) / a["file"], _dir(pack_id) / f"{aid}.orig.glb"
+    if not bak.exists():
+        bak.write_bytes(cur.read_bytes())
+    cur.write_bytes(data)
+    a.update(bytes=len(data), sha=hashlib.sha256(data).hexdigest()[:16], fixed=list(applied or []))
+    _write(pack_id, p)
+    return a
+
+
+def restore_image(pack_id: str, aid: str) -> dict:
+    """Put the original back (sprite or 3D model)."""
+    if not AID_RE.match(aid or ""):
+        raise AssetError("geçersiz varlık kimliği")
+    p = _read(pack_id)
+    a = next((x for x in p["assets"] if x["id"] == aid), None)
+    bak = _backup_path(pack_id, aid)
+    if not a or not bak.exists():
+        raise AssetError("bu varlığın yedeği yok")
+    if a["kind"] == "model3d":
+        raw = bak.read_bytes()
+        (_dir(pack_id) / a["file"]).write_bytes(raw)
+        a.update(bytes=len(raw), sha=hashlib.sha256(raw).hexdigest()[:16])
+        a.pop("fixed", None)
+        bak.unlink()
+        _write(pack_id, p)
+        return a
+    from PIL import Image
+    raw = bak.read_bytes()
+    with Image.open(io.BytesIO(raw)) as im:
+        im.load()
+        w, h = im.size
+        has_alpha = "A" in im.getbands()
+    (_dir(pack_id) / a["file"]).write_bytes(raw)
+    a.update(w=w, h=h, bytes=len(raw), sha=hashlib.sha256(raw).hexdigest()[:16], alpha=has_alpha)
+    a.pop("fixed", None)
+    bak.unlink()
+    _write(pack_id, p)
+    return a
 
 
 def asset_path(pack_id: str, aid: str) -> tuple[Path, str]:
@@ -313,7 +423,7 @@ def load_for_render(pack_id: str) -> dict:
             audio.setdefault(a["role"], []).append(src)
     if total > LIMITS["render_bytes"]:
         raise AssetError(f"pakette gömülecek varlıklar {total // 1000} KB; sınır {LIMITS['render_bytes'] // 1000} KB (tek dosya HTML)")
-    return {"images": images, "audio": audio, "models": models, "meta": {"id": p["id"], "name": p["name"], "owner": p["owner"]}}
+    return {"images": images, "audio": audio, "models": models, "slots3d": SLOTS_3D if models else {}, "meta": {"id": p["id"], "name": p["name"], "owner": p["owner"]}}
 
 
 def summary(pack_id: str) -> dict:

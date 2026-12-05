@@ -1,6 +1,7 @@
 """Unit and integration tests for local AI asset generation (studio.artgen, pipeline hook, Studio UI job endpoints)."""
 from __future__ import annotations
 
+import io
 import json
 import shlex
 import sys
@@ -199,3 +200,290 @@ def test_job_manager_passes_generate_assets_flag(tmp_path):
     log = (mgr.dir / job["id"] / "log.txt").read_text(encoding="utf-8")
     assert "--generate-assets" in log
     assert "--asset-style royal2d" in log
+
+
+# ---------------------------------------------------------------- stage 2: regenerate one sprite that stage 1 could not repair
+def _png(im: Image.Image) -> bytes:
+    import io
+    b = io.BytesIO()
+    im.save(b, "PNG")
+    return b.getvalue()
+
+
+def _flat_bg_sprite(path: Path, size: int = 384, empty: bool = False) -> Path:
+    """What FLUX returns: a subject on a flat light-grey backdrop (key_out removes the backdrop). `empty` = a failed generation, backdrop only."""
+    im = Image.new("RGB", (size, size), (230, 230, 230))
+    if not empty:
+        ImageDraw.Draw(im).ellipse((110, 110, 274, 274), fill=(200, 60, 70))
+    im.save(path, "PNG")
+    return path
+
+
+def _opaque_original(tmp_path, monkeypatch):
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Regen Pack", "t", True)
+    a = assets.add_image(pk["id"], _png(Image.new("RGB", (256, 256), (20, 160, 20))), "item", [], "green block")   # opaque: stage 1 cannot repair it
+    return pk, a
+
+
+def test_prompt_asks_for_no_shadow_only_when_requested_and_never_for_backgrounds():
+    assert "no cast shadow" in artgen.prompt_for("ruby gem", "royal2d", role="tile", no_shadow=True)
+    assert "no cast shadow" in artgen.prompt_for("ruby gem", "raw", role="tile", no_shadow=True)
+    assert "no cast shadow" not in artgen.prompt_for("ruby gem", "royal2d", role="tile")
+    assert "no cast shadow" not in artgen.prompt_for("sunny meadow", "royal2d", role="background", no_shadow=True)
+
+
+def test_regenerate_replaces_an_unrepairable_sprite_with_the_first_clean_candidate(tmp_path, monkeypatch):
+    from studio import assetfix
+    pk, a = _opaque_original(tmp_path, monkeypatch)
+    sha0 = assets.pack_sha(pk["id"])
+    seen = []
+
+    def fake_gen(subject, out, lora, seed=1, style="royal2d", role="tile", no_shadow=False, **_kw):
+        seen.append((seed, no_shadow))
+        return _flat_bg_sprite(out, empty=(seed == 101))            # first candidate is an empty generation and must be rejected
+
+    rep = artgen.regenerate_asset(pk["id"], a["id"], "ruby gem", workdir=tmp_path / "w", generator=fake_gen, log=lambda *_: None)
+    assert rep["replaced"] and rep["seed"] == 102 and rep["problems_before"] >= 1
+    assert seen == [(101, True), (102, True), (103, True)]           # unusual seeds, shadow-free prompt; a valid but dissimilar candidate does not end the search
+    assert rep["tried"][1]["similarity"]["score"] < artgen.EARLY_STOP
+    rec = assets.get_pack(pk["id"])["assets"][0]
+    assert rec["alpha"] is True and rec["fixed"][0] == "regenerated" and assets.has_backup(pk["id"], a["id"])
+    path, _ = assets.asset_path(pk["id"], a["id"])
+    with Image.open(path) as im:
+        assert assetfix.analyze(im, "item")["issues"] == []          # the new sprite passes every stage 1 check
+    assert assets.pack_sha(pk["id"]) != sha0
+    back = assets.restore_image(pk["id"], a["id"])                   # the opaque original comes back, flag included
+    assert back["alpha"] is False and assets.pack_sha(pk["id"]) == sha0
+
+
+def test_regenerate_keeps_the_original_when_no_candidate_is_good_enough(tmp_path, monkeypatch):
+    pk, a = _opaque_original(tmp_path, monkeypatch)
+    sha0 = assets.pack_sha(pk["id"])
+    rep = artgen.regenerate_asset(pk["id"], a["id"], "ruby gem", workdir=tmp_path / "w", seeds=(101, 102),
+                                  generator=lambda s, out, lora, **kw: _flat_bg_sprite(out, empty=True), log=lambda *_: None)
+    assert rep["replaced"] is False and len(rep["tried"]) == 2
+    assert assets.pack_sha(pk["id"]) == sha0 and not assets.has_backup(pk["id"], a["id"])
+
+
+def test_regenerate_refuses_audio_and_background_assets(tmp_path, monkeypatch):
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Regen Refuse", "t", True)
+    bg = assets.add_image(pk["id"], _png(Image.new("RGB", (512, 384), (30, 40, 80))), "background", [], "scene")
+    with pytest.raises(assets.AssetError):
+        artgen.regenerate_asset(pk["id"], bg["id"], "x", generator=lambda *a, **k: None)
+
+
+def test_job_manager_forwards_replace_and_uses_fresh_seeds(tmp_path, monkeypatch):
+    echo = tmp_path / "echo_args.py"
+    echo.write_text("import sys; print('ARGS:', ' '.join(sys.argv[1:]))\n", encoding="utf-8")
+    monkeypatch.setenv("STUDIO_ARTGEN_CMD", f"{shlex.quote(sys.executable)} {shlex.quote(str(echo))}")
+    from review.jobs import JobManager
+    mgr = JobManager(tmp_path / "runs")
+    job = mgr.submit_artgen("some-pack", {"item": "ruby gem"}, style="royal2d", seeds=3, replace="0123456789", seed_base=100)
+    for _ in range(80):
+        if mgr.get(job["id"])["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    log = (mgr.dir / job["id"] / "log.txt").read_text(encoding="utf-8")
+    assert "--replace 0123456789" in log and "--seeds 101,102,103" in log
+    with pytest.raises(ValueError):
+        mgr.submit_artgen("p", {"item": "a", "tile": "b"}, replace="0123456789")      # replace needs exactly one subject
+    with pytest.raises(ValueError):
+        mgr.submit_artgen("p", {"item": "a"}, replace="not-an-id")
+
+
+def test_regeneration_starts_from_the_original_picture_then_loosens_then_goes_text_only(tmp_path, monkeypatch):
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Dust", "t", True)
+    sp = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    ImageDraw.Draw(sp).ellipse([60, 60, 200, 200], fill=(200, 60, 70, 255))
+    a = assets.add_image(pk["id"], _png(sp), "item", [], "red ball")                  # a normal transparent sprite: the img2img schedule applies
+    calls = []
+
+    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", no_shadow=False, init=None, init_strength=0.0, **_kw):
+        calls.append((seed, init_strength, bool(init) and Path(init).exists()))
+        return _flat_bg_sprite(out, empty=True)                      # every candidate is rejected so all three attempts run
+
+    artgen.regenerate_asset(pk["id"], a["id"], "ruby gem", workdir=tmp_path / "w", generator=fake_gen, log=lambda *_: None)
+    assert calls == [(101, 0.6, True), (102, 0.4, True), (103, 0.0, False)]
+    calls.clear()
+    artgen.regenerate_asset(pk["id"], a["id"], "ruby gem", workdir=tmp_path / "w2", generator=fake_gen, log=lambda *_: None, reference=False)
+    assert [c[1] for c in calls] == [0.0, 0.0, 0.0]                  # reference=False is the old text-only behaviour
+
+
+def test_an_opaque_original_goes_to_the_edit_model_to_drop_its_backdrop(tmp_path, monkeypatch):
+    pk, a = _opaque_original(tmp_path, monkeypatch)
+    seen = []
+
+    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", no_shadow=False, init=None, init_strength=0.0, edit=None, remove_bg=False):
+        seen.append(("edit" if edit else "text", remove_bg))
+        return _flat_bg_sprite(out, empty=True)
+
+    artgen.regenerate_asset(pk["id"], a["id"], "green block", workdir=tmp_path / "w", generator=fake_gen, log=lambda *_: None)
+    assert seen == [("edit", True), ("edit", True), ("text", False)]
+    assert "remove the background" in artgen.edit_prompt("green block", "royal2d", remove_bg=True)
+
+
+def test_similarity_prefers_the_candidate_that_looks_like_the_original_and_the_best_valid_one_wins(tmp_path, monkeypatch):
+    def ball(colour, box):
+        im = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+        ImageDraw.Draw(im).ellipse(box, fill=(*colour, 255))
+        return im
+    ref = ball((200, 60, 70), [40, 40, 216, 216])
+    same = artgen.similarity(ball((205, 65, 75), [30, 30, 226, 226]), ref)
+    other = artgen.similarity(ball((30, 120, 220), [30, 30, 226, 226]), ref)
+    wide = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    ImageDraw.Draw(wide).rectangle([10, 100, 246, 150], fill=(200, 60, 70, 255))
+    flat = artgen.similarity(wide, ref)
+    assert same["score"] > 0.85 > other["score"] and same["score"] > flat["score"] > 0
+    # cut-off original (left part missing): a complete ball covers it fully when aligned on the uncut side
+    cut = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    cut.alpha_composite(ball((200, 60, 70), [40, 40, 216, 216]), (-80, 0))
+    assert artgen.similarity(ball((200, 60, 70), [40, 40, 216, 216]), cut, ["left"])["iou"] > 0.8
+    # best-of-N: the first valid candidate is dissimilar, the second is close -> the second is installed
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Best", "t", True)
+    a = assets.add_image(pk["id"], _png(ball((200, 60, 70), [40, 40, 216, 216])), "item", [], "red ball")
+    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", no_shadow=False, **_kw):
+        im = Image.new("RGB", (384, 384), (230, 230, 230))
+        d = ImageDraw.Draw(im)
+        (d.rectangle((60, 150, 320, 230), fill=(200, 60, 70)) if seed == 101 else d.ellipse((110, 110, 274, 274), fill=(200, 60, 70)))
+        im.save(out)
+        return out
+    rep = artgen.regenerate_asset(pk["id"], a["id"], "red ball", workdir=tmp_path / "w", generator=fake_gen, log=lambda *_: None)
+    assert rep["replaced"] and rep["seed"] == 102 and rep["similarity"]["score"] > rep["tried"][0]["similarity"]["score"]
+
+
+def test_the_generation_style_is_recorded_in_the_pack_and_preferred_for_regeneration(tmp_path, monkeypatch):
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Styled", "t", True)
+    assert assets.gen_style(pk["id"]) is None
+    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", **_kw):
+        return _draw_sprite(out, (200, 60, 70))
+    artgen.import_into_pack(pk["id"], {"tile": "ruby"}, workdir=tmp_path / "w", seeds=(1,), style="jelly2d", generator=fake_gen)
+    assert assets.gen_style(pk["id"]) == "jelly2d"
+    assert assets.get_pack(pk["id"])["id"] == pk["id"]                            # the extra key does not disturb the pack record
+
+
+def test_the_init_picture_keeps_the_original_centred_on_a_flat_colour_far_from_it():
+    sp = Image.new("RGBA", (300, 300), (0, 0, 0, 0))
+    ImageDraw.Draw(sp).rectangle([0, 0, 120, 300], fill=(230, 230, 235, 255))       # light sprite touching the edge (cut off)
+    init = artgen.make_init(sp)
+    assert init.size == (512, 512) and init.mode == "RGB"
+    assert init.getpixel((2, 2)) == (24, 24, 24)                                    # light subject: a dark backdrop
+    assert init.getpixel((256, 256)) != (24, 24, 24)                                # the subject sits in the middle with a margin around it
+    assert init.getpixel((256, 10)) == (24, 24, 24)
+
+
+def test_defect_words_are_stripped_from_a_label_before_it_becomes_a_prompt():
+    assert artgen.clean_subject("gem cut off at the edge") == "gem"
+    assert artgen.clean_subject("towel with dust specks") == "towel"
+    assert artgen.clean_subject("shirt cream on cream (low contrast)") == "shirt"
+    assert artgen.clean_subject("a red apple") == "a red apple"
+    assert artgen.clean_subject("jeans opaque square (no transparency)") == "jeans"
+
+
+def test_a_cut_off_original_starts_loose_and_a_candidate_that_keeps_the_cut_is_rejected(tmp_path, monkeypatch):
+    from studio import assetfix
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Cut", "t", True)
+    disc = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    ImageDraw.Draw(disc).ellipse([100, 80, 460, 440], fill=(220, 60, 70, 255))
+    cut = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    cut.alpha_composite(disc, (-150, 0))                                          # the left part is outside the picture
+    buf = io.BytesIO()
+    cut.save(buf, "PNG")
+    a = assets.add_image(pk["id"], buf.getvalue(), "item", [], "red ball")
+    assert "cut_off" in [i["id"] for i in assetfix.analyze(Image.open(assets.asset_path(pk["id"], a["id"])[0]), "item")["issues"]]
+    seen = []
+
+    def fake_gen(subject, out, lora=None, seed=1, style="royal2d", role="tile", no_shadow=False, init=None, init_strength=0.0, edit=None):
+        seen.append("edit" if edit else ("img2img" if init else "text"))
+        bg = Image.new("RGB", (512, 512), (236, 236, 236))
+        full = Image.new("RGB", (512, 512), (236, 236, 236))
+        ImageDraw.Draw(full).ellipse([100, 100, 412, 412], fill=(220, 60, 70))
+        keep_cut = ImageDraw.Draw(bg)
+        keep_cut.pieslice([-150, 100, 262, 412], -90, 90, fill=(220, 60, 70))      # half a ball: a straight edge on the left, inside the frame
+        (bg if edit or init else full).save(out)
+        return out
+
+    rep = artgen.regenerate_asset(pk["id"], a["id"], "red ball", workdir=tmp_path / "w", generator=fake_gen, log=lambda *_: None)
+    assert seen == ["edit", "edit", "text"]                                        # a cut-off original goes to the edit model twice, then text only
+    assert [t["left"] for t in rep["tried"]][:2] == [["flat_cut"], ["flat_cut"]]   # attempts that copied the cut are rejected
+    assert rep["replaced"] and rep["seed"] == 103                                  # the text-only fallback gave a whole ball
+
+
+def test_style_loras_are_picked_only_for_styles_that_need_them_and_only_if_present(tmp_path, monkeypatch):
+    monkeypatch.setattr(artgen, "LORA_DIR", tmp_path)
+    assert artgen.default_lora("jelly2d") is None                                  # not installed here
+    (tmp_path / "jelly.safetensors").write_bytes(b"x")
+    assert artgen.default_lora("jelly2d") == tmp_path / "jelly.safetensors" and artgen.default_lora("2d") == tmp_path / "jelly.safetensors"
+    assert artgen.default_lora("royal2d") is None and artgen.default_lora("raw") is None
+    assert artgen.default_lora("3d") is None                                       # jelly3d.safetensors is missing
+
+
+def test_edit_prompt_and_colour_matching():
+    p = artgen.edit_prompt("a red apple", "jelly2d")
+    assert p.startswith("jellycrit style 2D game sprite of a red apple") and "complete the cut-off part" in p and "no cast shadow" in p
+    assert "jellycrit" not in artgen.edit_prompt("a red apple", "royal2d")
+    ref = Image.new("RGBA", (64, 64), (230, 40, 70, 255))
+    drift = Image.new("RGBA", (64, 64), (240, 110, 150, 255))                  # the edit model made it pinker
+    fixed = artgen.match_colors(drift, ref)
+    r, g, b, a = fixed.getpixel((5, 5))
+    assert abs(r - 230) <= 12 and abs(g - 40) > 20 and g < 110 and a == 255     # pulled toward the reference, within the gain limit
+    empty = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    assert artgen.match_colors(empty, ref).getpixel((0, 0)) == (0, 0, 0, 0)    # nothing opaque: unchanged
+
+
+def test_flux_worker_keeps_the_model_between_requests_and_survives_a_bad_request(tmp_path):
+    from studio import flux_worker
+    loads, saved = [], []
+
+    class Img:
+        def save(self, path):
+            saved.append(path)
+
+    class Model:
+        def __init__(self, kind):
+            self.kind = kind
+
+        def generate_image(self, **kw):
+            assert ("image_paths" in kw) == (self.kind == "edit")
+            return Img()
+
+    def loader(kind, lora):
+        loads.append((kind, lora))
+        return Model(kind)
+
+    base = {"prompt": "p", "seed": 1, "steps": 2, "width": 64, "height": 64, "guidance": 3.0}
+    lines = [json.dumps({**base, "kind": "edit", "image": "a.png", "out": "1.png", "lora": None}),
+             json.dumps({**base, "kind": "edit", "image": "a.png", "out": "2.png", "lora": None}),
+             "{not json",
+             json.dumps({**base, "kind": "txt2img", "out": "3.png", "lora": None})]
+    out = io.StringIO()
+    flux_worker.main(inp=io.StringIO("\n".join(lines) + "\n"), out=out, worker=flux_worker.Worker(loader))
+    replies = [json.loads(x) for x in out.getvalue().splitlines()]
+    assert [r["ok"] for r in replies] == [True, True, False, True]
+    assert loads == [("edit", None), ("txt2img", None)]                 # the second edit reused the loaded model
+    assert saved == ["1.png", "2.png", "3.png"]
+
+
+def test_generate_falls_back_to_the_one_shot_cli_when_the_worker_cannot_run(tmp_path, monkeypatch):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    (fake_bin / "mflux-generate-flux2").write_text("")
+    monkeypatch.setattr(artgen, "mflux_ready", lambda: (True, str(fake_bin / "mflux-generate-flux2")))
+    monkeypatch.setattr(artgen, "_WORKER", None)
+    ran = []
+    monkeypatch.setattr(artgen.subprocess, "run", lambda cmd, check=True: ran.append(cmd))      # no python next to the fake binary: the worker cannot start
+    artgen.generate("ruby gem", tmp_path / "o.png", seed=5)
+    assert len(ran) == 1 and "--prompt" in ran[0]
+    monkeypatch.setenv("PA_FLUX_WORKER", "0")
+    assert artgen._worker(str(fake_bin / "python")) is None
+
+
+def test_a_naturally_flat_object_is_not_mistaken_for_a_copied_cut():
+    assert artgen._copied_cut(["left"], ["left"]) is True            # straight on the cut side only: the cut was copied
+    assert artgen._copied_cut(["left"], ["left", "right"]) is False  # a cube: flat on both sides
+    assert artgen._copied_cut(["top"], ["bottom"]) is False

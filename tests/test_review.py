@@ -170,3 +170,99 @@ def test_host_guard_allows_only_configured_extra_hosts(served, monkeypatch):
     assert status("studio") == 403 and status("evil.example") == 403
     monkeypatch.setenv("STUDIO_ALLOWED_HOSTS", "studio")
     assert status("studio") == 200 and status("evil.example") == 403
+
+
+def test_asset_fix_endpoints_scan_apply_restore(served, tmp_path, monkeypatch):
+    import io
+    from PIL import Image, ImageDraw
+    from studio import assets
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Fix API", "t", True)
+    im = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    ImageDraw.Draw(im).ellipse([200, 200, 312, 312], fill=(220, 60, 70, 255))          # tiny subject: a framing problem
+    buf = io.BytesIO(); im.save(buf, "PNG")
+    a = assets.add_image(pk["id"], buf.getvalue(), "item", [], "tiny")
+    base, _, _ = served
+    scan = _post(f"{base}/api/pack/{pk['id']}/fix-scan", {"bg_hex": "#2c1d4d"})
+    assert scan["fixable"] == 1 and scan["assets"][0]["issues"][0]["id"] == "framing"
+    bad = _post(f"{base}/api/pack/{pk['id']}/fix-scan", {"bg_hex": "not-a-colour"})      # an invalid colour is ignored, not an error
+    assert bad["scanned"] == 1
+    done = _post(f"{base}/api/pack/{pk['id']}/fix-apply", {"ids": [a["id"]], "bg_hex": "#2c1d4d"})
+    assert done["fixed"][0]["applied"] == ["framing"]
+    back = _post(f"{base}/api/pack/{pk['id']}/asset/{a['id']}/restore", {})
+    assert back["id"] == a["id"] and "fixed" not in back
+    # verify=true runs the gates of the real ad before and after, and undoes a repair that makes one fail (the gate runner is faked here)
+    from studio import assetfix
+    runs = iter([set(), {"G6_kontrast[p]"}])
+    monkeypatch.setattr(assetfix, "gate_failures", lambda cfg: next(runs))
+    undone = _post(f"{base}/api/pack/{pk['id']}/fix-apply", {"ids": [a["id"]], "bg_hex": "#2c1d4d", "verify": True, "config": {"module": "match3"}})
+    assert undone["fixed"] == [] and undone["verify"]["reverted"] and undone["verify"]["new"] == ["G6_kontrast[p]"]
+    assert not assets.has_backup(pk["id"], a["id"])
+
+
+def test_regenerate_endpoint_queues_one_replace_job_with_fresh_seeds(served, tmp_path, monkeypatch):
+    import io
+    from PIL import Image
+    from studio import assets
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Regen API", "t", True)
+    buf = io.BytesIO(); Image.new("RGB", (64, 64), (10, 200, 10)).save(buf, "PNG")
+    a = assets.add_image(pk["id"], buf.getvalue(), "tile", [], "green")
+    base, _, mod = served
+    queued = []
+
+    class FakeMgr:
+        def submit_artgen(self, pack_id, subjects, **kw):
+            queued.append((pack_id, subjects, kw))
+            return {"id": "abc1234567"}
+
+    monkeypatch.setattr(mod, "manager", lambda: FakeMgr())
+    r = _post(f"{base}/api/pack/{pk['id']}/asset/{a['id']}/regenerate", {"subject": "  a   shiny red apple ", "style": "royal2d", "bg_hex": "#2c1d4d"})
+    assert r == {"ok": True, "id": "abc1234567"}
+    pack_id, subjects, kw = queued[0]
+    assert subjects == {"tile": "a shiny red apple"} and kw["replace"] == a["id"] and kw["seed_base"] == 100
+    # a label that only names a defect is cleaned to the object; an empty one falls back to the local vision model, and to the role when there is none
+    monkeypatch.setattr(mod, "ollama_status", lambda: {"ollama": False, "models": []})
+    _post(f"{base}/api/pack/{pk['id']}/asset/{a['id']}/regenerate", {"subject": "green gem cut off at the edge"})
+    _post(f"{base}/api/pack/{pk['id']}/asset/{a['id']}/regenerate", {"subject": "  "})
+    assert [q[1] for q in queued[1:]] == [{"tile": "green gem"}, {"tile": "tile"}]
+
+
+def test_home_page_script_is_valid_javascript(tmp_path):
+    """A syntax error in review/home.html leaves a blank page (it happened once), so parse the biggest inline script with node when available."""
+    import re
+    import shutil
+    import subprocess
+    from pathlib import Path
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    html = (Path(__file__).resolve().parent.parent / "review" / "home.html").read_text()
+    js = max((m.group(1) for m in re.finditer(r"<script[^>]*>(.*?)</script>", html, re.S)), key=len)
+    f = tmp_path / "home.js"
+    f.write_text(js)
+    r = subprocess.run([node, "--check", str(f)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[:400]
+
+
+def test_upload_response_warns_about_a_flawed_sprite_and_stays_quiet_for_a_clean_one(served, tmp_path, monkeypatch):
+    import io
+    from PIL import Image, ImageDraw
+    from studio import assets
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    pk = assets.create_pack("Upload warn", "t", True)
+    base, _, _ = served
+
+    def upload(im):
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+        req = urllib.request.Request(f"{base}/api/pack/{pk['id']}/upload?kind=image&role=item&label=x", buf.getvalue(), {"Content-Type": "application/octet-stream"})
+        return json.load(urllib.request.urlopen(req))
+
+    ok = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    ImageDraw.Draw(ok).ellipse([130, 130, 382, 382], fill=(220, 60, 70, 255))
+    assert upload(ok)["scan_issues"] == []
+    tiny = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    ImageDraw.Draw(tiny).ellipse([230, 230, 282, 282], fill=(220, 60, 70, 255))
+    assert [i["id"] for i in upload(tiny)["scan_issues"]] == ["framing"]
+    assert upload(Image.new("RGB", (64, 64), (10, 200, 10)))["scan_issues"][0]["id"] == "no_alpha"

@@ -134,3 +134,22 @@ def audit_config(cfg, model):
     ap = audit_one(model, b64_p, "Phone Portrait (9:16)", *args)
     al = audit_one(model, b64_l, "Phone Landscape (16:9)", *args)
     return combine(ap, al)
+
+
+def describe_sprite(model, png_bytes: bytes) -> str:
+    """One short noun phrase for a sprite ('a red apple with a green leaf'), used as the FLUX prompt when a pack label is missing or only names a defect."""
+    img = base64.b64encode(png_bytes).decode("ascii")
+    rq = urllib.request.Request(
+        OLLAMA_CHAT,
+        data=json.dumps({
+            "model": model,
+            "messages": [{"role": "user", "images": [img], "content":
+                          "Name the single object in this game sprite as a short noun phrase of at most 8 words (e.g. 'a red apple with a green leaf'). "
+                          "Do not mention shadows, backgrounds, cropping or image quality. Return STRICT JSON: {\"subject\": \"...\"}"}],
+            "stream": False, "think": False, "format": "json", "options": {"temperature": 0.1, "num_predict": 60},
+        }).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(rq, timeout=60) as rsp:
+        ro = json.loads(rsp.read().decode("utf-8"))
+    return " ".join(str(json.loads(((ro.get("message") or {}).get("content") or "{}").strip()).get("subject") or "").split())[:80]
