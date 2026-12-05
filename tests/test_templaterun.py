@@ -298,3 +298,82 @@ def test_brand_theme_in_base_is_kept_by_every_variant_that_does_not_vary_the_pal
     spec = T.normalise_spec({"module": "match3", "base": {"theme": theme}, "matrix": {"cta": ["PLAY FREE", "TRY IT NOW"], "hook": "auto"}})
     vs, _ = T.expand(spec)
     assert len(vs) > 3 and all(v["config"]["theme"] == theme for v in vs)
+
+
+# ---- Run page (variant grid + inspector) and thumbnails
+
+def test_thumbnail_endpoint_404_then_generated_once_and_served(tmp_path, monkeypatch):
+    """No thumbnail yet -> 404 JSON; POST starts the one-time background job; then the jpeg is served and nothing is missing."""
+    import time
+    import urllib.error
+    import urllib.request
+    srv, port, runs = _server(tmp_path, monkeypatch)
+    base = f"http://127.0.0.1:{port}"
+    try:
+        m = T.run({"module": "match3", "base": {"title": "Thumb Test"}, "matrix": {"palette": [1]}}, runs, check_variants=False, log=lambda *_: None)
+        rid = Path(m["out"]).name
+        try:
+            urllib.request.urlopen(f"{base}/api/run/{rid}/thumb/v00.jpg")
+            raise AssertionError("expected 404 before generation")
+        except urllib.error.HTTPError as e:
+            assert e.code == 404
+        code, out = _post(port, f"/api/run/{rid}/thumbs", {})
+        assert code == 200 and out["missing"] == 2
+        deadline = time.time() + 60
+        while time.time() < deadline and not (Path(m["out"]) / "thumbs" / "v01.jpg").exists():
+            time.sleep(0.5)
+        with urllib.request.urlopen(f"{base}/api/run/{rid}/thumb/v00.jpg") as r:
+            assert r.headers["Content-Type"] == "image/jpeg" and r.read(3) == b"\xff\xd8\xff"
+        time.sleep(0.5)
+        code, out = _post(port, f"/api/run/{rid}/thumbs", {})
+        assert out["missing"] == 0                                                          # made once, not again
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_run_page_grid_filters_inspector_and_approval(tmp_path, monkeypatch):
+    """#run/<id>: a card per variant, filter chips with counts, inspector follows selection, approving updates 'Export approved (N)' and the log is chained."""
+    import urllib.request
+    from playwright.sync_api import sync_playwright
+    srv, port, runs = _server(tmp_path, monkeypatch)
+    base = f"http://127.0.0.1:{port}"
+    try:
+        m = T.run({"module": "match3", "base": {"title": "Run Page"}, "matrix": {"palette": [1, 2]}}, runs, check_variants=False, log=lambda *_: None)
+        rid = Path(m["out"]).name
+        with sync_playwright() as p:
+            b = p.chromium.launch(channel="chrome", headless=True)
+            pg = b.new_page(viewport={"width": 1280, "height": 900})
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(f"{base}/#run/{rid}")
+            pg.wait_for_selector(".rw-card")
+            n = pg.locator(".rw-card").count()
+            assert n == m["variants"] if isinstance(m.get("variants"), int) else n >= 2
+            assert "Run Page" in pg.inner_text("#rwTitle")
+            assert pg.is_disabled("#rwExp") and "(0)" in pg.inner_text("#rwExp")
+            pg.click("#rwBar .rw-f:has-text('Not checked')")                               # gates were skipped -> all unchecked
+            assert pg.locator(".rw-card").count() == n
+            pg.click("#rwBar .rw-f:has-text('Passed')")
+            assert pg.locator(".rw-card").count() == 0 and "No variants match" in pg.inner_text("#rwGrid")
+            pg.click("#rwBar .rw-f:has-text('All')")
+            pg.locator(".rw-card").nth(1).click()
+            assert pg.get_attribute("#rwFrame", "data-v") == "v01"
+            pg.locator(".rw-card").nth(1).locator("button.a").click()
+            pg.wait_for_function("document.getElementById('rwExp').textContent.includes('(1)')")
+            assert not pg.is_disabled("#rwExp")
+            pg.click("#rwBar .rw-f:has-text('Approved')")
+            assert pg.locator(".rw-card").count() == 1
+            pg.click("#p-run .rw-back")                                                     # leaving the page must stop the playing game (sound)
+            assert pg.locator("#rwFrame").count() == 0
+            pg.goto(f"{base}/#run/{rid}")
+            pg.reload()                                                                     # the route survives a reload
+            pg.wait_for_selector(".rw-card")
+            assert "(1)" in pg.inner_text("#rwExp")
+            b.close()
+        with urllib.request.urlopen(f"{base}/api/run/{rid}/ledger") as r:
+            assert json.loads(r.read().decode())["ok"]
+        assert not errs
+    finally:
+        srv.shutdown()
+        srv.server_close()

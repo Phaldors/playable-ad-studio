@@ -305,6 +305,46 @@ button:focus-visible,summary:focus-visible,a:focus-visible,.run:focus-visible,.p
 .tpl-plan{margin-top:12px;padding:9px 12px;border-radius:10px;background:var(--acc-bg);color:var(--acc2);font-weight:700;font-size:13.5px}
 .tpl-plan.bad{background:rgba(239,68,68,.12);color:#ef4444}
 label.req::after{content:' *';color:#ef4444;font-weight:700}
+
+/* ---- Run page (variant workspace) ---- */
+.rw-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.rw-top h2{margin:0;font-size:20px}
+.rw-back{font:inherit;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:0;cursor:pointer;padding:4px 0}
+.rw-back:hover{color:var(--fg)}
+.rw-sp{flex:1}
+.rw-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.rw-f{font:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
+.rw-f:hover{color:var(--fg)}
+.rw-f.on{background:var(--surf);color:var(--fg);border-color:var(--line2)}
+.rw-body{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:16px;align-items:start}
+.rw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;align-content:start}
+.rw-card{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card);cursor:pointer;text-align:left}
+.rw-card:hover{border-color:var(--line2)}
+.rw-card.sel{border:2px solid var(--acc);padding:7px}
+.rw-card:focus-visible,.rw-f:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rw-ph{width:100%;aspect-ratio:195/300;border-radius:8px;overflow:hidden;position:relative;margin-bottom:7px;background:var(--surf)}
+.rw-ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.rw-ph.fb{display:flex;align-items:flex-end;gap:4px;padding:8px}
+.rw-ph.fb i{display:block;width:100%;height:16px;border-radius:4px}
+.rw-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rw-id{font-size:13px;font-weight:700}
+.rw-tag{font-size:11px;color:var(--mut);margin:2px 0 7px;min-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rw-b{font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.rw-b.ok{background:var(--ok-bg);color:var(--ok)}
+.rw-b.no{background:var(--bad-bg);color:var(--bad)}
+.rw-b.un{background:var(--surf);color:var(--mut);border:1px solid var(--line)}
+.rw-acts{display:flex;gap:5px}
+.rw-acts button{flex:1;font:inherit;font-size:12px;font-weight:600;padding:4px 0;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--mut);cursor:pointer}
+.rw-acts button:hover{color:var(--fg)}
+.rw-acts button.a.on{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.rw-acts button.r.on{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.rw-insp{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);position:sticky;top:76px}
+.rw-phone{width:220px;height:476px;border-radius:10px;overflow:hidden;background:#000;margin:0 auto 10px;position:relative}
+.rw-phone iframe{width:390px;height:844px;border:0;transform:scale(.5641);transform-origin:0 0;background:#000}
+.rw-k{font-size:12px;color:var(--mut);margin:10px 0 3px}
+.rw-v{font-size:13px;line-height:1.5;word-break:break-word}
+.rw-empty{padding:40px 10px;text-align:center;color:var(--mut)}
+@media(max-width:900px){.rw-body{grid-template-columns:minmax(0,1fr)}.rw-insp{position:static}}
 </style></head><body>
 <div class="bgfx"><i></i><i></i><i></i></div>
 <header>
@@ -416,6 +456,13 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
    <div id="jobs" style="max-height:calc(100vh - 210px);overflow-y:auto;padding-right:4px"></div>
   </div>
  </div>
+</section>
+<section id="p-run" style="display:none">
+  <div class="rw-top"><button class="rw-back" onclick="tab('runs')" data-i="rw_back"></button><h2 id="rwTitle"></h2><span class="chip" id="rwMeta"></span><span class="rw-sp"></span>
+    <button class="sec sm" id="rwCmp" data-i="rw_cmp"></button><button class="sec sm" id="rwVid" data-i="rw_video"></button><button class="sec sm" id="rwRep" data-i="rw_report"></button>
+    <button class="primary" id="rwExp" style="padding:7px 14px;font-size:13px"></button></div>
+  <div class="rw-bar" id="rwBar"></div>
+  <div class="rw-body"><div class="rw-grid" id="rwGrid" role="list"></div><aside class="rw-insp" id="rwInsp" aria-live="polite"></aside></div>
 </section>
 <section id="p-assets" style="display:none">
  <div class="grid2" style="grid-template-columns:330px 1fr">
@@ -691,6 +738,7 @@ var I = {
  tpl_vary:['Vary','Değiştir'], tpl_builtin:['Use built-in set','Hazır seti kullan'], tpl_lines:['One value per line','Her satıra bir değer'],
  appr_btn:['📦 Export approved ({0})','📦 Onaylıları indir ({0})'], appr_tip:['One zip: every approved variant for all six ad networks, with a report','Tek zip: onaylanan her varyant, altı reklam ağı için, raporla birlikte'], appr_none:['Approve at least one variant first','Önce en az bir varyantı onayla'],
  tplbk:['Use brand colours (the palette axis is switched off while this is on)','Marka renklerini kullan (açıkken palet ekseni kapanır)'], tplbk_ok:['Colours pass the contrast rules unchanged.','Renkler kontrast kurallarını olduğu gibi geçiyor.'], tplbk_adj:['Adjusted to keep text and button readable: {0}','Okunabilirlik için ayarlandı: {0}'],
+ rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video Ad (MP4)','Video Reklam (MP4)'], rw_report:['QA Report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
  tpl_plan:['{0} variant(s) · about {1} min of gate checks','{0} varyant · kapı kontrolü yaklaşık {1} dk'], tpl_plan_ng:['{0} variant(s) · no gate checks (preview only)','{0} varyant · kapı kontrolü yok (yalnız önizleme)'], tpl_plan_skip:[' · {0} combinations skipped (rules reject them)',' · {0} kombinasyon atlandı (kurallar reddediyor)'],
  tpl_go:['Generate variants','Varyantları üret'], tpl_nogates:['Skip gate checks (faster, variants are marked "not checked")','Kapı kontrolünü atla (daha hızlı, varyantlar "denetlenmedi" işaretlenir)'], tpl_none:['Pick a template first.','Önce bir şablon seç.'],
  ax_hook:['Hook','Hook'], ax_cta:['CTA text','CTA metni'], ax_palette:['Palette','Palet'], ax_style:['Style','Stil'], ax_scene:['Scene','Sahne'], ax_character:['Character','Karakter'], ax_difficulty:['Difficulty (scale)','Zorluk (ölçek)'],
@@ -735,7 +783,7 @@ var OPT = null, TIMER = null, OFFS = {}, JOBLOG = {}, FINAL = {}, PACKS = [], CU
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s == null ? '' : s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function api(p, o){return fetch(p, o).then(function(r){return r.json()})}
-function tab(x){ ['gen','runs','assets','ai','ana'].forEach(function(y){ $('p-'+y).style.display = y === x ? '' : 'none'; $('t-'+y).classList.toggle('on', y === x); if(y === x){ $('t-'+y).setAttribute('aria-current', 'page'); } else { $('t-'+y).removeAttribute('aria-current'); } }); if(x === 'runs'){ skel(); refresh(); } if(x === 'assets'){ loadPacks(); } if(x === 'ai'){ initAiTab(); } if(x === 'ana'){ loadAnalytics(); } location.hash = x; }
+function tab(x){ rwStop(); if($('p-run')){ $('p-run').style.display = 'none'; } ['gen','runs','assets','ai','ana'].forEach(function(y){ $('p-'+y).style.display = y === x ? '' : 'none'; $('t-'+y).classList.toggle('on', y === x); if(y === x){ $('t-'+y).setAttribute('aria-current', 'page'); } else { $('t-'+y).removeAttribute('aria-current'); } }); if(x === 'runs'){ skel(); refresh(); } if(x === 'assets'){ loadPacks(); } if(x === 'ai'){ initAiTab(); } if(x === 'ana'){ loadAnalytics(); } location.hash = x; }
 function skel(){ if(!$('jobs').innerHTML){ $('jobs').innerHTML = '<div class="skel"></div>'; } if(!$('runs').innerHTML){ $('runs').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; } }
 function mlabel(m){ return LANG === 'tr' ? m.label : (m.label_en || m.label); }
 function fillSel(id, vals, keep){ var cur = $(id).value; $(id).innerHTML = '<option value="">' + t('auto') + '</option>' + vals.map(function(v){ return '<option value="' + v + '">' + v + '</option>'; }).join(''); $(id).value = keep ? cur : ''; $(id).onchange = locks; }
@@ -765,7 +813,7 @@ function init(){
   window.fillPresets = function(){ var ps = window.PRESETS || []; $('preset').innerHTML = ps.map(function(p, i){ var lbl = LANG === 'tr' ? p.name : (p.name_en || (p.name.replace(/\s*\(.*\)\s*$/, '') + (p.brief && p.brief.genre ? ' (' + p.brief.genre + ')' : ''))); return '<option value="' + i + '">' + esc(lbl) + '</option>'; }).join(''); };
   api('/api/presets').then(function(ps){ window.PRESETS = ps; fillPresets(); });
   loadPacks(true); est(); status(); setInterval(status, 6000);
-  if(location.hash === '#gen'){ tab('gen'); } else if(location.hash === '#assets'){ tab('assets'); } else if(location.hash === '#ai'){ tab('ai'); } else if(location.hash === '#ana'){ tab('ana'); } else { tab('runs'); }
+  if(location.hash === '#gen'){ tab('gen'); } else if(location.hash === '#assets'){ tab('assets'); } else if(location.hash === '#ai'){ tab('ai'); } else if(location.hash === '#ana'){ tab('ana'); } else if(location.hash.indexOf('#run/') === 0){ showRun(location.hash.slice(5), true); } else { tab('runs'); }
 }
 function modInfo(id){ return (OPT.module || []).filter(function(m){ return m.id === id; })[0]; }
 function onModule(quiet){
@@ -1074,7 +1122,7 @@ function renderRuns(){
     var passCls = r.passed > 0 ? 'ok' : 'bad';
     var passTxt = r.passed > 0 ? (r.passed + '/' + r.variants + ' ' + t('gatesok')) : t('gatesfail');
     var metaChips = [r.style, r.scene, r.character].filter(function(x){ return x && x !== 'none'; }).map(function(x){ return '<span class="chip">' + esc(x) + '</span>'; }).join('');
-    return '<div class="run" style="cursor:pointer" tabindex="0" role="button" onkeydown="kbClick(event)" onclick="openTweaker(\'' + r.id + '\')"><div class="run-top"><div><h4 style="margin:0">' + (m ? (m.emoji || '') + ' ' : '') + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:11.5px;margin-top:2px">' + esc(runDate(r)) + ' · ' + esc(r.id) + '</div></div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()"><span class="chip ' + passCls + '">' + passTxt + '</span>' +
+    return '<div class="run" style="cursor:pointer" tabindex="0" role="button" onkeydown="kbClick(event)" onclick="showRun(\'' + r.id + '\')"><div class="run-top"><div><h4 style="margin:0">' + (m ? (m.emoji || '') + ' ' : '') + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:11.5px;margin-top:2px">' + esc(runDate(r)) + ' · ' + esc(r.id) + '</div></div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()"><span class="chip ' + passCls + '">' + passTxt + '</span>' +
       '<details class="rmore"><summary title="More actions">⋯</summary><div class="rmenu" style="left:auto;right:0">' +
       '<button class="sec" onclick="report(\'' + r.id + '\')">📄 ' + t('report') + '</button>' +
       '<a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec">📦 ' + t('ab_btn') + '</button></a>' +
@@ -1189,6 +1237,104 @@ function genVideo(runId){
       '<a href="' + esc(res.url) + '?dl=1" download="' + esc(res.filename) + '"><button class="primary">⬇ Download ' + esc(res.filename) + ' (' + res.size_kb + ' KB)</button></a></div>';
   }).catch(function(e){ b.disabled = false; st.textContent = 'Error: ' + e; });
 }
+
+/* ---- Run page ---- */
+var RW = { id: '', data: null, filter: 'all', sel: '', thumbTimer: null, thumbTries: 0 };
+var RW_PAGES = ['gen', 'runs', 'assets', 'ai', 'ana'];
+function rwStop(){ var f = $('rwFrame'); if(f){ f.src = 'about:blank'; f.remove(); } }
+function rwApproved(v){ var d = v.decision && v.decision.decision; return d === 'kabul' || d === 'onay'; }
+function rwRejected(v){ var d = v.decision && v.decision.decision; return d === 'red' || d === 'ret'; }
+function rwGate(v){ return v.ok === true ? true : (v.ok === false ? false : null); }
+function showRun(id, fromHash, retry){
+  rwStop(); RW.id = id; RW.filter = 'all'; RW.sel = ''; RW.data = null;
+  RW_PAGES.forEach(function(y){ $('p-' + y).style.display = 'none'; $('t-' + y).classList.toggle('on', y === 'runs'); $('t-' + y).removeAttribute('aria-current'); });
+  $('p-run').style.display = '';
+  $('rwGrid').innerHTML = '<div class="skel"></div>'; $('rwInsp').innerHTML = '';
+  if(location.hash !== '#run/' + id){ location.hash = 'run/' + id; }
+  api('/api/run/' + encodeURIComponent(id)).then(function(r){
+    if(r.error || !r.variants){ $('rwGrid').innerHTML = '<div class="rw-empty">' + esc(t('rw_missing')) + '</div>'; return; }
+    RW.data = r; RW.sel = (r.variants[0] || {}).id || '';
+    $('rwTitle').textContent = (r.brief && r.brief.game_name) || id;
+    $('rwMeta').textContent = (r.module || '') + ' · ' + r.variants.length;
+    $('rwCmp').onclick = function(){ rwStop(); openCompare(id); }; $('rwVid').onclick = function(){ rwStop(); openVideo(id); }; $('rwRep').onclick = function(){ rwStop(); report(id); };
+    $('rwExp').onclick = function(){ dlApproved(id); };
+    rwDraw(); rwThumbs();
+  }).catch(function(){
+    if(!retry){ setTimeout(function(){ if(RW.id === id && !RW.data){ showRun(id, true, true); } }, 800); }
+    else { $('rwGrid').innerHTML = '<div class="rw-empty">' + esc(t('rw_missing')) + '</div>'; }
+  });
+}
+function rwVis(v){
+  var f = RW.filter;
+  if(f === 'pass'){ return rwGate(v) === true; } if(f === 'fail'){ return rwGate(v) === false; } if(f === 'unch'){ return rwGate(v) === null; }
+  if(f === 'app'){ return rwApproved(v); } if(f === 'und'){ return !v.decision; }
+  return true;
+}
+function rwBadge(v){ var g = rwGate(v); return g === true ? '<span class="rw-b ok">' + esc(t('rw_g_ok')) + '</span>' : (g === false ? '<span class="rw-b no">' + esc(t('rw_f_fail')) + '</span>' : '<span class="rw-b un">' + esc(t('rw_f_unch')) + '</span>'); }
+function rwFallback(v){ var th = v.theme || {}; return '<div class="rw-ph fb" style="background:' + esc(th.bg || '#222') + '"><i style="background:' + esc(th.accent || '#888') + '"></i><i style="background:' + esc(th.cta_bg || '#888') + '"></i></div>'; }
+function rwThumb(v){ return '<div class="rw-ph"><img alt="" loading="lazy" src="/api/run/' + encodeURIComponent(RW.id) + '/thumb/' + encodeURIComponent(v.id) + '.jpg" data-v="' + esc(v.id) + '" onerror="rwThumbFail(this)"></div>'; }
+function rwThumbFail(img){ var v = RW.data && RW.data.variants.filter(function(x){ return x.id === img.getAttribute('data-v'); })[0]; if(v){ img.parentNode.outerHTML = rwFallback(v).replace('class="rw-ph fb"', 'class="rw-ph fb" data-miss="' + esc(v.id) + '"'); } }
+function rwThumbs(){
+  clearInterval(RW.thumbTimer); RW.thumbTries = 0;
+  api('/api/run/' + encodeURIComponent(RW.id) + '/thumbs', { method: 'POST' }).then(function(r){
+    if(!r.missing){ return; }
+    RW.thumbTimer = setInterval(function(){
+      var miss = document.querySelectorAll('#rwGrid [data-miss]');
+      if(!miss.length || ++RW.thumbTries > 60){ clearInterval(RW.thumbTimer); return; }
+      miss.forEach(function(el){ var id = el.getAttribute('data-miss'), im = new Image(); im.onload = function(){ if(el.parentNode){ el.outerHTML = rwThumb({ id: id }); } }; im.src = '/api/run/' + encodeURIComponent(RW.id) + '/thumb/' + id + '.jpg?t=' + Date.now(); });
+    }, 2500);
+  });
+}
+function rwDecide(vid, kind, ev){
+  ev.stopPropagation();
+  api('/api/tweak/decision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ run_id: RW.id, variant: vid, decision: kind, note: '' }) }).then(function(r){
+    if(!r.ok || !r.decisions){ return; }
+    RW.data.variants.forEach(function(v){ v.decision = r.decisions[v.id] || v.decision || null; });
+    rwDraw();
+  });
+}
+function rwSelect(vid){ RW.sel = vid; rwDraw(true); }
+function rwDraw(keepFrame){
+  var vs = RW.data ? RW.data.variants : []; if(!RW.data){ return; }
+  var counts = { all: vs.length, pass: 0, fail: 0, unch: 0, app: 0, und: 0 };
+  vs.forEach(function(v){ var g = rwGate(v); if(g === true){ counts.pass++; } else if(g === false){ counts.fail++; } else { counts.unch++; } if(rwApproved(v)){ counts.app++; } if(!v.decision){ counts.und++; } });
+  $('rwBar').innerHTML = ['all', 'pass', 'fail', 'unch', 'app', 'und'].map(function(f){ return '<button class="rw-f' + (RW.filter === f ? ' on' : '') + '" onclick="RW.filter=\'' + f + '\';rwDraw(true)">' + esc(t('rw_f_' + f)) + ' · ' + counts[f] + '</button>'; }).join('') + '<span class="rw-sp"></span><span class="hint" style="margin:0">' + esc(t('rw_passed', counts.pass, vs.length)) + '</span>';
+  $('rwExp').textContent = t('rw_expn', counts.app); $('rwExp').disabled = !counts.app;
+  var shown = vs.filter(rwVis);
+  $('rwGrid').innerHTML = shown.length ? shown.map(function(v){
+    var tag = (v.axes || []).join(' + ') || (v.id === 'v00' ? t('rw_base') : '');
+    return '<div class="rw-card' + (RW.sel === v.id ? ' sel' : '') + '" role="listitem" tabindex="0" onkeydown="kbClick(event)" onclick="rwSelect(\'' + esc(v.id) + '\')">' + rwThumb(v) +
+      '<div class="rw-row"><span class="rw-id">' + esc(v.id) + '</span>' + rwBadge(v) + '</div><div class="rw-tag">' + esc(tag) + '</div>' +
+      '<div class="rw-acts"><button class="a' + (rwApproved(v) ? ' on' : '') + '" aria-label="' + esc(t('rw_approve', v.id)) + '" onclick="rwDecide(\'' + esc(v.id) + '\',\'approved\',event)">✓</button><button class="r' + (rwRejected(v) ? ' on' : '') + '" aria-label="' + esc(t('rw_reject', v.id)) + '" onclick="rwDecide(\'' + esc(v.id) + '\',\'rejected\',event)">✕</button></div></div>';
+  }).join('') : '<div class="rw-empty" style="grid-column:1/-1">' + esc(t('rw_empty')) + '</div>';
+  rwInspect(keepFrame);
+}
+function rwInspect(keepFrame){
+  var v = RW.data.variants.filter(function(x){ return x.id === RW.sel; })[0]; if(!v){ $('rwInsp').innerHTML = ''; return; }
+  var dif = v.diff ? Object.keys(v.diff).map(function(k){ return '<div class="rw-v"><b>' + esc(k.replace('texts.', '').replace('theme.', '')) + '</b>: ' + esc(JSON.stringify(v.diff[k][1])) + '</div>'; }).join('') : '';
+  var g = rwGate(v), gtxt = g === true ? t('rw_g_ok') : (g === false ? t('rw_g_fail', (v.failed || []).slice(0, 3).join(', ')) : t('rw_g_none'));
+  var d = v.decision && v.decision.decision, dtxt = rwApproved(v) ? t('rw_dec_a') : (rwRejected(v) ? t('rw_dec_r') : (d === 'revize' ? t('rw_dec_o') : t('rw_dec_w')));
+  var cur = $('rwFrame') && $('rwFrame').getAttribute('data-v');
+  if(keepFrame && cur === v.id){
+    $('rwInspMeta').innerHTML = rwInspMeta(v, dif, gtxt, dtxt); return;
+  }
+  $('rwInsp').innerHTML = '<div class="rw-phone"><iframe id="rwFrame" data-v="' + esc(v.id) + '" title="' + esc(v.id) + '" sandbox="allow-scripts"></iframe></div><div id="rwInspMeta">' + rwInspMeta(v, dif, gtxt, dtxt) + '</div>';
+  setFrame($('rwFrame'), '/run/' + RW.id + '/variants/' + v.id + '.html');
+}
+function rwInspMeta(v, dif, gtxt, dtxt){
+  return '<div class="rw-row"><b style="font-size:15px">' + esc(v.id) + '</b>' + rwBadge(v) + '</div>' +
+    '<div class="rw-k">' + esc(t('rw_diff')) + '</div>' + (dif || '<div class="rw-v">' + esc(t('rw_base')) + '</div>') +
+    '<div class="rw-k">' + esc(t('rw_gates')) + '</div><div class="rw-v">' + esc(gtxt) + '</div>' +
+    '<div class="rw-k">' + esc(t('rw_decision')) + '</div><div class="rw-v">' + esc(dtxt) + '</div>' +
+    '<div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><a href="/run/' + encodeURIComponent(RW.id) + '/variants/' + encodeURIComponent(v.id) + '.html" target="_blank" rel="noopener"><button class="sec sm">' + esc(t('rw_open')) + '</button></a><button class="sec sm" onclick="rwEdit()">' + esc(t('rw_edit')) + '</button></div>';
+}
+function rwEdit(){ rwStop(); var vid = RW.sel; openTweaker(RW.id); var n = 0, w = setInterval(function(){ var s = $('twVar'); if(s){ clearInterval(w); s.value = vid; if(typeof twLoad === 'function'){ twLoad(vid); } } else if(++n > 40){ clearInterval(w); } }, 150); }
+window.addEventListener('hashchange', function(){
+  var h = location.hash.slice(1);
+  if(h.indexOf('run/') === 0){ var id = h.slice(4); if(RW.id !== id || $('p-run').style.display === 'none'){ showRun(id, true); } }
+  else if(RW_PAGES.indexOf(h) >= 0 && $('p-' + h).style.display === 'none'){ tab(h); }
+  if(h.indexOf('run/') !== 0){ rwStop(); }
+});
 /* ---- Live No-Code Polish Tweaker ---- */
 var TW_CFG = null, TW_HTML = '', TW_RUN = '', TW_VID = '', TW_DECS = {}, TW_DEV = 'pp';
 function twSetDev(k){
