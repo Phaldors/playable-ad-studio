@@ -3,30 +3,30 @@
 <title>Playable Ad Studio</title>
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <style>
-:root{--bg:#f4f6fb;--card:#ffffff;--surf:#f8fafc;--line:#e2e8f0;--line2:#cbd5e1;--fg:#0f172a;--mut:#64748b;--acc:#2563eb;--acc2:#1d4ed8;--acc-bg:#eff6ff;--ok:#15803d;--ok-bg:#f0fdf4;--warn:#b45309;--warn-bg:#fffbeb;--bad:#dc2626;--bad-bg:#fef2f2}
+:root{--bg:#f6f4ef;--card:#fffdf9;--surf:#faf8f3;--line:#e7e2d8;--line2:#d3ccbe;--fg:#1d1b17;--mut:#6f6a60;--acc:#b5471b;--acc2:#8f3512;--acc-bg:#efeadf;--ok:#3f7d4e;--ok-bg:#eef5ee;--warn:#9a5f0c;--warn-bg:#fbf5e6;--bad:#b3382c;--bad-bg:#fbefec}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .bgfx{display:none}
 
 /* ---- Clean single-row header ---- */
-header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 20px;min-height:60px;display:flex;gap:14px;align-items:center}
+header{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 20px;min-height:60px;display:flex;gap:14px;align-items:center}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;letter-spacing:-.2px;color:var(--fg);white-space:nowrap}
 .brand img{width:28px;height:28px}
 .brand .wm span{color:var(--acc)}
 .brand small{display:none}
 nav{display:flex;gap:3px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line)}
 nav button,nav a{font:inherit;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:0;padding:6px 13px;border-radius:10px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:all .15s}
-nav button:hover,nav a:hover{color:var(--fg);background:rgba(255,255,255,.65)}
-nav button.on,nav a.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+nav button:hover,nav a:hover{color:var(--fg);background:rgba(255,253,249,.7)}
+nav button.on,nav a.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(29,27,23,.1)}
 .lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surf);margin-left:auto}
 .lang button{font:700 11px inherit;color:var(--mut);background:transparent;border:0;padding:5px 8px;cursor:pointer}
-.lang button.on{background:var(--acc);color:#fff}
+.lang button.on{background:var(--fg);color:var(--bg)}
 .chips{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow:visible}
 .chip{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:var(--mut);white-space:nowrap}
-.chip.ok{color:var(--ok);background:var(--ok-bg);border-color:#bbf7d0}
-.chip.bad{color:var(--bad);background:var(--bad-bg);border-color:#fecaca}
-.chip.warn{color:var(--warn);background:var(--warn-bg);border-color:#fde68a}
-.chip.acc{color:var(--acc);background:var(--acc-bg);border-color:#bfdbfe}
+.chip.ok{color:var(--ok);background:var(--ok-bg);border-color:#cfe6d3}
+.chip.bad{color:var(--bad);background:var(--bad-bg);border-color:#ecc9c3}
+.chip.warn{color:var(--warn);background:var(--warn-bg);border-color:#ecd9a0}
+.chip.acc{color:var(--fg);background:var(--surf);border-color:var(--line2)}
 @media(max-width:1080px){.chips .chip:nth-child(n+2){display:none}}
 @media(max-width:960px){header{flex-wrap:wrap;row-gap:6px}}
 @media(max-width:780px){header{flex-wrap:wrap;padding:10px 14px}.chips{display:none}}
@@ -38,32 +38,32 @@ section{animation:rise .22s ease-out}
 .grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;align-items:start}
 .grid2>*{min-width:0}
 @media(max-width:920px){.grid2{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
 #p-gen .grid2>.card:last-child,#p-ai .grid2>.card:last-child{position:sticky;top:76px}
 h2{margin:0 0 4px;font-size:18px;font-weight:700;letter-spacing:-.2px;color:var(--fg)}
-h3{margin:18px 0 8px;padding-top:14px;border-top:1px solid #f1f5f9;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.7px}
+h3{margin:18px 0 8px;padding-top:14px;border-top:1px solid #efebe2;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.7px}
 p.s{color:var(--mut);margin:0 0 14px;font-size:13px}
-label{display:block;font-size:12px;font-weight:600;color:#475569;margin:10px 0 4px}
-input,select,textarea{width:100%;font:inherit;font-size:13px;color:var(--fg);background:#fff;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;transition:border-color .15s,box-shadow .15s}
+label{display:block;font-size:12px;font-weight:600;color:#57524a;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;transition:border-color .15s,box-shadow .15s}
 textarea{min-height:72px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(181,71,27,.14)}
 input[type=color]{height:38px;padding:2px;cursor:pointer}
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 input[type=color]::-webkit-color-swatch{border:none;border-radius:6px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 details{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:2px 14px 12px;background:var(--surf)}
-summary{cursor:pointer;padding:9px 0;color:#475569;font-weight:600;font-size:13px}
+summary{cursor:pointer;padding:9px 0;color:#57524a;font-weight:600;font-size:13px}
 
 /* ---- Buttons ---- */
-button.primary{font:inherit;font-size:14px;font-weight:700;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 20px;cursor:pointer;box-shadow:0 2px 6px rgba(37,99,235,.25);transition:background .15s,transform .1s}
+button.primary{font:inherit;font-size:14px;font-weight:700;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 20px;cursor:pointer;transition:background .15s,transform .1s}
 button.primary:hover:not(:disabled){background:var(--acc2)}
 button.primary:active:not(:disabled){transform:scale(.98)}
 button.primary:disabled{opacity:.5;cursor:default}
-button.sec{font:inherit;font-size:13px;font-weight:600;color:#334155;background:#fff;border:1px solid var(--line2);border-radius:10px;padding:7px 13px;cursor:pointer;transition:all .15s}
-button.sec:hover{background:var(--surf);border-color:#94a3b8;color:var(--fg)}
-button.danger{color:var(--bad);border-color:#fecaca}
-button.danger:hover{background:var(--bad-bg);border-color:#f87171}
+button.sec{font:inherit;font-size:13px;font-weight:600;color:#3d3932;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:7px 13px;cursor:pointer;transition:all .15s}
+button.sec:hover{background:var(--surf);border-color:#a39d90;color:var(--fg)}
+button.danger{color:var(--bad);border-color:var(--line)}
+button.danger:hover{background:var(--bad-bg);border-color:#e57a6e}
 button.sm{padding:5px 10px;font-size:12px;border-radius:10px}
 .check{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--fg);font-weight:500}
 .check input{width:15px;height:15px;margin:0;accent-color:var(--acc)}
@@ -73,9 +73,9 @@ button.sm{padding:5px 10px;font-size:12px;border-radius:10px}
 
 /* ---- Module picker (compact clean grid) ---- */
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin-top:8px}
-.mgrid button{font:inherit;font-size:12px;font-weight:600;color:#334155;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:7px 6px;cursor:pointer;display:flex;align-items:center;gap:6px;text-align:left;transition:all .15s}
+.mgrid button{font:inherit;font-size:12px;font-weight:600;color:#3d3932;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:7px 6px;cursor:pointer;display:flex;align-items:center;gap:6px;text-align:left;transition:all .15s}
 .mgrid button span{font-size:16px;flex-shrink:0}
-.mgrid button:hover{border-color:var(--acc);background:#fff}
+.mgrid button:hover{border-color:var(--acc);background:var(--card)}
 .mgrid button.on{border-color:var(--acc);background:var(--acc-bg);color:var(--acc2);box-shadow:0 0 0 1px var(--acc)}
 .mod-hero{display:flex;gap:10px;align-items:center;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surf)}
 .mod-hero .em{font-size:22px}
@@ -85,25 +85,25 @@ button.sm{padding:5px 10px;font-size:12px;border-radius:10px}
 .job .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .job b{font-size:14px}
 .stages{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
-.stage{font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;background:#e2e8f0;color:#475569}
-.stage.done{background:var(--ok-bg);color:var(--ok);border:1px solid #bbf7d0}
-.stage.now{background:var(--warn-bg);color:var(--warn);border:1px solid #fde68a}
-.bar{height:6px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+.stage{font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;background:#e7e2d8;color:#57524a}
+.stage.done{background:var(--ok-bg);color:var(--ok);border:1px solid #cfe6d3}
+.stage.now{background:var(--warn-bg);color:var(--warn);border:1px solid #ecd9a0}
+.bar{height:6px;background:#e7e2d8;border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
-pre.log{margin:10px 0 0;background:#0f172a;border-radius:10px;padding:10px 12px;max-height:220px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;color:#e2e8f0;white-space:pre-wrap}
+pre.log{margin:10px 0 0;background:#1d1b17;border-radius:10px;padding:10px 12px;max-height:220px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;color:#e7e2d8;white-space:pre-wrap}
 .runs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-.run{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff;transition:border-color .15s,box-shadow .15s}
-.run:hover{border-color:var(--line2);box-shadow:0 6px 18px rgba(15,23,42,.06)}
+.run{border:1px solid var(--line);border-radius:14px;padding:15px;background:var(--card);transition:border-color .15s,box-shadow .15s}
+.run:hover{border-color:var(--line2);box-shadow:0 6px 18px rgba(29,27,23,.06)}
 .run h4{margin:0 0 6px;font-size:14px}
 .run .chips2{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .run .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .empty{color:var(--mut);padding:26px;text-align:center;font-size:13px}
 
 /* ---- Modals & Phone Preview ---- */
-.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.modal{position:fixed;inset:0;background:rgba(29,27,23,.55);backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
 #mcontent>div{max-width:calc(100vw - 110px)}
-.mbox{background:#fff;border:1px solid var(--line);border-radius:14px;max-height:94vh;overflow:auto;position:relative;box-shadow:0 24px 48px rgba(15,23,42,.24)}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:14px;max-height:94vh;overflow:auto;position:relative;box-shadow:0 24px 48px rgba(29,27,23,.24)}
 .mclose{position:absolute;right:12px;top:10px;font-size:22px;background:none;border:0;color:var(--mut);cursor:pointer;z-index:2}
 .phone{width:300px;height:650px;background:#000;border-radius:26px;border:4px solid #1e293b;overflow:hidden;margin:0 auto;transition:width .25s,height .25s}
 .phone iframe{border:0;transform-origin:0 0;display:block}
@@ -115,22 +115,22 @@ pre.log{margin:10px 0 0;background:#0f172a;border-radius:10px;padding:10px 12px;
 .report code{background:var(--surf);padding:1px 5px;border-radius:6px;font-size:12px}
 
 /* ---- Loading overlay ---- */
-#loading{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.72);backdrop-filter:blur(6px)}
+#loading{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(29,27,23,.72);backdrop-filter:blur(6px)}
 #loading.on{display:flex}
-.lbox{width:min(520px,100%);text-align:center;background:#fff;border-radius:20px;padding:28px 26px;box-shadow:0 24px 50px rgba(15,23,42,.3)}
+.lbox{width:min(520px,100%);text-align:center;background:var(--card);border-radius:20px;padding:28px 26px;box-shadow:0 24px 50px rgba(29,27,23,.3)}
 .gemwrap{position:relative;width:110px;height:110px;margin:0 auto 14px}
 .gemwrap .logo{position:absolute;left:25px;top:20px;width:60px;height:70px;animation:bob 2.2s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.ring{position:absolute;inset:0;border-radius:50%;border:3px solid #e2e8f0;border-top-color:var(--acc);animation:spin 1.1s linear infinite}
-.ring.r2{inset:10px;border-color:#f1f5f9;border-bottom-color:#6366f1;animation-duration:1.8s;animation-direction:reverse}
+.ring{position:absolute;inset:0;border-radius:50%;border:3px solid #e7e2d8;border-top-color:var(--acc);animation:spin 1.1s linear infinite}
+.ring.r2{inset:10px;border-color:#efebe2;border-bottom-color:#b5471b;animation-duration:1.8s;animation-direction:reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
 .orbit{display:none}
 .lbox h2{font-size:20px;margin:0 0 4px} .lsub{color:var(--mut);margin:0 0 14px;font-size:13px}
 .lstages{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0}
 .lstage{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surf);color:var(--mut);border:1px solid var(--line)}
-.lstage.done{background:var(--ok-bg);color:var(--ok);border-color:#bbf7d0}
-.lstage.now{background:var(--warn-bg);color:var(--warn);border-color:#fde68a}
-.lbar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:8px 0 10px}
+.lstage.done{background:var(--ok-bg);color:var(--ok);border-color:#cfe6d3}
+.lstage.now{background:var(--warn-bg);color:var(--warn);border-color:#ecd9a0}
+.lbar{height:8px;background:#e7e2d8;border-radius:999px;overflow:hidden;margin:8px 0 10px}
 .lbar i{display:block;height:100%;width:0;background:var(--acc);border-radius:999px;transition:width .5s}
 .llast{font:12px ui-monospace,Menlo,monospace;color:var(--mut);min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ltip{margin:16px auto 0;max-width:420px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--mut);font-size:12px}
@@ -143,33 +143,33 @@ pre.log{margin:10px 0 0;background:#0f172a;border-radius:10px;padding:10px 12px;
 /* ---- Assets tab ---- */
 .packs{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
 .pk{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 10px;cursor:pointer;background:var(--surf);transition:all .15s}
-.pkth{flex:0 0 52px;height:52px;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#f1f5f9 0 25%,#e2e8f0 0 50%) 0 0/10px 10px;display:flex;align-items:center;justify-content:center}
+.pkth{flex:0 0 52px;height:52px;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#efebe2 0 25%,#e7e2d8 0 50%) 0 0/10px 10px;display:flex;align-items:center;justify-content:center}
 .pkth img{max-width:100%;max-height:100%;object-fit:contain}
 .pkt{min-width:0}
 .as-h{margin:18px 0 8px}
 .rolehelp{margin-top:12px;font-size:12px;color:var(--mut)} .rolehelp summary{cursor:pointer;font-weight:600}
 .rolehelp div{margin-top:6px;line-height:1.7}
-.arole{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid var(--line);color:var(--acc2)}
-.asset{position:relative;transition:border-color .15s,box-shadow .15s} .asset:hover{border-color:var(--line2);box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.arole{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line2);color:var(--acc2)}
+.asset{position:relative;transition:border-color .15s,box-shadow .15s} .asset:hover{border-color:var(--line2);box-shadow:0 4px 14px rgba(29,27,23,.06)}
 .asset .thumb{position:relative}
-.pk:hover{border-color:var(--line2);background:#fff}
+.pk:hover{border-color:var(--line2);background:var(--card)}
 .pk.on{border-color:var(--acc);background:var(--acc-bg)}
 .pk b{display:block;font-size:13px} .pk small{color:var(--mut);font-size:12px}
 .drop{border:2px dashed var(--line2);border-radius:14px;padding:26px 22px;text-align:center;color:var(--mut);cursor:pointer;background:var(--surf);transition:all .15s}
 .drop.over{border-color:var(--acc);background:var(--acc-bg);color:var(--acc2)}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}
-.asset{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff}
-.thumb{height:104px;border-radius:10px;background:repeating-conic-gradient(#f1f5f9 0 25%,#e2e8f0 0 50%) 0 0/14px 14px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px}
+.asset{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
+.thumb{height:104px;border-radius:10px;background:repeating-conic-gradient(#efebe2 0 25%,#e7e2d8 0 50%) 0 0/14px 14px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px}
 .thumb img{max-width:100%;max-height:100%;object-fit:contain} .thumb audio{width:100%}
 .asset select,.asset input{padding:5px 8px;font-size:12px;margin-top:4px}
-.mbud{height:7px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:6px 0}
+.mbud{height:7px;background:#e7e2d8;border-radius:6px;overflow:hidden;margin:6px 0}
 .mbud i{display:block;height:100%;background:var(--ok)} .mbud i.hi{background:var(--warn)}
 .stg{border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:start;background:var(--surf)}
 .stg .thumb{height:54px;margin:0} .stg .f{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .tagchips{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 .tagchips span{font-size:11px;padding:2px 7px;border:1px solid var(--line);border-radius:999px;color:var(--mut);cursor:pointer;background:var(--surf)}
 .tagchips span:hover{border-color:var(--acc);color:var(--acc)}
-.skel{border-radius:14px;height:86px;background:linear-gradient(100deg,#eef2f7 30%,#f8fafc 50%,#eef2f7 70%) 0 0/300% 100%;animation:sk 1.2s linear infinite;margin-bottom:10px}
+.skel{border-radius:14px;height:86px;background:linear-gradient(100deg,#efebe2 30%,#faf8f3 50%,#efebe2 70%) 0 0/300% 100%;animation:sk 1.2s linear infinite;margin-bottom:10px}
 @keyframes sk{to{background-position:-300% 0}}
 .dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin:0 2px;animation:dot 1.2s infinite ease-in-out}
 .dots i:nth-child(2){animation-delay:.15s} .dots i:nth-child(3){animation-delay:.3s}
@@ -181,29 +181,29 @@ pre.log{margin:10px 0 0;background:#0f172a;border-radius:10px;padding:10px 12px;
 .ai-q{display:flex;flex-direction:column;gap:6px;margin:8px 0 14px;max-height:220px;overflow:auto}
 .ai-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--surf);border:1px solid var(--line);font-size:13px;min-width:0}
 .ai-row b{font-family:ui-monospace,Menlo,monospace;font-size:11px;padding:2px 7px;border-radius:6px;background:var(--acc-bg);color:var(--acc2);white-space:nowrap;flex-shrink:0}
-.ai-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155}
+.ai-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3d3932}
 .ai-right h3{border-top:0;padding-top:0;margin-top:0}
 .ai-right{display:flex;flex-direction:column;gap:16px;min-width:0}
 .ai-right .ai-q{max-height:260px;margin-bottom:0}
 .ai-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}
 .ai-tile{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surf);text-align:center;transition:border-color .15s}
-.ai-tile:hover{border-color:var(--line2);background:#fff}
-.ai-tile img{width:100%;height:84px;object-fit:contain;border-radius:6px;background:repeating-conic-gradient(#f1f5f9 0 25%,#e2e8f0 0 50%) 0 0/12px 12px}
+.ai-tile:hover{border-color:var(--line2);background:var(--card)}
+.ai-tile img{width:100%;height:84px;object-fit:contain;border-radius:6px;background:repeating-conic-gradient(#efebe2 0 25%,#e7e2d8 0 50%) 0 0/12px 12px}
 .ai-tile small{display:block;margin-top:5px;font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ai-tile small b{color:var(--fg)}
 .artmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
 @media(max-width:680px){.artmodes{grid-template-columns:1fr}}
 .am{text-align:left;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surf);cursor:pointer;transition:all .15s;font:inherit}
-.am:hover{border-color:var(--acc);background:#fff}
+.am:hover{border-color:var(--acc);background:var(--card)}
 .am.on{border-color:var(--acc);background:var(--acc-bg);box-shadow:0 0 0 1px var(--acc)}
 .am b{display:block;font-size:13px;color:var(--fg)}
 .am small{display:block;font-size:11px;color:var(--mut);margin-top:2px;line-height:1.35}
 .am.on b{color:var(--acc2)}
-.ai-plan{border:1.5px solid #bfdbfe;background:var(--acc-bg);border-radius:10px;padding:12px 14px;margin-top:8px;font-size:12px;color:#1e3a8a}
+.ai-plan{border:1.5px solid #f1cdb9;background:var(--acc-bg);border-radius:10px;padding:12px 14px;margin-top:8px;font-size:12px;color:#8f3512}
 .ai-plan-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.ai-plan ul{margin:6px 0 0;padding-left:18px;color:#334155}
+.ai-plan ul{margin:6px 0 0;padding-left:18px;color:#3d3932}
 .ai-plan li{margin:2px 0}
-.mod-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 6px;padding-top:14px;border-top:1px solid #f1f5f9}
+.mod-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 6px;padding-top:14px;border-top:1px solid #efebe2}
 .mod-head h3{margin:0;padding:0;border:0}
 .mod-head select{width:auto;min-width:190px;padding:5px 10px;font-size:12px}
 .tbtn{display:flex;align-items:center;justify-content:center;width:32px;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--fg);cursor:pointer;font-size:14px;transition:all .15s}
@@ -229,35 +229,33 @@ pre.log{margin:10px 0 0;background:#0f172a;border-radius:10px;padding:10px 12px;
 .cm-cell b{font-size:20px}
 
 /* ---- Dark Mode ---- */
-html.dark{--bg:#0b0f19;--card:#111827;--surf:#172033;--line:#1f2a40;--line2:#2c3b57;--fg:#f1f5f9;--mut:#94a3b8;--acc:#3b82f6;--acc2:#60a5fa;--acc-bg:rgba(59,130,246,.16);--ok:#4ade80;--ok-bg:rgba(34,197,94,.14);--warn:#fbbf24;--warn-bg:rgba(245,158,11,.14);--bad:#f87171;--bad-bg:rgba(239,68,68,.14)}
-html.dark header{background:rgba(17,24,39,.92)}
+html.dark{--bg:#0f0f10;--card:#171718;--surf:#1f1f21;--line:#2a2a2d;--line2:#38383c;--fg:#f2f2f4;--mut:#9b9ba2;--acc:#e0693a;--acc2:#f08a5d;--acc-bg:rgba(255,255,255,.07);--ok:#7fc08e;--ok-bg:rgba(76,154,95,.16);--warn:#e0b04a;--warn-bg:rgba(201,138,27,.16);--bad:#e57a6e;--bad-bg:rgba(196,72,59,.16)}
+html.dark header{background:rgba(23,23,24,.92)}
 html.dark nav button:hover,html.dark nav a:hover{background:rgba(255,255,255,.06)}
-html.dark nav button.on,html.dark nav a.on{background:#1f2937;color:var(--acc2);box-shadow:0 1px 3px rgba(0,0,0,.35)}
-html.dark .card{box-shadow:0 4px 18px rgba(0,0,0,.3)}
-html.dark h3{border-top-color:#1f2a40}
-html.dark label,html.dark summary{color:#cbd5e1}
-html.dark input,html.dark select,html.dark textarea{background:#0f172a;color:var(--fg);border-color:var(--line2)}
-html.dark button.sec{background:#172033;color:#e2e8f0;border-color:var(--line2)}
-html.dark button.sec:hover{background:#1f2b42;border-color:#475569;color:#fff}
-html.dark button.danger{color:var(--bad);border-color:rgba(248,113,113,.35)}
-html.dark .mgrid button{color:#e2e8f0;background:#172033}
-html.dark .mgrid button:hover{background:#1f2b42}
-html.dark .mgrid button.on{color:#93c5fd}
-html.dark .am:hover{background:#1c2740}
-html.dark .am.on b{color:#93c5fd}
-html.dark .ai-plan{border-color:rgba(59,130,246,.45);color:#bfdbfe}
-html.dark .ai-plan ul{color:#cbd5e1}
-html.dark .ai-row span{color:#e2e8f0}
+html.dark nav button.on,html.dark nav a.on{background:#2a2a2d;color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+html.dark h3{border-top-color:#2a2a2d}
+html.dark label,html.dark summary{color:#cfcfd4}
+html.dark input,html.dark select,html.dark textarea{background:#121213;color:var(--fg);border-color:var(--line2)}
+html.dark button.sec{background:#1f1f21;color:#e8e8ec;border-color:var(--line2)}
+html.dark button.sec:hover{background:#2a2a2d;border-color:#48484d;color:#fff}
+html.dark button.danger{color:var(--bad);border-color:var(--line)}
+html.dark .mgrid button{color:#e8e8ec;background:#1f1f21}
+html.dark .mgrid button:hover{background:#2a2a2d}
+html.dark .mgrid button.on{color:#f3a47f}
+html.dark .am:hover{background:#242427}
+html.dark .am.on b{color:#f3a47f}
+html.dark .ai-plan{border-color:rgba(224,105,58,.45);color:#f1cdb9}
+html.dark .ai-plan ul{color:#cfcfd4}
+html.dark .ai-row span{color:#e8e8ec}
 html.dark .run,html.dark .asset,html.dark .mbox,html.dark .lbox{background:var(--card)}
-html.dark .pk:hover,html.dark .ai-tile:hover{background:#1c2740}
-html.dark .thumb,html.dark .ai-tile img{background:repeating-conic-gradient(#1e293b 0 25%,#162032 0 50%) 0 0/14px 14px}
-html.dark .chip.ok{border-color:rgba(74,222,128,.35)}
-html.dark .chip.bad{border-color:rgba(248,113,113,.35)}
-html.dark .chip.warn{border-color:rgba(251,191,36,.35)}
-html.dark .chip.acc{border-color:rgba(96,165,250,.35)}
-html.dark .stage{background:#1f2a40;color:#cbd5e1}
-html.dark .bar,html.dark .lbar,html.dark .mbud{background:#1f2a40}
-html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#172033 70%) 0 0/300% 100%}
+html.dark .pk:hover,html.dark .ai-tile:hover{background:#242427}
+html.dark .thumb,html.dark .ai-tile img{background:repeating-conic-gradient(#2a2a2d 0 25%,#171718 0 50%) 0 0/14px 14px}
+html.dark .chip.ok{border-color:rgba(127,192,142,.35)}
+html.dark .chip.bad{border-color:rgba(229,122,110,.35)}
+html.dark .chip.warn{border-color:rgba(224,176,74,.35)}
+html.dark .stage{background:#2a2a2d;color:#cfcfd4}
+html.dark .bar,html.dark .lbar,html.dark .mbud{background:#2a2a2d}
+html.dark .skel{background:linear-gradient(100deg,#1f1f21 30%,#2a2a2d 50%,#1f1f21 70%) 0 0/300% 100%}
 /* ---- Upgraded Studio UI: Topbar Popover, Runs Filter & More Menu, Analytics Sub-tabs, Sticky Create ---- */
 .st-wrap{position:relative;margin-left:auto}
 .st-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line2);background:var(--surf);color:var(--fg);cursor:pointer;white-space:nowrap}
@@ -286,10 +284,10 @@ html.dark .skel{background:linear-gradient(100deg,#172033 30%,#22304a 50%,#17203
 .ana-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surf);border:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
 .ana-tabs button{border:none;background:transparent;color:var(--mut);padding:7px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
 .ana-tabs button:hover{color:var(--fg)}
-.ana-tabs button.on{background:var(--card);color:var(--acc2);box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.ana-tabs button.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(29,27,23,.12)}
 .ana-tabs .ana-sep{align-self:center;padding:0 6px 0 12px;margin-left:6px;border-left:1px dashed var(--line);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
 .ana-tabs button.synth{border:1px dashed var(--line)}
-.synth-note{margin:0 0 10px;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);background:rgba(245,158,11,.08);font-size:12px;color:var(--mut)}
+.synth-note{margin:0 0 10px;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);background:rgba(201,138,27,.08);font-size:12px;color:var(--mut)}
 .sticky-card{position:sticky;top:76px;align-self:start}
 @media(max-width:960px){.sticky-card{position:static}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
@@ -300,7 +298,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible,.run:focus-visible,.p
 #p-gen.tpl .grid2{grid-template-columns:minmax(0,1fr)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
 .seg button{font:inherit;font-size:13px;font-weight:700;border:0;background:var(--surf);color:var(--mut);padding:7px 16px;cursor:pointer}
-.seg button.on{background:var(--acc-bg);color:var(--acc2)}
+.seg button.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(29,27,23,.1)}
 .tpl-axis{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:8px 0}
 .tpl-axis.off .tpl-body{display:none}
 .tpl-axis-h{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -315,9 +313,9 @@ button:focus-visible,summary:focus-visible,a:focus-visible,.run:focus-visible,.p
 .tpl-chips button.sw{display:inline-flex;gap:3px;padding:4px 7px;border-radius:10px}
 .tpl-chips button.sw i{display:block;width:16px;height:16px;border-radius:6px;border:1px solid rgba(0,0,0,.2)}
 .tpl-bk{display:flex;gap:6px;align-items:center;margin:0}.tpl-bk input[type=color]{width:34px;height:26px;padding:0}
-.tpl-plan{margin-top:12px;padding:9px 12px;border-radius:10px;background:var(--acc-bg);color:var(--acc2);font-weight:700;font-size:13px}
-.tpl-plan.bad{background:rgba(239,68,68,.12);color:#ef4444}
-label.req::after{content:' *';color:#ef4444;font-weight:700}
+.tpl-plan{margin-top:12px;padding:9px 12px;border-radius:10px;background:var(--surf);border:1px solid var(--line);color:var(--fg);font-weight:600;font-size:13px}
+.tpl-plan.bad{background:rgba(196,72,59,.12);color:#c4483b}
+label.req::after{content:' *';color:#c4483b;font-weight:700}
 
 
 .rth-w{display:flex;gap:14px;align-items:flex-start}
@@ -335,8 +333,10 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
 .tplg .tph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .tplg .tph.miss img{display:none}
 .tplg .tpn{padding:0 2px 2px;line-height:1.25}
-.tpl-bar{position:sticky;bottom:0;margin:14px -4px -4px;padding:12px 4px 8px;background:linear-gradient(to bottom,transparent,var(--card) 18px);z-index:5}
+.tpl-bar{position:sticky;bottom:0;margin:14px 0 -8px;padding:12px 0 10px;background:var(--card);border-top:1px solid var(--line);z-index:5}
 .tpl-bar .tpl-plan{margin:0}
+.tpl-axis-h button.sec{border:0;background:transparent;color:var(--mut);padding:2px 6px;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.tpl-axis-h button.sec:hover{color:var(--fg);background:transparent}
 .tpl-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
 .tpl-left,.tpl-right{min-width:0}
 .tpl-left>h3:first-child,.tpl-right>h3:first-child{margin-top:14px}
@@ -347,11 +347,15 @@ label.req::after{content:' *';color:#ef4444;font-weight:700}
 .cmp-ph{position:relative}
 .cmp-ov{position:absolute;inset:0;border:0;padding:0;cursor:pointer;background:#0b1020;color:#fff;display:flex;align-items:center;justify-content:center}
 .cmp-ov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:.55}
-.cmp-ov span{position:relative;font:700 13px/1 inherit;padding:9px 18px;border-radius:999px;background:rgba(15,23,42,.8);border:1px solid rgba(255,255,255,.25)}
+.cmp-ov span{position:relative;font:700 13px/1 inherit;padding:9px 18px;border-radius:999px;background:rgba(29,27,23,.8);border:1px solid rgba(255,255,255,.25)}
 .cmp-ov:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 /* ---- Small screens ---- */
 @media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)!important}.sticky-card{position:static!important}}
 @media(max-width:560px){
+  .tplg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tplg .tpn{font-size:11px}
+  .row3{grid-template-columns:minmax(0,1fr)}
+  .aipr{flex-wrap:wrap}.aipr input{flex:1 1 100%!important}
 nav{max-width:100%;overflow-x:auto}
 nav button{padding:6px 10px}
 .atbl{display:block;overflow-x:auto;white-space:nowrap}
@@ -365,6 +369,7 @@ nav button{padding:6px 10px}
 /* ---- Run page (variant workspace) ---- */
 .rw-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .rw-top h2{margin:0;font-size:20px}
+#p-run.editing .rw-top{display:none}
 .rw-back{font:inherit;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:0;cursor:pointer;padding:4px 0}
 .rw-back:hover{color:var(--fg)}
 .rw-sp{flex:1}
@@ -394,7 +399,7 @@ nav button{padding:6px 10px}
 .rw-acts button:hover{color:var(--fg)}
 .rw-acts button.a.on{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
 .rw-acts button.r.on{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
-.rw-insp{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);position:sticky;top:76px}
+.rw-insp{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
 .rw-phone{width:220px;height:476px;border-radius:10px;overflow:hidden;background:#000;margin:0 auto 10px;position:relative}
 .rw-phone iframe{width:390px;height:844px;border:0;transform:scale(.5641);transform-origin:0 0;background:#000}
 .rw-k{font-size:12px;color:var(--mut);margin:10px 0 3px}
@@ -417,7 +422,6 @@ nav button{padding:6px 10px}
    <h2 data-i="new_title"></h2><p class="s" data-i="new_sub"></p>
    <div class="seg" id="modeSw" role="group" aria-label="Create mode"><button type="button" id="m-tpl" onclick="setMode('tpl')" data-i="mode_tpl"></button><button type="button" id="m-brief" onclick="setMode('brief')" data-i="mode_brief"></button></div>
    <div id="tplMode">
-    <p class="s" style="margin-top:10px" data-i="tpl_intro"></p>
     <div class="tpl-cols"><div class="tpl-left">
     <h3 data-i="tpl_pick"></h3>
     <div class="tplg" id="tplGrid" role="group"></div>
@@ -569,7 +573,7 @@ nav button{padding:6px 10px}
     <div><label data-i="ai_tag_l"></label><input id="aiTag" placeholder="auto (0,1,2) or idle / row / bomb"></div>
    </div>
    <div style="margin-top:8px"><label data-i="ai_prompt_l"></label>
-    <div style="display:flex;gap:8px">
+    <div class="aipr" style="display:flex;gap:8px">
      <input id="aiPrompt" style="flex:1" placeholder="e.g. flat brick floor, golden crown, pembe mermer zemin…" onkeydown="if(event.key==='Enter'){event.preventDefault();aiAddItem();}">
      <button class="sec" id="aiEnhBtn" onclick="aiEnhancePrompt()" title="Expand short idea into a studio FLUX.2 prompt using local Ollama">Enhance</button>
      <button class="sec" onclick="aiAddItem()" data-i="ai_add_btn"></button>
@@ -611,8 +615,8 @@ nav button{padding:6px 10px}
      <span id="aiProgLbl">Initializing FLUX.2…</span>
      <span id="aiProgPct" style="color:var(--acc2);font-variant-numeric:tabular-nums">0%</span>
     </div>
-    <div style="height:8px;border-radius:999px;background:rgba(148,163,184,.18);overflow:hidden">
-     <div id="aiProgBar" style="height:100%;width:4%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:width .35s ease"></div>
+    <div style="height:8px;border-radius:999px;background:rgba(163,157,144,.18);overflow:hidden">
+     <div id="aiProgBar" style="height:100%;width:4%;border-radius:999px;background:var(--acc);transition:width .35s ease"></div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:var(--mut)">
      <span id="aiProgMeta">Local Apple Silicon MLX</span>
@@ -796,7 +800,7 @@ var I = {
  confirm_cancel:['Cancel this production?','Bu üretim iptal edilsin mi?'], ollama_ok:['Ollama running','Ollama çalışıyor'], ollama_off:['Ollama off','Ollama kapalı'], missing:['missing','yok'], running:['production running','üretim çalışıyor'], idle:['idle','boşta'], queuedn:['{0} queued','{0} sırada'], noserver:['server unreachable','sunucuya ulaşılamıyor'],
  s_queued:['queued','sırada'], s_running:['running','çalışıyor'], s_done:['done','bitti'], s_failed:['failed','hata'], s_cancelled:['cancelled','iptal'], s_interrupted:['interrupted','kesildi'], sec:['s','sn'],
  nojobs:['No jobs yet. Start one from the "Create" tab.','Henüz iş yok. "Üret" sekmesinden başlat.'], noruns:['No productions yet.','Henüz üretim yok.'],
- passed:['{0}/{1} variants passed the automatic gates · {2} human decisions','{0}/{1} varyant otomatik kapılardan geçti · {2} insan kararı'], gatesok:['gates ✓','kapı ✓'], mode_tpl:['From a template','Şablondan'], mode_brief:['From a brief','Brief\'ten'],
+ passed:['{2} of {1} reviewed','{1} varyanttan {2} tanesi incelendi'], gatesok:['gates ✓','kapı ✓'], mode_tpl:['From a template','Şablondan'], mode_brief:['From a brief','Brief\'ten'],
  tpl_intro:['Pick a template that fits the game, set a few fields, choose what should change, and get many variants checked by the gates. No brief and no local model needed.','Oyuna uyan bir şablon seç, birkaç alan doldur, nelerin değişeceğini seç; kapılardan geçmiş çok sayıda varyant al. Brief ve yerel model gerekmez.'],
  tpl_pick:['1. Template','1. Şablon'], tpl_base:['2. Base settings','2. Temel ayarlar'], tpl_title:['Title','Başlık'], tpl_hook:['Hook','Hook'], tpl_win:['Win text','Kazanma metni'],
  tpl_matrix:['3. What should change','3. Neler değişsin'], tpl_matrix_s:['Each axis you switch on multiplies the variants (for example 3 hooks x 2 CTAs x 3 palettes = 18). The base settings above are always variant v00.','Açtığın her eksen varyant sayısını çarpar (örnek: 3 hook x 2 CTA x 3 palet = 18). Yukarıdaki temel ayarlar her zaman v00 olur.'],
@@ -807,10 +811,10 @@ var I = {
  tpl_plan:['{0} variant(s) · about {1} min of gate checks','{0} varyant · kapı kontrolü yaklaşık {1} dk'], tpl_plan_ng:['{0} variant(s) · no gate checks (preview only)','{0} varyant · kapı kontrolü yok (yalnız önizleme)'], tpl_plan_skip:[' · {0} combinations skipped (rules reject them)',' · {0} kombinasyon atlandı (kurallar reddediyor)'],
  tpl_go:['Generate variants','Varyantları üret'], tpl_nogates:['Skip gate checks (faster, variants are marked "not checked")','Kapı kontrolünü atla (daha hızlı, varyantlar "denetlenmedi" işaretlenir)'], tpl_none:['Pick a template first.','Önce bir şablon seç.'],
  ax_hook:['Hook','Hook'], ax_cta:['CTA text','CTA metni'], ax_palette:['Palette','Palet'], ax_style:['Style','Stil'], ax_scene:['Scene','Sahne'], ax_character:['Character','Karakter'], ax_difficulty:['Difficulty (scale)','Zorluk (ölçek)'],
- gatesok:['gates ✓','kapı ✓'], tryex:['Try an example','Örnekle dene'], tryex_s:['Fills the selected ready brief; then press Generate.','Seçili hazır brief\'i doldurur; sonra Üret\'e bas.'], aiwarn_off:['Ollama is not running, so a production would fail. Start it (command: ollama serve) and this message goes away.','Ollama çalışmıyor, üretim başarısız olur. Başlat (komut: ollama serve); bu uyarı kendiliğinden kaybolur.'], aiwarn_miss:['Models missing: {0}. Install them with ollama pull, or the production may fail.','Eksik modeller: {0}. ollama pull ile kur, yoksa üretim başarısız olabilir.'], fixbadge:['{0} to fix','{0} düzeltilecek'], fixbadge_tip:['Open the pack and use Fix Assets','Paketi aç ve Fix Assets kullan'], ana_read:['How to read this:','Nasıl okunur:'], ana_few:['Only {0} human decisions so far: the rates are indicative, not conclusive.','Şimdilik yalnızca {0} insan kararı var: oranlar yön gösterir, kesin sonuç değildir.'], ana_recall:['The judge catches only {0}% of the variants a human did not accept, so weak variants still need human review.','Hakem, insanın kabul etmediği varyantların yalnızca %{0}\'ini yakalıyor; zayıf varyantlar için insan onayı şart.'], ana_gap:['Automatic gates pass {0}% but humans accept {1}%: passing the gates does not mean a variant is good.','Otomatik kapılar %{0} geçiriyor ama insanlar %{1} kabul ediyor: kapıdan geçmek iyi olduğu anlamına gelmez.'], hidefail:['Hide failed','Başarısızları gizle'], hidedemo:['Hide demos & tests','Demo ve testleri gizle'], gatesfail:['gates ✗','kapı ✗'], nodec:['{0}/{1} variants passed the automatic gates · awaiting human review','{0}/{1} varyant otomatik kapılardan geçti · insan onayı bekliyor'], pendrev:[' · {0} revisions waiting',' · {0} revizyon bekliyor'], notprep:[' · warnings not prepared',' · uyarılar hazırlanmadı'], loadbrief:['Load brief','Brief\'i yükle'],
+ gatesok:['gates ✓','kapı ✓'], tryex:['Try an example','Örnekle dene'], tryex_s:['Fills the selected ready brief; then press Generate.','Seçili hazır brief\'i doldurur; sonra Üret\'e bas.'], aiwarn_off:['Ollama is not running, so a production would fail. Start it (command: ollama serve) and this message goes away.','Ollama çalışmıyor, üretim başarısız olur. Başlat (komut: ollama serve); bu uyarı kendiliğinden kaybolur.'], aiwarn_miss:['Models missing: {0}. Install them with ollama pull, or the production may fail.','Eksik modeller: {0}. ollama pull ile kur, yoksa üretim başarısız olabilir.'], fixbadge:['{0} to fix','{0} düzeltilecek'], fixbadge_tip:['Open the pack and use Fix Assets','Paketi aç ve Fix Assets kullan'], ana_read:['How to read this:','Nasıl okunur:'], ana_few:['Only {0} human decisions so far: the rates are indicative, not conclusive.','Şimdilik yalnızca {0} insan kararı var: oranlar yön gösterir, kesin sonuç değildir.'], ana_recall:['The judge catches only {0}% of the variants a human did not accept, so weak variants still need human review.','Hakem, insanın kabul etmediği varyantların yalnızca %{0}\'ini yakalıyor; zayıf varyantlar için insan onayı şart.'], ana_gap:['Automatic gates pass {0}% but humans accept {1}%: passing the gates does not mean a variant is good.','Otomatik kapılar %{0} geçiriyor ama insanlar %{1} kabul ediyor: kapıdan geçmek iyi olduğu anlamına gelmez.'], hidefail:['Hide failed','Başarısızları gizle'], hidedemo:['Hide demos & tests','Demo ve testleri gizle'], gatesfail:['gates ✗','kapı ✗'], nodec:['Awaiting your review','İncelemeni bekliyor'], pendrev:[' · {0} revisions waiting',' · {0} revizyon bekliyor'], notprep:[' · warnings not prepared',' · uyarılar hazırlanmadı'], loadbrief:['Load brief','Brief\'i yükle'],
  briefloaded:['Brief loaded into the form; edit it and generate again.','Brief forma yüklendi; değiştirip yeniden üretebilirsin.'], nobrief:['No brief found for this run.','Bu run için brief bulunamadı.'], axis:['Changed axis: ','Değişen eksen: '], mainvar:['Main variant','Ana varyant'], norep:['No report.','Rapor yok.'],
  delpack:['Delete pack','Paketi sil'], rights_ok:['rights declared','haklar beyanı yapıldı'], budget:['The ad is a single HTML file, so pack size is limited: {0} / {1} KB','Reklam tek dosya HTML olduğu için paket boyutu sınırlı: {0} / {1} KB'],
- dropt:['<b>Drag files here</b> or click<br><small>Images: PNG, JPEG, WebP, GIF (SVG not accepted) · Audio: MP3, OGG, WAV, M4A (max {0} KB). Give each file a role and tags.</small>','<b>Dosyaları buraya sürükle</b> ya da tıkla<br><small>Görsel: PNG, JPEG, WebP, GIF (SVG kabul edilmez) · Ses: MP3, OGG, WAV, M4A (en çok {0} KB). Her dosyaya rol ve etiket ver.</small>'],
+ dropt:['<b>Drag files here</b> or click<br><small>PNG, JPEG, WebP, GIF · MP3, OGG, WAV, M4A (max {0} KB) · .glb 3D models. Give each file a role.</small>','<b>Dosyaları buraya sürükle</b> ya da tıkla<br><small>PNG, JPEG, WebP, GIF · MP3, OGG, WAV, M4A (en çok {0} KB) · .glb 3D modeller. Her dosyaya bir rol ver.</small>'],
  roles:['Roles','Roller'], as_add:['1. Add files','1. Dosya ekle'], as_list:['2. Pack contents ({0})','2. Paket içeriği ({0})'], ai_style_t:['3. Style','3. Stil'], ai_q4:['4. Queue','4. Kuyruk'],
  rh_character:['Mascot / player. Tags: idle, happy, sad, wow','Maskot / oyuncu. Etiket: idle, happy, sad, wow'], rh_item:['Collected / hit object (coin, star)','Toplanan / vurulan nesne (altın, yıldız)'], rh_hazard:['Object to avoid (bomb)','Kaçınılan nesne (bomba)'], rh_obstacle:['Runner obstacle','Runner engeli'], rh_tile:['Card / tile / piece face','Kart / taş / parça yüzü'], rh_booster:['Power-up (tags: row, col, bomb, color)','Güçlendirici (row, col, bomb, color)'], rh_background:['Background image','Arka plan resmi'], rh_logo:['Brand logo (end screen)','Firma logosu (kutlama ekranı)'], rh_none:['Inactive (kept in the pack, not embedded)','Pasif (pakette kalır, oyuna gömülmez)'], noassets:['No assets in this pack yet.','Bu pakette henüz varlık yok.'], tags_ph:['tags (comma separated)','etiketler (virgülle)'], name_ph:['name (e.g. Fox)','ad (örn. Tilki)'], del:['Delete','Sil'],
  confirm_asset:['Delete this asset?','Bu varlık silinsin mi?'], confirm_pack:['Delete the pack and all its assets?','Paket ve içindeki tüm varlıklar silinsin mi?'], packdel:['Pack deleted.','Paket silindi.'], upload:['Upload','Yükle'], uploaded:['uploaded','yüklendi'], tags_s:['tags','etiketler'], name_s:['name','ad'],
@@ -1223,8 +1227,8 @@ function renderRuns(){
       '<a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec">' + t('ab_btn') + '</button></a>' +
       '<button class="sec danger" onclick="delRun(\'' + r.id + '\')">' + t('delrun') + '</button>' +
       '</div></details></div></div>' +
-      '<div class="chips2"><span class="chip acc">' + esc(r.module || '?') + '</span>' + metaChips + '</div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:6px"><span>' + (r.decided ? t('passed', r.passed, r.variants, r.decided) : t('nodec', r.passed, r.variants)) + (r.pending ? t('pendrev', r.pending) : '') + '</span><span style="color:var(--acc2);font-weight:700">' + t('rw_openrun') + '</span></div></div></div></div>';
+      '<div class="chips2"><span class="chip">' + esc(r.module || '?') + '</span>' + metaChips + '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:6px"><span>' + (r.decided ? t('passed', r.passed, r.variants, r.decided) : t('nodec', r.passed, r.variants)) + (r.pending ? t('pendrev', r.pending) : '') + '</span><span style="color:var(--acc2);font-weight:700;white-space:nowrap;flex-shrink:0;margin-left:12px">' + t('rw_openrun') + '</span></div></div></div></div>';
   }).join('') : '<div class="empty">' + t('noruns') + '</div>';
 }
 function refresh(){
@@ -1360,7 +1364,7 @@ function rwGuard(){ return !rwDirty() || confirm(t('rw_unsaved')); }
 function twSwitch(v){ if(!rwGuard()){ $('twVar').value = TW_VID; return; } twLoad(v); }
 window.addEventListener('beforeunload', function(e){ if(rwDirty()){ e.preventDefault(); e.returnValue = ''; } });
 function rwStop(){ var f = $('rwFrame'); if(f){ f.src = 'about:blank'; f.remove(); } var e = $('twFrame'); if(e){ e.removeAttribute('srcdoc'); e.src = 'about:blank'; } }
-function rwLeave(){ rwStop(); clearTimeout(TW_T); clearTimeout(TW_RL_T); TW_CFG = null; var h = $('rwEdit'); if(h){ h.innerHTML = ''; h.style.display = 'none'; } if($('rwBar')){ $('rwBar').style.display = ''; var b = document.querySelector('#p-run .rw-body'); if(b){ b.style.display = ''; } } }
+function rwLeave(){ rwStop(); clearTimeout(TW_T); clearTimeout(TW_RL_T); TW_CFG = null; var h = $('rwEdit'); if(h){ h.innerHTML = ''; h.style.display = 'none'; } if($('rwBar')){ $('rwBar').style.display = ''; $('p-run').classList.remove('editing'); var b = document.querySelector('#p-run .rw-body'); if(b){ b.style.display = ''; } } }
 function rwEditClose(){
   if(!rwGuard()){ return; }
   var id = RW.id; rwLeave();
@@ -1481,13 +1485,13 @@ function twSyncDecBadge(){
   if(!b){ return; }
   var d = TW_DECS[TW_VID];
   if(d && d.decision === 'onay'){
-    b.textContent = '✓ Approved'; b.style.background = '#22c55e26'; b.style.color = '#4ade80'; b.style.border = '1px solid #22c55e66';
+    b.textContent = '✓ Approved'; b.style.background = '#22c55e26'; b.style.color = '#7fc08e'; b.style.border = '1px solid #22c55e66';
     if(n) n.value = d.note || '';
   } else if(d && d.decision === 'red'){
-    b.textContent = '✗ Rejected'; b.style.background = '#ef444426'; b.style.color = '#f87171'; b.style.border = '1px solid #ef444466';
+    b.textContent = '✗ Rejected'; b.style.background = '#ef444426'; b.style.color = '#e57a6e'; b.style.border = '1px solid #ef444466';
     if(n) n.value = d.note || '';
   } else {
-    b.textContent = 'Pending Review'; b.style.background = 'rgba(148,163,184,.18)'; b.style.color = 'var(--mut)'; b.style.border = '1px solid transparent';
+    b.textContent = 'Pending Review'; b.style.background = 'rgba(163,157,144,.18)'; b.style.color = 'var(--mut)'; b.style.border = '1px solid transparent';
     if(n) n.value = '';
   }
 }
@@ -1536,12 +1540,12 @@ function openCompare(runId){
           '<div style="display:flex;gap:8px;align-items:center;width:100%;justify-content:center"><select id="cmpA" style="width:auto" onchange="cmpChange(\'A\')">' + opts(vA) + '</select>' +
           '<button class="primary" style="padding:5px 12px;font-size:12px" onclick="cmpPick(\'' + esc(runId) + '\',$(\'cmpA\').value,\'cmpMsgA\')">✓ Pick Winner</button></div>' +
           '<div class="phone cmp-ph" id="cmpPA" style="width:270px;height:558px"><iframe id="cmpFA" sandbox="allow-scripts" style="width:390px;height:806px;transform:scale(0.692)"></iframe><button type="button" class="cmp-ov" id="cmpOA" onclick="cmpPlay(\'A\')" aria-label="Play"><img alt="" id="cmpTA"><span>Play</span></button></div>' +
-          '<span id="cmpMsgA" class="hint" style="margin:0;color:#4ade80;font-weight:700"></span></div>' +
+          '<span id="cmpMsgA" class="hint" style="margin:0;color:#7fc08e;font-weight:700"></span></div>' +
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px">' +
           '<div style="display:flex;gap:8px;align-items:center;width:100%;justify-content:center"><select id="cmpB" style="width:auto" onchange="cmpChange(\'B\')">' + opts(vB) + '</select>' +
           '<button class="primary" style="padding:5px 12px;font-size:12px" onclick="cmpPick(\'' + esc(runId) + '\',$(\'cmpB\').value,\'cmpMsgB\')">✓ Pick Winner</button></div>' +
           '<div class="phone cmp-ph" id="cmpPB" style="width:270px;height:558px"><iframe id="cmpFB" sandbox="allow-scripts" style="width:390px;height:806px;transform:scale(0.692)"></iframe><button type="button" class="cmp-ov" id="cmpOB" onclick="cmpPlay(\'B\')" aria-label="Play"><img alt="" id="cmpTB"><span>Play</span></button></div>' +
-          '<span id="cmpMsgB" class="hint" style="margin:0;color:#4ade80;font-weight:700"></span></div>' +
+          '<span id="cmpMsgB" class="hint" style="margin:0;color:#7fc08e;font-weight:700"></span></div>' +
       '</div></div>');
     CMP = { run: runId, active: '' }; cmpThumb('A'); cmpThumb('B');
   });
@@ -1564,7 +1568,7 @@ function openTweaker(runId, vid){
     var opts = vs.map(function(v){ return '<option value="' + esc(v.id) + '">' + esc(v.id) + '</option>'; }).join('');
     var projName = (r.brief && r.brief.game_name) || runId;
     var host = $('rwEdit'); if(!host){ return; }
-    $('rwBar').style.display = 'none'; document.querySelector('#p-run .rw-body').style.display = 'none'; host.style.display = '';
+    $('rwBar').style.display = 'none'; $('p-run').classList.add('editing'); document.querySelector('#p-run .rw-body').style.display = 'none'; host.style.display = '';
     host.innerHTML = '<div id="twModal"><div class="rw-edh"><button class="rw-back" onclick="rwEditClose()">' + esc(t('rw_editback')) + '</button><span class="rw-edt">' + esc(t('rw_editing', projName)) + '</span></div>' +
       '<div class="tw-wrap" id="twWrap"><div style="display:flex;flex-direction:column;align-items:center">' +
         '<div id="twDevs" style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;justify-content:center">' +
@@ -1576,11 +1580,11 @@ function openTweaker(runId, vid){
         '<div class="phone" id="twPhone" style="width:330px;height:682px"><iframe id="twFrame" style="width:390px;height:806px;transform:scale(0.846)"></iframe></div>' +
         '<div id="twSize" class="hint" style="text-align:center"></div></div>' +
       '<div class="tw-form">' +
-      '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,.35);border:1px solid var(--line);margin-bottom:8px">' +
-        '<span id="twDecBadge" style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(148,163,184,.18);color:var(--mut)">Pending Review</span>' +
+      '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--surf);border:1px solid var(--line);margin-bottom:8px">' +
+        '<span id="twDecBadge" style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(163,157,144,.18);color:var(--mut)">Pending Review</span>' +
         '<input id="twDecNote" placeholder="Review note (optional)" style="flex:1;min-width:120px;padding:4px 8px;font-size:12px;margin:0">' +
-        '<button class="sec" style="padding:4px 10px;font-size:11px;border-color:#22c55e66;color:#4ade80" onclick="twDecide(\'approved\')">✓ Approve</button>' +
-        '<button class="sec" style="padding:4px 10px;font-size:11px;border-color:#ef444466;color:#f87171" onclick="twDecide(\'rejected\')">✗ Reject</button>' +
+        '<button class="sec" style="padding:4px 10px;font-size:11px;border-color:#22c55e66;color:#7fc08e" onclick="twDecide(\'approved\')">✓ Approve</button>' +
+        '<button class="sec" style="padding:4px 10px;font-size:11px;border-color:#ef444466;color:#e57a6e" onclick="twDecide(\'rejected\')">✗ Reject</button>' +
       '</div>' +
       '<div class="row2"><div><label>Variant</label><select id="twVar" onchange="twSwitch(this.value)">' + opts + '</select></div>' +
       '<div><label>Export Target</label><select id="twNet"><option value="all_zip">All 6 Networks + RL (.zip)</option><option value="raw" selected>Standalone HTML</option><option value="applovin">AppLovin MAX</option><option value="unity">Unity Ads</option><option value="ironsource">IronSource / LevelPlay</option><option value="meta">Meta (Facebook)</option><option value="google">Google Ads</option><option value="mintegral">Mintegral</option></select></div></div>' +
@@ -1596,16 +1600,16 @@ function openTweaker(runId, vid){
       '<div><label>Sound</label><select id="twSound" onchange="twRender()"><option value="1">On</option><option value="0">Off</option></select></div></div>' +
       '<div class="row3"><div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (pack or synth)</option><option value="pack">Pack Music (uploaded)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
       '<div><label>Scene (fallback)</label><select id="twScene" onchange="twRender()"><option value="castle">castle</option><option value="candy">candy</option><option value="forest">forest</option><option value="ocean">ocean</option><option value="space">space</option><option value="desert">desert</option><option value="city">city</option><option value="none">none</option></select></div>' +
-      '<div><label>Palette <small id="twConBadge" style="color:#22c55e;font-weight:700">WCAG AA ✓</small></label><div style="display:flex;gap:6px"><input type="color" id="twBg" title="Primary BG" onchange="twRender()"><input type="color" id="twAcc" title="Accent" onchange="twRender()"><input type="color" id="twCtaBg" title="CTA BG" onchange="twRender()"></div></div></div>' +
+      '<div><label>Palette <small id="twConBadge" style="color:#4c9a5f;font-weight:700">WCAG AA ✓</small></label><div style="display:flex;gap:6px"><input type="color" id="twBg" title="Primary BG" onchange="twRender()"><input type="color" id="twAcc" title="Accent" onchange="twRender()"><input type="color" id="twCtaBg" title="CTA BG" onchange="twRender()"></div></div></div>' +
       '</details>' +
       '<details class="twgrp" id="twAdv"><summary>Details — gameplay sliders and RL auto-balance</summary>' + '<div id="twParams" class="row3" style="margin-top:8px;gap:10px"></div>' +
-      '<div id="twRlBox" style="margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(15,23,42,.38)">' +
+      '<div id="twRlBox" style="margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(29,27,23,.38)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-          '<div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px">RL Difficulty &amp; Auto-Balance <span id="twRlBadge" style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(148,163,184,.18);color:var(--mut)">Not evaluated</span></div>' +
+          '<div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px">RL Difficulty &amp; Auto-Balance <span id="twRlBadge" style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(163,157,144,.18);color:var(--mut)">Not evaluated</span></div>' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
             '<button class="sec" style="padding:4px 9px;font-size:11px" id="twRlEasyBtn" onclick="twRlRun(\'auto\',\'easy\')">Easy</button>' +
             '<button class="primary" style="padding:4px 9px;font-size:11px" id="twRlAutoBtn" onclick="twRlRun(\'auto\',\'sweet_spot\')">Sweet Spot</button>' +
-            '<button class="sec" style="padding:4px 9px;font-size:11px;border-color:#ef444466;color:#fca5a5" id="twRlHardBtn" onclick="twRlRun(\'auto\',\'hard\')">Hard</button>' +
+            '<button class="sec" style="padding:4px 9px;font-size:11px;border-color:#ef444466;color:#eeaaa0" id="twRlHardBtn" onclick="twRlRun(\'auto\',\'hard\')">Hard</button>' +
           '</div>' +
         '</div>' +
         '<div id="twRlMetrics" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">' +
@@ -1616,16 +1620,16 @@ function openTweaker(runId, vid){
         '</div>' +
         '<div id="twRlBars" style="margin-top:8px;display:none">' +
           '<div style="height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;position:relative">' +
-            '<div id="twRlBarQ" style="position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#22c55e,#38bdf8);width:0%;transition:width .35s"></div>' +
-            '<div id="twRlBarR" style="position:absolute;left:0;top:0;bottom:0;background:#f59e0b;width:0%;transition:width .35s;opacity:.85"></div>' +
+            '<div id="twRlBarQ" style="position:absolute;left:0;top:0;bottom:0;background:var(--ok);width:0%;transition:width .35s"></div>' +
+            '<div id="twRlBarR" style="position:absolute;left:0;top:0;bottom:0;background:#c98a1b;width:0%;transition:width .35s;opacity:.85"></div>' +
           '</div>' +
         '</div>' +
         '<div id="twRlMsg" class="hint" style="margin:7px 0 0;font-size:11px">Live Q-Learning simulation updates automatically as you adjust sliders, or pick a target preset above.</div>' +
       '</div>' +
       '</details>' +
-      '<div id="twAiCard" style="margin-top:10px;padding:11px 13px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(168,85,247,.07),rgba(56,189,248,.06))">' +
+      '<div id="twAiCard" style="margin-top:10px;padding:11px 13px;border-radius:14px;border:1px solid var(--line);background:var(--surf)">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
-          '<div style="display:flex;align-items:center;gap:7px"><b style="font-size:12px">Local AI &amp; QA</b><span id="twAiTag" style="font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;background:rgba(168,85,247,.16);color:#c084fc">100% Local · $0</span></div>' +
+          '<div style="display:flex;align-items:center;gap:7px"><b style="font-size:12px">Local AI &amp; QA</b><span id="twAiTag" style="font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;background:var(--ok-bg);color:var(--ok)">100% Local · $0</span></div>' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
             '<button class="sec" id="twQaBtn" style="padding:4px 10px;font-size:11px" onclick="twRunQA()">QA checks</button>' +
             '<button class="sec" id="twVlmBtn" style="padding:4px 10px;font-size:11px" onclick="twRunVlmQA()">VLM Visual QA</button>' +
@@ -1644,7 +1648,7 @@ function openTweaker(runId, vid){
         '<span style="position:relative;display:inline-block">' +
           '<button class="sec" id="twSaveBtn" onclick="event.stopPropagation();$(\'twSavePop\').style.display=$(\'twSavePop\').style.display===\'flex\'?\'none\':\'flex\'">Save ▾</button>' +
           '<div id="twSavePop" style="display:none;position:absolute;bottom:calc(100% + 6px);left:0;min-width:210px;flex-direction:column;gap:4px;padding:6px;border-radius:10px;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 26px rgba(0,0,0,.45);z-index:60">' +
-            '<button class="sec" style="width:100%;justify-content:flex-start;border:none;font-size:12px;color:#38bdf8" onclick="$(\'twSavePop\').style.display=\'none\';twSave(true)">Save as New Variant (A/B)</button>' +
+            '<button class="sec" style="width:100%;justify-content:flex-start;border:none;font-size:12px;color:#f08a5d" onclick="$(\'twSavePop\').style.display=\'none\';twSave(true)">Save as New Variant (A/B)</button>' +
             '<button class="sec" style="width:100%;justify-content:flex-start;border:none;font-size:12px" onclick="$(\'twSavePop\').style.display=\'none\';twSave(false)">Overwrite current (<span id="twSaveCur">' + esc(vs[0].id) + '</span>)</button>' +
           '</div>' +
         '</span>' +
@@ -1710,7 +1714,7 @@ function twLoad(vid){
     $('twMusic').value = typeof cfg.music === 'string' ? cfg.music : 'auto';
     $('twScene').value = cfg.scene || 'castle';
     $('twBg').value = (cfg.theme || {}).bg || '#18162b';
-    $('twAcc').value = (cfg.theme || {}).accent || '#f59e0b';
+    $('twAcc').value = (cfg.theme || {}).accent || '#c98a1b';
     $('twCtaBg').value = (cfg.theme || {}).cta_bg || '#2ecc71';
     var ph = '';
     Object.keys(cfg.params || {}).forEach(function(k){
@@ -1720,8 +1724,8 @@ function twLoad(vid){
         var stp = Number.isInteger(v) ? '1' : '0.05';
         if(b){
           ph += '<div style="padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0;font-size:11px">' + esc(k) + '</label><strong id="twpv_' + esc(k) + '" style="font-size:12px;color:#38bdf8">' + v + '</strong></div>' +
-            '<input type="range" min="' + b[0] + '" max="' + b[1] + '" step="' + stp + '" data-pk="' + esc(k) + '" value="' + v + '" style="width:100%;accent-color:#38bdf8;cursor:pointer" oninput="$(\'twpv_' + esc(k) + '\').textContent=this.value;twParamDeb()">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0;font-size:11px">' + esc(k) + '</label><strong id="twpv_' + esc(k) + '" style="font-size:12px;color:#f08a5d">' + v + '</strong></div>' +
+            '<input type="range" min="' + b[0] + '" max="' + b[1] + '" step="' + stp + '" data-pk="' + esc(k) + '" value="' + v + '" style="width:100%;accent-color:#f08a5d;cursor:pointer" oninput="$(\'twpv_' + esc(k) + '\').textContent=this.value;twParamDeb()">' +
             '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut)"><span>' + b[0] + '</span><span>' + b[1] + '</span></div></div>';
         } else {
           ph += '<div><label>' + esc(k) + '</label><input type="number" step="' + stp + '" data-pk="' + esc(k) + '" value="' + v + '" onchange="twRender()"></div>';
@@ -1790,7 +1794,7 @@ function twCollectConfig(){
   if(cb){
     var cr = Math.min(twRatio(bg, fg), twRatio(safeCbg, cfgText)).toFixed(1);
     cb.textContent = 'WCAG AA ' + cr + ':1 ✓';
-    cb.style.color = '#22c55e';
+    cb.style.color = '#4c9a5f';
   }
   c.theme = Object.assign({}, c.theme, { bg: bg, fg: fg, accent: safeAcc, cta_bg: safeCbg, cta_fg: cfgText });
   document.querySelectorAll('#twParams input[data-pk]').forEach(function(inp){
@@ -1843,7 +1847,7 @@ function twRlRun(action, target){
       });
       twRender();
     }
-    var v = r.verdict || { band: 'Balanced', color: '#38bdf8', summary: '' };
+    var v = r.verdict || { band: 'Balanced', color: '#f08a5d', summary: '' };
     var badge = $('twRlBadge');
     if(badge){
       badge.textContent = v.band;
@@ -1895,23 +1899,23 @@ function twRunQA(){
   if(!TW_CFG){ return; }
   var b = $('twQaBtn'), badge = $('twQaBadge');
   b.disabled = true;
-  badge.style.color = '#38bdf8';
+  badge.style.color = '#f08a5d';
   badge.textContent = 'Running 36 headless Chrome strict gates…';
   api('/api/tweak/qa', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: twCollectConfig() })
   }).then(function(r){
     b.disabled = false;
-    if(!r.ok){ badge.style.color = '#ef4444'; badge.textContent = '✗ QA Error: ' + (r.error || 'failed'); return; }
+    if(!r.ok){ badge.style.color = '#c4483b'; badge.textContent = '✗ QA Error: ' + (r.error || 'failed'); return; }
     if(r.all_pass && r.strict){
-      badge.style.color = '#22c55e';
+      badge.style.color = '#4c9a5f';
       badge.textContent = '✓ ' + r.passed + '/' + r.total + ' Chrome Strict Gates PASS (' + r.size_kb + ' KB · MRAID · Portrait/Landscape)';
     } else {
-      badge.style.color = '#f59e0b';
+      badge.style.color = '#c98a1b';
       var fails = (r.failed || []).map(function(x){ return gateLabel(x.gate); }).join(', ');
       badge.textContent = '! ' + r.passed + '/' + r.total + ' PASS · Failed: ' + fails;
     }
-  }).catch(function(e){ b.disabled = false; badge.style.color = '#ef4444'; badge.textContent = '✗ QA Error: ' + e; });
+  }).catch(function(e){ b.disabled = false; badge.style.color = '#c4483b'; badge.textContent = '✗ QA Error: ' + e; });
 }
 var TW_AI_HOOKS = [], TW_VLM_LAST = null;
 var AF_LABEL = { shadow: 'Shadow', fragments: 'Loose pieces', framing: 'Framing', low_contrast: 'Low contrast', cut_off: 'Cut off', no_alpha: 'No transparency', empty: 'Empty', size_outlier: 'Size differs from the others', heavy: 'Too many triangles', big_textures: 'Large textures', oversize: 'Oversize', flat: 'Flat' };
@@ -1922,17 +1926,17 @@ function twScanAssets(){
   if(!pid){ out.innerHTML = '<div class="hint" style="margin:0">Pick an asset pack above first (built-in art has nothing to repair).</div>'; return; }
   var bg = (twCollectConfig().theme || {}).bg || '';
   var b = $('twAfBtn'); if(b){ b.disabled = true; }
-  out.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">Measuring every 2D sprite in the pack…</div>';
+  out.innerHTML = '<div class="hint" style="margin:0;color:#f08a5d">Measuring every 2D sprite in the pack…</div>';
   api('/api/pack/' + encodeURIComponent(pid) + '/fix-scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bg_hex: bg }) })
     .then(function(r){ return api('/api/pack/' + encodeURIComponent(pid) + '/pending').then(function(p){ TW_AF.pending = (p && p.pending) || []; return r; }).catch(function(){ TW_AF.pending = []; return r; }); })
     .then(function(r){ if(b){ b.disabled = false; } twRenderAssetFix(pid, r); })
-    .catch(function(e){ if(b){ b.disabled = false; } out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ ' + esc(String(e)) + '</div>'; });
+    .catch(function(e){ if(b){ b.disabled = false; } out.innerHTML = '<div class="hint" style="margin:0;color:#c4483b">✗ ' + esc(String(e)) + '</div>'; });
 }
 var TW_AF = { open: false, ids: [], backups: [], regen: [], pending: [] }, TW_REGEN = { running: false };
-function afChip(i, good){ return '<span title="' + esc(i.detail) + '" style="font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid ' + (good ? '#22c55e66' : '#f59e0b88') + ';color:' + (good ? '#4ade80' : '#f59e0b') + '">' + esc(AF_LABEL[i.id] || i.id) + '</span>'; }
+function afChip(i, good){ return '<span title="' + esc(i.detail) + '" style="font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid ' + (good ? '#22c55e66' : '#f59e0b88') + ';color:' + (good ? '#7fc08e' : '#c98a1b') + '">' + esc(AF_LABEL[i.id] || i.id) + '</span>'; }
 function twRenderAssetFix(pid, r, note){
   var out = $('twAssetFix');
-  if(r.error){ out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ ' + esc(r.error) + '</div>'; return; }
+  if(r.error){ out.innerHTML = '<div class="hint" style="margin:0;color:#c4483b">✗ ' + esc(r.error) + '</div>'; return; }
   var rows = (r.assets || []).filter(function(a){ return a.issues.length || a.has_backup; });
   var models = (r.models || []).filter(function(m){ return m.issues.length || m.has_backup; });
   var fixIds = rows.filter(function(a){ return a.changed; }).map(function(a){ return a.id; }).concat(models.filter(function(m){ return m.repairable; }).map(function(m){ return m.id; }));
@@ -1941,9 +1945,9 @@ function twRenderAssetFix(pid, r, note){
   TW_AF.ids = fixIds; TW_AF.backups = backups; TW_AF.regen = regenItems;
   var regen = regenItems.length;
   var badModels = models.filter(function(m){ return m.issues.some(function(i){ return !i.auto; }); }).length;
-  var status = fixIds.length ? '<b style="color:#22c55e">' + fixIds.length + '</b> can be repaired automatically' : (regen ? '' : '<span style="color:#4ade80">✓ nothing to repair</span>');
-  if(regen){ status += (status ? ' · ' : '') + '<b style="color:#f59e0b">' + regen + '</b> need a new image, generated automatically with FLUX (about 40 s each)'; }
-  if(badModels){ status += ' · <b style="color:#f59e0b">' + badModels + '</b> 3D model(s) need a better file (see details)'; }
+  var status = fixIds.length ? '<b style="color:#4c9a5f">' + fixIds.length + '</b> can be repaired automatically' : (regen ? '' : '<span style="color:#7fc08e">✓ nothing to repair</span>');
+  if(regen){ status += (status ? ' · ' : '') + '<b style="color:#c98a1b">' + regen + '</b> need a new image, generated automatically with FLUX (about 40 s each)'; }
+  if(badModels){ status += ' · <b style="color:#c98a1b">' + badModels + '</b> 3D model(s) need a better file (see details)'; }
   var top = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="font-size:12px;flex:1;min-width:200px"><b>' + r.scanned + '</b> sprites and <b>' + (r.models || []).length + '</b> 3D models measured · ' + status + '</div>' +
     ((fixIds.length || regen) ? '<button class="primary" style="padding:5px 14px;font-size:12px;white-space:nowrap" onclick="twApplyAssetFix(\'' + pid + '\')">Repair automatically</button>' : '') + '</div>';
   var list = rows.map(function(a){
@@ -1982,7 +1986,7 @@ function twRenderAssetFix(pid, r, note){
     return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--ln)"><div style="text-align:center"><img src="/asset/' + encodeURIComponent(pid) + '/' + p.id + '?t=' + Date.now() + '" style="width:64px;height:64px;object-fit:contain;' + checker2 + '"><div style="font-size:11px;color:var(--mut)">original</div></div><span>→</span>' + cands +
       '<span style="margin-left:auto;display:flex;gap:6px"><button class="sec" style="padding:2px 8px;font-size:11px" onclick="twPendingRetry(\'' + pid + '\',\'' + p.id + '\',\'' + esc(p.label || p.role).replace(/'/g, '') + '\',\'' + esc(p.role) + '\')" title="Generate new candidates with different seeds">↻ Try again</button><button class="sec" style="padding:2px 8px;font-size:11px" onclick="twPendingDiscard(\'' + pid + '\',\'' + p.id + '\')">Keep the original</button></span></div>';
   }).join('');
-  var pendBox = pend ? '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.10);border:1px solid #f59e0b66"><div style="font-size:12px"><b style="color:#f59e0b">Your choice needed</b> · new pictures for sprites that were cut off. They are clean, but a few of them are a different object or a copy of the cut, and no measure tells these apart, so you pick. Nothing was changed yet.</div>' + pend + '</div>' : '';
+  var pendBox = pend ? '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(201,138,27,.10);border:1px solid #f59e0b66"><div style="font-size:12px"><b style="color:#c98a1b">Your choice needed</b> · new pictures for sprites that were cut off. They are clean, but a few of them are a different object or a copy of the cut, and no measure tells these apart, so you pick. Nothing was changed yet.</div>' + pend + '</div>' : '';
   out.innerHTML = (note || '') + top + pendBox + details;
 }
 function twPendingAccept(pid, aid, seed){
@@ -2002,14 +2006,14 @@ function twApplyAssetFix(pid){
   var rescan = function(msg){ return api('/api/pack/' + encodeURIComponent(pid) + '/fix-scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bg_hex: bg }) }).then(function(s){ twRenderAssetFix(pid, s, msg); loadPacks && loadPacks(true); return s; }); };
   if(!ids.length){ twAutoRegen(pid, regen); return; }
   var cfg = null; try { cfg = twCollectConfig(); } catch(e){}
-  $('twAssetFix').insertAdjacentHTML('afterbegin', '<div class="hint" style="margin:0 0 6px;color:#38bdf8">Repairing ' + ids.length + ' asset(s)' + (cfg ? ' and checking the real ad before and after (about a minute)' : '') + '…</div>');
+  $('twAssetFix').insertAdjacentHTML('afterbegin', '<div class="hint" style="margin:0 0 6px;color:#f08a5d">Repairing ' + ids.length + ' asset(s)' + (cfg ? ' and checking the real ad before and after (about a minute)' : '') + '…</div>');
   api('/api/pack/' + encodeURIComponent(pid) + '/fix-apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ids, bg_hex: bg, verify: !!cfg, config: cfg }) })
     .then(function(r){
-      if(r.error){ $('twAssetFix').innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ ' + esc(r.error) + '</div>'; return; }
+      if(r.error){ $('twAssetFix').innerHTML = '<div class="hint" style="margin:0;color:#c4483b">✗ ' + esc(r.error) + '</div>'; return; }
       var v = r.verify, undone = v && v.reverted;
       var msg = undone ?
-        '<div style="padding:6px 9px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid #f59e0b66;font-size:11px;color:#f59e0b;margin-bottom:8px"><b>↩ Repair undone.</b> In the real ad it made ' + v.new.map(esc).join(', ') + ' fail, so the pack is exactly as it was. Try the regenerate option in Details instead.</div>' :
-        '<div style="padding:6px 9px;border-radius:10px;background:rgba(34,197,94,.12);border:1px solid #22c55e55;font-size:11px;color:#4ade80;margin-bottom:8px"><b>✓ Repaired ' + r.fixed.length + ' asset(s).</b> ' +
+        '<div style="padding:6px 9px;border-radius:10px;background:rgba(201,138,27,.12);border:1px solid #f59e0b66;font-size:11px;color:#c98a1b;margin-bottom:8px"><b>↩ Repair undone.</b> In the real ad it made ' + v.new.map(esc).join(', ') + ' fail, so the pack is exactly as it was. Try the regenerate option in Details instead.</div>' :
+        '<div style="padding:6px 9px;border-radius:10px;background:rgba(76,154,95,.12);border:1px solid #22c55e55;font-size:11px;color:#7fc08e;margin-bottom:8px"><b>✓ Repaired ' + r.fixed.length + ' asset(s).</b> ' +
         (v ? 'Checked in the real ad: no gate got worse. ' : '') + (r.failed.length ? r.failed.length + ' skipped. ' : '') + 'Originals are kept under Details. <button class="sec" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="twRender()">Re-render preview</button></div>';
       return rescan(msg).then(function(s){ if(s && TW_AF.regen.length){ twAutoRegen(pid, TW_AF.regen.slice()); } });
     });
@@ -2018,7 +2022,7 @@ function twApplyAssetFix(pid){
 function afProgress(text, frac, tone){
   var bar = $('afProgress');
   if(!bar){ bar = document.createElement('div'); bar.id = 'afProgress'; $('twAssetFix').insertAdjacentElement('afterend', bar); }
-  var col = tone === 'bad' ? '#f59e0b' : (tone === 'ok' ? '#22c55e' : '#38bdf8');
+  var col = tone === 'bad' ? '#c98a1b' : (tone === 'ok' ? '#4c9a5f' : '#f08a5d');
   bar.style.cssText = 'margin-top:8px';
   bar.innerHTML = '<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:3px"><span>' + text + '</span><span style="color:var(--mut)">' + Math.round(100 * frac) + '%</span></div>' +
     '<div style="height:8px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden"><div style="height:100%;width:' + Math.round(100 * frac) + '%;background:' + col + ';border-radius:999px;transition:width .4s"></div></div>';
@@ -2073,14 +2077,14 @@ function twRegen(pid, aid){
   var bg = (twCollectConfig().theme || {}).bg || '', style = ($('afStyle') || {}).value || 'royal2d';
   st.style.color = ''; st.textContent = 'queued…';
   api('/api/pack/' + encodeURIComponent(pid) + '/asset/' + aid + '/regenerate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject: subj, style: style, bg_hex: bg, seeds: 3 }) }).then(function(r){
-    if(r.error){ st.style.color = '#ef4444'; st.textContent = r.error; return; }
+    if(r.error){ st.style.color = '#c4483b'; st.textContent = r.error; return; }
     var off = 0;
     (function poll(){
       api('/api/job/' + r.id + '?offset=' + off).then(function(j){
         if(!j || (j.error && !j.status)){ return; }
         off = j.offset || off;
-        if(j.status === 'done'){ st.style.color = '#4ade80'; st.textContent = '✓ replaced'; twScanAssets(); }
-        else if(j.status === 'failed' || j.status === 'cancelled'){ st.style.color = '#f59e0b'; st.textContent = 'no new image passed the checks, the original is untouched' + (j.error ? ' (' + j.error + ')' : ''); }
+        if(j.status === 'done'){ st.style.color = '#7fc08e'; st.textContent = '✓ replaced'; twScanAssets(); }
+        else if(j.status === 'failed' || j.status === 'cancelled'){ st.style.color = '#c98a1b'; st.textContent = 'no new image passed the checks, the original is untouched' + (j.error ? ' (' + j.error + ')' : ''); }
         else { st.textContent = j.status === 'running' ? 'generating… up to 3 attempts' : 'queued…'; setTimeout(poll, 1500); }
       });
     })();
@@ -2097,25 +2101,25 @@ function twRunVlmQA(){
   var b = $('twVlmBtn'), out = $('twAiOut');
   b.disabled = true;
   out.style.display = 'block';
-  out.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">Capturing 9:16 + 16:9 screenshots and running local Vision LLM audit… (~6–12s)</div>';
+  out.innerHTML = '<div class="hint" style="margin:0;color:#f08a5d">Capturing 9:16 + 16:9 screenshots and running local Vision LLM audit… (~6–12s)</div>';
   api('/api/tweak/vlm-qa', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: twCollectConfig() })
   }).then(function(r){
     b.disabled = false;
-    if(!r.ok){ out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ VLM QA Error: ' + esc(r.error || 'failed') + '</div>'; return; }
+    if(!r.ok){ out.innerHTML = '<div class="hint" style="margin:0;color:#c4483b">✗ VLM QA Error: ' + esc(r.error || 'failed') + '</div>'; return; }
     TW_VLM_LAST = r;
-    var vc = r.verdict === 'PASS' ? '#22c55e' : (r.verdict === 'WARN' ? '#f59e0b' : '#ef4444');
+    var vc = r.verdict === 'PASS' ? '#4c9a5f' : (r.verdict === 'WARN' ? '#c98a1b' : '#c4483b');
     var checks = (r.checks || []).map(function(c){
       var ic = c.status === 'pass' ? '✓' : (c.status === 'warn' ? '!' : '✗');
-      return '<div style="font-size:11px;padding:4px 7px;border-radius:6px;background:rgba(15,23,42,.22);border:1px solid var(--line)"><b>' + ic + ' ' + esc(c.name) + ':</b> <span style="color:var(--mut)">' + esc(c.detail) + '</span></div>';
+      return '<div style="font-size:11px;padding:4px 7px;border-radius:6px;background:rgba(29,27,23,.22);border:1px solid var(--line)"><b>' + ic + ' ' + esc(c.name) + ':</b> <span style="color:var(--mut)">' + esc(c.detail) + '</span></div>';
     }).join('');
     var sugs = (r.suggestions || []).length ? '<div style="margin-top:6px;font-size:11px;color:var(--mut)"><b>Suggestions:</b> ' + r.suggestions.map(function(s){ return esc(s); }).join(' · ') + '</div>' : '';
     var fixBtn = (r.verdict !== 'PASS' || r.score < 92) ? '<button class="primary" id="twFixBtn" style="margin-left:auto;padding:3px 11px;font-size:11px" onclick="twApplyVlmFix()">Auto-Fix with AI</button>' : '';
     out.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
       '<span style="font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:' + vc + '26;color:' + vc + ';border:1px solid ' + vc + '66">' + esc(r.verdict) + ' · ' + r.score + '/100</span>' +
-      '<span style="font-size:11px;font-weight:700;color:' + (r.portrait_ok ? '#22c55e' : '#ef4444') + '">9:16 ' + (r.portrait_ok ? '✓' : '✗') + '</span>' +
-      '<span style="font-size:11px;font-weight:700;color:' + (r.landscape_ok ? '#22c55e' : '#ef4444') + '">16:9 ' + (r.landscape_ok ? '✓' : '✗') + '</span>' +
+      '<span style="font-size:11px;font-weight:700;color:' + (r.portrait_ok ? '#4c9a5f' : '#c4483b') + '">9:16 ' + (r.portrait_ok ? '✓' : '✗') + '</span>' +
+      '<span style="font-size:11px;font-weight:700;color:' + (r.landscape_ok ? '#4c9a5f' : '#c4483b') + '">16:9 ' + (r.landscape_ok ? '✓' : '✗') + '</span>' +
       '<span class="hint" style="margin:0;font-size:11px">' + esc(r.model) + ' · ' + r.elapsed_sec + 's</span>' +
       fixBtn +
     '</div>' +
@@ -2124,24 +2128,24 @@ function twRunVlmQA(){
     '<div id="twVlmAssets" style="margin-top:7px"></div>' +
     '<div id="twFixOut" style="margin-top:7px;display:none"></div>';
     twVlmAssetHint();
-  }).catch(function(e){ b.disabled = false; out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ VLM QA Error: ' + esc(String(e)) + '</div>'; });
+  }).catch(function(e){ b.disabled = false; out.innerHTML = '<div class="hint" style="margin:0;color:#c4483b">✗ VLM QA Error: ' + esc(String(e)) + '</div>'; });
 }
 function twVlmAssetHint(){
   // The VLM misses most sprite defects (experiment 012), so the measured asset scan runs next to it and links to the repair panel.
   var box = $('twVlmAssets'), pid = $('twPack') && $('twPack').value;
   if(!box){ return; }
   if(!pid){ box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">Measuring the asset pack…</div>';
+  box.innerHTML = '<div class="hint" style="margin:0;color:#f08a5d">Measuring the asset pack…</div>';
   var bg = (twCollectConfig().theme || {}).bg || '';
   api('/api/pack/' + encodeURIComponent(pid) + '/fix-scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bg_hex: bg }) }).then(function(r){
     if(r.error){ box.innerHTML = ''; return; }
     var fit = (r.models || []).filter(function(m){ return m.repairable || m.issues.some(function(i){ return !i.auto; }); }).length;
     var parts = [];
-    if(r.fixable){ parts.push('<b style="color:#22c55e">' + r.fixable + '</b> sprite(s) can be repaired automatically'); }
-    if(r.needs_regeneration){ parts.push('<b style="color:#f59e0b">' + r.needs_regeneration + '</b> need regeneration'); }
-    if(fit){ parts.push('<b style="color:#f59e0b">' + fit + '</b> 3D model(s) with a size problem'); }
-    if(!parts.length){ box.innerHTML = '<div class="hint" style="margin:0;color:#4ade80">Asset scan (measured): no sprite or 3D model needs repair.</div>'; return; }
-    box.innerHTML = '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 9px;border-radius:10px;background:rgba(245,158,11,.10);border:1px solid #f59e0b55;font-size:11px"><span><b>Asset scan (measured):</b> ' + parts.join(' · ') + '</span>' +
+    if(r.fixable){ parts.push('<b style="color:#4c9a5f">' + r.fixable + '</b> sprite(s) can be repaired automatically'); }
+    if(r.needs_regeneration){ parts.push('<b style="color:#c98a1b">' + r.needs_regeneration + '</b> need regeneration'); }
+    if(fit){ parts.push('<b style="color:#c98a1b">' + fit + '</b> 3D model(s) with a size problem'); }
+    if(!parts.length){ box.innerHTML = '<div class="hint" style="margin:0;color:#7fc08e">Asset scan (measured): no sprite or 3D model needs repair.</div>'; return; }
+    box.innerHTML = '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 9px;border-radius:10px;background:rgba(201,138,27,.10);border:1px solid #f59e0b55;font-size:11px"><span><b>Asset scan (measured):</b> ' + parts.join(' · ') + '</span>' +
       '<button class="sec" style="margin-left:auto;padding:3px 10px;font-size:11px" onclick="twOpenAssetFix()">Open Fix Assets</button></div>';
   }).catch(function(){ box.innerHTML = ''; });
 }
@@ -2150,13 +2154,13 @@ function twApplyVlmFix(){
   if(!TW_CFG || !TW_VLM_LAST){ return; }
   var b = $('twFixBtn'), fo = $('twFixOut');
   if(b){ b.disabled = true; b.textContent = 'Fixing…'; }
-  if(fo){ fo.style.display = 'block'; fo.innerHTML = '<div class="hint" style="margin:0;color:#38bdf8">Applying AI-recommended fixes to copy, style &amp; onboarding parameters…</div>'; }
+  if(fo){ fo.style.display = 'block'; fo.innerHTML = '<div class="hint" style="margin:0;color:#f08a5d">Applying AI-recommended fixes to copy, style &amp; onboarding parameters…</div>'; }
   api('/api/tweak/vlm-fix', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: twCollectConfig(), audit: TW_VLM_LAST })
   }).then(function(r){
     if(b){ b.disabled = false; b.textContent = 'Auto-Fix with AI'; }
-    if(!r.ok || !r.patch){ if(fo) fo.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ Auto-Fix Error: ' + esc(r.error || 'failed') + '</div>'; return; }
+    if(!r.ok || !r.patch){ if(fo) fo.innerHTML = '<div class="hint" style="margin:0;color:#c4483b">✗ Auto-Fix Error: ' + esc(r.error || 'failed') + '</div>'; return; }
     var p = r.patch;
     if(p.texts){
       if($('twHook') && p.texts.hook) $('twHook').value = p.texts.hook;
@@ -2173,40 +2177,40 @@ function twApplyVlmFix(){
     }
     twRender();
     if(fo){
-      fo.innerHTML = '<div style="padding:7px 9px;border-radius:10px;background:rgba(34,197,94,.12);border:1px solid #22c55e55;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
-        '<div style="font-size:11px;color:#4ade80"><b>✓ Applied AI Fixes (' + r.elapsed_sec + 's):</b> ' + (r.changes || []).map(esc).join(' · ') + '</div>' +
-        '<button class="sec" style="padding:3px 9px;font-size:11px;border-color:#22c55e66;color:#4ade80" onclick="twRunVlmQA()">Re-Check VLM QA</button>' +
+      fo.innerHTML = '<div style="padding:7px 9px;border-radius:10px;background:rgba(76,154,95,.12);border:1px solid #22c55e55;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+        '<div style="font-size:11px;color:#7fc08e"><b>✓ Applied AI Fixes (' + r.elapsed_sec + 's):</b> ' + (r.changes || []).map(esc).join(' · ') + '</div>' +
+        '<button class="sec" style="padding:3px 9px;font-size:11px;border-color:#22c55e66;color:#7fc08e" onclick="twRunVlmQA()">Re-Check VLM QA</button>' +
       '</div>';
     }
-  }).catch(function(e){ if(b){ b.disabled = false; b.textContent = 'Auto-Fix with AI'; } if(fo) fo.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ Auto-Fix Error: ' + esc(String(e)) + '</div>'; });
+  }).catch(function(e){ if(b){ b.disabled = false; b.textContent = 'Auto-Fix with AI'; } if(fo) fo.innerHTML = '<div class="hint" style="margin:0;color:#c4483b">✗ Auto-Fix Error: ' + esc(String(e)) + '</div>'; });
 }
 function twGenAiHooks(){
   if(!TW_CFG){ return; }
   var b = $('twHookBtn'), out = $('twAiOut'), lang = ($('twLang') && $('twLang').value) || 'en';
   b.disabled = true;
   out.style.display = 'block';
-  out.innerHTML = '<div class="hint" style="margin:0;color:#c084fc">Generating 4 native UA hook &amp; CTA angles (' + esc(lang.toUpperCase()) + ') with local Ollama…</div>';
+  out.innerHTML = '<div class="hint" style="margin:0;color:#f08a5d">Generating 4 native UA hook &amp; CTA angles (' + esc(lang.toUpperCase()) + ') with local Ollama…</div>';
   api('/api/tweak/ai-hooks', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: twCollectConfig(), language: lang })
   }).then(function(r){
     b.disabled = false;
-    if(!r.ok || !(r.variants || []).length){ out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ AI Hook Error: ' + esc(r.error || 'no variants') + '</div>'; return; }
+    if(!r.ok || !(r.variants || []).length){ out.innerHTML = '<div class="hint" style="margin:0;color:#c4483b">✗ AI Hook Error: ' + esc(r.error || 'no variants') + '</div>'; return; }
     TW_AI_HOOKS = r.variants;
     var cards = TW_AI_HOOKS.map(function(v, i){
-      return '<div style="padding:7px 9px;border-radius:10px;background:rgba(15,23,42,.24);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-size:11px;font-weight:800;color:#38bdf8;text-transform:uppercase">' + esc(v.angle) + '</span>' +
+      return '<div style="padding:7px 9px;border-radius:10px;background:rgba(29,27,23,.24);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-size:11px;font-weight:800;color:#f08a5d;text-transform:uppercase">' + esc(v.angle) + '</span>' +
           '<div style="display:flex;gap:4px">' +
             '<button class="sec" style="padding:2px 7px;font-size:11px" onclick="twApplyAiHook(' + i + ')">Preview</button>' +
-            '<button class="sec" style="padding:2px 7px;font-size:11px;color:#22c55e;border-color:#22c55e55" onclick="twSaveAiHook(' + i + ')">Save A/B</button>' +
+            '<button class="sec" style="padding:2px 7px;font-size:11px;color:#4c9a5f;border-color:#22c55e55" onclick="twSaveAiHook(' + i + ')">Save A/B</button>' +
           '</div></div>' +
         '<div style="font-size:12px;font-weight:700">"' + esc(v.hook) + '"</div>' +
         '<div style="font-size:11px;color:var(--mut)">CTA: <b>' + esc(v.cta) + '</b> · Win: ' + esc(v.win_text) + '</div>' +
       '</div>';
     }).join('');
-    out.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:11px;font-weight:700;color:#c084fc">4 UA Copy Variants (' + esc((r.language || lang).toUpperCase()) + ')</span><span class="hint" style="margin:0;font-size:11px">' + esc(r.model) + ' · ' + r.elapsed_sec + 's</span></div>' +
+    out.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:11px;font-weight:700;color:#f08a5d">4 UA Copy Variants (' + esc((r.language || lang).toUpperCase()) + ')</span><span class="hint" style="margin:0;font-size:11px">' + esc(r.model) + ' · ' + r.elapsed_sec + 's</span></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + cards + '</div>';
-  }).catch(function(e){ b.disabled = false; out.innerHTML = '<div class="hint" style="margin:0;color:#ef4444">✗ AI Hook Error: ' + esc(String(e)) + '</div>'; });
+  }).catch(function(e){ b.disabled = false; out.innerHTML = '<div class="hint" style="margin:0;color:#c4483b">✗ AI Hook Error: ' + esc(String(e)) + '</div>'; });
 }
 function twApplyAiHook(i){
   var v = TW_AI_HOOKS[i]; if(!v){ return; }
@@ -2330,7 +2334,7 @@ function badgePacks(ids){
     api('/api/pack/' + ids[i] + '/fix-scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function(r){
       var n = r && !r.error ? (r.fixable || 0) + (r.models_fixable || 0) + (r.needs_regeneration || 0) : 0;
       var el = document.querySelector('.pk[data-pk="' + ids[i] + '"] small');
-      if(n && el && !el.querySelector('.fixbadge')){ el.insertAdjacentHTML('beforeend', ' · <span class="fixbadge" style="color:#f59e0b;font-weight:700" title="' + esc(t('fixbadge_tip')) + '">' + t('fixbadge', n) + '</span>'); }
+      if(n && el && !el.querySelector('.fixbadge')){ el.insertAdjacentHTML('beforeend', ' · <span class="fixbadge" style="color:#c98a1b;font-weight:700" title="' + esc(t('fixbadge_tip')) + '">' + t('fixbadge', n) + '</span>'); }
     }).catch(function(){}).then(function(){ next(i + 1); });
   })(0);
 }
@@ -2350,7 +2354,7 @@ function openPack(id, keep){
     var roleHelp = ROLES.image_roles.map(function(r){ var k = 'rh_' + r.id; return '<b>' + r.id + '</b>: ' + esc(I[k] ? t(k) : r.help); }).join(' · ');
     $('packView').innerHTML = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">' + esc(p.name) + '</h2><span class="chip">' + esc(p.owner) + '</span><span class="chip ok">' + t('rights_ok') + '</span><button class="sec sm danger" style="margin-left:auto" onclick="delPack(\'' + id + '\')">' + t('delpack') + '</button></div>' +
       '<div class="hint">' + t('budget', Math.round(used / 1000), Math.round(lim / 1000)) + '</div><div class="mbud"><i class="' + (used > lim * .8 ? 'hi' : '') + '" style="width:' + Math.min(100, 100 * used / lim) + '%"></i></div>' +
-      '<h3 class="as-h">' + t('as_add') + '</h3><div class="drop" id="drop" onclick="$(\'fileIn\').click()">' + t('dropt', Math.round(ROLES.limits.audio_bytes / 1000)) + ' · .glb 3D models supported</div><input type="file" id="fileIn" multiple style="display:none" accept="image/*,audio/*,.glb">' +
+      '<h3 class="as-h">' + t('as_add') + '</h3><div class="drop" id="drop" onclick="$(\'fileIn\').click()">' + t('dropt', Math.round(ROLES.limits.audio_bytes / 1000)) + '</div><input type="file" id="fileIn" multiple style="display:none" accept="image/*,audio/*,.glb">' +
       '<details id="agBox" style="margin-top:10px;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;background:var(--bg2)"><summary style="cursor:pointer;font-weight:600">' + t('ag_title') + ' <span id="agStat" class="chip" style="margin-left:8px">…</span></summary>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><label style="font-size:12px">' + t('ag_style') + '<select id="agStyle"><option value="royal2d">royal2d (2D painterly)</option><option value="jelly2d">jelly2d (2D soft)</option><option value="2d">2d (legacy)</option><option value="3d">3d (legacy)</option></select></label>' +
       '<label style="font-size:12px">' + t('ag_bg') + '<input id="agBg" placeholder="#2c1d4d"></label></div>' +
@@ -2513,7 +2517,7 @@ function aiEnhancePrompt(){
     if(btn){ btn.disabled = false; btn.textContent = 'Enhance'; }
     if(!r.ok){ if(msg) msg.textContent = 'Error: ' + (r.error || 'failed'); return; }
     inp.value = r.enhanced;
-    if(msg){ msg.style.color = '#22c55e'; msg.textContent = '✓ Enhanced with ' + (r.engine || 'Local AI') + ' — ready to Add to Queue!'; }
+    if(msg){ msg.style.color = '#4c9a5f'; msg.textContent = '✓ Enhanced with ' + (r.engine || 'Local AI') + ' — ready to Add to Queue!'; }
   }).catch(function(e){
     if(btn){ btn.disabled = false; btn.textContent = 'Enhance'; }
     if(msg){ msg.textContent = 'Error: ' + e; }
@@ -2577,7 +2581,7 @@ function aiGenerate(){
   $('aiGo').disabled = true; $('aiMsg').textContent = '';
   $('aiProgWrap').style.display = 'block';
   $('aiProgBar').style.width = '5%';
-  $('aiProgBar').style.background = 'linear-gradient(90deg,#3b82f6,#22c55e)';
+  $('aiProgBar').style.background = 'var(--acc)';
   $('aiProgPct').textContent = '5%';
   $('aiProgLbl').textContent = 'Loading local FLUX.2 model (0/' + totalItems + ')…';
   $('aiProgMeta').textContent = 'Local Apple Silicon MLX';
@@ -2609,7 +2613,7 @@ function aiGenerate(){
           aiRefreshPacks(pid); loadPacks(true);
         } else if(j.status === 'failed' || j.status === 'cancelled'){
           $('aiGo').disabled = false;
-          $('aiProgBar').style.background = '#ef4444';
+          $('aiProgBar').style.background = '#c4483b';
           $('aiProgLbl').textContent = '✗ ' + j.status + ': ' + (j.error || '');
         } else { setTimeout(poll, 1000); }
       });
@@ -2646,7 +2650,7 @@ function loadAnalytics(){
     if((k.total_decisions || 0) < 30){ verdict.push(t('ana_few', k.total_decisions || 0)); }
     if(a.recall != null && a.recall < 50){ verdict.push(t('ana_recall', a.recall)); }
     if(k.gate_pass_rate != null && k.accept_rate != null && k.gate_pass_rate - k.accept_rate > 40){ verdict.push(t('ana_gap', k.gate_pass_rate, k.accept_rate)); }
-    $('anaKpis').innerHTML = (verdict.length ? '<div style="grid-column:1/-1;padding:10px 14px;border-left:4px solid #f59e0b;background:var(--card2,rgba(245,158,11,.08));border-radius:10px;font-size:13px;line-height:1.5"><b>' + t('ana_read') + '</b> ' + verdict.join(' ') + '</div>' : '') +
+    $('anaKpis').innerHTML = (verdict.length ? '<div style="grid-column:1/-1;padding:10px 14px;border-left:4px solid #c98a1b;background:var(--card2,rgba(201,138,27,.08));border-radius:10px;font-size:13px;line-height:1.5"><b>' + t('ana_read') + '</b> ' + verdict.join(' ') + '</div>' : '') +
       '<div class="kpi"><small>Total Runs</small><b>' + (k.total_runs || 0) + '</b></div>' +
       '<div class="kpi"><small>Total Variants</small><b>' + (k.total_variants || 0) + '</b></div>' +
       '<div class="kpi"><small>Gate Pass Rate</small><b>' + (k.gate_pass_rate != null ? k.gate_pass_rate + '%' : '—') + '</b></div>' +
@@ -2810,7 +2814,7 @@ function uploadStaged(){
     tg = tg.filter(function(x){ var m = /^frames(\d+)$/i.exec(x), n = /^fps(\d+)$/i.exec(x); if(m){ nf = +m[1]; return false; } if(n){ fp = +n[1]; return false; } return true; });
     var url = '/api/pack/' + pid + '/upload?kind=' + kind + '&role=' + encodeURIComponent(fl[0].value) + '&tags=' + encodeURIComponent(tg.join(',')) + '&label=' + encodeURIComponent(fl[2].value) + (kind === 'image' && nf > 1 ? '&frames=' + nf + '&fps=' + fp : '');
     fetch(url, { method: 'POST', body: f }).then(function(r){ return r.json(); }).then(function(r){
-      var m = row.querySelector('.stgmsg'); if(r.error){ m.style.color = 'var(--bad)'; m.textContent = r.error; } else { m.style.color = 'var(--ok)'; m.textContent = t('uploaded'); if(r.scan_issues && r.scan_issues.length){ m.style.color = '#f59e0b'; m.textContent += ' ! ' + r.scan_issues.map(function(i){ return AF_LABEL[i.id] || i.id; }).join(', ') + ' (Fix Assets can handle it)'; } row.setAttribute('data-done', '1'); row.style.opacity = .5; }
+      var m = row.querySelector('.stgmsg'); if(r.error){ m.style.color = 'var(--bad)'; m.textContent = r.error; } else { m.style.color = 'var(--ok)'; m.textContent = t('uploaded'); if(r.scan_issues && r.scan_issues.length){ m.style.color = '#c98a1b'; m.textContent += ' ! ' + r.scan_issues.map(function(i){ return AF_LABEL[i.id] || i.id; }).join(', ') + ' (Fix Assets can handle it)'; } row.setAttribute('data-done', '1'); row.style.opacity = .5; }
       next();
     }).catch(function(e){ row.querySelector('.stgmsg').textContent = String(e); next(); });
   })();
