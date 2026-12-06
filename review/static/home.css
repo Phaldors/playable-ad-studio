@@ -237,7 +237,8 @@ pre.log{margin:10px 0 0;background:#1d1b17;border-radius:10px;padding:10px 12px;
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .kpi small{display:block;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
 .kpi b{display:block;font-size:24px;font-weight:800;margin-top:4px;color:var(--fg)}
-.atbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;display:block;overflow-x:auto}
+.atbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+@media(max-width:900px){.atbl{display:block;overflow-x:auto}}
 .atbl th,.atbl td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
 .atbl th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
 .cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
