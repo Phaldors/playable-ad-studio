@@ -234,7 +234,7 @@ def test_asset_library_api_end_to_end(app, tmp_path, monkeypatch):
     for bad in ("/asset/../../etc/passwd", "/api/pack/..%2fx", "/asset/x/zzzzzzzzzz"):
         try:
             urllib.request.urlopen(base + bad)
-            assert False, bad
+            raise AssertionError(bad)
         except urllib.error.HTTPError as err:
             assert err.code in (404, 400)
     assert post(f"{base}/api/pack/{pk['id']}/delete")[0] == 200 and get(base + "/api/packs") == []

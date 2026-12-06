@@ -33,7 +33,8 @@ target-version = "py312"
 extend-exclude = ["experiments"]   # frozen records of past runs: not edited after the fact
 
 [tool.ruff.lint]
-select = ["E9", "F"]       # syntax errors and pyflakes (unused/undefined names): the checks that find real bugs
+select = ["E9", "F", "B"]  # syntax errors, pyflakes (unused/undefined names) and bugbear: the checks that find real bugs
+ignore = ["B905", "B017", "B007", "B023"]   # zip without strict=, pytest.raises(Exception), unused loop vars, closures called in the same iteration: noise in this code base
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["F841"]
