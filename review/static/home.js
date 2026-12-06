@@ -690,8 +690,8 @@ document.addEventListener('keydown', function(e){
   var tg = e.target && e.target.tagName; if(tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA' || (e.target && e.target.isContentEditable)){ return; }
   var vis = RW.data.variants.filter(rwVis); if(!vis.length){ return; }
   var i = vis.map(function(v){ return v.id; }).indexOf(RW.sel), k = e.key.toLowerCase();
-  if(k === 'j' || k === 'arrowright' || k === 'arrowdown'){ rwSelect(vis[Math.min(vis.length - 1, i + 1)].id); }
-  else if(k === 'k' || k === 'arrowleft' || k === 'arrowup'){ rwSelect(vis[Math.max(0, i - 1)].id); }
+  if(k === 'k' || k === 'arrowright' || k === 'arrowdown'){ rwSelect(vis[Math.min(vis.length - 1, i + 1)].id); }
+  else if(k === 'j' || k === 'arrowleft' || k === 'arrowup'){ rwSelect(vis[Math.max(0, i - 1)].id); }
   else if(i >= 0 && k === 'a'){ rwDecide(RW.sel, 'approved', { stopPropagation: function(){} }); }
   else if(i >= 0 && k === 'r'){ rwDecide(RW.sel, 'rejected', { stopPropagation: function(){} }); }
   else if(i >= 0 && k === 'e'){ rwEdit(); }

@@ -380,7 +380,7 @@ def test_run_page_grid_filters_inspector_and_approval(tmp_path, monkeypatch):
 
 
 def test_run_page_keyboard_shortcuts(tmp_path, monkeypatch):
-    """J/K move the selection, A approves, R rejects; keys are ignored while typing in a field."""
+    """K moves to the next card and J to the previous (like the keys sit on the keyboard); A approves, R rejects; keys are ignored while typing in a field."""
     from playwright.sync_api import sync_playwright
     srv, port, runs = _server(tmp_path, monkeypatch)
     base = f"http://127.0.0.1:{port}"
@@ -395,12 +395,12 @@ def test_run_page_keyboard_shortcuts(tmp_path, monkeypatch):
             pg.goto(f"{base}/#run/{rid}")
             pg.wait_for_selector(".rw-card")
             first = pg.evaluate("RW.sel")
-            pg.keyboard.press("j")
+            pg.keyboard.press("k")
             pg.wait_for_function("(f) => RW.sel !== f", arg=first)
             second = pg.evaluate("RW.sel")
-            pg.keyboard.press("k")
-            pg.wait_for_function("(f) => RW.sel === f", arg=first)
             pg.keyboard.press("j")
+            pg.wait_for_function("(f) => RW.sel === f", arg=first)
+            pg.keyboard.press("k")
             pg.wait_for_function("(f) => RW.sel === f", arg=second)
             pg.keyboard.press("a")
             pg.wait_for_function("document.getElementById('rwExp').textContent.includes('(1)')")
