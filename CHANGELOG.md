@@ -12,7 +12,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com). The project is a 
 - Runs tab: when there are no productions it offers **Load a sample project**, which starts a normal template run (no model needed) so Studio, Insights and the review flow have something to show.
 - Edit panel: labels, buttons, placeholders, tooltips and hints are translated in Turkish mode (a lookup table applied to the panel and to texts it sets later; data names such as pack, scene and style values stay as they are).
 
-### Changed (type)
+### Changed (code structure and type)
+- `review/home.html` is split: markup stays in `home.html`, styles moved to `review/static/home.css`, the script to `review/static/home.js`. The server serves them from a fixed list (`UI_STATIC`), not from a path in the request. Tests that read the page now use a `home_source` fixture; the JavaScript syntax check parses `home.js` directly.
 - UI font: Inter (SIL OFL 1.1), subset to Latin + Turkish (30 KB, weights 400-700), served from `review/fonts/inter.woff2` with the system font as fallback; numbers in tables and chips use tabular figures. Rebuild with `scripts/build_ui_font.py`; licence recorded in `THIRD_PARTY.md`.
 
 ### Fixed

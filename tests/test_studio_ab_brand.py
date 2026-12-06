@@ -93,7 +93,7 @@ def test_generate_accepts_language_and_brand_theme(srv):
     assert mod.validate_brief({**brief, "language": "xx"})[1]
 
 
-def test_home_has_new_controls():
-    html = (ROOT / "review" / "home.html").read_text()
+def test_home_has_new_controls(home_source):
+    html = home_source
     for needle in ('id="language"', 'id="use_brand"', 'id="bk_primary"', "/ab.zip", "/api/brandkit", "language: $('language').value"):
         assert needle in html, needle

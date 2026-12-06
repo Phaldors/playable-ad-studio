@@ -75,13 +75,13 @@ def test_audit_config_wires_capture_ask_and_combine(monkeypatch):
     assert r["score"] == 90 and r["verdict"] == "PASS"
 
 
-def test_studio_card_states_the_measured_recall_of_experiment_012():
+def test_studio_card_states_the_measured_recall_of_experiment_012(home_source):
     """The UI note quotes recall per defect type; it must match the stored raw answers of experiment 012."""
     import json
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
     rows = [json.loads(x) for x in (root / "experiments" / "012-vlm-qa-accuracy" / "results" / "raw_A.jsonl").read_text(encoding="utf-8").splitlines()]
-    home = (root / "review" / "home.html").read_text(encoding="utf-8")
+    home = home_source
     note = home[home.index('id="twVlmNote"'):][:700]
     for label, word in (("missing", "missing"), ("clipped", "off-screen"), ("covered", "covered"), ("low_contrast", "washed-out"), ("tiny", "tiny")):
         rs = [r for r in rows if r["label"] == label]

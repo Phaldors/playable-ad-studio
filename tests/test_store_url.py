@@ -77,7 +77,6 @@ def test_draft_takes_store_url_from_brief_and_old_slugs_are_unchanged():
     assert _slug(plain) == old and _slug(b) != _slug(plain)
 
 
-def test_home_form_has_store_url_field():
-    from pathlib import Path
-    html = (Path(__file__).resolve().parents[1] / "review" / "home.html").read_text()
+def test_home_form_has_store_url_field(home_source):
+    html = home_source
     assert 'id="store_url"' in html and "store_url: $('store_url')" in html

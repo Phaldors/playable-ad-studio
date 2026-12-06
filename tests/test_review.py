@@ -251,16 +251,14 @@ def test_pending_candidates_are_listed_served_accepted_or_discarded_over_http(se
 
 
 def test_home_page_script_is_valid_javascript(tmp_path):
-    """A syntax error in review/home.html leaves a blank page (it happened once), so parse the biggest inline script with node when available."""
-    import re
+    """A syntax error in review/static/home.js leaves a blank page (it happened once), so parse it with node when available."""
     import shutil
     import subprocess
     from pathlib import Path
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    html = (Path(__file__).resolve().parent.parent / "review" / "home.html").read_text()
-    js = max((m.group(1) for m in re.finditer(r"<script[^>]*>(.*?)</script>", html, re.S)), key=len)
+    js = (Path(__file__).resolve().parent.parent / "review" / "static" / "home.js").read_text(encoding="utf-8")
     f = tmp_path / "home.js"
     f.write_text(js)
     r = subprocess.run([node, "--check", str(f)], capture_output=True, text=True)

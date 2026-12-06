@@ -74,7 +74,7 @@ Goal: the code is easy to change and explain.
 | Item | Exit criterion |
 | --- | --- |
 | Split `review/server.py` | Request handlers grouped by area (tweak, QA, export, analytics) with the same tests passing |
-| Split `review/home.html` | Scripts and styles in separate files; no behaviour change; UI screenshot checks pass |
+| Split `review/home.html` | **Done 2026-12-07.** Page structure stays in `home.html`; styles in `review/static/home.css`, script in `review/static/home.js` (served from a fixed list, no behaviour change, no horizontal overflow at 375, 768 and 1280 px) |
 | API reference | Each `/api/*` route documented with request and response examples |
 | README summary | The Fix Assets section opens with a short summary (what it does, what was measured, what it cannot do) and the measurement detail moves below it |
 | UI: Productions preview | **Done 2026-12-06.** Each production card shows its first-frame thumbnail; Create shows a preview per template. Both are made once, in the background, and cached |

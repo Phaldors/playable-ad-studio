@@ -170,6 +170,9 @@ def agreement(rows):
     return {"n": n, "uyarili": len(f), "uyarili_ve_insan_kabul_etmedi": rej(f), "uyarisiz": len(nf), "uyarisiz_ve_insan_kabul_etmedi": rej(nf)}
 
 
+UI_STATIC = {"/static/home.css": "text/css", "/static/home.js": "text/javascript"}
+
+
 class Server(ThreadingHTTPServer):
     """The default listen backlog is 5: the page fires ~20 requests at once on load and the overflow got connection resets."""
     request_queue_size = 128
@@ -199,7 +202,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         if sandbox:                                            # üretilen playable stüdyonun kaynağına erişemez (betik çalışır, aynı kaynak/çerez/API yok)
             self.send_header("Content-Security-Policy", "sandbox allow-scripts")
-        if ctype == "text/html":
+        if ctype in ("text/html", "text/css", "text/javascript"):
             self.send_header("Cache-Control", "no-store")      # arayüz güncellemeleri hemen görünsün (eski önbellek kalmasın)
         self.end_headers()
         self.wfile.write(b)
@@ -237,6 +240,8 @@ class H(BaseHTTPRequestHandler):
         p = urlparse(self.path).path
         if p == "/":
             return self._send(200, (HERE / "home.html").read_bytes(), "text/html")
+        if p in UI_STATIC:                                     # the page's stylesheet and script, split out of home.html; a fixed list, never a path from the request
+            return self._send(200, (HERE / "static" / p.rsplit("/", 1)[1]).read_bytes(), UI_STATIC[p])
         m3d = re.match(r"^/glb-preview/([a-z0-9-]+)/([a-f0-9]{10})$", p)
         if m3d:
             pid, aid = m3d.group(1), m3d.group(2)

@@ -94,7 +94,7 @@ def test_playables_are_served_sandboxed_without_same_origin(srv):
 def test_ui_iframes_do_not_combine_scripts_and_same_origin_and_load_via_srcdoc():
     import re
     for f in ("home.html", "ui.html"):
-        s = (ROOT / "review" / f).read_text()
+        s = (ROOT / "review" / f).read_text() + ((ROOT / "review" / "static" / "home.js").read_text() if f == "home.html" else "")
         assert "allow-same-origin" not in s, f
         assert "function setFrame(" in s and "f.srcdoc = t" in s, f                                 # CSP başlıklı yanıt src ile sandbox'lı iframe'de boş kalıyordu
         assert not re.search(r"<iframe[^>]*\bsrc=", s), f                                          # önizleme iframe'lerinde doğrudan src yok
