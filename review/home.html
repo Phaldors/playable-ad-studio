@@ -142,11 +142,20 @@ pre.log{margin:10px 0 0;background:#0f172a;border-radius:9px;padding:10px 12px;m
 
 /* ---- Assets tab ---- */
 .packs{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
-.pk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--surf);transition:all .15s}
+.pk{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:var(--surf);transition:all .15s}
+.pkth{flex:0 0 52px;height:52px;border-radius:9px;overflow:hidden;background:repeating-conic-gradient(#f1f5f9 0 25%,#e2e8f0 0 50%) 0 0/10px 10px;display:flex;align-items:center;justify-content:center}
+.pkth img{max-width:100%;max-height:100%;object-fit:contain}
+.pkt{min-width:0}
+.as-h{margin:18px 0 8px}
+.rolehelp{margin-top:12px;font-size:12.5px;color:var(--mut)} .rolehelp summary{cursor:pointer;font-weight:600}
+.rolehelp div{margin-top:6px;line-height:1.7}
+.arole{position:absolute;left:6px;top:6px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.92);border:1px solid var(--line);color:var(--acc2)}
+.asset{position:relative;transition:border-color .15s,box-shadow .15s} .asset:hover{border-color:var(--line2);box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.asset .thumb{position:relative}
 .pk:hover{border-color:var(--line2);background:#fff}
 .pk.on{border-color:var(--acc);background:var(--acc-bg)}
 .pk b{display:block;font-size:13.5px} .pk small{color:var(--mut);font-size:12px}
-.drop{border:2px dashed var(--line2);border-radius:12px;padding:22px;text-align:center;color:var(--mut);cursor:pointer;background:var(--surf);transition:all .15s}
+.drop{border:2px dashed var(--line2);border-radius:14px;padding:26px 22px;text-align:center;color:var(--mut);cursor:pointer;background:var(--surf);transition:all .15s}
 .drop.over{border-color:var(--acc);background:var(--acc-bg);color:var(--acc2)}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}
 .asset{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
@@ -173,6 +182,9 @@ pre.log{margin:10px 0 0;background:#0f172a;border-radius:9px;padding:10px 12px;m
 .ai-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:var(--surf);border:1px solid var(--line);font-size:13px;min-width:0}
 .ai-row b{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--acc-bg);color:var(--acc2);white-space:nowrap;flex-shrink:0}
 .ai-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155}
+.ai-right h3{border-top:0;padding-top:0;margin-top:0}
+.ai-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ai-right .ai-q{max-height:260px;margin-bottom:0}
 .ai-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}
 .ai-tile{border:1px solid var(--line);border-radius:11px;padding:8px;background:var(--surf);text-align:center;transition:border-color .15s}
 .ai-tile:hover{border-color:var(--line2);background:#fff}
@@ -572,11 +584,7 @@ nav button{padding:6px 10px}
     <button class="sec sm" onclick="aiPreset('dungeon')">Dungeon Rescue Pack</button>
     <button class="sec sm" onclick="aiPreset('bakery')">Cozy Bakery Merge (6)</button>
    </div>
-   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
-    <h3 style="margin:0"><span data-i="ai_queue_l"></span> (<span id="aiCount">0</span>)</h3>
-    <button class="sec sm" onclick="aiClear()" data-i="ai_clear"></button>
-   </div>
-   <div class="ai-q" id="aiQueue"></div>
+   <h3 data-i="ai_style_t"></h3>
    <div class="row2">
     <div><label data-i="ag_style"></label>
      <select id="aiStyle">
@@ -594,7 +602,7 @@ nav button{padding:6px 10px}
      </div>
     </div>
    </div>
-   <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+   <div class="tpl-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
     <button class="primary" id="aiGo" onclick="aiGenerate()" data-i="ai_gen_btn"></button>
     <span id="aiMsg" class="hint" style="margin:0"></span>
    </div>
@@ -614,6 +622,14 @@ nav button{padding:6px 10px}
     </div>
    </div>
   </div>
+  <div class="ai-right">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center">
+    <h3 style="margin:0"><span data-i="ai_q4"></span> (<span id="aiCount">0</span>)</h3>
+    <button class="sec sm" onclick="aiClear()" data-i="ai_clear"></button>
+   </div>
+   <div class="ai-q" id="aiQueue"></div>
+  </div>
   <div class="card">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
     <div><h2 data-i="ai_gal_t" style="margin-bottom:2px"></h2><p class="s" id="aiGalSub" data-i="ai_gal_s" style="margin:0"></p></div>
@@ -623,6 +639,7 @@ nav button{padding:6px 10px}
     </div>
    </div>
    <div class="ai-gal" id="aiGal"></div>
+  </div>
   </div>
  </div>
 </section>
@@ -794,11 +811,12 @@ var I = {
  briefloaded:['Brief loaded into the form; edit it and generate again.','Brief forma yüklendi; değiştirip yeniden üretebilirsin.'], nobrief:['No brief found for this run.','Bu run için brief bulunamadı.'], axis:['Changed axis: ','Değişen eksen: '], mainvar:['Main variant','Ana varyant'], norep:['No report.','Rapor yok.'],
  delpack:['Delete pack','Paketi sil'], rights_ok:['rights declared','haklar beyanı yapıldı'], budget:['The ad is a single HTML file, so pack size is limited: {0} / {1} KB','Reklam tek dosya HTML olduğu için paket boyutu sınırlı: {0} / {1} KB'],
  dropt:['<b>Drag files here</b> or click<br><small>Images: PNG, JPEG, WebP, GIF (SVG not accepted) · Audio: MP3, OGG, WAV, M4A (max {0} KB). Give each file a role and tags.</small>','<b>Dosyaları buraya sürükle</b> ya da tıkla<br><small>Görsel: PNG, JPEG, WebP, GIF (SVG kabul edilmez) · Ses: MP3, OGG, WAV, M4A (en çok {0} KB). Her dosyaya rol ve etiket ver.</small>'],
- roles:['Roles','Roller'], noassets:['No assets in this pack yet.','Bu pakette henüz varlık yok.'], tags_ph:['tags (comma separated)','etiketler (virgülle)'], name_ph:['name (e.g. Fox)','ad (örn. Tilki)'], del:['Delete','Sil'],
+ roles:['Roles','Roller'], as_add:['1. Add files','1. Dosya ekle'], as_list:['2. Pack contents ({0})','2. Paket içeriği ({0})'], ai_style_t:['3. Style','3. Stil'], ai_q4:['4. Queue','4. Kuyruk'],
+ rh_character:['Mascot / player. Tags: idle, happy, sad, wow','Maskot / oyuncu. Etiket: idle, happy, sad, wow'], rh_item:['Collected / hit object (coin, star)','Toplanan / vurulan nesne (altın, yıldız)'], rh_hazard:['Object to avoid (bomb)','Kaçınılan nesne (bomba)'], rh_obstacle:['Runner obstacle','Runner engeli'], rh_tile:['Card / tile / piece face','Kart / taş / parça yüzü'], rh_booster:['Power-up (tags: row, col, bomb, color)','Güçlendirici (row, col, bomb, color)'], rh_background:['Background image','Arka plan resmi'], rh_logo:['Brand logo (end screen)','Firma logosu (kutlama ekranı)'], rh_none:['Inactive (kept in the pack, not embedded)','Pasif (pakette kalır, oyuna gömülmez)'], noassets:['No assets in this pack yet.','Bu pakette henüz varlık yok.'], tags_ph:['tags (comma separated)','etiketler (virgülle)'], name_ph:['name (e.g. Fox)','ad (örn. Tilki)'], del:['Delete','Sil'],
  confirm_asset:['Delete this asset?','Bu varlık silinsin mi?'], confirm_pack:['Delete the pack and all its assets?','Paket ve içindeki tüm varlıklar silinsin mi?'], packdel:['Pack deleted.','Paket silindi.'], upload:['Upload','Yükle'], uploaded:['uploaded','yüklendi'], tags_s:['tags','etiketler'], name_s:['name','ad'],
  ag_title:['Generate with local AI (FLUX.2)','Yerel AI ile varlık üret (FLUX.2)'], ag_style:['Style','Stil'], ag_bg:['Contrast check hex (optional)','Kontrast kontrol rengi (isteğe bağlı)'], ag_lines:['One item per line: role = prompt (e.g. tile:0 = ruby heart gem, character:idle = friendly fox mascot, background = sunlit meadow)','Her satıra bir varlık: rol = açıklama (örn. tile:0 = ruby heart gem, character:idle = friendly fox mascot, background = sunlit meadow)'], ag_btn:['Generate into pack','Pakete üret'], ag_preset:['Fill 4-tile sample','4 taş örneği doldur'], ag_ready:['Local mflux ready','Yerel mflux hazır'], ag_missing:['Local mflux not installed','Yerel mflux kurulu değil'], ag_queued:['Queued AI asset job…','AI varlık üretimi kuyruğa alındı…'], ag_done:['Done! Assets imported.','Tamamlandı! Varlıklar pakete eklendi.'],
  ai_t:['Local AI Asset Studio (FLUX.2)','Yerel AI Varlık Stüdyosu (FLUX.2)'], ai_s:['Generate any 2D game sprite, reactive mascot, booster, or scene locally — zero cloud calls.','İstediğin 2D oyun taşını, tepki veren maskotu, booster veya sahneyi tamamen yerelde üret — 0 bulut çağrısı.'],
- ai_pack_l:['Target Asset Pack','Hedef Varlık Paketi'], ai_newpack:['+ New Pack','+ Yeni Paket'], ai_add_t:['Add Custom Asset','Özel Varlık Ekle'],
+ ai_pack_l:['1. Target pack','1. Hedef paket'], ai_newpack:['+ New Pack','+ Yeni Paket'], ai_add_t:['2. What to generate','2. Ne üretilecek'],
  ai_role_l:['Role','Rol'], ai_tag_l:['Tag / Mood (optional)','Etiket / İfade (isteğe bağlı)'], ai_prompt_l:['Describe what to generate (English recommended)','Ne üretmek istediğini yaz (İngilizce önerilir)'],
  ai_add_btn:['+ Add to Queue','+ Kuyruğa Ekle'], ai_presets_l:['Or start from a 1-click hyper-casual preset:','Ya da tek tıkla hazır hyper-casual seti ekle:'],
  ai_queue_l:['Generation Queue','Üretim Kuyruğu'], ai_clear:['Clear','Temizle'], ai_gen_btn:['Generate with Local AI','Yerel AI ile Üret'],
@@ -2294,7 +2312,7 @@ function loadPacks(quiet){
     if(ps && ps.error){ PACKS = []; if(!quiet){ $('packs').innerHTML = '<div class="err">' + esc(ps.error) + '</div>'; } return; }
     PACKS = ps; var cur = $('asset_pack') ? $('asset_pack').value : '';
     if($('asset_pack')){ $('asset_pack').innerHTML = '<option value="">' + t('none_pack') + '</option>' + ps.map(function(p){ return '<option value="' + p.id + '">' + esc(p.name) + ' · ' + esc(p.owner) + ' (' + p.images + ' ' + t('imgs') + ', ' + p.audio + ' ' + t('snds') + ')</option>'; }).join(''); $('asset_pack').value = cur; onPack(); }
-    $('packs').innerHTML = ps.length ? ps.map(function(p){ return '<div class="pk ' + (CUR_PACK === p.id ? 'on' : '') + '" data-pk="' + p.id + '" tabindex="0" role="button" onkeydown="kbClick(event)" onclick="openPack(\'' + p.id + '\')"><b>' + esc(p.name) + '</b><small>' + esc(p.owner) + ' · ' + p.images + ' ' + t('imgs') + ' · ' + p.audio + ' ' + t('snds') + ' · ' + Math.round(p.bytes / 1000) + ' KB</small></div>'; }).join('') : '<div class="hint">' + t('no_pack') + '</div>';
+    $('packs').innerHTML = ps.length ? ps.map(function(p){ return '<div class="pk ' + (CUR_PACK === p.id ? 'on' : '') + '" data-pk="' + p.id + '" tabindex="0" role="button" onkeydown="kbClick(event)" onclick="openPack(\'' + p.id + '\')"><span class="pkth">' + (p.cover ? '<img loading="lazy" src="/asset/' + p.id + '/' + p.cover + '" alt="">' : '') + '</span><span class="pkt"><b>' + esc(p.name) + '</b><small>' + esc(p.owner) + ' · ' + p.images + ' ' + t('imgs') + ' · ' + p.audio + ' ' + t('snds') + ' · ' + Math.round(p.bytes / 1000) + ' KB</small></span></div>'; }).join('') : '<div class="hint">' + t('no_pack') + '</div>';
     if(CUR_PACK && ps.some(function(p){ return p.id === CUR_PACK; })){ openPack(CUR_PACK, true); }
     badgePacks(ps.map(function(p){ return p.id; }));
   });
@@ -2324,10 +2342,10 @@ function openPack(id, keep){
   Promise.all([ROLES ? Promise.resolve(ROLES) : api('/api/asset-roles').then(function(r){ ROLES = r; return r; }), api('/api/pack/' + id)]).then(function(res){
     var p = res[1]; if(p.error){ $('packView').innerHTML = '<div class="err">' + esc(p.error) + '</div>'; return; }
     var used = p.assets.reduce(function(a, x){ return a + x.bytes; }, 0), lim = ROLES.limits.pack_bytes;
-    var roleHelp = ROLES.image_roles.map(function(r){ return '<b>' + r.id + '</b>: ' + esc(r.help); }).join(' · ');
+    var roleHelp = ROLES.image_roles.map(function(r){ var k = 'rh_' + r.id; return '<b>' + r.id + '</b>: ' + esc(I[k] ? t(k) : r.help); }).join(' · ');
     $('packView').innerHTML = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">' + esc(p.name) + '</h2><span class="chip">' + esc(p.owner) + '</span><span class="chip ok">' + t('rights_ok') + '</span><button class="sec sm danger" style="margin-left:auto" onclick="delPack(\'' + id + '\')">' + t('delpack') + '</button></div>' +
       '<div class="hint">' + t('budget', Math.round(used / 1000), Math.round(lim / 1000)) + '</div><div class="mbud"><i class="' + (used > lim * .8 ? 'hi' : '') + '" style="width:' + Math.min(100, 100 * used / lim) + '%"></i></div>' +
-      '<div class="drop" id="drop" onclick="$(\'fileIn\').click()">' + t('dropt', Math.round(ROLES.limits.audio_bytes / 1000)) + ' · .glb 3D models supported</div><input type="file" id="fileIn" multiple style="display:none" accept="image/*,audio/*,.glb">' +
+      '<h3 class="as-h">' + t('as_add') + '</h3><div class="drop" id="drop" onclick="$(\'fileIn\').click()">' + t('dropt', Math.round(ROLES.limits.audio_bytes / 1000)) + ' · .glb 3D models supported</div><input type="file" id="fileIn" multiple style="display:none" accept="image/*,audio/*,.glb">' +
       '<details id="agBox" style="margin-top:10px;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;background:var(--bg2)"><summary style="cursor:pointer;font-weight:600">' + t('ag_title') + ' <span id="agStat" class="chip" style="margin-left:8px">…</span></summary>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><label style="font-size:12px">' + t('ag_style') + '<select id="agStyle"><option value="royal2d">royal2d (2D painterly)</option><option value="jelly2d">jelly2d (2D soft)</option><option value="2d">2d (legacy)</option><option value="3d">3d (legacy)</option></select></label>' +
       '<label style="font-size:12px">' + t('ag_bg') + '<input id="agBg" placeholder="#2c1d4d"></label></div>' +
@@ -2335,7 +2353,7 @@ function openPack(id, keep){
       '<textarea id="agSpec" rows="4" style="width:100%;font-family:monospace;font-size:12px" placeholder="tile:0 = ruby heart gem\ntile:1 = emerald leaf crystal\ncharacter:idle = friendly fox hero\nbackground = sunlit fantasy meadow"></textarea>' +
       '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="sm" onclick="runArtgen(\'' + id + '\')">' + t('ag_btn') + '</button><button class="sec sm" onclick="fillAgSample()">' + t('ag_preset') + '</button><span id="agMsg" class="hint" style="margin:0"></span></div>' +
       '<pre id="agLog" style="display:none;max-height:140px;overflow:auto;font-size:11px;margin-top:8px;padding:8px;background:var(--bg);border-radius:6px"></pre></details>' +
-      '<div id="staged"></div><div class="hint" style="margin-top:10px">' + t('roles') + ': ' + roleHelp + '</div><div class="agrid" id="agrid">' + (p.assets.length ? p.assets.map(function(a){ return assetCard(id, a); }).join('') : '<div class="empty" style="grid-column:1/-1">' + t('noassets') + '</div>') + '</div>';
+      '<div id="staged"></div><h3 class="as-h">' + t('as_list', p.assets.length) + '</h3><details class="rolehelp"><summary>' + t('roles') + '</summary><div>' + roleHelp + '</div></details><div class="agrid" id="agrid">' + (p.assets.length ? p.assets.map(function(a){ return assetCard(id, a); }).join('') : '<div class="empty" style="grid-column:1/-1">' + t('noassets') + '</div>') + '</div>';
     api('/api/artgen/status').then(function(st){ var el = $('agStat'); if(!el){ return; } el.textContent = st.ready ? t('ag_ready') : t('ag_missing'); el.classList.toggle('ok', !!st.ready); el.title = st.info || ''; });
     document.querySelectorAll('#agrid iframe[data-glb]').forEach(function(f){ setFrame(f, f.getAttribute('data-glb')); });
     var d = $('drop'); ['dragover', 'dragenter'].forEach(function(e){ d.addEventListener(e, function(ev){ ev.preventDefault(); d.classList.add('over'); }); }); ['dragleave', 'drop'].forEach(function(e){ d.addEventListener(e, function(ev){ ev.preventDefault(); d.classList.remove('over'); }); });
@@ -2346,7 +2364,7 @@ function openPack(id, keep){
 function assetCard(pid, a){
   var media = a.kind === 'image' ? '<img src="/asset/' + pid + '/' + a.id + '" alt="">' : (a.kind === 'model3d' ? '<iframe sandbox="allow-scripts" data-glb="/glb-preview/' + pid + '/' + a.id + '" style="width:100%;height:100%;border:0;display:block;background:transparent"></iframe>' : '<audio controls src="/asset/' + pid + '/' + a.id + '"></audio>');
   var chips = (a.role === 'character' ? ROLES.moods : []).map(function(m){ return '<span onclick="addTag(\'' + pid + '\',\'' + a.id + '\',\'' + m + '\')">+ ' + m + '</span>'; }).join('');
-  return '<div class="asset"' + (a.role === 'none' ? ' style="opacity:.52;border-style:dashed"' : '') + '><div class="thumb">' + media + '</div><select onchange="saveAsset(\'' + pid + '\',\'' + a.id + '\',this.parentNode)">' + roleOpts(a.kind, a.role) + '</select>' +
+  return '<div class="asset"' + (a.role === 'none' ? ' style="opacity:.52;border-style:dashed"' : '') + '><div class="thumb">' + media + (a.role !== 'none' ? '<span class="arole">' + esc(a.role) + '</span>' : '') + '</div><select onchange="saveAsset(\'' + pid + '\',\'' + a.id + '\',this.parentNode)">' + roleOpts(a.kind, a.role) + '</select>' +
     '<input placeholder="' + t('tags_ph') + '" value="' + esc(a.tags.join(', ')) + '" onchange="saveAsset(\'' + pid + '\',\'' + a.id + '\',this.parentNode)"><input placeholder="' + t('name_ph') + '" value="' + esc(a.label) + '" onchange="saveAsset(\'' + pid + '\',\'' + a.id + '\',this.parentNode)">' +
     (chips ? '<div class="tagchips">' + chips + '</div>' : '') + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><small style="color:var(--mut)">' + (a.w ? a.w + '×' + a.h + ' · ' : '') + Math.round(a.bytes / 1000) + ' KB</small><button class="sec sm danger" onclick="delAsset(\'' + pid + '\',\'' + a.id + '\')">' + t('del') + '</button></div></div>';
 }
