@@ -22,7 +22,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.94);backdro
 .brand .wm span{color:var(--acc)}
 .brand small{display:none}
 nav{display:flex;gap:3px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line)}
-nav button,nav a{font:inherit;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:0;padding:6px 13px;border-radius:10px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:all .15s}
+nav button,nav a{font:inherit;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:0;padding:6px 13px;border-radius:10px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:all var(--t) var(--ease)}
 nav button:hover,nav a:hover{color:var(--fg);background:rgba(255,253,249,.7)}
 nav button.on,nav a.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(29,27,23,.1)}
 .lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surf);margin-left:auto}
@@ -67,7 +67,7 @@ button.primary{font:inherit;font-size:14px;font-weight:700;background:var(--acc)
 button.primary:hover:not(:disabled){background:var(--acc2)}
 button.primary:active:not(:disabled){transform:scale(.98)}
 button.primary:disabled{opacity:.5;cursor:default}
-button.sec{font:inherit;font-size:13px;font-weight:600;color:#3d3932;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:7px 13px;cursor:pointer;transition:all .15s}
+button.sec{font:inherit;font-size:13px;font-weight:600;color:#3d3932;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:7px 13px;cursor:pointer;transition:all var(--t) var(--ease)}
 button.sec:hover{background:var(--surf);border-color:#a39d90;color:var(--fg)}
 button.danger{color:var(--bad);border-color:var(--line)}
 button.danger:hover{background:var(--bad-bg);border-color:#e57a6e}
@@ -80,7 +80,7 @@ button.sm{padding:5px 10px;font-size:12px;border-radius:10px}
 
 /* ---- Module picker (compact clean grid) ---- */
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin-top:8px}
-.mgrid button{font:inherit;font-size:12px;font-weight:600;color:#3d3932;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:7px 6px;cursor:pointer;display:flex;align-items:center;gap:6px;text-align:left;transition:all .15s}
+.mgrid button{font:inherit;font-size:12px;font-weight:600;color:#3d3932;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:7px 6px;cursor:pointer;display:flex;align-items:center;gap:6px;text-align:left;transition:all var(--t) var(--ease)}
 .mgrid button span{font-size:16px;flex-shrink:0}
 .mgrid button:hover{border-color:var(--acc);background:var(--card)}
 .mgrid button.on{border-color:var(--acc);background:var(--acc-bg);color:var(--acc2);box-shadow:0 0 0 1px var(--acc)}
@@ -105,6 +105,19 @@ pre.log{margin:10px 0 0;background:#1d1b17;border-radius:10px;padding:10px 12px;
 .run .chips2{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .run .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .empty{color:var(--mut);padding:26px;text-align:center;font-size:13px}
+.pb{display:inline-block;width:56px;height:6px;border-radius:999px;background:var(--line);vertical-align:middle;margin-right:8px;overflow:hidden}
+.pb i{display:block;height:100%;border-radius:999px;background:var(--ok)} .pb i.acc{background:var(--acc)}
+.how{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:10px 12px 10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surf)}
+.how ol{display:flex;gap:18px;flex-wrap:wrap;list-style:none;margin:0;padding:0;flex:1;font-size:13px;color:var(--mut)}
+.how li{display:flex;align-items:center;gap:8px}
+.how li b{width:20px;height:20px;border-radius:999px;background:var(--card);border:1px solid var(--line2);color:var(--fg);font-size:11px;display:grid;place-items:center;flex:none}
+.how-x{border:0;background:transparent;color:var(--mut);cursor:pointer;padding:6px;border-radius:8px;display:grid;place-items:center}
+.how-x:hover{color:var(--fg);background:var(--card)}
+.empty-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 20px;text-align:center;color:var(--mut)}
+.empty-ic{width:44px;height:44px;border-radius:14px;background:var(--surf);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;margin-bottom:4px}
+.empty-ic.bad{color:var(--bad);background:var(--bad-bg);border-color:transparent}
+.empty-card b{color:var(--fg);font-size:14px}
+.empty-card p{margin:0 0 6px;font-size:13px;max-width:36ch;line-height:1.45}
 
 /* ---- Modals & Phone Preview ---- */
 .modal{position:fixed;inset:0;background:rgba(29,27,23,.55);backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
@@ -149,7 +162,7 @@ pre.log{margin:10px 0 0;background:#1d1b17;border-radius:10px;padding:10px 12px;
 
 /* ---- Assets tab ---- */
 .packs{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
-.pk{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 10px;cursor:pointer;background:var(--surf);transition:all .15s}
+.pk{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 10px;cursor:pointer;background:var(--surf);transition:all var(--t) var(--ease)}
 .pkth{flex:0 0 52px;height:52px;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#efebe2 0 25%,#e7e2d8 0 50%) 0 0/10px 10px;display:flex;align-items:center;justify-content:center}
 .pkth img{max-width:100%;max-height:100%;object-fit:contain}
 .pkt{min-width:0}
@@ -162,7 +175,7 @@ pre.log{margin:10px 0 0;background:#1d1b17;border-radius:10px;padding:10px 12px;
 .pk:hover{border-color:var(--line2);background:var(--card)}
 .pk.on{border-color:var(--acc);background:var(--acc-bg)}
 .pk b{display:block;font-size:13px} .pk small{color:var(--mut);font-size:12px}
-.drop{border:2px dashed var(--line2);border-radius:14px;padding:26px 22px;text-align:center;color:var(--mut);cursor:pointer;background:var(--surf);transition:all .15s}
+.drop{border:2px dashed var(--line2);border-radius:14px;padding:26px 22px;text-align:center;color:var(--mut);cursor:pointer;background:var(--surf);transition:all var(--t) var(--ease)}
 .drop.over{border-color:var(--acc);background:var(--acc-bg);color:var(--acc2)}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}
 .asset{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
@@ -200,7 +213,7 @@ pre.log{margin:10px 0 0;background:#1d1b17;border-radius:10px;padding:10px 12px;
 .ai-tile small b{color:var(--fg)}
 .artmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
 @media(max-width:680px){.artmodes{grid-template-columns:1fr}}
-.am{text-align:left;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surf);cursor:pointer;transition:all .15s;font:inherit}
+.am{text-align:left;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surf);cursor:pointer;transition:all var(--t) var(--ease);font:inherit}
 .am:hover{border-color:var(--acc);background:var(--card)}
 .am.on{border-color:var(--acc);background:var(--acc-bg);box-shadow:0 0 0 1px var(--acc)}
 .am b{display:block;font-size:13px;color:var(--fg)}
@@ -213,7 +226,7 @@ pre.log{margin:10px 0 0;background:#1d1b17;border-radius:10px;padding:10px 12px;
 .mod-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 6px;padding-top:14px;border-top:1px solid #efebe2}
 .mod-head h3{margin:0;padding:0;border:0}
 .mod-head select{width:auto;min-width:190px;padding:5px 10px;font-size:12px}
-.tbtn{display:flex;align-items:center;justify-content:center;width:32px;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--fg);cursor:pointer;font-size:14px;transition:all .15s}
+.tbtn{display:flex;align-items:center;justify-content:center;width:32px;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--fg);cursor:pointer;font-size:14px;transition:all var(--t) var(--ease)}
 .tbtn:hover{border-color:var(--acc)}
 .exp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
 .exp-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surf);display:flex;flex-direction:column;gap:6px}
@@ -227,7 +240,7 @@ pre.log{margin:10px 0 0;background:#1d1b17;border-radius:10px;padding:10px 12px;
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .kpi small{display:block;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
 .kpi b{display:block;font-size:24px;font-weight:800;margin-top:4px;color:var(--fg)}
-.atbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.atbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;display:block;overflow-x:auto}
 .atbl th,.atbl td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
 .atbl th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
 .cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -243,6 +256,7 @@ html.dark nav button.on,html.dark nav a.on{background:#2a2a2d;color:var(--fg);bo
 html.dark h3{border-top-color:#2a2a2d}
 html.dark label,html.dark summary{color:#cfcfd4}
 html.dark input,html.dark select,html.dark textarea{background:#121213;color:var(--fg);border-color:var(--line2)}
+html.dark button.primary{color:#1c0e07}
 html.dark button.sec{background:#1f1f21;color:#e8e8ec;border-color:var(--line2)}
 html.dark button.sec:hover{background:#2a2a2d;border-color:#48484d;color:#fff}
 html.dark button.danger{color:var(--bad);border-color:var(--line)}
@@ -356,6 +370,16 @@ label.req::after{content:' *';color:#c4483b;font-weight:700}
 .cmp-ov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:.55}
 .cmp-ov span{position:relative;font:700 13px/1 inherit;padding:9px 18px;border-radius:999px;background:rgba(29,27,23,.8);border:1px solid rgba(255,255,255,.25)}
 .cmp-ov:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+
+/* ---- Icons, motion, disclosure arrows ---- */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--t:.16s}
+.ic{width:1em;height:1em;vertical-align:-.14em;flex:none}
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";display:inline-block;width:5px;height:5px;border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;transform:rotate(-45deg);margin:0 10px 1px 2px;transition:transform var(--t) var(--ease);opacity:.7}
+details[open]>summary::before{transform:rotate(45deg)}
+.rmore>summary::before{display:none}
+.rw-acts button .ic{width:14px;height:14px}
 /* ---- Small screens ---- */
 @media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)!important}.sticky-card{position:static!important}}
 @media(max-width:560px){
@@ -365,7 +389,6 @@ label.req::after{content:' *';color:#c4483b;font-weight:700}
   .aipr{flex-wrap:wrap}.aipr input{flex:1 1 100%!important}
 nav{max-width:100%;overflow-x:auto}
 nav button{padding:6px 10px}
-.atbl{display:block;overflow-x:auto;white-space:nowrap}
 .modal{padding:8px}
 #mcontent{padding:14px!important}
 #mcontent>div{max-width:calc(100vw - 52px)}
@@ -376,6 +399,8 @@ nav button{padding:6px 10px}
 /* ---- Run page (variant workspace) ---- */
 .rw-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .rw-top h2{margin:0;font-size:20px}
+.rw-keys{font-size:12px;color:var(--mut);white-space:nowrap} .rw-keys kbd{font:600 11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;background:var(--surf);color:var(--fg)}
+@media(max-width:900px){.rw-keys{display:none}}
 #p-run.editing .rw-top{display:none}
 .rw-back{font:inherit;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:0;cursor:pointer;padding:4px 0}
 .rw-back:hover{color:var(--fg)}
@@ -414,6 +439,20 @@ nav button{padding:6px 10px}
 .rw-empty{padding:40px 10px;text-align:center;color:var(--mut)}
 @media(max-width:900px){.rw-body{grid-template-columns:minmax(0,1fr)}.rw-insp{position:static}}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-back" viewBox="0 0 16 16"><path d="M13 8H4M7.5 4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-more" viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="12.5" cy="8" r="1.4" fill="currentColor"/></symbol>
+<symbol id="i-edit" viewBox="0 0 16 16"><path d="M10.5 3.5l2 2L6 12l-2.6.6L4 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+<symbol id="i-layers" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="5.5" y="5.5" width="8" height="8" rx="2" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="i-image" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="7" r="1.2" fill="currentColor"/><path d="M3 12l3.6-3.4 2.4 2.2 2-1.8 2.4 2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+<symbol id="i-spark" viewBox="0 0 16 16"><path d="M8 2l1.4 3.6L13 7l-3.6 1.4L8 12l-1.4-3.6L3 7l3.6-1.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+<symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 2.5l6 10.5H2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7v2.6M8 11.3v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</defs></svg>
 <div class="bgfx"><i></i><i></i><i></i></div>
 <header>
  <div class="brand"><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="17" fill="#b5471b"/><circle class="lg-ring" cx="32" cy="32" r="20" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="92 34" stroke-dashoffset="24.4"/><path class="lg-tri" d="M28 24 L28 40 L41 32 Z" fill="#fff" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg><div class="wm">Playable Ad <span>Studio</span><small data-i="tagline"></small></div></div>
@@ -429,6 +468,7 @@ nav button{padding:6px 10px}
    <h2 data-i="new_title"></h2><p class="s" data-i="new_sub"></p>
    <div class="seg" id="modeSw" role="group" aria-label="Create mode"><button type="button" id="m-tpl" onclick="setMode('tpl')" data-i="mode_tpl"></button><button type="button" id="m-brief" onclick="setMode('brief')" data-i="mode_brief"></button></div>
    <div id="tplMode">
+    <div class="how" id="how" style="display:none"><ol><li><b>1</b><span data-i="how1"></span></li><li><b>2</b><span data-i="how2"></span></li><li><b>3</b><span data-i="how3"></span></li></ol><button type="button" class="how-x" aria-label="Dismiss" onclick="howHide()"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div class="tpl-cols"><div class="tpl-left">
     <h3 data-i="tpl_pick"></h3>
     <div class="tplg" id="tplGrid" role="group"></div>
@@ -528,7 +568,7 @@ nav button{padding:6px 10px}
  </div>
 </section>
 <section id="p-run" style="display:none">
-  <div class="rw-top"><button class="rw-back" onclick="tab('runs')" data-i="rw_back"></button><h2 id="rwTitle"></h2><span class="chip" id="rwMeta"></span><span class="rw-sp"></span>
+  <div class="rw-top"><button class="rw-back" onclick="tab('runs')" data-i="rw_back"></button><h2 id="rwTitle"></h2><span class="chip" id="rwMeta"></span><span class="rw-sp"></span><span class="rw-keys" data-i="rw_keys" data-h="1"></span>
     <button class="sec sm" id="rwCmp" data-i="rw_cmp"></button><button class="sec sm" id="rwVid" data-i="rw_video"></button><button class="sec sm" id="rwRep" data-i="rw_report"></button>
     <button class="primary" id="rwExp" style="padding:7px 14px;font-size:13px"></button></div>
   <div id="rwEdit" style="display:none"></div>
@@ -582,18 +622,18 @@ nav button{padding:6px 10px}
    <div style="margin-top:8px"><label data-i="ai_prompt_l"></label>
     <div class="aipr" style="display:flex;gap:8px">
      <input id="aiPrompt" style="flex:1" placeholder="e.g. flat brick floor, golden crown, pembe mermer zemin…" onkeydown="if(event.key==='Enter'){event.preventDefault();aiAddItem();}">
-     <button class="sec" id="aiEnhBtn" onclick="aiEnhancePrompt()" title="Expand short idea into a studio FLUX.2 prompt using local Ollama">Enhance</button>
+     <button class="sec" id="aiEnhBtn" onclick="aiEnhancePrompt()" title="Expand short idea into a studio FLUX.2 prompt using local Ollama" data-i="ai_enh"></button>
      <button class="sec" onclick="aiAddItem()" data-i="ai_add_btn"></button>
     </div>
     <div class="hint" id="aiEnhMsg" style="margin-top:4px"></div>
    </div>
    <div class="hint" style="margin-top:10px" data-i="ai_presets_l"></div>
    <div class="ai-presets">
-    <button class="sec sm" onclick="aiPreset('royal_tiles')">Match-3 Royal (4 Tiles + BG)</button>
-    <button class="sec sm" onclick="aiPreset('boosters')">Match-3 Boosters (4)</button>
-    <button class="sec sm" onclick="aiPreset('mascot')">Reactive Mascot (3 Moods)</button>
-    <button class="sec sm" onclick="aiPreset('dungeon')">Dungeon Rescue Pack</button>
-    <button class="sec sm" onclick="aiPreset('bakery')">Cozy Bakery Merge (6)</button>
+    <button class="sec sm" onclick="aiPreset('royal_tiles')" data-i="ai_p_royal"></button>
+    <button class="sec sm" onclick="aiPreset('boosters')" data-i="ai_p_boost"></button>
+    <button class="sec sm" onclick="aiPreset('mascot')" data-i="ai_p_mascot"></button>
+    <button class="sec sm" onclick="aiPreset('dungeon')" data-i="ai_p_dungeon"></button>
+    <button class="sec sm" onclick="aiPreset('bakery')" data-i="ai_p_bakery"></button>
    </div>
    <h3 data-i="ai_style_t"></h3>
    <div class="row2">
@@ -656,8 +696,8 @@ nav button{padding:6px 10px}
 </section>
 <section id="p-ana" style="display:none">
  <div class="ana-tabs" id="anaTabs">
-  <button type="button" class="on" data-at="overview" onclick="anaSub('overview')">Overview &amp; Judge</button>
-  <button type="button" data-at="rl" onclick="anaSub('rl')">RL Simulator (4 Games)</button>
+  <button type="button" class="on" data-at="overview" onclick="anaSub('overview')" data-i="ana_t_over"></button>
+  <button type="button" data-at="rl" onclick="anaSub('rl')" data-i="ana_t_rl"></button>
   <span class="ana-sep" data-i="ana_sep" title="The attribution tables behind these two tabs are synthetic (generated or uploaded by you); no real ad network is connected">Data lab · synthetic UA ▸</span>
   <button type="button" class="synth" data-at="ua" onclick="anaSub('ua')">UA &amp; Bayesian A/B</button>
   <button type="button" class="synth" data-at="sql" onclick="anaSub('sql')">SQL &amp; RAG Memory</button>
@@ -666,23 +706,23 @@ nav button{padding:6px 10px}
   <div class="kpis" id="anaKpis"></div>
   <div class="grid2" style="grid-template-columns:1fr 1fr">
    <div class="card">
-    <h2>Vision Judge vs. Human Agreement</h2>
-    <p class="s">Confusion matrix &amp; evaluation metrics computed via SQL CTE + window deduplication on <code>decisions.jsonl</code>.</p>
+    <h2 data-i="ana_h_judge"></h2>
+    <p class="s" data-i="ana_p_judge" data-h="1"></p>
     <div id="anaJudge"></div>
    </div>
    <div class="card">
-    <h2>Module Performance Rollup</h2>
-    <p class="s">Aggregated by game module (<code>runs</code> JOIN <code>variants</code> LEFT JOIN latest <code>decisions</code>).</p>
+    <h2 data-i="ana_h_mod"></h2>
+    <p class="s" data-i="ana_p_mod"></p>
     <div id="anaMod"></div>
    </div>
    <div class="card">
-    <h2>A/B Axis Performance</h2>
-    <p class="s">Gate pass rate and human acceptance rate per variation axis.</p>
+    <h2 data-i="ana_h_axis"></h2>
+    <p class="s" data-i="ana_p_axis"></p>
     <div id="anaAxis"></div>
    </div>
    <div class="card">
-    <h2>Top Failing Gates</h2>
-    <p class="s">Most frequent Chrome strict gate failures across all variants.</p>
+    <h2 data-i="ana_h_gates"></h2>
+    <p class="s" data-i="ana_p_gates"></p>
     <div id="anaGates"></div>
    </div>
   </div>
@@ -747,7 +787,7 @@ nav button{padding:6px 10px}
    <p class="s">TF-IDF + optional Ollama Dense Embeddings fused via RRF (<code>k=60</code>) over human-approved creatives and promoted Bayesian UA winners.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
     <input id="ragQ" style="flex:1;min-width:220px" value="royal gem match-3 golden crown" placeholder="e.g. dungeon knight rescue, cozy bakery merge..." onkeydown="if(event.key==='Enter'){event.preventDefault();runRag();}">
-    <button class="primary" onclick="runRag()">Retrieve Top Winners</button>
+    <button class="primary" onclick="runRag()">Retrieve top winners</button>
    </div>
    <div id="ragMeta" class="hint" style="margin-top:8px"></div>
    <div id="ragOut" style="margin-top:8px;overflow:auto"></div>
@@ -814,7 +854,14 @@ var I = {
  tpl_vary:['Vary','Değiştir'], tpl_builtin:['Use built-in set','Hazır seti kullan'], tpl_lines:['One value per line','Her satıra bir değer'],
  appr_btn:['Export approved ({0})','Onaylıları indir ({0})'], appr_tip:['One zip: every approved variant for all six ad networks, with a report','Tek zip: onaylanan her varyant, altı reklam ağı için, raporla birlikte'], appr_none:['Approve at least one variant first','Önce en az bir varyantı onayla'],
  tplbk:['Use brand colours (the palette axis is switched off while this is on)','Marka renklerini kullan (açıkken palet ekseni kapanır)'], tplbk_ok:['Colours pass the contrast rules unchanged.','Renkler kontrast kurallarını olduğu gibi geçiyor.'], tplbk_adj:['Adjusted to keep text and button readable: {0}','Okunabilirlik için ayarlandı: {0}'],
- rw_openrun:['Open →','Aç →'], rw_unsaved:['You have unsaved changes. Leave without saving?','Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?'], rw_editback:['← Variants','← Varyantlar'], rw_editing:['Editing {0}','{0} düzenleniyor'], rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video Ad (MP4)','Video Reklam (MP4)'], rw_report:['QA Report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
+ how1:['Pick a template that fits the game','Oyuna uyan bir şablon seç'], how2:['Choose what should vary','Neyin değişeceğini seç'], how3:['Review and export in Studio','Studio\'da incele ve dışa aktar'],
+ es_runs_t:['No productions yet','Henüz üretim yok'], es_runs_h:['Pick a template on the Create tab to make your first set of variants.','İlk varyant setini üretmek için Create sekmesinde bir şablon seç.'], es_runs_a:['Go to Create','Create\'e git'], es_pack_t:['No pack selected','Paket seçilmedi'], es_pack_h:['Pick a pack on the left, or create one to add art and sound.','Soldan bir paket seç ya da görsel ve ses eklemek için yeni bir paket oluştur.'], es_assets_t:['This pack is empty','Bu paket boş'], es_assets_h:['Drop images, sounds or .glb models above, or generate art with the local model.','Yukarıya görsel, ses ya da .glb modeli bırak; ya da yerel modelle görsel üret.'], es_aipack_t:['Choose a pack first','Önce bir paket seç'], es_aipack_h:['Generated sprites are saved into a pack. Pick one above or create a new one.','Üretilen görseller bir pakete kaydedilir. Yukarıdan seç ya da yenisini oluştur.'], es_q_t:['The queue is empty','Kuyruk boş'], es_q_h:['Describe something above, or start from a preset.','Yukarıda bir şey tarif et ya da hazır bir ayarla başla.'], es_err_t:['Could not load this','Yüklenemedi'], es_err_h:['The studio server did not answer. Check that it is running, then try again.','Stüdyo sunucusu yanıt vermedi. Çalıştığından emin ol, sonra tekrar dene.'], es_retry:['Try again','Tekrar dene'], ana_h_judge:['Vision judge vs. human agreement','Görsel yargıç ve insan uyumu'], ana_p_judge:['Confusion matrix and metrics, computed in SQL over <code>decisions.jsonl</code>.','<code>decisions.jsonl</code> üzerinde SQL ile hesaplanan karışıklık matrisi ve metrikler.'],
+ ana_h_mod:['Module performance','Modül performansı'], ana_p_mod:['Per game module: runs, variants, gate pass rate and human accepts.','Oyun modülü başına üretim, varyant, kapı geçme oranı ve insan kabulleri.'],
+ ana_h_axis:['A/B axis performance','A/B eksen performansı'], ana_p_axis:['Gate pass rate and human acceptance rate per variation axis.','Her varyasyon ekseni için kapı geçme ve insan kabul oranı.'],
+ ana_h_gates:['Top failing gates','En çok hata veren kapılar'], ana_p_gates:['The gates that fail most often across all variants.','Tüm varyantlarda en sık kalan kapılar.'],
+ ana_t_over:['Overview & judge','Genel bakış ve yargıç'], ana_t_rl:['RL simulator (4 games)','RL simülatörü (4 oyun)'],
+ ai_enh:['Enhance','Geliştir'], ai_p_royal:['Match-3 Royal (4 tiles + background)','Match-3 Royal (4 taş + arka plan)'], ai_p_boost:['Match-3 boosters (4)','Match-3 güçlendiriciler (4)'], ai_p_mascot:['Reactive mascot (3 moods)','Tepki veren maskot (3 ruh hali)'], ai_p_dungeon:['Dungeon rescue pack','Zindan kurtarma paketi'], ai_p_bakery:['Cozy bakery merge (6)','Rahat fırın birleştirme (6)'],
+ rw_keys:['<kbd>J</kbd> <kbd>K</kbd> move · <kbd>A</kbd> approve · <kbd>R</kbd> reject · <kbd>E</kbd> edit','<kbd>J</kbd> <kbd>K</kbd> gezin · <kbd>A</kbd> onayla · <kbd>R</kbd> reddet · <kbd>E</kbd> düzenle'], rw_openrun:['Open <svg class="ic"><use href="#i-arrow"/></svg>','Aç <svg class="ic"><use href="#i-arrow"/></svg>'], rw_unsaved:['You have unsaved changes. Leave without saving?','Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?'], rw_editback:['← Variants','← Varyantlar'], rw_editing:['Editing {0}','{0} düzenleniyor'], rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video ad (MP4)','Video Reklam (MP4)'], rw_report:['QA report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
  tpl_plan:['{0} variant(s) · about {1} min of gate checks','{0} varyant · kapı kontrolü yaklaşık {1} dk'], tpl_plan_ng:['{0} variant(s) · no gate checks (preview only)','{0} varyant · kapı kontrolü yok (yalnız önizleme)'], tpl_plan_skip:[' · {0} combinations skipped (rules reject them)',' · {0} kombinasyon atlandı (kurallar reddediyor)'],
  tpl_go:['Generate variants','Varyantları üret'], tpl_nogates:['Skip gate checks (faster, variants are marked "not checked")','Kapı kontrolünü atla (daha hızlı, varyantlar "denetlenmedi" işaretlenir)'], tpl_none:['Pick a template first.','Önce bir şablon seç.'],
  ax_hook:['Hook','Hook'], ax_cta:['CTA text','CTA metni'], ax_palette:['Palette','Palet'], ax_style:['Style','Stil'], ax_scene:['Scene','Sahne'], ax_character:['Character','Karakter'], ax_difficulty:['Difficulty (scale)','Zorluk (ölçek)'],
@@ -827,9 +874,9 @@ var I = {
  confirm_asset:['Delete this asset?','Bu varlık silinsin mi?'], confirm_pack:['Delete the pack and all its assets?','Paket ve içindeki tüm varlıklar silinsin mi?'], packdel:['Pack deleted.','Paket silindi.'], upload:['Upload','Yükle'], uploaded:['uploaded','yüklendi'], tags_s:['tags','etiketler'], name_s:['name','ad'],
  ag_title:['Generate with local AI (FLUX.2)','Yerel AI ile varlık üret (FLUX.2)'], ag_style:['Style','Stil'], ag_bg:['Contrast check hex (optional)','Kontrast kontrol rengi (isteğe bağlı)'], ag_lines:['One item per line: role = prompt (e.g. tile:0 = ruby heart gem, character:idle = friendly fox mascot, background = sunlit meadow)','Her satıra bir varlık: rol = açıklama (örn. tile:0 = ruby heart gem, character:idle = friendly fox mascot, background = sunlit meadow)'], ag_btn:['Generate into pack','Pakete üret'], ag_preset:['Fill 4-tile sample','4 taş örneği doldur'], ag_ready:['Local mflux ready','Yerel mflux hazır'], ag_missing:['Local mflux not installed','Yerel mflux kurulu değil'], ag_queued:['Queued AI asset job…','AI varlık üretimi kuyruğa alındı…'], ag_done:['Done! Assets imported.','Tamamlandı! Varlıklar pakete eklendi.'],
  ai_t:['Local AI Asset Studio (FLUX.2)','Yerel AI Varlık Stüdyosu (FLUX.2)'], ai_s:['Generate any 2D game sprite, reactive mascot, booster, or scene locally — zero cloud calls.','İstediğin 2D oyun taşını, tepki veren maskotu, booster veya sahneyi tamamen yerelde üret — 0 bulut çağrısı.'],
- ai_pack_l:['1. Target pack','1. Hedef paket'], ai_newpack:['+ New Pack','+ Yeni Paket'], ai_add_t:['2. What to generate','2. Ne üretilecek'],
+ ai_pack_l:['1. Target pack','1. Hedef paket'], ai_newpack:['+ New pack','+ Yeni Paket'], ai_add_t:['2. What to generate','2. Ne üretilecek'],
  ai_role_l:['Role','Rol'], ai_tag_l:['Tag / Mood (optional)','Etiket / İfade (isteğe bağlı)'], ai_prompt_l:['Describe what to generate (English recommended)','Ne üretmek istediğini yaz (İngilizce önerilir)'],
- ai_add_btn:['+ Add to Queue','+ Kuyruğa Ekle'], ai_presets_l:['Or start from a 1-click hyper-casual preset:','Ya da tek tıkla hazır hyper-casual seti ekle:'],
+ ai_add_btn:['+ Add to queue','+ Kuyruğa Ekle'], ai_presets_l:['Or start from a 1-click hyper-casual preset:','Ya da tek tıkla hazır hyper-casual seti ekle:'],
  ai_queue_l:['Generation Queue','Üretim Kuyruğu'], ai_clear:['Clear','Temizle'], ai_gen_btn:['Generate with Local AI','Yerel AI ile Üret'],
  ai_gal_t:['Pack Preview Gallery','Paket Önizleme Galerisi'], ai_gal_s:['Generated assets appear here automatically.','Üretilen varlıklar burada otomatik görünür.'],
  ai_use_btn:['Use in Create →','Üret\'te Kullan →'], ai_open_btn:['Open in Assets','Varlıklarda Aç'],
@@ -853,12 +900,22 @@ function applyLang(){
   document.querySelectorAll('[data-i]').forEach(function(el){ var v = t(el.getAttribute('data-i')); if(el.getAttribute('data-h')){ el.innerHTML = v; } else { el.textContent = v; } });
   $('steps').innerHTML = t('steps').map(function(x){ return '<li>' + x + '</li>'; }).join('');
   var so = $('sound').options; so[0].textContent = t('snd_on'); so[1].textContent = t('snd_off');
-  if(OPT){ fillOptions(); } if(window.fillPresets){ var pi = $('preset').value; fillPresets(); $('preset').value = pi; } onPack(); est(); status(); if(!CUR_PACK && $('packView')){ $('packView').innerHTML = '<div class="empty">' + t('pick_pack') + '</div>'; }
-  tplRelabel(); if($('p-run').style.display !== 'none' && RW.data){ rwDraw(true); }
+  if(OPT){ fillOptions(); } if(window.fillPresets){ var pi = $('preset').value; fillPresets(); $('preset').value = pi; } onPack(); est(); status(); if(!CUR_PACK && $('packView')){ $('packView').innerHTML = emptyState('layers', t('es_pack_t'), t('es_pack_h')); }
+  tplRelabel(); if($('p-run').style.display !== 'none' && RW.data){ rwDraw(true); } if($('p-ana').style.display !== 'none'){ loadAnalytics(); }
   if($('p-runs').style.display !== 'none'){ refresh(); } if($('p-assets').style.display !== 'none'){ loadPacks(); }
 }
 var OPT = null, TIMER = null, OFFS = {}, JOBLOG = {}, FINAL = {}, PACKS = [], CUR_PACK = null, LOAD = null, ROLES = null, STAGED = [];
 function $(id){return document.getElementById(id)}
+/* Empty and failed states: an icon, one line of what happened, one line of what to do, and the action when there is one. */
+function howHide(){ try{ localStorage.setItem('pas_how', '0'); }catch(e){} $('how').style.display = 'none'; }
+function howShow(){ var on = true; try{ on = localStorage.getItem('pas_how') !== '0'; }catch(e){} $('how').style.display = on ? '' : 'none'; }
+document.addEventListener('DOMContentLoaded', howShow);
+/* Strings that live inside JS-built markup: pick by language without a dictionary key. */
+function L(en, tr){ return LANG === 'tr' ? tr : en; }
+function emptyState(icon, title, hint, actLabel, actJs){
+  return '<div class="empty-card" style="grid-column:1/-1"><div class="empty-ic"><svg class="ic"><use href="#i-' + icon + '"/></svg></div><b>' + esc(title) + '</b>' + (hint ? '<p>' + esc(hint) + '</p>' : '') + (actLabel ? '<button class="sec sm" onclick="' + actJs + '">' + esc(actLabel) + '</button>' : '') + '</div>';
+}
+function errorState(retryJs){ var e = emptyState('alert', t('es_err_t'), t('es_err_h'), t('es_retry'), retryJs); return e.replace('empty-ic', 'empty-ic bad'); }
 function esc(s){return String(s == null ? '' : s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 /* GET requests are retried twice on a network failure (a reload or a busy server resets connections); POSTs never, they are not safe to repeat. */
 function api(p, o){
@@ -893,7 +950,7 @@ function toggleTheme(){
 function init(){
   var savedT = ''; try{ savedT = localStorage.getItem('studio_theme') || ''; }catch(e){}
   applyTheme(savedT ? savedT === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
-  applyLang(); $('packView').innerHTML = '<div class="empty">' + t('pick_pack') + '</div>';
+  applyLang(); $('packView').innerHTML = emptyState('layers', t('es_pack_t'), t('es_pack_h'));
   api('/api/options').then(function(o){ OPT = o; fillOptions(); tplBuildGrid(); $('sound').onchange = locks; onStyle(); });
   window.fillPresets = function(){ var ps = window.PRESETS || []; $('preset').innerHTML = ps.map(function(p, i){ var lbl = LANG === 'tr' ? p.name : (p.name_en || (p.name.replace(/\s*\(.*\)\s*$/, '') + (p.brief && p.brief.genre ? ' (' + p.brief.genre + ')' : ''))); return '<option value="' + i + '">' + esc(lbl) + '</option>'; }).join(''); };
   api('/api/presets').then(function(ps){ window.PRESETS = ps; fillPresets(); });
@@ -1229,14 +1286,14 @@ function renderRuns(){
     var passTxt = r.passed > 0 ? (r.passed + '/' + r.variants + ' ' + t('gatesok')) : t('gatesfail');
     var metaChips = [r.style, r.scene, r.character].filter(function(x){ return x && x !== 'none'; }).map(function(x){ return '<span class="chip">' + esc(x) + '</span>'; }).join('');
     return '<div class="run" style="cursor:pointer" tabindex="0" role="button" onkeydown="kbClick(event)" onclick="showRun(\'' + r.id + '\')"><div class="rth-w"><div class="rth"><img alt="" loading="lazy" src="/api/run/' + encodeURIComponent(r.id) + '/thumb/v00.jpg" data-run="' + esc(r.id) + '" onerror="rthMiss(this)"></div><div class="rth-b"><div class="run-top"><div><h4 style="margin:0">' + '' + esc(r.game || r.id) + '</h4><div style="color:var(--mut);font-size:11px;margin-top:2px">' + esc(runDate(r)) + ' · ' + esc(r.id) + '</div></div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()"><span class="chip ' + passCls + '">' + passTxt + '</span>' +
-      '<details class="rmore"><summary title="More actions">⋯</summary><div class="rmenu" style="left:auto;right:0">' +
+      '<details class="rmore"><summary title="More actions" aria-label="More actions"><svg class="ic"><use href="#i-more"/></svg></summary><div class="rmenu" style="left:auto;right:0">' +
       '<button class="sec" onclick="report(\'' + r.id + '\')">' + t('report') + '</button>' +
       '<a href="/api/run/' + encodeURIComponent(r.id) + '/ab.zip" download><button class="sec">' + t('ab_btn') + '</button></a>' +
       '<button class="sec danger" onclick="delRun(\'' + r.id + '\')">' + t('delrun') + '</button>' +
       '</div></details></div></div>' +
       '<div class="chips2"><span class="chip">' + esc(r.module || '?') + '</span>' + metaChips + '</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:6px"><span>' + (r.decided ? t('passed', r.passed, r.variants, r.decided) : t('nodec', r.passed, r.variants)) + (r.pending ? t('pendrev', r.pending) : '') + '</span><span style="color:var(--acc2);font-weight:700;white-space:nowrap;flex-shrink:0;margin-left:12px">' + t('rw_openrun') + '</span></div></div></div></div>';
-  }).join('') : '<div class="empty">' + t('noruns') + '</div>';
+  }).join('') : emptyState('play', t('es_runs_t'), t('es_runs_h'), t('es_runs_a'), "tab('gen')");
 }
 function refresh(){
   api('/api/jobs').then(function(js){
@@ -1259,7 +1316,7 @@ function refresh(){
       $('runModFilter').value = cur;
     }
     renderRuns();
-  });
+  }).catch(function(){ $('runs').innerHTML = errorState('refresh()'); });
 }
 function delRun(id){
   if(!confirm(t('confirm_run'))){ return; }
@@ -1428,7 +1485,22 @@ function rwDecide(vid, kind, ev){
     rwDraw();
   }).catch(function(){});
 }
-function rwSelect(vid){ RW.sel = vid; rwDraw(true); }
+function rwSelect(vid){ RW.sel = vid; rwDraw(true); var c = document.querySelector('.rw-card.sel'); if(c && c.scrollIntoView){ c.scrollIntoView({ block: 'nearest' }); } }
+/* Run page keyboard shortcuts: J/K or arrows move, A approves, R rejects, E edits. Ignored while typing, in the Edit panel, or with a dialog open. */
+document.addEventListener('keydown', function(e){
+  if(e.metaKey || e.ctrlKey || e.altKey || !RW.data || $('p-run').style.display === 'none' || $('rwEdit').style.display !== 'none' || $('modal').classList.contains('on')){ return; }
+  var tg = e.target && e.target.tagName; if(tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA' || (e.target && e.target.isContentEditable)){ return; }
+  var vis = RW.data.variants.filter(rwVis); if(!vis.length){ return; }
+  var i = vis.map(function(v){ return v.id; }).indexOf(RW.sel), k = e.key.toLowerCase();
+  if(k === 'j' || k === 'arrowright' || k === 'arrowdown'){ rwSelect(vis[Math.min(vis.length - 1, i + 1)].id); }
+  else if(k === 'k' || k === 'arrowleft' || k === 'arrowup'){ rwSelect(vis[Math.max(0, i - 1)].id); }
+  else if(i >= 0 && k === 'a'){ rwDecide(RW.sel, 'approved', { stopPropagation: function(){} }); }
+  else if(i >= 0 && k === 'r'){ rwDecide(RW.sel, 'rejected', { stopPropagation: function(){} }); }
+  else if(i >= 0 && k === 'e'){ rwEdit(); }
+  else { return; }
+  e.preventDefault();
+});
+
 function rwDraw(keepFrame){
   var vs = RW.data ? RW.data.variants : []; if(!RW.data){ return; }
   var counts = { all: vs.length, pass: 0, fail: 0, unch: 0, app: 0, und: 0 };
@@ -1440,7 +1512,7 @@ function rwDraw(keepFrame){
     var tag = (v.axes || []).join(' + ') || (v.id === 'v00' ? t('rw_base') : '');
     return '<div class="rw-card' + (RW.sel === v.id ? ' sel' : '') + '" role="listitem" tabindex="0" onkeydown="kbClick(event)" onclick="rwSelect(\'' + esc(v.id) + '\')">' + rwThumb(v) +
       '<div class="rw-row"><span class="rw-id">' + esc(v.id) + '</span>' + rwBadge(v) + '</div><div class="rw-tag">' + esc(tag) + '</div>' +
-      '<div class="rw-acts"><button class="a' + (rwApproved(v) ? ' on' : '') + '" aria-label="' + esc(t('rw_approve', v.id)) + '" onclick="rwDecide(\'' + esc(v.id) + '\',\'approved\',event)">✓</button><button class="r' + (rwRejected(v) ? ' on' : '') + '" aria-label="' + esc(t('rw_reject', v.id)) + '" onclick="rwDecide(\'' + esc(v.id) + '\',\'rejected\',event)">✕</button></div></div>';
+      '<div class="rw-acts"><button class="a' + (rwApproved(v) ? ' on' : '') + '" aria-label="' + esc(t('rw_approve', v.id)) + '" onclick="rwDecide(\'' + esc(v.id) + '\',\'approved\',event)"><svg class="ic"><use href="#i-check"/></svg></button><button class="r' + (rwRejected(v) ? ' on' : '') + '" aria-label="' + esc(t('rw_reject', v.id)) + '" onclick="rwDecide(\'' + esc(v.id) + '\',\'rejected\',event)"><svg class="ic"><use href="#i-x"/></svg></button></div></div>';
   }).join('') : '<div class="rw-empty" style="grid-column:1/-1">' + esc(t('rw_empty')) + '</div>';
   rwInspect(keepFrame);
 }
@@ -1498,7 +1570,7 @@ function twSyncDecBadge(){
     b.textContent = '✗ Rejected'; b.style.background = '#ef444426'; b.style.color = '#e57a6e'; b.style.border = '1px solid #ef444466';
     if(n) n.value = d.note || '';
   } else {
-    b.textContent = 'Pending Review'; b.style.background = 'rgba(163,157,144,.18)'; b.style.color = 'var(--mut)'; b.style.border = '1px solid transparent';
+    b.textContent = 'Pending review'; b.style.background = 'rgba(163,157,144,.18)'; b.style.color = 'var(--mut)'; b.style.border = '1px solid transparent';
     if(n) n.value = '';
   }
 }
@@ -1545,12 +1617,12 @@ function openCompare(runId){
       '<div class="cmp-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px">' +
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px">' +
           '<div style="display:flex;gap:8px;align-items:center;width:100%;justify-content:center"><select id="cmpA" style="width:auto" onchange="cmpChange(\'A\')">' + opts(vA) + '</select>' +
-          '<button class="primary" style="padding:5px 12px;font-size:12px" onclick="cmpPick(\'' + esc(runId) + '\',$(\'cmpA\').value,\'cmpMsgA\')">✓ Pick Winner</button></div>' +
+          '<button class="primary" style="padding:5px 12px;font-size:12px" onclick="cmpPick(\'' + esc(runId) + '\',$(\'cmpA\').value,\'cmpMsgA\')">✓ Pick winner</button></div>' +
           '<div class="phone cmp-ph" id="cmpPA" style="width:270px;height:558px"><iframe id="cmpFA" sandbox="allow-scripts" style="width:390px;height:806px;transform:scale(0.692)"></iframe><button type="button" class="cmp-ov" id="cmpOA" onclick="cmpPlay(\'A\')" aria-label="Play"><img alt="" id="cmpTA"><span>Play</span></button></div>' +
           '<span id="cmpMsgA" class="hint" style="margin:0;color:#7fc08e;font-weight:700"></span></div>' +
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px">' +
           '<div style="display:flex;gap:8px;align-items:center;width:100%;justify-content:center"><select id="cmpB" style="width:auto" onchange="cmpChange(\'B\')">' + opts(vB) + '</select>' +
-          '<button class="primary" style="padding:5px 12px;font-size:12px" onclick="cmpPick(\'' + esc(runId) + '\',$(\'cmpB\').value,\'cmpMsgB\')">✓ Pick Winner</button></div>' +
+          '<button class="primary" style="padding:5px 12px;font-size:12px" onclick="cmpPick(\'' + esc(runId) + '\',$(\'cmpB\').value,\'cmpMsgB\')">✓ Pick winner</button></div>' +
           '<div class="phone cmp-ph" id="cmpPB" style="width:270px;height:558px"><iframe id="cmpFB" sandbox="allow-scripts" style="width:390px;height:806px;transform:scale(0.692)"></iframe><button type="button" class="cmp-ov" id="cmpOB" onclick="cmpPlay(\'B\')" aria-label="Play"><img alt="" id="cmpTB"><span>Play</span></button></div>' +
           '<span id="cmpMsgB" class="hint" style="margin:0;color:#7fc08e;font-weight:700"></span></div>' +
       '</div></div>');
@@ -1588,7 +1660,7 @@ function openTweaker(runId, vid){
         '<div id="twSize" class="hint" style="text-align:center"></div></div>' +
       '<div class="tw-form">' +
       '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--surf);border:1px solid var(--line);margin-bottom:8px">' +
-        '<span id="twDecBadge" style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(163,157,144,.18);color:var(--mut)">Pending Review</span>' +
+        '<span id="twDecBadge" style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(163,157,144,.18);color:var(--mut)">Pending review</span>' +
         '<input id="twDecNote" placeholder="Review note (optional)" style="flex:1;min-width:120px;padding:4px 8px;font-size:12px;margin:0">' +
         '<button class="sec" style="padding:4px 10px;font-size:11px;border-color:#22c55e66;color:#7fc08e" onclick="twDecide(\'approved\')">✓ Approve</button>' +
         '<button class="sec" style="padding:4px 10px;font-size:11px;border-color:#ef444466;color:#e57a6e" onclick="twDecide(\'rejected\')">✗ Reject</button>' +
@@ -1651,7 +1723,7 @@ function openTweaker(runId, vid){
       '</div>' +
       '<div class="err" id="twErr"></div>' +
       '<div style="margin-top:12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center">' +
-        '<button class="primary" onclick="twRender()">Update Preview</button>' +
+        '<button class="primary" onclick="twRender()">Update preview</button>' +
         '<span style="position:relative;display:inline-block">' +
           '<button class="sec" id="twSaveBtn" onclick="event.stopPropagation();$(\'twSavePop\').style.display=$(\'twSavePop\').style.display===\'flex\'?\'none\':\'flex\'">Save ▾</button>' +
           '<div id="twSavePop" style="display:none;position:absolute;bottom:calc(100% + 6px);left:0;min-width:210px;flex-direction:column;gap:4px;padding:6px;border-radius:10px;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 26px rgba(0,0,0,.45);z-index:60">' +
@@ -2331,7 +2403,7 @@ function loadPacks(quiet){
     $('packs').innerHTML = ps.length ? ps.map(function(p){ return '<div class="pk ' + (CUR_PACK === p.id ? 'on' : '') + '" data-pk="' + p.id + '" tabindex="0" role="button" onkeydown="kbClick(event)" onclick="openPack(\'' + p.id + '\')"><span class="pkth">' + (p.cover ? '<img loading="lazy" src="/asset/' + p.id + '/' + p.cover + '" alt="">' : '') + '</span><span class="pkt"><b>' + esc(p.name) + '</b><small>' + esc(p.owner) + ' · ' + p.images + ' ' + t('imgs') + ' · ' + p.audio + ' ' + t('snds') + ' · ' + Math.round(p.bytes / 1000) + ' KB</small></span></div>'; }).join('') : '<div class="hint">' + t('no_pack') + '</div>';
     if(CUR_PACK && ps.some(function(p){ return p.id === CUR_PACK; })){ openPack(CUR_PACK, true); }
     badgePacks(ps.map(function(p){ return p.id; }));
-  });
+  }).catch(function(){ if(!quiet){ $('packs').innerHTML = errorState('loadPacks()'); } });
 }
 var BADGE_RUN = 0;
 function badgePacks(ids){
@@ -2369,7 +2441,7 @@ function openPack(id, keep){
       '<textarea id="agSpec" rows="4" style="width:100%;font-family:monospace;font-size:12px" placeholder="tile:0 = ruby heart gem\ntile:1 = emerald leaf crystal\ncharacter:idle = friendly fox hero\nbackground = sunlit fantasy meadow"></textarea>' +
       '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="sm" onclick="runArtgen(\'' + id + '\')">' + t('ag_btn') + '</button><button class="sec sm" onclick="fillAgSample()">' + t('ag_preset') + '</button><span id="agMsg" class="hint" style="margin:0"></span></div>' +
       '<pre id="agLog" style="display:none;max-height:140px;overflow:auto;font-size:11px;margin-top:8px;padding:8px;background:var(--bg);border-radius:6px"></pre></details>' +
-      '<div id="staged"></div><h3 class="as-h">' + t('as_list', p.assets.length) + '</h3><details class="rolehelp"><summary>' + t('roles') + '</summary><div>' + roleHelp + '</div></details><div class="agrid" id="agrid">' + (p.assets.length ? p.assets.map(function(a){ return assetCard(id, a); }).join('') : '<div class="empty" style="grid-column:1/-1">' + t('noassets') + '</div>') + '</div>';
+      '<div id="staged"></div><h3 class="as-h">' + t('as_list', p.assets.length) + '</h3><details class="rolehelp"><summary>' + t('roles') + '</summary><div>' + roleHelp + '</div></details><div class="agrid" id="agrid">' + (p.assets.length ? p.assets.map(function(a){ return assetCard(id, a); }).join('') : emptyState('image', t('es_assets_t'), t('es_assets_h'))) + '</div>';
     api('/api/artgen/status').then(function(st){ var el = $('agStat'); if(!el){ return; } el.textContent = st.ready ? t('ag_ready') : t('ag_missing'); el.classList.toggle('ok', !!st.ready); el.title = st.info || ''; });
     document.querySelectorAll('#agrid iframe[data-glb]').forEach(function(f){ setFrame(f, f.getAttribute('data-glb')); });
     var d = $('drop'); ['dragover', 'dragenter'].forEach(function(e){ d.addEventListener(e, function(ev){ ev.preventDefault(); d.classList.add('over'); }); }); ['dragleave', 'drop'].forEach(function(e){ d.addEventListener(e, function(ev){ ev.preventDefault(); d.classList.remove('over'); }); });
@@ -2475,14 +2547,14 @@ function aiRefreshPacks(selectId){
 }
 function aiLoadGallery(){
   var pid = $('aiPack').value, host = $('aiGal');
-  if(!pid){ host.innerHTML = '<div class="empty" style="grid-column:1/-1">' + t('ai_no_pack') + '</div>'; return; }
+  if(!pid){ host.innerHTML = emptyState('layers', t('es_aipack_t'), t('es_aipack_h')); return; }
   api('/api/pack/' + pid).then(function(p){
     var imgs = (p.assets || []).filter(function(a){ return a.kind === 'image'; });
     $('aiGalSub').textContent = p.name + ' · ' + imgs.length + ' assets';
     host.innerHTML = imgs.length ? imgs.map(function(a){
       var tag = a.tags && a.tags.length ? (':' + a.tags[0]) : '';
       return '<div class="ai-tile"><img src="/asset/' + pid + '/' + a.id + '" alt=""><small><b>' + esc(a.role + tag) + '</b> ' + esc(a.label || '') + '</small></div>';
-    }).join('') : '<div class="empty" style="grid-column:1/-1">' + t('noassets') + '</div>';
+    }).join('') : emptyState('image', t('es_assets_t'), t('es_assets_h'));
   });
 }
 function aiQuickPack(){
@@ -2557,7 +2629,7 @@ function aiRenderQueue(){
     go.style.opacity = AI_Q.length ? '1' : '.48';
     go.textContent = AI_Q.length ? ('Generate ' + AI_Q.length + ' Assets (~' + Math.max(1, Math.round(AI_Q.length * 0.5)) + ' min)') : t('ai_gen_btn');
   }
-  if(!AI_Q.length){ host.innerHTML = '<div class="empty" style="padding:14px">' + t('ai_empty_q') + '</div>'; return; }
+  if(!AI_Q.length){ host.innerHTML = emptyState('spark', t('es_q_t'), t('es_q_h')); return; }
   host.innerHTML = AI_Q.map(function(x, i){
     return '<div class="ai-row"><b>' + esc(x.key) + '</b><span title="' + esc(x.prompt) + '">' + esc(x.prompt) + '</span><button class="sec sm danger" onclick="aiRemove(' + i + ')">×</button></div>';
   }).join('');
@@ -2648,6 +2720,8 @@ function anaSub(id){
   });
   document.querySelectorAll('#anaTabs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-at') === id); });
 }
+/* A rate as a thin bar plus the number, for the Insights tables. */
+function pbar(v, kind){ return v == null ? '—' : '<span class="pb"><i class="' + kind + '" style="width:' + Math.max(3, Math.min(100, v)) + '%"></i></span>' + v + '%'; }
 function loadAnalytics(){
   onSimGame();
   loadUa();
@@ -2658,25 +2732,25 @@ function loadAnalytics(){
     if(a.recall != null && a.recall < 50){ verdict.push(t('ana_recall', a.recall)); }
     if(k.gate_pass_rate != null && k.accept_rate != null && k.gate_pass_rate - k.accept_rate > 40){ verdict.push(t('ana_gap', k.gate_pass_rate, k.accept_rate)); }
     $('anaKpis').innerHTML = (verdict.length ? '<div style="grid-column:1/-1;padding:10px 14px;border-left:4px solid #c98a1b;background:var(--card2,rgba(201,138,27,.08));border-radius:10px;font-size:13px;line-height:1.5"><b>' + t('ana_read') + '</b> ' + verdict.join(' ') + '</div>' : '') +
-      '<div class="kpi"><small>Total Runs</small><b>' + (k.total_runs || 0) + '</b></div>' +
-      '<div class="kpi"><small>Total Variants</small><b>' + (k.total_variants || 0) + '</b></div>' +
-      '<div class="kpi"><small>Gate Pass Rate</small><b>' + (k.gate_pass_rate != null ? k.gate_pass_rate + '%' : '—') + '</b></div>' +
-      '<div class="kpi"><small>Avg Build Time</small><b>' + (k.avg_run_sec != null ? k.avg_run_sec + ' s' : '—') + '</b></div>' +
-      '<div class="kpi"><small>Human Decisions</small><b>' + (k.total_decisions || 0) + '</b></div>' +
-      '<div class="kpi"><small>Human Accept Rate</small><b>' + (k.accept_rate != null ? k.accept_rate + '%' : '—') + '</b></div>';
+      '<div class="kpi"><small>' + L('Total Runs', 'Toplam üretim') + '</small><b>' + (k.total_runs || 0) + '</b></div>' +
+      '<div class="kpi"><small>' + L('Total Variants', 'Toplam varyant') + '</small><b>' + (k.total_variants || 0) + '</b></div>' +
+      '<div class="kpi"><small>' + L('Gate Pass Rate', 'Kapı geçme oranı') + '</small><b>' + (k.gate_pass_rate != null ? k.gate_pass_rate + '%' : '—') + '</b></div>' +
+      '<div class="kpi"><small>' + L('Avg Build Time', 'Ort. üretim süresi') + '</small><b>' + (k.avg_run_sec != null ? k.avg_run_sec + ' s' : '—') + '</b></div>' +
+      '<div class="kpi"><small>' + L('Human Decisions', 'İnsan kararı') + '</small><b>' + (k.total_decisions || 0) + '</b></div>' +
+      '<div class="kpi"><small>' + L('Human Accept Rate', 'İnsan kabul oranı') + '</small><b>' + (k.accept_rate != null ? k.accept_rate + '%' : '—') + '</b></div>';
     var mChips = ['precision','recall','f1','accuracy'].map(function(x){ return '<span class="chip acc">' + x.toUpperCase() + ': ' + (a[x] != null ? a[x] + '%' : '—') + '</span>'; }).join(' ');
     $('anaJudge').innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap">' + mChips + '</div>' +
       '<div class="cm-grid">' +
-      '<div class="cm-cell"><small>True Positive (Warned &amp; Not Accepted)</small><b>' + (a.tp || 0) + '</b></div>' +
-      '<div class="cm-cell"><small>False Positive (Warned &amp; Accepted)</small><b>' + (a.fp || 0) + '</b></div>' +
-      '<div class="cm-cell"><small>False Negative (No Warn &amp; Not Accepted)</small><b>' + (a.fn || 0) + '</b></div>' +
-      '<div class="cm-cell"><small>True Negative (No Warn &amp; Accepted)</small><b>' + (a.tn || 0) + '</b></div></div>';
-    $('anaMod').innerHTML = (d.by_module && d.by_module.length) ? ('<table class="atbl"><tr><th>Module</th><th>Runs</th><th>Variants</th><th>Pass %</th><th>Avg s</th><th>Accept</th></tr>' +
-      d.by_module.map(function(r){ return '<tr><td><b>' + esc(r.module) + '</b></td><td>' + r.runs + '</td><td>' + r.variants + '</td><td>' + (r.pass_rate != null ? r.pass_rate + '%' : '—') + '</td><td>' + (r.avg_sec != null ? r.avg_sec : '—') + '</td><td>' + (r.decided ? (r.accepted + '/' + r.decided) : '—') + '</td></tr>'; }).join('') + '</table>') : '<div class="empty">No runs yet.</div>';
-    $('anaAxis').innerHTML = (d.by_axis && d.by_axis.length) ? ('<table class="atbl"><tr><th>Axis</th><th>Variants</th><th>Gate Pass %</th><th>Human Accept %</th></tr>' +
-      d.by_axis.map(function(r){ return '<tr><td><b>' + esc(r.axis) + '</b></td><td>' + r.variants + '</td><td>' + r.pass_rate + '%</td><td>' + (r.accept_rate != null ? r.accept_rate + '%' : '—') + '</td></tr>'; }).join('') + '</table>') : '<div class="empty">No variant axes yet.</div>';
-    $('anaGates').innerHTML = (d.top_gates && d.top_gates.length) ? ('<table class="atbl"><tr><th>Gate</th><th>Failures</th></tr>' +
-      d.top_gates.map(function(g){ return '<tr><td><code>' + esc(gateLabel(g.gate)) + '</code></td><td><b>' + g.failures + '</b></td></tr>'; }).join('') + '</table>') : '<div class="empty">0 gate failures recorded!</div>';
+      '<div class="cm-cell"><small>' + L('True Positive (Warned &amp; Not Accepted)', 'Doğru pozitif (uyarıldı, kabul edilmedi)') + '</small><b>' + (a.tp || 0) + '</b></div>' +
+      '<div class="cm-cell"><small>' + L('False Positive (Warned &amp; Accepted)', 'Yanlış pozitif (uyarıldı, kabul edildi)') + '</small><b>' + (a.fp || 0) + '</b></div>' +
+      '<div class="cm-cell"><small>' + L('False Negative (No Warn &amp; Not Accepted)', 'Yanlış negatif (uyarı yok, kabul edilmedi)') + '</small><b>' + (a.fn || 0) + '</b></div>' +
+      '<div class="cm-cell"><small>' + L('True Negative (No Warn &amp; Accepted)', 'Doğru negatif (uyarı yok, kabul edildi)') + '</small><b>' + (a.tn || 0) + '</b></div></div>';
+    $('anaMod').innerHTML = (d.by_module && d.by_module.length) ? ('<table class="atbl"><tr><th>' + L('Module', 'Modül') + '</th><th>' + L('Runs', 'Üretim') + '</th><th>' + L('Variants', 'Varyant') + '</th><th>' + L('Pass %', 'Geçme %') + '</th><th>' + L('Avg s', 'Ort. sn') + '</th><th>' + L('Accept', 'Kabul') + '</th></tr>' +
+      d.by_module.map(function(r){ return '<tr><td><b>' + esc(r.module) + '</b></td><td>' + r.runs + '</td><td>' + r.variants + '</td><td>' + pbar(r.pass_rate, 'ok') + '</td><td>' + (r.avg_sec != null ? r.avg_sec : '—') + '</td><td>' + (r.decided ? (r.accepted + '/' + r.decided) : '—') + '</td></tr>'; }).join('') + '</table>') : '<div class="empty">' + L('No runs yet.', 'Henüz üretim yok.') + '</div>';
+    $('anaAxis').innerHTML = (d.by_axis && d.by_axis.length) ? ('<table class="atbl"><tr><th>' + L('Axis', 'Eksen') + '</th><th>' + L('Variants', 'Varyant') + '</th><th>' + L('Gate pass %', 'Kapı geçme %') + '</th><th>' + L('Human accept %', 'İnsan kabul %') + '</th></tr>' +
+      d.by_axis.map(function(r){ return '<tr><td><b>' + esc(r.axis) + '</b></td><td>' + r.variants + '</td><td>' + pbar(r.pass_rate, 'ok') + '</td><td>' + pbar(r.accept_rate, 'acc') + '</td></tr>'; }).join('') + '</table>') : '<div class="empty">' + L('No variant axes yet.', 'Henüz varyant ekseni yok.') + '</div>';
+    $('anaGates').innerHTML = (d.top_gates && d.top_gates.length) ? ('<table class="atbl"><tr><th>' + L('Gate', 'Kapı') + '</th><th>' + L('Failures', 'Hata') + '</th></tr>' +
+      d.top_gates.map(function(g){ return '<tr><td><code>' + esc(gateLabel(g.gate)) + '</code></td><td><b>' + g.failures + '</b></td></tr>'; }).join('') + '</table>') : '<div class="empty">' + L('No gate failures recorded.', 'Kayıtlı kapı hatası yok.') + '</div>';
     runSql();
   });
 }

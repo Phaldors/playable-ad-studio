@@ -379,6 +379,45 @@ def test_run_page_grid_filters_inspector_and_approval(tmp_path, monkeypatch):
         srv.server_close()
 
 
+def test_run_page_keyboard_shortcuts(tmp_path, monkeypatch):
+    """J/K move the selection, A approves, R rejects; keys are ignored while typing in a field."""
+    from playwright.sync_api import sync_playwright
+    srv, port, runs = _server(tmp_path, monkeypatch)
+    base = f"http://127.0.0.1:{port}"
+    try:
+        m = T.run({"module": "match3", "base": {"title": "Keys"}, "matrix": {"palette": [1, 2, 3]}}, runs, check_variants=False, log=lambda *_: None)
+        rid = Path(m["out"]).name
+        with sync_playwright() as p:
+            b = p.chromium.launch(channel="chrome", headless=True)
+            pg = b.new_page(viewport={"width": 1280, "height": 900})
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(f"{base}/#run/{rid}")
+            pg.wait_for_selector(".rw-card")
+            first = pg.evaluate("RW.sel")
+            pg.keyboard.press("j")
+            pg.wait_for_function("(f) => RW.sel !== f", arg=first)
+            second = pg.evaluate("RW.sel")
+            pg.keyboard.press("k")
+            pg.wait_for_function("(f) => RW.sel === f", arg=first)
+            pg.keyboard.press("j")
+            pg.wait_for_function("(f) => RW.sel === f", arg=second)
+            pg.keyboard.press("a")
+            pg.wait_for_function("document.getElementById('rwExp').textContent.includes('(1)')")
+            pg.keyboard.press("r")                                                          # reject flips the same variant
+            pg.wait_for_function("document.getElementById('rwExp').textContent.includes('(0)')")
+            pg.click("#rwBar .rw-f:has-text('All')")
+            pg.evaluate("document.body.insertAdjacentHTML('beforeend', '<input id=\"kb_probe\">')")
+            pg.focus("#kb_probe")
+            pg.keyboard.type("ajr")                                                         # typing must not approve or move
+            assert pg.evaluate("RW.sel") == second and "(0)" in pg.inner_text("#rwExp")
+            b.close()
+        assert not errs
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
 def test_template_preview_thumbnails_are_made_once_and_served(tmp_path, monkeypatch):
     """Create's template cards: 404 before, one picture per template after, served as jpeg; an unknown name is refused."""
     import urllib.error
