@@ -8,6 +8,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com). The project is a 
 - **Fix Assets (asset repair):** one-click repair of sprites and 3D models in an asset pack, with before/after, restore and a check against the real ad's gates (automatic undo if a gate gets worse). Regeneration with local FLUX for sprites that cannot be repaired (cut off or opaque): edit model, style LoRA, hue correction, candidates scored by similarity to the original, and a choose-from-candidates step when the result is clean but not clearly the same sprite. Shared slot table and `Assets.fit3d` / `Assets.fitShadow` for 3D, texture downscaling, optional mesh simplification (`pip install .[mesh]`), shared FLUX worker (`studio/flux_worker.py`), upload warnings, VLM QA link.
 - Weekly and manual browser CI job (`.github/workflows/ci.yml`), clean-install check script.
 
+### Added (first run and edit panel)
+- Runs tab: when there are no productions it offers **Load a sample project**, which starts a normal template run (no model needed) so Studio, Insights and the review flow have something to show.
+- Edit panel: labels, buttons, placeholders, tooltips and hints are translated in Turkish mode (a lookup table applied to the panel and to texts it sets later; data names such as pack, scene and style values stay as they are).
+
+### Fixed
+- Edit panel: the `goal` slider used the match3 score range (90-600), so a `tap_score` goal of 14 jumped to 90 and the render failed with "Input should be less than or equal to 50". Values outside a slider's range now get a plain number field.
+
 ### Added (run page)
 - Studio: opening a production now shows a full page (`#run/<id>`, survives reload) instead of a modal: card grid with first-frame thumbnails (made once per variant in the background, cached under `runs/<run>/thumbs/`), filter chips with counts (all, passed, failed, not checked, approved, undecided), approve and reject on every card, an inspector with a live preview, what differs from the base, the gate result and the decision, and an "Export approved (N)" button. A/B Compare, Video and QA Report stay as buttons on the page; Edit opens the existing tweaker. The preview is removed when you leave the page, so a playing game stops making sound.
 

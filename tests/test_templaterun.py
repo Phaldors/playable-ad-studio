@@ -552,3 +552,58 @@ def test_ab_compare_plays_one_phone_at_a_time(tmp_path, monkeypatch):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_edit_panel_is_turkish_and_keeps_small_goal_values(tmp_path, monkeypatch):
+    """In Turkish mode the edit panel's labels, buttons and hints are translated; a tap_score goal of 14 is not forced up to the match3 slider range (which the schema then refuses)."""
+    from playwright.sync_api import sync_playwright
+    srv, port, runs = _server(tmp_path, monkeypatch)
+    base = f"http://127.0.0.1:{port}"
+    try:
+        m = T.run({"module": "tap_score", "base": {"title": "Tr Test"}, "matrix": {"palette": [1]}}, runs, check_variants=False, log=lambda *_: None)
+        rid = Path(m["out"]).name
+        with sync_playwright() as p:
+            b = p.chromium.launch(channel="chrome", headless=True)
+            pg = b.new_page(viewport={"width": 1280, "height": 900})
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(f"{base}/?lang=tr#run/{rid}")
+            pg.wait_for_selector(".rw-card")
+            pg.evaluate("rwEdit()")
+            pg.wait_for_function("document.getElementById('twTitle') && document.getElementById('twTitle').value !== '' && document.querySelectorAll('#twParams input').length > 0")
+            pg.wait_for_timeout(1500)
+            text = pg.inner_text("#twModal")
+            for want in ("Önizlemeyi güncelle", "Varyant", "Dışa aktarma hedefi", "Kalite kontrolleri", "Ayrıntılar"):
+                assert want in text, want
+            for left in ("Update preview", "Export Target", "QA checks", "Pending review"):
+                assert left not in text, left
+            assert pg.get_attribute("#twDecNote", "placeholder") == "İnceleme notu (isteğe bağlı)"
+            assert pg.evaluate("twCollectConfig().params.goal") == 14 and pg.inner_text("#twErr") == ""
+            b.close()
+        assert not errs, errs
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_empty_runs_offer_a_sample_project(tmp_path, monkeypatch):
+    """With no runs the Runs tab offers a sample project; one click starts a template run that ends as a normal run card."""
+    from playwright.sync_api import sync_playwright
+    srv, port, runs = _server(tmp_path, monkeypatch)
+    base = f"http://127.0.0.1:{port}"
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(channel="chrome", headless=True)
+            pg = b.new_page(viewport={"width": 1280, "height": 900})
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(f"{base}/#runs")
+            pg.wait_for_selector(".empty-card")
+            pg.click(".empty-card >> text=Load a sample project")
+            pg.wait_for_selector(".run", timeout=240000)
+            assert "Sample" in pg.inner_text(".run")
+            b.close()
+        assert not errs, errs
+    finally:
+        srv.shutdown()
+        srv.server_close()

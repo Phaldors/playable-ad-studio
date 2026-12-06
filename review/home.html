@@ -554,7 +554,7 @@ nav button{padding:6px 10px}
   <div class="card">
    <h2 data-i="runs_t"></h2><p class="s" data-i="runs_s"></p>
    <div class="runs-bar">
-    <input id="runSearch" placeholder="Search productions…" oninput="renderRuns()">
+    <input id="runSearch" placeholder="Search productions…" data-ph="run_search" oninput="renderRuns()">
     <select id="runModFilter" onchange="renderRuns()"><option value="">All modules</option></select>
     <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600;cursor:pointer"><input type="checkbox" id="runHideFail" onchange="renderRuns()" style="width:auto"> <span data-i="hidefail"></span></label>
     <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600;cursor:pointer"><input type="checkbox" id="runHideDemo" checked onchange="renderRuns()" style="width:auto"> <span data-i="hidedemo"></span></label>
@@ -855,7 +855,7 @@ var I = {
  appr_btn:['Export approved ({0})','Onaylıları indir ({0})'], appr_tip:['One zip: every approved variant for all six ad networks, with a report','Tek zip: onaylanan her varyant, altı reklam ağı için, raporla birlikte'], appr_none:['Approve at least one variant first','Önce en az bir varyantı onayla'],
  tplbk:['Use brand colours (the palette axis is switched off while this is on)','Marka renklerini kullan (açıkken palet ekseni kapanır)'], tplbk_ok:['Colours pass the contrast rules unchanged.','Renkler kontrast kurallarını olduğu gibi geçiyor.'], tplbk_adj:['Adjusted to keep text and button readable: {0}','Okunabilirlik için ayarlandı: {0}'],
  how1:['Pick a template that fits the game','Oyuna uyan bir şablon seç'], how2:['Choose what should vary','Neyin değişeceğini seç'], how3:['Review and export in Studio','Studio\'da incele ve dışa aktar'],
- es_runs_t:['No productions yet','Henüz üretim yok'], es_runs_h:['Pick a template on the Create tab to make your first set of variants.','İlk varyant setini üretmek için Create sekmesinde bir şablon seç.'], es_runs_a:['Go to Create','Create\'e git'], es_pack_t:['No pack selected','Paket seçilmedi'], es_pack_h:['Pick a pack on the left, or create one to add art and sound.','Soldan bir paket seç ya da görsel ve ses eklemek için yeni bir paket oluştur.'], es_assets_t:['This pack is empty','Bu paket boş'], es_assets_h:['Drop images, sounds or .glb models above, or generate art with the local model.','Yukarıya görsel, ses ya da .glb modeli bırak; ya da yerel modelle görsel üret.'], es_aipack_t:['Choose a pack first','Önce bir paket seç'], es_aipack_h:['Generated sprites are saved into a pack. Pick one above or create a new one.','Üretilen görseller bir pakete kaydedilir. Yukarıdan seç ya da yenisini oluştur.'], es_q_t:['The queue is empty','Kuyruk boş'], es_q_h:['Describe something above, or start from a preset.','Yukarıda bir şey tarif et ya da hazır bir ayarla başla.'], es_err_t:['Could not load this','Yüklenemedi'], es_err_h:['The studio server did not answer. Check that it is running, then try again.','Stüdyo sunucusu yanıt vermedi. Çalıştığından emin ol, sonra tekrar dene.'], es_retry:['Try again','Tekrar dene'], ana_h_judge:['Vision judge vs. human agreement','Görsel yargıç ve insan uyumu'], ana_p_judge:['Confusion matrix and metrics, computed in SQL over <code>decisions.jsonl</code>.','<code>decisions.jsonl</code> üzerinde SQL ile hesaplanan karışıklık matrisi ve metrikler.'],
+ es_runs_t:['No productions yet','Henüz üretim yok'], es_runs_h:['Pick a template on the Create tab to make your first set of variants.','İlk varyant setini üretmek için Create sekmesinde bir şablon seç.'], run_search:['Search productions…','Üretimlerde ara…'], es_runs_s:['Load a sample project','Örnek proje yükle'], es_sample_err:['Could not start the sample project','Örnek proje başlatılamadı'], es_runs_a:['Go to Create','Create\'e git'], es_pack_t:['No pack selected','Paket seçilmedi'], es_pack_h:['Pick a pack on the left, or create one to add art and sound.','Soldan bir paket seç ya da görsel ve ses eklemek için yeni bir paket oluştur.'], es_assets_t:['This pack is empty','Bu paket boş'], es_assets_h:['Drop images, sounds or .glb models above, or generate art with the local model.','Yukarıya görsel, ses ya da .glb modeli bırak; ya da yerel modelle görsel üret.'], es_aipack_t:['Choose a pack first','Önce bir paket seç'], es_aipack_h:['Generated sprites are saved into a pack. Pick one above or create a new one.','Üretilen görseller bir pakete kaydedilir. Yukarıdan seç ya da yenisini oluştur.'], es_q_t:['The queue is empty','Kuyruk boş'], es_q_h:['Describe something above, or start from a preset.','Yukarıda bir şey tarif et ya da hazır bir ayarla başla.'], es_err_t:['Could not load this','Yüklenemedi'], es_err_h:['The studio server did not answer. Check that it is running, then try again.','Stüdyo sunucusu yanıt vermedi. Çalıştığından emin ol, sonra tekrar dene.'], es_retry:['Try again','Tekrar dene'], ana_h_judge:['Vision judge vs. human agreement','Görsel yargıç ve insan uyumu'], ana_p_judge:['Confusion matrix and metrics, computed in SQL over <code>decisions.jsonl</code>.','<code>decisions.jsonl</code> üzerinde SQL ile hesaplanan karışıklık matrisi ve metrikler.'],
  ana_h_mod:['Module performance','Modül performansı'], ana_p_mod:['Per game module: runs, variants, gate pass rate and human accepts.','Oyun modülü başına üretim, varyant, kapı geçme oranı ve insan kabulleri.'],
  ana_h_axis:['A/B axis performance','A/B eksen performansı'], ana_p_axis:['Gate pass rate and human acceptance rate per variation axis.','Her varyasyon ekseni için kapı geçme ve insan kabul oranı.'],
  ana_h_gates:['Top failing gates','En çok hata veren kapılar'], ana_p_gates:['The gates that fail most often across all variants.','Tüm varyantlarda en sık kalan kapılar.'],
@@ -897,6 +897,7 @@ function t(k){ var e = I[k]; if(!e){ return k; } var s = e[LANG === 'tr' ? 1 : 0
 function setLang(l){ LANG = l; try { localStorage.setItem('pas_lang', l); } catch(e){} applyLang(); }
 function applyLang(){
   document.documentElement.lang = LANG; $('l-en').classList.toggle('on', LANG === 'en'); $('l-tr').classList.toggle('on', LANG === 'tr');
+  document.querySelectorAll('[data-ph]').forEach(function(el){ el.placeholder = t(el.getAttribute('data-ph')); });
   document.querySelectorAll('[data-i]').forEach(function(el){ var v = t(el.getAttribute('data-i')); if(el.getAttribute('data-h')){ el.innerHTML = v; } else { el.textContent = v; } });
   $('steps').innerHTML = t('steps').map(function(x){ return '<li>' + x + '</li>'; }).join('');
   var so = $('sound').options; so[0].textContent = t('snd_on'); so[1].textContent = t('snd_off');
@@ -912,8 +913,8 @@ function howShow(){ var on = true; try{ on = localStorage.getItem('pas_how') !==
 document.addEventListener('DOMContentLoaded', howShow);
 /* Strings that live inside JS-built markup: pick by language without a dictionary key. */
 function L(en, tr){ return LANG === 'tr' ? tr : en; }
-function emptyState(icon, title, hint, actLabel, actJs){
-  return '<div class="empty-card" style="grid-column:1/-1"><div class="empty-ic"><svg class="ic"><use href="#i-' + icon + '"/></svg></div><b>' + esc(title) + '</b>' + (hint ? '<p>' + esc(hint) + '</p>' : '') + (actLabel ? '<button class="sec sm" onclick="' + actJs + '">' + esc(actLabel) + '</button>' : '') + '</div>';
+function emptyState(icon, title, hint, actLabel, actJs, act2Label, act2Js){
+  return '<div class="empty-card" style="grid-column:1/-1"><div class="empty-ic"><svg class="ic"><use href="#i-' + icon + '"/></svg></div><b>' + esc(title) + '</b>' + (hint ? '<p>' + esc(hint) + '</p>' : '') + (actLabel ? '<button class="sec sm" onclick="' + actJs + '">' + esc(actLabel) + '</button>' : '') + (act2Label ? ' <button class="sec sm" onclick="' + act2Js + '">' + esc(act2Label) + '</button>' : '') + '</div>';
 }
 function errorState(retryJs){ var e = emptyState('alert', t('es_err_t'), t('es_err_h'), t('es_retry'), retryJs); return e.replace('empty-ic', 'empty-ic bad'); }
 function esc(s){return String(s == null ? '' : s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -1254,6 +1255,13 @@ function tplPlan(){
     box.textContent = (ng ? t('tpl_plan_ng', r.count) : t('tpl_plan', r.count, Math.max(1, Math.ceil(r.est_seconds / 60)))) + (r.skipped ? t('tpl_plan_skip', r.skipped) : '');
   });
 }
+function loadSample(){
+  var spec = { module: 'tap_score', base: { title: 'Sample · Pop Party', language: LANG === 'tr' ? 'tr' : 'en' }, matrix: { palette: [0, 1, 2], style: ['polished', 'jelly'] }, limit: 6 };
+  api('/api/template-run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ spec: spec, options: { gates: true } }) }).then(function(r){
+    if(!r.ok){ alert(r.error || t('es_sample_err')); return; }
+    startLoading(r.id, { game_name: spec.base.title, genre: 'tap_score', preferred_module: 'tap_score' });
+  }).catch(function(){ alert(t('es_sample_err')); });
+}
 function tplGenerate(){
   $('tplErr').textContent = ''; if(!TPL.module){ $('tplErr').textContent = t('tpl_none'); return; }
   $('tplGo').disabled = true;
@@ -1293,7 +1301,7 @@ function renderRuns(){
       '</div></details></div></div>' +
       '<div class="chips2"><span class="chip">' + esc(r.module || '?') + '</span>' + metaChips + '</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:6px"><span>' + (r.decided ? t('passed', r.passed, r.variants, r.decided) : t('nodec', r.passed, r.variants)) + (r.pending ? t('pendrev', r.pending) : '') + '</span><span style="color:var(--acc2);font-weight:700;white-space:nowrap;flex-shrink:0;margin-left:12px">' + t('rw_openrun') + '</span></div></div></div></div>';
-  }).join('') : emptyState('play', t('es_runs_t'), t('es_runs_h'), t('es_runs_a'), "tab('gen')");
+  }).join('') : emptyState('play', t('es_runs_t'), t('es_runs_h'), t('es_runs_a'), "tab('gen')", t('es_runs_s'), "loadSample()");
 }
 function refresh(){
   api('/api/jobs').then(function(js){
@@ -1312,7 +1320,7 @@ function refresh(){
     if($('runModFilter')){
       var cur = $('runModFilter').value, mods = [];
       ALL_RUNS.forEach(function(r){ if(r.module && mods.indexOf(r.module) < 0){ mods.push(r.module); } });
-      $('runModFilter').innerHTML = '<option value="">All modules (' + ALL_RUNS.length + ')</option>' + mods.sort().map(function(m){ return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('');
+      $('runModFilter').innerHTML = '<option value="">' + L('All modules', 'Tüm modüller') + ' (' + ALL_RUNS.length + ')</option>' + mods.sort().map(function(m){ return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('');
       $('runModFilter').value = cur;
     }
     renderRuns();
@@ -1638,6 +1646,62 @@ function cmpPick(runId, vid, msgId){
     if(r.ok && $(msgId)){ $(msgId).textContent = '✓ ' + vid + ' Approved as Winner!'; refresh(); }
   });
 }
+/* Edit panel: the panel is built from long English strings; in Turkish mode exact texts are mapped through this table (also for texts the panel sets later). Data values (pack names, scenes, styles, languages) are left as they are. */
+var TW_TR = {
+ '← Variants':'← Varyantlar', 'Pending review':'İnceleme bekliyor', 'Approved':'Onaylandı', 'Rejected':'Reddedildi', '✓ Approve':'✓ Onayla', '✗ Reject':'✗ Reddet',
+ 'Variant':'Varyant', 'Export Target':'Dışa aktarma hedefi', 'All 6 Networks + RL (.zip)':'6 ağın hepsi + RL (.zip)', 'Standalone HTML':'Tek başına HTML',
+ 'Content — title, CTA, hook, win text':'İçerik: başlık, CTA, kanca, kazanma metni', 'Title':'Başlık', 'CTA':'CTA', 'Hook':'Kanca', 'Win text':'Kazanma metni',
+ 'Look & sound — pack, mascot, style, language, music, palette':'Görünüm ve ses: paket, maskot, stil, dil, müzik, palet',
+ 'Asset Pack (2D / 3D .glb & Audio)':'Varlık paketi (2D / 3D .glb ve ses)', 'None (built-in art)':'Yok (yerleşik görsel)', 'Character / Mascot (2D AI)':'Karakter / maskot (2D YZ)', 'AI Pack Mascot':'Paket maskotu (YZ)', 'None':'Yok',
+ 'Style':'Stil', 'Language':'Dil', 'Sound':'Ses', 'On':'Açık', 'Off':'Kapalı', 'Music Theme':'Müzik teması', 'Auto (pack or synth)':'Otomatik (paket veya sentez)', 'Pack Music (uploaded)':'Paket müziği (yüklenen)',
+ 'Scene (fallback)':'Sahne (yedek)', 'Palette':'Palet', 'Details — gameplay sliders and RL auto-balance':'Ayrıntılar: oynanış kaydırıcıları ve RL otomatik denge',
+ 'RL Difficulty & Auto-Balance':'RL zorluk ve otomatik denge', 'Too Hard':'Çok zor', 'Easy':'Kolay', 'Sweet Spot':'İdeal nokta', 'Hard':'Zor', 'Balanced':'Dengeli',
+ 'Random Bot':'Rastgele bot', 'Q-Learning RL':'Q-Learning RL', 'Avg Duration':'Ort. süre', 'Skill Gap':'Beceri farkı', 'Local AI & QA':'Yerel YZ ve kalite kontrol', '100% Local · $0':'%100 yerel · 0 $',
+ 'QA checks':'Kalite kontrolleri', 'VLM Visual QA':'VLM görsel kontrol', 'Fix Assets':'Varlıkları onar', '4 UA Hooks (A/B)':'4 UA kancası (A/B)',
+ 'VLM Visual QA is advisory.':'VLM görsel kontrol yalnızca tavsiye niteliğindedir.', 'not reliably':'güvenilir biçimde değil',
+ 'Update preview':'Önizlemeyi güncelle', 'Save ▾':'Kaydet ▾', 'Save as New Variant (A/B)':'Yeni varyant olarak kaydet (A/B)', 'Export':'Dışa aktar',
+ 'Phone Portrait (9:16)':'Telefon dikey (9:16)', 'Phone Landscape (16:9)':'Telefon yatay (16:9)', 'Tablet Portrait (3:4)':'Tablet dikey (3:4)', 'Tablet Landscape (4:3)':'Tablet yatay (4:3)',
+ 'Review note (optional)':'İnceleme notu (isteğe bağlı)', 'Primary BG':'Ana arka plan', 'Accent':'Vurgu', 'CTA BG':'CTA arka planı',
+ 'Check the selected asset pack for shadows, loose specks, bad framing and low contrast, and repair them':'Seçili paketi gölge, dağınık lekeler, kötü kadraj ve düşük kontrast için tara ve onar',
+ 'Saving…':'Kaydediliyor…', 'Saving as new variant…':'Yeni varyant olarak kaydediliyor…', 'Running 36 headless Chrome strict gates…':'36 katı kapı başsız Chrome ile çalışıyor…',
+ 'Packaging 6 Ad Networks + RL report (.zip)…':'6 reklam ağı + RL raporu paketleniyor (.zip)…', 'Generating n8n workflow JSON…':'n8n iş akışı JSON\'u üretiliyor…',
+ '✓ Downloaded n8n Workflow JSON (ready for Import from File)':'✓ n8n iş akışı JSON\'u indirildi (Dosyadan içe aktar ile kullanıma hazır)',
+ 'Simulating Random, Greedy & Q-Learning RL agents…':'Rastgele, açgözlü ve Q-Learning RL ajanları simüle ediliyor…', 'Render error':'Oluşturma hatası',
+ 'Repair automatically':'Otomatik onar', '↩ Restore original':'↩ Orijinali geri yükle', 'Keep the original':'Orijinali koru', 'Use this':'Bunu kullan', 'Fixing…':'Onarılıyor…', 'Auto-Fix with AI':'YZ ile otomatik onar',
+ 'Describe the sprite first':'Önce görseli tarif et',
+ 'Measured on 108 test ads (experiment 012): it flags a missing (12/12) or off-screen (12/12) CTA, but':'108 test reklamında ölçüldü (deney 012): eksik (12/12) veya ekran dışı (12/12) CTA\'yı yakalar, ama',
+ 'a covered (5/12), washed-out (1/12) or tiny (0/12) one. A PASS is not a readability check; the gate QA decides.':'örtülü (5/12), solmuş (1/12) veya küçük (0/12) olanı güvenilir yakalamaz. GEÇTİ bir okunabilirlik kontrolü değildir; karar kapı kontrolündedir.',
+ 'Live Q-Learning simulation updates automatically as you adjust sliders, or pick a target preset above.':'Kaydırıcıları ayarladıkça canlı Q-Learning simülasyonu otomatik güncellenir; ya da yukarıdan bir hedef seç.',
+ '[Universal RL Policy Estimator] High difficulty: even trained RL struggles — great for \'Hard\' hooks or ease params for higher completion.':'[Evrensel RL politika tahmincisi] Yüksek zorluk: eğitilmiş RL bile zorlanıyor. \'Zor\' kancalar için iyi; daha yüksek tamamlama için parametreleri kolaylaştır.'
+};
+var TW_TR_PRE = [['Error: ', 'Hata: '], ['✓ Saved as ', '✓ Kaydedildi: '], ['Overwrite current (', 'Mevcut olanın üzerine yaz (']];
+function twTrStr(x){
+  var k = x.trim(); if(!k){ return x; }
+  var r = TW_TR[k]; if(r){ return x.replace(k, r); }
+  for(var i = 0; i < TW_TR_PRE.length; i++){ if(k.indexOf(TW_TR_PRE[i][0]) === 0){ return x.replace(TW_TR_PRE[i][0], TW_TR_PRE[i][1]); } }
+  return x;
+}
+function twTr(root){
+  if(LANG !== 'tr' || !root){ return; }
+  if(root.nodeType === 3){ var v = twTrStr(root.nodeValue); if(v !== root.nodeValue){ root.nodeValue = v; } return; }
+  if(root.nodeType !== 1){ return; }
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, list = [];
+  while((n = w.nextNode())){ list.push(n); }
+  list.forEach(function(x){ var v = twTrStr(x.nodeValue); if(v !== x.nodeValue){ x.nodeValue = v; } });
+  [root].concat([].slice.call(root.querySelectorAll('[placeholder],[title]'))).forEach(function(e){
+    ['placeholder', 'title'].forEach(function(a){ var v = e.getAttribute && e.getAttribute(a); if(v){ var r = twTrStr(v); if(r !== v){ e.setAttribute(a, r); } } });
+  });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var h = $('rwEdit'); if(!h || !window.MutationObserver){ return; }
+  new MutationObserver(function(ms){
+    if(LANG !== 'tr'){ return; }
+    ms.forEach(function(m){
+      if(m.type === 'characterData'){ twTr(m.target); }
+      else { [].forEach.call(m.addedNodes, twTr); if(m.target.nodeType === 1 && m.addedNodes.length === 0){ return; } }
+    });
+  }).observe(h, { childList: true, subtree: true, characterData: true });
+});
 function openTweaker(runId, vid){
   TW_RUN = runId;
   api('/api/run/' + runId).then(function(r){
@@ -1801,7 +1865,7 @@ function twLoad(vid){
       if(typeof v === 'number'){
         var b = TW_BOUNDS[k];
         var stp = Number.isInteger(v) ? '1' : '0.05';
-        if(b){
+        if(b && v >= b[0] && v <= b[1]){
           ph += '<div style="padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0;font-size:11px">' + esc(k) + '</label><strong id="twpv_' + esc(k) + '" style="font-size:12px;color:#f08a5d">' + v + '</strong></div>' +
             '<input type="range" min="' + b[0] + '" max="' + b[1] + '" step="' + stp + '" data-pk="' + esc(k) + '" value="' + v + '" style="width:100%;accent-color:#f08a5d;cursor:pointer" oninput="$(\'twpv_' + esc(k) + '\').textContent=this.value;twParamDeb()">' +
