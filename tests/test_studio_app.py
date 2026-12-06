@@ -314,7 +314,7 @@ def test_home_ui_english_default_toggle_and_no_emoji(app):
         assert not any("🔒" in o for o in opts) and any(o.strip() == "Match-3" for o in opts) and any(o.strip() == "Tube sort" for o in opts)
         pg.select_option("#module", "match3")
         assert "locked" in pg.inner_text("#modhint") and pg.inner_text("#modem") == ""
-        assert pg.eval_on_selector("header .brand img", "e => e.naturalWidth > 0")                  # logo yüklendi
+        assert pg.eval_on_selector("header .brand svg.lg", "e => e.getBoundingClientRect().width > 0")                  # logo yüklendi
         assert base and pg.evaluate("fetch('/logo.svg').then(r => r.headers.get('content-type'))") == "image/svg+xml"
         pg.click("#l-tr")
         assert pg.inner_text("#t-gen") == "Üret" and "kilitli" in pg.inner_text("#modhint")

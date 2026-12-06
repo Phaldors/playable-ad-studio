@@ -11,7 +11,14 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:14px/1.
 /* ---- Clean single-row header ---- */
 header{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 20px;min-height:60px;display:flex;gap:14px;align-items:center}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;letter-spacing:-.2px;color:var(--fg);white-space:nowrap}
-.brand img{width:28px;height:28px}
+.brand .lg{width:28px;height:28px;flex:none;overflow:visible}
+.brand .lg-ring{transform-box:view-box;transform-origin:32px 32px}
+.brand .lg-tri{transform-box:fill-box;transform-origin:50% 50%;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.brand{cursor:default}
+.brand:hover .lg-ring{animation:lgspin .9s cubic-bezier(.5,0,.2,1)}
+.brand:hover .lg-tri{transform:scale(1.12)}
+@keyframes lgspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.brand:hover .lg-ring{animation:none}.brand:hover .lg-tri{transform:none}}
 .brand .wm span{color:var(--acc)}
 .brand small{display:none}
 nav{display:flex;gap:3px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line)}
@@ -409,7 +416,7 @@ nav button{padding:6px 10px}
 </style></head><body>
 <div class="bgfx"><i></i><i></i><i></i></div>
 <header>
- <div class="brand"><img src="/logo.svg" alt=""><div class="wm">Playable Ad <span>Studio</span><small data-i="tagline"></small></div></div>
+ <div class="brand"><svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="17" fill="#b5471b"/><circle class="lg-ring" cx="32" cy="32" r="20" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="92 34" stroke-dashoffset="24.4"/><path class="lg-tri" d="M28 24 L28 40 L41 32 Z" fill="#fff" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg><div class="wm">Playable Ad <span>Studio</span><small data-i="tagline"></small></div></div>
  <nav aria-label="Main"><button id="t-gen" onclick="tab('gen')" data-i="tab_gen"></button><button id="t-runs" class="on" onclick="tab('runs')" data-i="tab_runs"></button><button id="t-assets" onclick="tab('assets')" data-i="tab_assets"></button><button id="t-ai" onclick="tab('ai')" data-i="tab_ai"></button><button id="t-ana" onclick="tab('ana')" data-i="tab_ana"></button></nav>
  <div class="lang" id="lang"><button id="l-en" onclick="setLang('en')">EN</button><button id="l-tr" onclick="setLang('tr')">TR</button></div>
  <button type="button" class="tbtn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
