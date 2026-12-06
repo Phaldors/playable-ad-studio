@@ -773,7 +773,7 @@ var I = {
  tpl_vary:['Vary','Değiştir'], tpl_builtin:['Use built-in set','Hazır seti kullan'], tpl_lines:['One value per line','Her satıra bir değer'],
  appr_btn:['Export approved ({0})','Onaylıları indir ({0})'], appr_tip:['One zip: every approved variant for all six ad networks, with a report','Tek zip: onaylanan her varyant, altı reklam ağı için, raporla birlikte'], appr_none:['Approve at least one variant first','Önce en az bir varyantı onayla'],
  tplbk:['Use brand colours (the palette axis is switched off while this is on)','Marka renklerini kullan (açıkken palet ekseni kapanır)'], tplbk_ok:['Colours pass the contrast rules unchanged.','Renkler kontrast kurallarını olduğu gibi geçiyor.'], tplbk_adj:['Adjusted to keep text and button readable: {0}','Okunabilirlik için ayarlandı: {0}'],
- rw_openrun:['Open →','Aç →'], rw_editback:['← Variants','← Varyantlar'], rw_editing:['Editing {0}','{0} düzenleniyor'], rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video Ad (MP4)','Video Reklam (MP4)'], rw_report:['QA Report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
+ rw_openrun:['Open →','Aç →'], rw_unsaved:['You have unsaved changes. Leave without saving?','Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?'], rw_editback:['← Variants','← Varyantlar'], rw_editing:['Editing {0}','{0} düzenleniyor'], rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video Ad (MP4)','Video Reklam (MP4)'], rw_report:['QA Report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
  tpl_plan:['{0} variant(s) · about {1} min of gate checks','{0} varyant · kapı kontrolü yaklaşık {1} dk'], tpl_plan_ng:['{0} variant(s) · no gate checks (preview only)','{0} varyant · kapı kontrolü yok (yalnız önizleme)'], tpl_plan_skip:[' · {0} combinations skipped (rules reject them)',' · {0} kombinasyon atlandı (kurallar reddediyor)'],
  tpl_go:['Generate variants','Varyantları üret'], tpl_nogates:['Skip gate checks (faster, variants are marked "not checked")','Kapı kontrolünü atla (daha hızlı, varyantlar "denetlenmedi" işaretlenir)'], tpl_none:['Pick a template first.','Önce bir şablon seç.'],
  ax_hook:['Hook','Hook'], ax_cta:['CTA text','CTA metni'], ax_palette:['Palette','Palet'], ax_style:['Style','Stil'], ax_scene:['Scene','Sahne'], ax_character:['Character','Karakter'], ax_difficulty:['Difficulty (scale)','Zorluk (ölçek)'],
@@ -821,7 +821,7 @@ function esc(s){return String(s == null ? '' : s).replace(/[&<>"]/g,function(c){
 function api(p, o){return fetch(p, o).then(function(r){return r.json()})}
 /* A request cut off by a reload or navigation is not an error worth reporting. */
 window.addEventListener('unhandledrejection', function(e){ var m = String((e.reason && e.reason.message) || e.reason || ''); if(/Failed to fetch|NetworkError|Load failed|aborted/i.test(m)){ e.preventDefault(); } });
-function tab(x){ rwLeave(); if($('p-run')){ $('p-run').style.display = 'none'; } ['gen','runs','assets','ai','ana'].forEach(function(y){ $('p-'+y).style.display = y === x ? '' : 'none'; $('t-'+y).classList.toggle('on', y === x); if(y === x){ $('t-'+y).setAttribute('aria-current', 'page'); } else { $('t-'+y).removeAttribute('aria-current'); } }); if(x === 'runs'){ skel(); refresh(); } if(x === 'assets'){ loadPacks(); } if(x === 'ai'){ initAiTab(); } if(x === 'ana'){ loadAnalytics(); } location.hash = x; }
+function tab(x){ if(!rwGuard()){ return; } rwLeave(); if($('p-run')){ $('p-run').style.display = 'none'; } ['gen','runs','assets','ai','ana'].forEach(function(y){ $('p-'+y).style.display = y === x ? '' : 'none'; $('t-'+y).classList.toggle('on', y === x); if(y === x){ $('t-'+y).setAttribute('aria-current', 'page'); } else { $('t-'+y).removeAttribute('aria-current'); } }); if(x === 'runs'){ skel(); refresh(); } if(x === 'assets'){ loadPacks(); } if(x === 'ai'){ initAiTab(); } if(x === 'ana'){ loadAnalytics(); } location.hash = x; }
 function skel(){ if(!$('jobs').innerHTML){ $('jobs').innerHTML = '<div class="skel"></div>'; } if(!$('runs').innerHTML){ $('runs').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; } }
 function mlabel(m){ return LANG === 'tr' ? m.label : (m.label_en || m.label); }
 function fillSel(id, vals, keep){ var cur = $(id).value; $(id).innerHTML = '<option value="">' + t('auto') + '</option>' + vals.map(function(v){ return '<option value="' + v + '">' + v + '</option>'; }).join(''); $(id).value = keep ? cur : ''; $(id).onchange = locks; }
@@ -1317,9 +1317,16 @@ function rthNext(){
 /* ---- Run page ---- */
 var RW = { id: '', data: null, filter: 'all', sel: '', thumbTimer: null, thumbTries: 0 };
 var RW_PAGES = ['gen', 'runs', 'assets', 'ai', 'ana'];
+var TW_BASE = '';
+function twSnap(){ try { return JSON.stringify(twCollectConfig()); } catch(e){ return ''; } }
+function rwDirty(){ return !!($('twVar') && TW_CFG && TW_BASE && twSnap() !== TW_BASE); }
+function rwGuard(){ return !rwDirty() || confirm(t('rw_unsaved')); }
+function twSwitch(v){ if(!rwGuard()){ $('twVar').value = TW_VID; return; } twLoad(v); }
+window.addEventListener('beforeunload', function(e){ if(rwDirty()){ e.preventDefault(); e.returnValue = ''; } });
 function rwStop(){ var f = $('rwFrame'); if(f){ f.src = 'about:blank'; f.remove(); } var e = $('twFrame'); if(e){ e.removeAttribute('srcdoc'); e.src = 'about:blank'; } }
 function rwLeave(){ rwStop(); clearTimeout(TW_T); clearTimeout(TW_RL_T); TW_CFG = null; var h = $('rwEdit'); if(h){ h.innerHTML = ''; h.style.display = 'none'; } if($('rwBar')){ $('rwBar').style.display = ''; var b = document.querySelector('#p-run .rw-body'); if(b){ b.style.display = ''; } } }
 function rwEditClose(){
+  if(!rwGuard()){ return; }
   var id = RW.id; rwLeave();
   api('/api/run/' + encodeURIComponent(id)).then(function(r){ if(r.variants){ RW.data = r; if(!r.variants.some(function(v){ return v.id === RW.sel; })){ RW.sel = r.variants[0].id; } rwDraw(); } }).catch(function(){});
 }
@@ -1412,6 +1419,7 @@ function rwInspMeta(v, dif, gtxt, dtxt){
 function rwEdit(){ rwStop(); openTweaker(RW.id, RW.sel); }
 window.addEventListener('hashchange', function(){
   var h = location.hash.slice(1);
+  if(h.indexOf('run/') !== 0 && rwDirty() && !confirm(t('rw_unsaved'))){ location.hash = 'run/' + RW.id; return; }
   if(h.indexOf('run/') === 0){ var id = h.slice(4); if(RW.id !== id || $('p-run').style.display === 'none'){ showRun(id, true); } }
   else if(RW_PAGES.indexOf(h) >= 0 && $('p-' + h).style.display === 'none'){ tab(h); }
   if(h.indexOf('run/') !== 0){ rwLeave(); }
@@ -1538,7 +1546,7 @@ function openTweaker(runId, vid){
         '<button class="sec" style="padding:4px 10px;font-size:11.5px;border-color:#22c55e66;color:#4ade80" onclick="twDecide(\'approved\')">✓ Approve</button>' +
         '<button class="sec" style="padding:4px 10px;font-size:11.5px;border-color:#ef444466;color:#f87171" onclick="twDecide(\'rejected\')">✗ Reject</button>' +
       '</div>' +
-      '<div class="row2"><div><label>Variant</label><select id="twVar" onchange="twLoad(this.value)">' + opts + '</select></div>' +
+      '<div class="row2"><div><label>Variant</label><select id="twVar" onchange="twSwitch(this.value)">' + opts + '</select></div>' +
       '<div><label>Export Target</label><select id="twNet"><option value="all_zip">All 6 Networks + RL (.zip)</option><option value="raw" selected>Standalone HTML</option><option value="applovin">AppLovin MAX</option><option value="unity">Unity Ads</option><option value="ironsource">IronSource / LevelPlay</option><option value="meta">Meta (Facebook)</option><option value="google">Google Ads</option><option value="mintegral">Mintegral</option></select></div></div>' +
       '<details class="twgrp" open><summary>Content — title, CTA, hook, win text</summary>' +
       '<div class="row2"><div><label>Title</label><input id="twTitle" oninput="twDeb()"></div><div><label>CTA</label><input id="twCta" oninput="twDeb()"></div></div>' +
@@ -1554,7 +1562,7 @@ function openTweaker(runId, vid){
       '<div><label>Scene (fallback)</label><select id="twScene" onchange="twRender()"><option value="castle">castle</option><option value="candy">candy</option><option value="forest">forest</option><option value="ocean">ocean</option><option value="space">space</option><option value="desert">desert</option><option value="city">city</option><option value="none">none</option></select></div>' +
       '<div><label>Palette <small id="twConBadge" style="color:#22c55e;font-weight:700">WCAG AA ✓</small></label><div style="display:flex;gap:6px"><input type="color" id="twBg" title="Primary BG" onchange="twRender()"><input type="color" id="twAcc" title="Accent" onchange="twRender()"><input type="color" id="twCtaBg" title="CTA BG" onchange="twRender()"></div></div></div>' +
       '</details>' +
-      '<details class="twgrp" open><summary>Gameplay — level and difficulty parameters</summary>' + '<div id="twParams" class="row3" style="margin-top:8px;gap:10px"></div>' + '</details>' +
+      '<details class="twgrp" id="twAdv"><summary>Details — gameplay sliders and RL auto-balance</summary>' + '<div id="twParams" class="row3" style="margin-top:8px;gap:10px"></div>' +
       '<div id="twRlBox" style="margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(15,23,42,.38)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px">RL Difficulty &amp; Auto-Balance <span id="twRlBadge" style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(148,163,184,.18);color:var(--mut)">Not evaluated</span></div>' +
@@ -1578,6 +1586,7 @@ function openTweaker(runId, vid){
         '</div>' +
         '<div id="twRlMsg" class="hint" style="margin:7px 0 0;font-size:11.5px">Live Q-Learning simulation updates automatically as you adjust sliders, or pick a target preset above.</div>' +
       '</div>' +
+      '</details>' +
       '<div id="twAiCard" style="margin-top:10px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(168,85,247,.07),rgba(56,189,248,.06))">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
           '<div style="display:flex;align-items:center;gap:7px"><b style="font-size:12.5px">Local AI &amp; QA</b><span id="twAiTag" style="font-size:10.5px;padding:2px 8px;border-radius:999px;font-weight:700;background:rgba(168,85,247,.16);color:#c084fc">100% Local · $0</span></div>' +
@@ -1684,6 +1693,7 @@ function twLoad(vid){
       }
     });
     $('twParams').innerHTML = ph;
+    TW_BASE = twSnap();
     twSyncDecBadge(); twSyncAppr();
     twRender();
     twRlRun('eval');
@@ -1830,6 +1840,7 @@ function twSave(asNew){
     if(b) b.disabled = false;
     if(!r.ok){ s.textContent = 'Error: ' + (r.error || 'save failed'); return; }
     var vid = r.variant || TW_VID;
+    TW_BASE = twSnap();
     if(asNew && $('twVar')){
       var opt = document.createElement('option');
       opt.value = vid; opt.textContent = vid;

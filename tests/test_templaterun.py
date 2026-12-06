@@ -469,3 +469,47 @@ def test_ab_compare_plays_one_phone_at_a_time(tmp_path, monkeypatch):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_edit_panel_warns_about_unsaved_changes_and_keeps_details_collapsed(tmp_path, monkeypatch):
+    """Sliders and RL auto-balance sit in a closed Details group; an untouched panel closes without a question, an edited one asks first and stays on cancel."""
+    from playwright.sync_api import sync_playwright
+    srv, port, runs = _server(tmp_path, monkeypatch)
+    base = f"http://127.0.0.1:{port}"
+    try:
+        m = T.run({"module": "match3", "base": {"title": "Dirty Test"}, "matrix": {"palette": [1]}}, runs, check_variants=False, log=lambda *_: None)
+        rid = Path(m["out"]).name
+        with sync_playwright() as p:
+            b = p.chromium.launch(channel="chrome", headless=True)
+            pg = b.new_page(viewport={"width": 1280, "height": 900})
+            errs, dialogs = [], []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+
+            def on_dialog(d):
+                dialogs.append(d.message)
+                d.dismiss() if len(dialogs) == 1 else d.accept()
+            pg.on("dialog", on_dialog)
+            pg.goto(f"{base}/#run/{rid}")
+            pg.wait_for_selector(".rw-card")
+            pg.click("text=Edit this variant")
+            pg.wait_for_function("document.getElementById('twTitle') && document.getElementById('twTitle').value !== '' && document.querySelectorAll('#twParams input').length > 0")
+            assert pg.evaluate("document.getElementById('twAdv').open") is False
+            assert pg.evaluate("document.getElementById('twAdv').contains(document.getElementById('twRlBox'))")
+            pg.wait_for_timeout(1500)                                                       # let the first preview and RL evaluation settle
+            pg.click("#rwEdit .rw-back")                                                    # nothing changed: no question
+            pg.wait_for_function("document.getElementById('rwEdit').style.display === 'none'")
+            assert dialogs == []
+            pg.click("text=Edit this variant")
+            pg.wait_for_function("document.getElementById('twTitle') && document.getElementById('twTitle').value !== '' && document.querySelectorAll('#twParams input').length > 0")
+            pg.wait_for_timeout(1500)
+            pg.fill("#twTitle", "Changed")
+            pg.click("#rwEdit .rw-back")                                                    # first dialog is dismissed: stay
+            assert len(dialogs) == 1 and pg.is_visible("#rwEdit") and pg.input_value("#twTitle") == "Changed"
+            pg.click("#rwEdit .rw-back")                                                    # second is accepted: leave
+            pg.wait_for_function("document.getElementById('rwEdit').style.display === 'none'")
+            assert len(dialogs) == 2 and "unsaved" in dialogs[0].lower()
+            b.close()
+        assert not errs, errs
+    finally:
+        srv.shutdown()
+        srv.server_close()
