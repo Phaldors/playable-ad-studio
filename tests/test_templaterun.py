@@ -439,38 +439,6 @@ def test_edit_opens_in_the_run_page_saves_a_new_variant_and_returns_to_the_grid(
         srv.server_close()
 
 
-def test_ab_compare_plays_one_phone_at_a_time(tmp_path, monkeypatch):
-    """Compare opens with both phones stopped; tapping one plays it and freezes the other (so only one makes sound)."""
-    from playwright.sync_api import sync_playwright
-    srv, port, runs = _server(tmp_path, monkeypatch)
-    base = f"http://127.0.0.1:{port}"
-    try:
-        m = T.run({"module": "match3", "base": {"title": "Compare Test"}, "matrix": {"palette": [1]}}, runs, check_variants=False, log=lambda *_: None)
-        rid = Path(m["out"]).name
-        with sync_playwright() as p:
-            b = p.chromium.launch(channel="chrome", headless=True)
-            pg = b.new_page(viewport={"width": 1280, "height": 900})
-            errs = []
-            pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(f"{base}/#run/{rid}")
-            pg.wait_for_selector(".rw-card")
-            pg.click("#rwCmp")
-            pg.wait_for_selector("#cmpOA")
-            live = lambda k: pg.evaluate(f"!!document.getElementById('cmpF{k}').getAttribute('srcdoc')")
-            assert not live("A") and not live("B") and pg.is_visible("#cmpOA") and pg.is_visible("#cmpOB")
-            pg.click("#cmpOA")
-            pg.wait_for_function("!!document.getElementById('cmpFA').getAttribute('srcdoc')")
-            assert live("A") and not live("B") and not pg.is_visible("#cmpOA") and pg.is_visible("#cmpOB")
-            pg.click("#cmpOB")
-            pg.wait_for_function("!!document.getElementById('cmpFB').getAttribute('srcdoc')")
-            assert live("B") and not live("A") and pg.is_visible("#cmpOA") and not pg.is_visible("#cmpOB")
-            b.close()
-        assert not errs, errs
-    finally:
-        srv.shutdown()
-        srv.server_close()
-
-
 def test_edit_panel_warns_about_unsaved_changes_and_keeps_details_collapsed(tmp_path, monkeypatch):
     """Sliders and RL auto-balance sit in a closed Details group; an untouched panel closes without a question, an edited one asks first and stays on cancel."""
     from playwright.sync_api import sync_playwright
@@ -508,6 +476,38 @@ def test_edit_panel_warns_about_unsaved_changes_and_keeps_details_collapsed(tmp_
             pg.click("#rwEdit .rw-back")                                                    # second is accepted: leave
             pg.wait_for_function("document.getElementById('rwEdit').style.display === 'none'")
             assert len(dialogs) == 2 and "unsaved" in dialogs[0].lower()
+            b.close()
+        assert not errs, errs
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_ab_compare_plays_one_phone_at_a_time(tmp_path, monkeypatch):
+    """Compare opens with both phones stopped; tapping one plays it and freezes the other (so only one makes sound)."""
+    from playwright.sync_api import sync_playwright
+    srv, port, runs = _server(tmp_path, monkeypatch)
+    base = f"http://127.0.0.1:{port}"
+    try:
+        m = T.run({"module": "match3", "base": {"title": "Compare Test"}, "matrix": {"palette": [1]}}, runs, check_variants=False, log=lambda *_: None)
+        rid = Path(m["out"]).name
+        with sync_playwright() as p:
+            b = p.chromium.launch(channel="chrome", headless=True)
+            pg = b.new_page(viewport={"width": 1280, "height": 900})
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(f"{base}/#run/{rid}")
+            pg.wait_for_selector(".rw-card")
+            pg.click("#rwCmp")
+            pg.wait_for_selector("#cmpOA")
+            live = lambda k: pg.evaluate(f"!!document.getElementById('cmpF{k}').getAttribute('srcdoc')")
+            assert not live("A") and not live("B") and pg.is_visible("#cmpOA") and pg.is_visible("#cmpOB")
+            pg.click("#cmpOA")
+            pg.wait_for_function("!!document.getElementById('cmpFA').getAttribute('srcdoc')")
+            assert live("A") and not live("B") and not pg.is_visible("#cmpOA") and pg.is_visible("#cmpOB")
+            pg.click("#cmpOB")
+            pg.wait_for_function("!!document.getElementById('cmpFB').getAttribute('srcdoc')")
+            assert live("B") and not live("A") and pg.is_visible("#cmpOA") and not pg.is_visible("#cmpOB")
             b.close()
         assert not errs, errs
     finally:
