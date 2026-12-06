@@ -60,6 +60,9 @@ def test_pages_and_static_endpoints(app):
     base, _ = app
     assert b"Playable Ad" in urllib.request.urlopen(base + "/").read()
     assert b"Review" in urllib.request.urlopen(base + "/review").read()
+    with urllib.request.urlopen(base + "/ui-font/inter.woff2") as r:                          # the UI font is served locally, never from the network
+        assert r.headers["Content-Type"] == "font/woff2" and r.read(4) == b"wOF2"
+    assert b"fonts.googleapis" not in urllib.request.urlopen(base + "/").read()
     o = get(base + "/api/options")
     assert set(o) == {"module", "visual_styles", "style", "scene", "font", "character"}
     assert [m["id"] for m in o["module"]][:2] == ["tap_score", "memory"] and all(m["mechanic"] for m in o["module"])   # kayıt sisteminden: etiket + varsayılan mekanik

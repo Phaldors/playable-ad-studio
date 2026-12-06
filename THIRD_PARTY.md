@@ -2,6 +2,10 @@
 
 What the project includes or depends on, with licences as reported by the package metadata or the licence files in this repository. I am not a lawyer; check each licence before redistributing.
 
+## Studio UI font
+
+Inter (Copyright 2020 The Inter Project Authors, SIL Open Font License 1.1), subset to Latin + Turkish with `scripts/build_ui_font.py` and served locally from `review/fonts/inter.woff2` (nothing is loaded from the network). Source file and licence: `review/fonts/src/Inter.ttf`, `review/fonts/OFL-Inter.txt`.
+
 ## Fonts (embedded in the generated playables)
 
 Licensed under the SIL Open Font License 1.1; the licence texts are in `studio/assets/fonts/src/OFL-*.txt` and must stay with the fonts.

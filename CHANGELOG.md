@@ -12,6 +12,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com). The project is a 
 - Runs tab: when there are no productions it offers **Load a sample project**, which starts a normal template run (no model needed) so Studio, Insights and the review flow have something to show.
 - Edit panel: labels, buttons, placeholders, tooltips and hints are translated in Turkish mode (a lookup table applied to the panel and to texts it sets later; data names such as pack, scene and style values stay as they are).
 
+### Changed (type)
+- UI font: Inter (SIL OFL 1.1), subset to Latin + Turkish (30 KB, weights 400-700), served from `review/fonts/inter.woff2` with the system font as fallback; numbers in tables and chips use tabular figures. Rebuild with `scripts/build_ui_font.py`; licence recorded in `THIRD_PARTY.md`.
+
 ### Fixed
 - Edit panel: the `goal` slider used the match3 score range (90-600), so a `tap_score` goal of 14 jumped to 90 and the render failed with "Input should be less than or equal to 50". Values outside a slider's range now get a plain number field.
 

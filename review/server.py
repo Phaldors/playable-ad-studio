@@ -345,6 +345,8 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
             return self._get_mvid(mvid)
         if p in ("/logo.svg", "/favicon.svg"):
             return self._send(200, (HERE / "logo.svg").read_bytes(), "image/svg+xml")
+        if p == "/ui-font/inter.woff2":
+            return self._send(200, (HERE / "fonts" / "inter.woff2").read_bytes(), "font/woff2")
         mf = re.match(r"^/font/(rounded|chunky|fantasy|scifi|comic)\.woff2$", p)
         if mf:
             fp = HERE.parent / "studio" / "assets" / "fonts" / f"{mf.group(1)}.woff2"
