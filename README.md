@@ -2,6 +2,8 @@
 
 By **Yusuf Arda Kuş**. A local tool that turns one playable-ad idea into many checked variants: pick a game template, choose what should vary, and every variant is tested in a real browser, flagged by deterministic gates and a vision-language judge, then approved by a person. A short brief can drive it too, through a local LLM ([Ollama](https://ollama.com)). No cloud API, no API keys.
 
+<p align="center"><img src="docs/img/studio_v3_run.jpg" width="800" alt="Run page: seven variants of Gem Rush with gate results, approve and reject buttons and a live preview"></p>
+
 > **Status: active end-to-end showcase** (Nov–Dec 2026). See [How it was built](#how-it-was-built) and [docs/ARTICLE.md](docs/ARTICLE.md).
 
 **▶ 1080p Showcase Video: [youtu.be/S5SolqEbBIk](https://youtu.be/S5SolqEbBIk)** · Local rebuild: `python scripts/build_showcase_1080p.py`
