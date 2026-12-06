@@ -16,6 +16,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com). The project is a 
 - `review/home.html` is split: markup stays in `home.html`, styles moved to `review/static/home.css`, the script to `review/static/home.js`. The server serves them from a fixed list (`UI_STATIC`), not from a path in the request. Tests that read the page now use a `home_source` fixture; the JavaScript syntax check parses `home.js` directly.
 - UI font: Inter (SIL OFL 1.1), subset to Latin + Turkish (30 KB, weights 400-700), served from `review/fonts/inter.woff2` with the system font as fallback; numbers in tables and chips use tabular figures. Rebuild with `scripts/build_ui_font.py`; licence recorded in `THIRD_PARTY.md`.
 
+### Changed (README pictures)
+- The four Studio pictures (`docs/img/studio_v3_*.jpg`) are regenerated in the current light theme from the real runs, with the Insights tables loaded; `scripts/studio_shots.py` makes them again (`python scripts/studio_shots.py [url] [run-id]`). The numbers in the Insights caption (90.4% gate pass, 18.2% accepted, 22 decisions) still match the data shown.
+
 ### Fixed
 - Edit panel: the `goal` slider used the match3 score range (90-600), so a `tap_score` goal of 14 jumped to 90 and the render failed with "Input should be less than or equal to 50". Values outside a slider's range now get a plain number field.
 
