@@ -470,3 +470,9 @@ print("Rapor: " + str(d) + "/report.md")
             break
         time.sleep(0.1)
     assert j["status"] == "failed" and "config_failed" in j["error"] and "texts.title" in j["error"]
+
+
+def test_server_listen_backlog_is_large(app):
+    """The page fires ~20 requests at once on load; with the default backlog of 5 the overflow got connection resets and the lists stayed empty."""
+    _, mod = app
+    assert mod.Server.request_queue_size >= 64

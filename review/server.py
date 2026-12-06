@@ -170,6 +170,11 @@ def agreement(rows):
     return {"n": n, "uyarili": len(f), "uyarili_ve_insan_kabul_etmedi": rej(f), "uyarisiz": len(nf), "uyarisiz_ve_insan_kabul_etmedi": rej(nf)}
 
 
+class Server(ThreadingHTTPServer):
+    """The default listen backlog is 5: the page fires ~20 requests at once on load and the overflow got connection resets."""
+    request_queue_size = 128
+
+
 class H(BaseHTTPRequestHandler):
     def _guard(self) -> bool:
         """Yerel sunucuya başka bir web sitesinin erişmesini engeller (CSRF ve DNS rebinding): Host yalnızca bu sunucunun adresi, Origin varsa aynı kaynak,
@@ -1765,4 +1770,4 @@ if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8767
     print(f"İnceleme: http://localhost:{port}  (runs: {RUNS})", flush=True)
     # Loopback only by default. In Docker, STUDIO_HOST=0.0.0.0 lets the port mapping reach it (compose publishes it on 127.0.0.1 of the host only).
-    ThreadingHTTPServer((os.environ.get("STUDIO_HOST", "127.0.0.1"), port), H).serve_forever()
+    Server((os.environ.get("STUDIO_HOST", "127.0.0.1"), port), H).serve_forever()

@@ -849,7 +849,12 @@ function applyLang(){
 var OPT = null, TIMER = null, OFFS = {}, JOBLOG = {}, FINAL = {}, PACKS = [], CUR_PACK = null, LOAD = null, ROLES = null, STAGED = [];
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s == null ? '' : s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function api(p, o){return fetch(p, o).then(function(r){return r.json()})}
+/* GET requests are retried twice on a network failure (a reload or a busy server resets connections); POSTs never, they are not safe to repeat. */
+function api(p, o){
+  var n = 0, get = !(o && o.method && o.method !== 'GET');
+  function go(){ return fetch(p, o).then(function(r){ return r.json(); }).catch(function(e){ if(get && n++ < 2){ return new Promise(function(ok){ setTimeout(ok, 350 * n); }).then(go); } throw e; }); }
+  return go();
+}
 /* A request cut off by a reload or navigation is not an error worth reporting. */
 window.addEventListener('unhandledrejection', function(e){ var m = String((e.reason && e.reason.message) || e.reason || ''); if(/Failed to fetch|NetworkError|Load failed|aborted/i.test(m)){ e.preventDefault(); } });
 function tab(x){ if(!rwGuard()){ return; } rwLeave(); if($('p-run')){ $('p-run').style.display = 'none'; } ['gen','runs','assets','ai','ana'].forEach(function(y){ $('p-'+y).style.display = y === x ? '' : 'none'; $('t-'+y).classList.toggle('on', y === x); if(y === x){ $('t-'+y).setAttribute('aria-current', 'page'); } else { $('t-'+y).removeAttribute('aria-current'); } }); if(x === 'runs'){ skel(); refresh(); } if(x === 'assets'){ loadPacks(); } if(x === 'ai'){ initAiTab(); } if(x === 'ana'){ loadAnalytics(); } location.hash = x; }
