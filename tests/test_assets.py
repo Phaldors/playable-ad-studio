@@ -134,3 +134,8 @@ def test_render_budget_is_enforced(monkeypatch):
     monkeypatch.setitem(assets.LIMITS, "render_bytes", 10)
     with pytest.raises(assets.AssetError, match="sınır"):
         assets.load_for_render(p["id"])
+
+
+def test_list_packs_has_cover_field():
+    pack()
+    assert assets.list_packs()[0]["cover"] is None

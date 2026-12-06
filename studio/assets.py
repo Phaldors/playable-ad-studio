@@ -108,7 +108,7 @@ def list_packs() -> list:
             except Exception:  # noqa: BLE001
                 continue
             out.append({"id": p["id"], "name": p["name"], "owner": p["owner"], "created": p["created"], "images": sum(1 for a in p["assets"] if a["kind"] == "image"),
-                        "audio": sum(1 for a in p["assets"] if a["kind"] == "audio"), "bytes": sum(a["bytes"] for a in p["assets"])})
+                        "audio": sum(1 for a in p["assets"] if a["kind"] == "audio"), "cover": next((a["id"] for a in p["assets"] if a["kind"] == "image"), None), "bytes": sum(a["bytes"] for a in p["assets"])})
     return sorted(out, key=lambda x: x["created"], reverse=True)
 
 
