@@ -1,0 +1,266 @@
+{
+ "id": "cannon-smash-art-d033",
+ "name": "Cannon Smash art",
+ "owner": "studio",
+ "rights_confirmed": true,
+ "note": "generated locally: FLUX.2 klein + flagship LoRA (experiments/models.json)",
+ "created": 1796676165.718944,
+ "assets": [
+  {
+   "id": "1e53b67ed3",
+   "kind": "image",
+   "file": "1e53b67ed3.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_backdrop"
+   ],
+   "label": "backdrop",
+   "w": 512,
+   "h": 149,
+   "bytes": 6732,
+   "sha": "91b14cabfb6345d2",
+   "alpha": true
+  },
+  {
+   "id": "f2b5c2f103",
+   "kind": "image",
+   "file": "f2b5c2f103.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_face0"
+   ],
+   "label": "block sunny yellow",
+   "w": 160,
+   "h": 160,
+   "bytes": 4206,
+   "sha": "692a2b3a827de1f5",
+   "alpha": true
+  },
+  {
+   "id": "9659fcb161",
+   "kind": "image",
+   "file": "9659fcb161.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_face1"
+   ],
+   "label": "block coral red",
+   "w": 160,
+   "h": 160,
+   "bytes": 4116,
+   "sha": "f3d291c8ac1c1437",
+   "alpha": true
+  },
+  {
+   "id": "a8c3305882",
+   "kind": "image",
+   "file": "a8c3305882.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_face2"
+   ],
+   "label": "block azure blue",
+   "w": 160,
+   "h": 160,
+   "bytes": 4710,
+   "sha": "78440ce1c332a902",
+   "alpha": true
+  },
+  {
+   "id": "f196b1b1ff",
+   "kind": "image",
+   "file": "f196b1b1ff.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_face3"
+   ],
+   "label": "block tangerine orange",
+   "w": 160,
+   "h": 160,
+   "bytes": 4190,
+   "sha": "4f98566c8540b914",
+   "alpha": true
+  },
+  {
+   "id": "ff9e64f21a",
+   "kind": "image",
+   "file": "ff9e64f21a.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_face4"
+   ],
+   "label": "block mint green",
+   "w": 160,
+   "h": 160,
+   "bytes": 4246,
+   "sha": "87ff6264eb095ddb",
+   "alpha": true
+  },
+  {
+   "id": "0b6f745115",
+   "kind": "image",
+   "file": "0b6f745115.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_face5"
+   ],
+   "label": "block violet",
+   "w": 160,
+   "h": 160,
+   "bytes": 3996,
+   "sha": "7fdb2f275d99ebb5",
+   "alpha": true
+  },
+  {
+   "id": "4654a48744",
+   "kind": "image",
+   "file": "4654a48744.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_stone"
+   ],
+   "label": "stone block",
+   "w": 192,
+   "h": 191,
+   "bytes": 4282,
+   "sha": "65598135ceba5355",
+   "alpha": true
+  },
+  {
+   "id": "0ee6a374bc",
+   "kind": "image",
+   "file": "0ee6a374bc.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_jar1"
+   ],
+   "label": "jar coral red",
+   "w": 152,
+   "h": 256,
+   "bytes": 11022,
+   "sha": "03bd15d595567733",
+   "alpha": true
+  },
+  {
+   "id": "2cc7c1fda6",
+   "kind": "image",
+   "file": "2cc7c1fda6.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_jar2"
+   ],
+   "label": "jar azure blue",
+   "w": 167,
+   "h": 256,
+   "bytes": 12972,
+   "sha": "9c0bb1bb40a015f5",
+   "alpha": true
+  },
+  {
+   "id": "cc2c81abd1",
+   "kind": "image",
+   "file": "cc2c81abd1.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_jar3"
+   ],
+   "label": "jar tangerine orange",
+   "w": 158,
+   "h": 256,
+   "bytes": 11996,
+   "sha": "4230f14be9a93d3a",
+   "alpha": true
+  },
+  {
+   "id": "ac6d091edd",
+   "kind": "image",
+   "file": "ac6d091edd.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_jar4"
+   ],
+   "label": "jar mint green",
+   "w": 166,
+   "h": 256,
+   "bytes": 14266,
+   "sha": "ed0e5ef798ece262",
+   "alpha": true
+  },
+  {
+   "id": "49e50bd6e9",
+   "kind": "image",
+   "file": "49e50bd6e9.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_jar5"
+   ],
+   "label": "jar violet",
+   "w": 154,
+   "h": 256,
+   "bytes": 13590,
+   "sha": "bdd5d8e51ae17a37",
+   "alpha": true
+  },
+  {
+   "id": "c3bd62f65a",
+   "kind": "image",
+   "file": "c3bd62f65a.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_ground"
+   ],
+   "label": "grass ground",
+   "w": 384,
+   "h": 384,
+   "bytes": 29268,
+   "sha": "b4b38c63a88b456b",
+   "alpha": false
+  },
+  {
+   "id": "77d13416d4",
+   "kind": "image",
+   "file": "77d13416d4.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_tree0"
+   ],
+   "label": "tree 0",
+   "w": 256,
+   "h": 251,
+   "bytes": 14330,
+   "sha": "672927ab577993a6",
+   "alpha": true
+  },
+  {
+   "id": "8012661119",
+   "kind": "image",
+   "file": "8012661119.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_tree1"
+   ],
+   "label": "tree 1",
+   "w": 256,
+   "h": 255,
+   "bytes": 22634,
+   "sha": "6b7f3974db6a90be",
+   "alpha": true
+  }
+ ]
+}

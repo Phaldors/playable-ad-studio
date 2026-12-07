@@ -1,0 +1,16 @@
+.cs-cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+.cs-ret{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35),inset 0 0 0 2px rgba(0,0,0,.25);opacity:0;pointer-events:none;z-index:5}
+.cs-ret::before,.cs-ret::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.cs-ret::before{left:50%;top:-8px;bottom:-8px;width:2px;margin-left:-1px}
+.cs-ret::after{top:50%;left:-8px;right:-8px;height:2px;margin-top:-1px}
+.cs-proxy{position:absolute;pointer-events:none;opacity:0}
+.cs-shots{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;padding:6px 14px 6px 7px;border-radius:99px;background:linear-gradient(#2a3a8c,#111a4a);border:3px solid #f6b51e;box-shadow:0 4px 0 rgba(0,0,0,.28);pointer-events:none;z-index:4}
+.cs-shots b{color:#fff;font:700 24px/1 inherit;font-family:inherit;font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.cs-shots.empty{filter:grayscale(1);opacity:.6}
+.cs-dot{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd23f 45%,#ff7a1a);border:1.5px solid #9a4300}
+.cs-dot.used{opacity:.25;filter:grayscale(1)}
+#field{position:fixed!important;left:0;top:0;right:0;bottom:0;width:auto!important;height:auto!important;margin:0!important;z-index:0}
+.cs-dp{position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(255,150,30,.85);opacity:0;pointer-events:none;z-index:3}
+.cs-prog{position:absolute;left:50%;top:114px;width:40%;max-width:360px;height:10px;transform:translateX(-50%);border-radius:99px;background:rgba(10,16,40,.45);border:2px solid rgba(255,255,255,.7);pointer-events:none;z-index:4}
+.cs-pf{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(#ffe36a,#ff9a1a);transition:width .25s}
+.cs-prog b{position:absolute;top:-9px;transform:translateX(-100%);font-size:15px;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}

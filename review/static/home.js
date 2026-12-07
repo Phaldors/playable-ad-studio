@@ -997,6 +997,11 @@ function openTweaker(runId, vid){
 var TW_T = null;
 function twDeb(){ clearTimeout(TW_T); TW_T = setTimeout(twRender, 280); }
 var TW_BOUNDS = { size:[5,8], goal_lines:[2,6], prefill:[0.05,0.4], slack:[1,8], moves:[5,20], goal:[90,600], ice:[0,12], crates:[0,8], colors:[3,8], capacity:[3,5], empty:[1,3], target:[3,7], items:[4,14], level:[1,99], racks:[5,10], mystery:[0,12], goal_cash:[80,360], unlock_cost:[30,120], carry_cap:[3,8], speed:[1,3], time_limit_s:[15,45] };
+var TW_BOUNDS_MOD = { cannon_smash: { towers:[1,3], cols:[2,5], rows:[3,7], shots:[2,6], goal:[50,100], stone:[0,4], bars:[0,4], jars:[0,10], layout:[0,4], env:[0,1] } };   /* modüle özel aralıklar: ortak tablodaki 'goal' (puan) ile çakışmasın */
+var TW_FIT = { cannon_smash: function(p){ var changed = false, cells = function(){ return p.towers * p.cols * p.rows; }, heavy = function(){ return p.stone * 2 + p.bars * 3 + p.jars; };
+  while(p.towers * p.cols + p.towers - 1 > 14 && p.cols > 2){ p.cols--; changed = true; }
+  ['jars', 'bars', 'stone'].forEach(function(k){ while(heavy() > cells() * 0.75 && p[k] > 0){ p[k]--; changed = true; } });
+  return changed; } };   /* ekstra eklenince tahtaya sığsın: fazlalık otomatik azaltılır */
 var TW_ORIG_TEXTS = null, TW_ORIG_LANG = 'en';
 var TW_I18N = {
   en: { cta: 'PLAY FREE', win: 'Victory!', hooks: { match3: 'Swap gems for explosive combos!', block_blast: 'Clear lines for explosive combos!', bottle_sort: 'Sort the colors to clear the tubes!', merge_up: 'Merge matching items to level up!', _def: 'Tap to play and win!' } },
@@ -1053,7 +1058,7 @@ function twLoad(vid){
     Object.keys(cfg.params || {}).forEach(function(k){
       var v = cfg.params[k];
       if(typeof v === 'number'){
-        var b = TW_BOUNDS[k];
+        var b = ((TW_BOUNDS_MOD[cfg.module] || {})[k]) || TW_BOUNDS[k];
         var stp = Number.isInteger(v) ? '1' : '0.05';
         if(b && v >= b[0] && v <= b[1]){
           ph += '<div style="padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)">' +
@@ -1134,6 +1139,7 @@ function twCollectConfig(){
     var k = inp.getAttribute('data-pk'), orig = TW_CFG.params[k];
     c.params[k] = Number.isInteger(orig) ? parseInt(inp.value, 10) : parseFloat(inp.value);
   });
+  if(TW_FIT[c.module] && TW_FIT[c.module](c.params)){ Object.keys(c.params).forEach(function(k){ var el = document.querySelector('#twParams input[data-pk="' + k + '"]'), vl = $('twpv_' + k); if(el){ el.value = c.params[k]; } if(vl){ vl.textContent = c.params[k]; } }); }
   return c;
 }
 function twRender(){
