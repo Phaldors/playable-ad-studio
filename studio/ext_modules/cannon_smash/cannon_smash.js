@@ -221,7 +221,7 @@ var CSLogic = (function(){
   gT.wrapS = gT.wrapT = THREE.RepeatWrapping; gT.repeat.set(SNOW ? 24 : 1, SNOW ? 24 : 16); ground.material.map = gT; ground.material.color.set(0xffffff);
   if(!SNOW && window.Assets && Assets.byTag && Assets.byTag('item', 'cs_ground')[0]){
     var gA = texLoader.load(Assets.byTag('item', 'cs_ground')[0].src, function(){ if(window.__csRender){ window.__csRender(); } });
-    gA.wrapS = gA.wrapT = THREE.MirroredRepeatWrapping; gA.repeat.set(34, 34); gA.anisotropy = 8; ground.material.map = gA; ground.material.needsUpdate = true;   // aynalı tekrar: dikiş izi olmaz
+    gA.wrapS = gA.wrapT = THREE.MirroredRepeatWrapping; gA.repeat.set(34, 34); gA.anisotropy = 8; ground.material.map = gA; ground.material.needsUpdate = true; ground.material.color.setRGB(.69, .69, .69);   /* the two lights add up to about 1.46 on a flat floor and wash a texture out */   // aynalı tekrar: dikiş izi olmaz
   }
   if(SNOW){   // donmuş göl: ayna gibi parlak buz + çatlaklar
     var iceT = tex(512, 512, function(g, w, h){ g.fillStyle = '#7fd3ff'; g.fillRect(0, 0, w, h); var gr = g.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
