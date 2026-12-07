@@ -71,3 +71,18 @@ def test_set_path_blocks_frozen_and_new_fields():
     c = {"a": {"b": [1, 2]}}
     agent_fix.set_path(c, "a.b.1", 9)
     assert c["a"]["b"] == [1, 9]
+
+
+def test_a_patch_rejected_by_validation_is_reported_as_discarded(tmp_path):
+    """Found by studio.evals (cta_into_page): without this the agent builds on a change that was never applied."""
+    history_seen = []
+
+    class Watching(ScriptedLLM):
+        def fix_config(self, brief, module, current, observation, history):
+            history_seen.append([h[1] for h in history])
+            return super().fix_config(brief, module, current, observation, history)
+
+    llm = Watching([{"path": "theme.cta_bg", "value_json": json.dumps("#ffffff")}], [{"path": "theme.cta_bg", "value_json": json.dumps("#0f1a55")}])
+    out = agent_fix.repair(broken(), [], llm, checker_for("#1a2a7a"), tmp_path, log=lambda *_: None)
+    assert out["status"] == "fixed" and out["trace"][1]["outcome"].startswith("rejected")
+    assert "discarded" in history_seen[1][0] and "ONE patch" in history_seen[1][0]

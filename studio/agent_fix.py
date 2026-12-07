@@ -114,7 +114,7 @@ def repair(cfg: dict, brand_rules, llm, checker: Callable, work_dir: Path | str,
         entry["failed_after"] = res2["failed"]
         if v is None:
             entry["outcome"] = "rejected: " + res2["details"]["config_invalid"]
-            history.append((r["text"], "The config was rejected by validation: " + res2["details"]["config_invalid"] + ". Return a corrected patch."))
+            history.append((r["text"], "The config was rejected by validation: " + res2["details"]["config_invalid"] + ". Your patch was discarded: the config is still the one shown first. Send ONE patch that contains every change needed together."))
             trace.append(entry)
             continue
         if res2["ok"]:

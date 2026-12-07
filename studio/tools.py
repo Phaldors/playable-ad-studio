@@ -25,15 +25,19 @@ def contrast_feedback(theme: dict) -> list[str]:
         return []
     t = {k: theme[k].lower() for k in keys}
     out = []
-    c = contrast(t["cta_fg"], t["cta_bg"])
-    if c < MIN_TEXT_CONTRAST:
-        out.append(f"theme.cta_fg {t['cta_fg']} on theme.cta_bg {t['cta_bg']} has contrast {c:.2f} (need >= {MIN_TEXT_CONTRAST}); "
+    page = contrast(t["cta_bg"], t["bg"])
+    label = contrast(t["cta_fg"], t["cta_bg"])
+    if page < MIN_CTA_BG_CONTRAST:
+        # the button colour has to move, and the label must still be readable on the new one: suggest the pair together (separate tips contradicted each other)
+        pair, _ = auto_fix_theme(t)
+        also = f" and theme.cta_fg {pair['cta_fg']}" if pair["cta_fg"] != t["cta_fg"] else ""
+        out.append(f"theme.cta_bg {t['cta_bg']} on theme.bg {t['bg']} has contrast {page:.2f} (need >= {MIN_CTA_BG_CONTRAST}); "
+                   f"try this, in one patch: theme.cta_bg {pair['cta_bg']}{also} (checked together: both rules pass)")
+        if label < MIN_TEXT_CONTRAST:
+            out.append(f"theme.cta_fg {t['cta_fg']} on theme.cta_bg {t['cta_bg']} has contrast {label:.2f} (need >= {MIN_TEXT_CONTRAST}); try the pair above, not cta_fg alone")
+    elif label < MIN_TEXT_CONTRAST:
+        out.append(f"theme.cta_fg {t['cta_fg']} on theme.cta_bg {t['cta_bg']} has contrast {label:.2f} (need >= {MIN_TEXT_CONTRAST}); "
                    f"try cta_fg {adjust_for_contrast(t['cta_fg'], t['cta_bg'], MIN_TEXT_CONTRAST)}")
-    c = contrast(t["cta_bg"], t["bg"])
-    if c < MIN_CTA_BG_CONTRAST:
-        new_bg = adjust_for_contrast(t["cta_bg"], t["bg"], MIN_CTA_BG_CONTRAST)
-        out.append(f"theme.cta_bg {t['cta_bg']} on theme.bg {t['bg']} has contrast {c:.2f} (need >= {MIN_CTA_BG_CONTRAST}); "
-                   f"try cta_bg {new_bg} (then re-check that cta_fg still has contrast >= {MIN_TEXT_CONTRAST} on it)")
     c = contrast(t["fg"], t["bg"])
     if c < MIN_TEXT_CONTRAST:
         out.append(f"theme.fg {t['fg']} on theme.bg {t['bg']} has contrast {c:.2f} (need >= {MIN_TEXT_CONTRAST}); "
