@@ -2013,6 +2013,28 @@ function loadAnalytics(){
       d.top_gates.map(function(g){ return '<tr><td><code>' + esc(gateLabel(g.gate)) + '</code></td><td><b>' + g.failures + '</b></td></tr>'; }).join('') + '</table>') : '<div class="empty">' + L('No gate failures recorded.', 'Kayıtlı kapı hatası yok.') + '</div>';
     runSql();
   });
+  loadMetrics();
+}
+function loadMetrics(){
+  api('/api/metrics').then(function(m){
+    var r = m.runs, a = m.accept, g = m.golden, tm = m.timing, ft = r.first_try_valid;
+    var row = function(k, v){ return '<tr><td>' + k + '</td><td><b>' + v + '</b></td></tr>'; };
+    var gold = Object.keys(g.questions || {}).map(function(q){ var v = g.questions[q];
+      return '<tr><td><code>' + esc(q) + '</code></td><td>' + v.pct + '% <small>(' + L('baseline', 'taban') + ' ' + v.majority_baseline_pct + '%, kappa ' + v.kappa + ')</small></td></tr>'; }).join('');
+    $('anaMetrics').innerHTML = '<table class="atbl">' +
+      row(L('Brief run, median time', 'Brief üretimi, medyan süre'), (r.brief_run_median_sec != null ? r.brief_run_median_sec + ' s' : '—')) +
+      row(L('Template run, per variant', 'Şablon üretimi, varyant başına'), (r.template_sec_per_variant_median != null ? r.template_sec_per_variant_median + ' s' : '—')) +
+      row(L('Tokens (local model, money cost 0)', 'Token (yerel model, para maliyeti 0)'), r.tokens_total) +
+      row(L('Config valid on first try', 'İlk denemede geçerli config'), ft.n ? (ft.k + '/' + ft.n + ' = ' + ft.pct + '%') : '—') +
+      row(L('Runs not ok / errors recorded', 'Başarısız üretim / kayıtlı hata'), r.failed_runs + ' / ' + r.errors_recorded) +
+      row(L('Human accept rate', 'İnsan kabul oranı'), a.n ? (a.accepted + '/' + a.n + ' = ' + a.pct + '% (95% ' + a.ci95[0] + '–' + a.ci95[1] + ')') : '—') +
+      '</table>' +
+      '<h3 style="margin:14px 0 4px">' + L('Golden set: AI judge vs human labels', 'Altın set: yapay zekâ yargıcı ve insan etiketi') + (g.items ? ' (n=' + g.items + ')' : '') + '</h3>' +
+      (gold ? '<table class="atbl">' + gold + '</table>' : '<div class="empty">—</div>') +
+      '<h3 style="margin:14px 0 4px">' + L('Manual vs tool time', 'Elle ve araçla süre') + '</h3>' +
+      (tm.measured ? '<table class="atbl">' + tm.rows.map(function(x){ return '<tr><td>' + esc(x.task) + '</td><td>' + x.manual_sec + ' s → ' + x.tool_sec + ' s (×' + x.speedup + ')</td></tr>'; }).join('') + '</table><div class="s">' + esc(tm.caveat) + '</div>'
+        : '<div class="empty">' + esc(tm.why) + '</div>');
+  });
 }
 function runSql(){
   $('anaSqlErr').textContent = '';

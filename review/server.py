@@ -318,6 +318,9 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
         if p == "/api/analytics":
             from studio import analytics as AN
             return self._send(200, AN.compute_dashboard(RUNS))
+        if p == "/api/metrics":
+            from studio import metrics as MT
+            return self._send(200, MT.compute(RUNS))
         if p == "/api/analytics/ua":
             from studio import analytics as AN
             return self._send(200, AN.compute_ua_attribution(RUNS))
