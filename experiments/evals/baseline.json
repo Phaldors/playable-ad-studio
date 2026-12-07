@@ -1,0 +1,24 @@
+{
+ "critic": {
+  "good_pictures_accepted": 0.9091,
+  "wrong_pictures_caught": 1.0
+ },
+ "repair": {
+  "fixed": 1.0,
+  "colour_fixed_with_margin": 0.5
+ },
+ "vlm_qa": {
+  "clean_screens_passed": 0.9167,
+  "broken_screens_flagged": 0.5
+ },
+ "judge": {
+  "hook_clear": 0.6905,
+  "tone_fit": 0.7381,
+  "brand_ok": 1.0,
+  "mechanic_fit": 0.7381,
+  "verdict": 0.5714
+ },
+ "style": {
+  "separates_lora_from_base_auc": 0.5664
+ }
+}

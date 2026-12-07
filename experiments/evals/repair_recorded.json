@@ -1,0 +1,199 @@
+[
+ {
+  "id": "cta_into_page",
+  "kind": "contrast",
+  "status": "fixed",
+  "steps": 2,
+  "sec": 18.9,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "theme.cta_bg",
+   "theme.cta_fg"
+  ],
+  "margin": true
+ },
+ {
+  "id": "cta_label_faint",
+  "kind": "contrast",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 21.7,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "theme.cta_fg"
+  ],
+  "margin": false
+ },
+ {
+  "id": "title_faint",
+  "kind": "contrast",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 30.3,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "theme.fg"
+  ],
+  "margin": false
+ },
+ {
+  "id": "cta_into_sky",
+  "kind": "contrast",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 15.5,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "theme.cta_bg"
+  ],
+  "margin": false
+ },
+ {
+  "id": "banned_hook",
+  "kind": "brand",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 16.9,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "texts.hook"
+  ],
+  "margin": null
+ },
+ {
+  "id": "banned_win",
+  "kind": "brand",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 21.2,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "texts.win"
+  ],
+  "margin": null
+ },
+ {
+  "id": "banned_title",
+  "kind": "brand",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 30.2,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "texts.title"
+  ],
+  "margin": null
+ },
+ {
+  "id": "goal_unreachable",
+  "kind": "rule",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 30.2,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "params.goal"
+  ],
+  "margin": null
+ },
+ {
+  "id": "ice_unbreakable",
+  "kind": "rule",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 30.2,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "params.ice"
+  ],
+  "margin": null
+ },
+ {
+  "id": "too_few_moves",
+  "kind": "rule",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 21.0,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "params.moves"
+  ],
+  "margin": null
+ },
+ {
+  "id": "too_few_cards",
+  "kind": "rule",
+  "status": "fixed",
+  "steps": 2,
+  "sec": 24.3,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "params.emojis"
+  ],
+  "margin": null
+ },
+ {
+  "id": "jump_longer_than_gap",
+  "kind": "rule",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 14.7,
+  "failed_before": [
+   "config_invalid"
+  ],
+  "changed": [
+   "difficulty.0.spawn_ms"
+  ],
+  "margin": null
+ },
+ {
+  "id": "button_like_grass",
+  "kind": "gate",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 30.3,
+  "failed_before": [
+   "G6_kontrast[p]"
+  ],
+  "changed": [
+   "theme.cta_bg"
+  ],
+  "margin": true
+ },
+ {
+  "id": "button_like_lawn",
+  "kind": "gate",
+  "status": "fixed",
+  "steps": 1,
+  "sec": 30.3,
+  "failed_before": [
+   "G6_kontrast[p]"
+  ],
+  "changed": [
+   "theme.cta_bg"
+  ],
+  "margin": true
+ }
+]
