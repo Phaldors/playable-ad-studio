@@ -43,3 +43,4 @@ ignore = ["B905", "B017", "B007", "B023"]   # zip without strict=, pytest.raises
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-p no:cacheprovider"
+markers = ["slow: real-time browser matrix; skip with -m \"not slow\""]

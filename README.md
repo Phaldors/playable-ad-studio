@@ -48,8 +48,11 @@ One-shot pipeline from the command line (brief → variants → gates → review
 Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (1,170 collected on 2026-12-06, including two local-only game modules that are not in the repository; every game is exercised in a real browser and each gate check is mostly fixed waiting, so the sequential run takes well over an hour). Parallel runs on an 18-core Mac: 16 workers on 2026-12-05 took 8 minutes 22 seconds with all 1,160 passing; on 2026-12-06 a 12-worker run (with other Chrome processes busy in the background) took 10 minutes 26 seconds with 1,132 passing and 38 failing on gate time-outs (37 in `test_render_gates.py`, 1 in `test_artgen.py`), and the same two files passed in full (307 of 307) when run alone with 3 workers. If gate tests fail with `G4_yukleniyor_hatasiz`, it is load: lower the worker count or close other browsers:
 
 ```bash
-.venv/bin/python -m pytest tests -q -n 8 --timeout=1800    # parallel (pytest-xdist); each gate check waits ~30 s in real time, but too many Chrome processes at once cause time-outs (see above)
+.venv/bin/python -m pytest tests -q -n 8 --dist=worksteal -m "not slow" --timeout=1800   # fast tier, for daily work: 863 tests in about 4 min (2026-12-08)
+.venv/bin/python -m pytest tests -q -n 8 --timeout=1800                                  # everything, before a push: 1,233 tests in about 18 min (2026-12-08)
 ```
+
+The fast tier skips the full variant matrix and two heavy browser files (marker `slow`, see `tests/conftest.py`). Gate checks run in real time, so a heavily loaded machine can fail them: the fast tier failed 8 variant tests in one of four runs on 2026-12-08; rerun before trusting such a failure.
 
 Verified on 2026-12-05 from a clean clone of the repository (fresh Python 3.12 virtual environment, `pip install -r requirements.txt`): `python -m studio.pipeline --help` runs and the whole suite passes in a real browser (1,032 passed, 1 skipped, 0 failed, 7 minutes 33 seconds with 16 workers). Repeat it with `scripts/clean_install_check.sh` (offline tests, about a minute) or `scripts/clean_install_check.sh --full`. The live pipeline also needs Ollama and was not part of this check.
 
