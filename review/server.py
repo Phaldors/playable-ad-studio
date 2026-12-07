@@ -48,7 +48,8 @@ def options():
     """Menü seçenekleri. Modül listesi kayıt sisteminden gelir (yeni eklenen modüller kendiliğinden görünür); venv dışında statik yedek."""
     try:
         from studio import registry
-        from studio.config import EXTERNAL, MODULES
+        from studio.config import EXTERNAL, MODULES, reload_if_changed
+        reload_if_changed()
         mods = registry.menu(MODULES, EXTERNAL)
     except Exception:  # noqa: BLE001
         mods = [{"id": m, "label": m, "mechanic": "", "builtin": True} for m in STATIC_MODULES]

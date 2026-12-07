@@ -84,6 +84,20 @@ def load_external(taken: set) -> dict:
     return specs
 
 
+def ext_signature() -> tuple:
+    """Eklenti klasörlerinin (module.py, <ad>.js, <ad>.css) değişme zamanları: sunucuyu yeniden başlatmadan yeni/değişen modülü fark etmek için."""
+    sig = []
+    if EXT_DIR.exists():
+        for d in sorted(EXT_DIR.iterdir()):
+            if d.is_dir() and not d.name.startswith(("_", ".")):
+                for f in sorted(d.glob("*.py")) + sorted(d.glob("*.js")) + sorted(d.glob("*.css")):
+                    try:
+                        sig.append((str(f), f.stat().st_mtime_ns))
+                    except OSError:
+                        pass
+    return tuple(sig)
+
+
 def menu(modules: dict, external: dict) -> list:
     """Menü için modül listesi: [{id, label, mechanic, builtin}]. Sıra: yerleşikler, sonra eklentiler."""
     out = []

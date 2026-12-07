@@ -75,6 +75,9 @@ def normalise_spec(raw: dict) -> dict:
         raise SpecError("the spec must be an object")
     module = str(raw.get("module") or "")
     if module not in MODULES or module not in EXAMPLES:
+        from .config import reload_if_changed
+        reload_if_changed()                                  # yeni eklenen modül sunucuyu yeniden başlatmadan görünsün
+    if module not in MODULES or module not in EXAMPLES:
         raise SpecError(f"unknown template '{module}'")
     base = raw.get("base") or {}
     if not isinstance(base, dict) or set(base) - BASE_KEYS:

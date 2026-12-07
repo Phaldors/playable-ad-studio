@@ -82,3 +82,25 @@ print(json.dumps(res))
     r = json.loads(run_isolated(tmp_path, code, timeout=300))
     assert r["menu"] == "tap_counter" and r["variants"] == 15
     assert r["gates_ok"], r["failed"]
+
+
+def test_hot_reload_adds_changes_and_removes_module_without_restart(tmp_path):
+    code = f"""
+import json, shutil
+from pathlib import Path
+from studio.newmodule import scaffold
+from studio import config, example, variants, llm, templaterun
+d = Path({str(tmp_path)!r})
+r0 = config.reload_if_changed()
+scaffold("hot_one", "Sıcak", d)
+added = config.reload_if_changed()
+seen = ["hot_one" in config.MODULES, "hot_one" in example.EXAMPLES, "hot_one" in variants.HOOKS, "hot_one" in llm.MODULE_DOC]
+again = config.reload_if_changed()
+shutil.rmtree(d / "hot_one")
+removed = config.reload_if_changed()
+gone = ["hot_one" in config.MODULES, "hot_one" in example.EXAMPLES, "hot_one" in variants.HOOKS, "hot_one" in llm.MODULE_DOC]
+print(json.dumps(dict(r0=r0, added=added, seen=seen, again=again, removed=removed, gone=gone)))
+"""
+    r = json.loads(run_isolated(tmp_path, code))
+    assert r["added"] and all(r["seen"]) and not r["again"]
+    assert r["removed"] and not any(r["gone"])

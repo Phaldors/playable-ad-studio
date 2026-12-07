@@ -416,3 +416,47 @@ EXTERNAL = _registry.load_external(set(MODULES))
 for _n, _s in EXTERNAL.items():
     MODULES[_n] = (_s.params, _s.keyframe)
     IMPLEMENTED.add(_n)
+
+
+_EXT_SIG: tuple = ()
+
+
+def reload_external() -> dict:
+    """Eklenti modülleri sunucuyu yeniden başlatmadan yeniden yükler (yeni, değişen, silinen). Yerleşik tablolara dokunmaz; sözlükler yerinde güncellenir, böylece
+    `from .config import EXTERNAL, MODULES` ile bağlanan her modül yeni içeriği görür. Hatalı eklenti atlanır ve `errors` içinde döner."""
+    global _EXT_SIG
+    builtin = set(MODULES) - set(EXTERNAL)
+    _registry.LOAD_ERRORS.clear()
+    fresh = _registry.load_external(builtin)
+    for n in list(EXTERNAL):
+        if n not in fresh:
+            EXTERNAL.pop(n, None)
+            MODULES.pop(n, None)
+            IMPLEMENTED.discard(n)
+    for n, s in fresh.items():
+        EXTERNAL[n] = s
+        MODULES[n] = (s.params, s.keyframe)
+        IMPLEMENTED.add(n)
+    _EXT_SIG = _registry.ext_signature()
+    return {"modules": sorted(EXTERNAL), "errors": dict(_registry.LOAD_ERRORS)}
+
+
+def reload_if_changed() -> bool:
+    """İmza değiştiyse yeniden yükler; dönüş: yüklendi mi. Ucuz (yalnız dosya zamanları), menü ve şablon isteklerinde çağrılır."""
+    if _registry.ext_signature() == _EXT_SIG:
+        return False
+    reload_external()
+    from . import example, llm, variants
+    for n, sp in EXTERNAL.items():                       # başka tabloların eklenti kopyaları
+        variants.HOOKS[n] = list(sp.hooks) or ["Tap to play!", "Can you win?", "Give it a try!"]
+        if sp.example:
+            example.EXAMPLES[n] = sp.example
+        llm.MODULE_DOC[n] = sp.doc
+    for tbl in (variants.HOOKS, example.EXAMPLES, llm.MODULE_DOC):
+        for n in [k for k in tbl if k not in EXTERNAL and k not in BUILTIN_NAMES]:
+            tbl.pop(n, None)
+    return True
+
+
+_EXT_SIG = _registry.ext_signature()
+BUILTIN_NAMES = frozenset(set(MODULES) - set(EXTERNAL))
