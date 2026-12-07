@@ -5,7 +5,7 @@ var I18n = (function(){
   var T = {
     tr: {
       'Nice!': 'Güzel!', 'Great!': 'Harika!', 'Awesome!': 'Muhteşem!', 'Amazing!': 'İnanılmaz!', 'Unstoppable!': 'Durdurulamaz!',
-      'Almost there!': 'Neredeyse bitti!', 'So close! {n} more to go': 'Çok yakın! {n} kaldı',
+      'Almost there!': 'Neredeyse bitti!', 'Try again': 'Tekrar dene', 'So close! {n} more to go': 'Çok yakın! {n} kaldı',
       'Out of moves!': 'Hamlen bitti!', "Time's up!": 'Süre doldu!', 'Out of lives!': 'Canların bitti!', 'Boom! Out of lives!': 'Bum! Canların bitti!',
       'No moves left!': 'Hamle kalmadı!', 'Sorted!': 'Ayrıldı!', 'Combo x{n}!': 'Kombo x{n}!', 'Clear!': 'Temiz!', 'Lv {n}': 'Sv {n}',
       'Oops! Try another pin': 'Hay aksi! Başka pimi dene', 'The hero got burned!': 'Kahraman yandı!', 'Put out!': 'Söndü!', 'Shield!': 'Kalkan!',
@@ -14,7 +14,7 @@ var I18n = (function(){
     },
     es: {
       'Nice!': '¡Bien!', 'Great!': '¡Genial!', 'Awesome!': '¡Increíble!', 'Amazing!': '¡Asombroso!', 'Unstoppable!': '¡Imparable!',
-      'Almost there!': '¡Casi lo logras!', 'So close! {n} more to go': '¡Muy cerca! Faltan {n}',
+      'Almost there!': '¡Casi lo logras!', 'Try again': 'Inténtalo de nuevo', 'So close! {n} more to go': '¡Muy cerca! Faltan {n}',
       'Out of moves!': '¡Sin movimientos!', "Time's up!": '¡Se acabó el tiempo!', 'Out of lives!': '¡Sin vidas!', 'Boom! Out of lives!': '¡Boom! ¡Sin vidas!',
       'No moves left!': '¡No quedan movimientos!', 'Sorted!': '¡Ordenado!', 'Combo x{n}!': '¡Combo x{n}!', 'Clear!': '¡Limpio!', 'Lv {n}': 'Nv {n}',
       'Oops! Try another pin': '¡Ups! Prueba otro pasador', 'The hero got burned!': '¡El héroe se quemó!', 'Put out!': '¡Apagado!', 'Shield!': '¡Escudo!',
@@ -23,7 +23,7 @@ var I18n = (function(){
     },
     de: {
       'Nice!': 'Nett!', 'Great!': 'Super!', 'Awesome!': 'Mega!', 'Amazing!': 'Wahnsinn!', 'Unstoppable!': 'Unaufhaltsam!',
-      'Almost there!': 'Fast geschafft!', 'So close! {n} more to go': 'So nah! Noch {n}',
+      'Almost there!': 'Fast geschafft!', 'Try again': 'Nochmal versuchen', 'So close! {n} more to go': 'So nah! Noch {n}',
       'Out of moves!': 'Keine Züge mehr!', "Time's up!": 'Zeit abgelaufen!', 'Out of lives!': 'Keine Leben mehr!', 'Boom! Out of lives!': 'Bumm! Keine Leben mehr!',
       'No moves left!': 'Keine Züge mehr!', 'Sorted!': 'Sortiert!', 'Combo x{n}!': 'Kombo x{n}!', 'Clear!': 'Geschafft!', 'Lv {n}': 'St. {n}',
       'Oops! Try another pin': 'Hoppla! Versuch einen anderen Stift', 'The hero got burned!': 'Der Held ist verbrannt!', 'Put out!': 'Gelöscht!', 'Shield!': 'Schild!',

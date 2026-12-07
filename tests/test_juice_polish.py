@@ -194,3 +194,56 @@ def test_repeated_taps_do_not_rewrite_body_attributes(browser):
         pg.mouse.click(6, 6); pg.wait_for_timeout(40)
     assert pg.evaluate("window.__m") == 0
     pg.close()
+
+
+def test_praise_uses_one_slot_and_only_a_higher_priority_replaces_it(browser):
+    """Praise used to stack up to four deep and overlapped the game's own score popups ("Am+40ing!"): within 0.8 s a lower or equal priority praise is dropped, a higher one replaces it."""
+    pg = _page(browser)
+    pg.evaluate("window.__says = []; var o = Art.text; Art.text = function(x, y, t, c, s, tag){ window.__says.push([t, tag]); return o.apply(this, arguments); }")
+    pg.evaluate("Juice.say('Nice!', 30, 1); Juice.say('Great!', 30, 1); Juice.say('Awesome!', 30, 3); Juice.say('Great!', 30, 2)")
+    assert pg.evaluate("window.__says.filter(function(s){ return s[1] === 'praise'; })") == [["Nice!", "praise"], ["Awesome!", "praise"]]
+    pg.close()
+
+
+def test_match3_score_popup_stays_below_the_praise_band(browser):
+    """The "+N" popup of a match is kept at least 84 px under the top of the field, where the praise is drawn, so the two never overlap."""
+    raw = copy.deepcopy(EXAMPLES["match3"])
+    pg = browser.new_page(viewport={"width": 390, "height": 844}); pg.set_content(render_html(validate_config(raw)[0])); pg.wait_for_timeout(1200)
+    pg.evaluate("window.__gain = []; var o = Art.text; Art.text = function(x, y, t, c, s, tag){ if(tag === 'gain'){ window.__gain.push(y); } return o.apply(this, arguments); }")
+    for _ in range(6):
+        mv = pg.evaluate("__ad.bestMove()")
+        if not mv:
+            break
+        pg.evaluate(f"__ad.tap({mv['a'][0]},{mv['a'][1]}); __ad.tap({mv['b'][0]},{mv['b'][1]})")
+        pg.wait_for_function("!__ad.busy()", timeout=15000)
+    top = pg.evaluate("document.getElementById('field').getBoundingClientRect().top")
+    ys = pg.evaluate("window.__gain")
+    assert ys and min(ys) >= top + 84 - 0.5
+    pg.close()
+
+
+def test_lite_mode_switches_on_with_a_query_and_cuts_particles(browser, tmp_path):
+    cfg, _ = validate_config(copy.deepcopy(EXAMPLES["match3"]))[:2]
+    f = tmp_path / "p.html"
+    f.write_text(render_html(cfg))
+    pg = browser.new_page(viewport={"width": 390, "height": 844}); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(f"file://{f}?lite=1"); pg.wait_for_timeout(800)
+    assert pg.evaluate("document.body.classList.contains('lite')") and not errs
+    assert pg.evaluate("getComputedStyle(document.querySelector('#hud'),'::after').display") == "none"
+    pg.goto(f"file://{f}?lite=0"); pg.wait_for_timeout(800)
+    assert not pg.evaluate("document.body.classList.contains('lite')")
+    pg.close()
+
+
+def test_perf_overlay_appears_only_with_the_query(browser, tmp_path):
+    cfg, _ = validate_config(copy.deepcopy(EXAMPLES["match3"]))[:2]
+    f = tmp_path / "p.html"
+    f.write_text(render_html(cfg))
+    pg = browser.new_page(viewport={"width": 390, "height": 844}); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(f"file://{f}"); pg.wait_for_timeout(500)
+    assert pg.evaluate("[...document.querySelectorAll('div')].filter(d => /^fps /.test(d.textContent)).length") == 0
+    pg.goto(f"file://{f}?perf=1"); pg.wait_for_timeout(300); pg.mouse.click(120, 450); pg.wait_for_timeout(1500)
+    assert pg.evaluate("[...document.querySelectorAll('div')].some(d => /^fps \\d+/.test(d.textContent))") and not errs
+    pg.close()

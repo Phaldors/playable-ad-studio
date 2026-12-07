@@ -28,7 +28,7 @@ ASSETS_DIR = Path(os.environ.get("STUDIO_ASSETS_DIR") or ROOT / "assets")
 PACK_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,48}$")
 AID_RE = re.compile(r"^[a-f0-9]{10}$")
 TAG_RE = re.compile(r"^[a-z0-9][a-z0-9:_ -]{0,29}$")
-IMAGE_ROLES = {"character": 384, "item": 256, "hazard": 256, "obstacle": 256, "tile": 256, "booster": 256, "background": 1080, "logo": 384, "none": 1080}
+IMAGE_ROLES = {"character": 384, "item": 512, "hazard": 256, "obstacle": 256, "tile": 256, "booster": 256, "background": 1080, "logo": 384, "none": 1080}
 AUDIO_EVENTS = ["tap", "pop", "coin", "match", "flip", "error", "win", "jump", "land", "whoosh", "pour", "snap", "bomb", "cta", "lose", "combo", "music", "none"]
 MODEL3D_ROLES = ["character_3d", "machine_3d", "cash_3d", "prop_3d", "none"]
 # (max width, target height, max depth) in world units per 3D role: the single source for the Studio report (assetfix.py) and for the
@@ -456,6 +456,18 @@ def pack_sha(pack_id: str) -> str:
     return hashlib.sha256(json.dumps(items).encode()).hexdigest()[:12]
 
 
+def _avg_hex(path: Path, centre: bool = False) -> str:
+    """Opak piksellerin ortalama rengi (#rrggbb). centre=True: yalnız orta %40 (panel/düğme plakasının yazı zemini)."""
+    from PIL import Image
+    im = Image.open(path).convert("RGBA")
+    if centre:
+        w, h = im.size
+        im = im.crop((int(w * 0.3), int(h * 0.3), int(w * 0.7), int(h * 0.7)))
+    im = im.resize((16, 16))
+    px = [p for p in im.getdata() if p[3] > 128] or [(128, 128, 128, 255)]
+    return "#%02x%02x%02x" % tuple(sum(p[i] for p in px) // len(px) for i in range(3))
+
+
 def load_for_render(pack_id: str) -> dict:
     """Playable'a gömülecek veri: {"images": {rol: [{label, tags, src}]}, "audio": {olay: [src]}, "meta": {...}}. Bütçeyi aşarsa AssetError."""
     p = _read(pack_id)
@@ -470,7 +482,9 @@ def load_for_render(pack_id: str) -> dict:
         total += len(raw)
         src = f"data:{a['mime']};base64," + base64.b64encode(raw).decode()
         if a["kind"] == "image":
-            row = {"label": a["label"], "tags": a["tags"], "src": src}
+            row = {"label": a["label"], "tags": a["tags"], "src": src, "w": a.get("w"), "h": a.get("h")}
+            if a["role"] == "tile" or (a["role"] == "item" and a["tags"][:1] in (["header"], ["cta"])):
+                row["avg"] = _avg_hex(_dir(pack_id) / a["file"], centre=a["role"] == "item")     # ortalama renk: kapak/rozet gibi süsler sıvının gerçek rengini alsın
             if a.get("frames", 1) > 1:
                 row.update(frames=a["frames"], fps=a["fps"])
             images.setdefault(a["role"], []).append(row)
@@ -480,7 +494,7 @@ def load_for_render(pack_id: str) -> dict:
             audio.setdefault(a["role"], []).append(src)
     if total > LIMITS["render_bytes"]:
         raise AssetError(f"pakette gömülecek varlıklar {total // 1000} KB; sınır {LIMITS['render_bytes'] // 1000} KB (tek dosya HTML)")
-    return {"images": images, "audio": audio, "models": models, "slots3d": SLOTS_3D if models else {}, "meta": {"id": p["id"], "name": p["name"], "owner": p["owner"]}}
+    return {"images": images, "audio": audio, "models": models, "slots3d": SLOTS_3D if models else {}, "meta": {"id": p["id"], "name": p["name"], "owner": p["owner"], "style": p.get("gen_style")}}
 
 
 def summary(pack_id: str) -> dict:

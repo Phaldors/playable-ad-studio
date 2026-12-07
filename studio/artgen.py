@@ -32,6 +32,11 @@ STYLES = {
         f"soft dark violet outline, painterly depth, no 3D render, no glossy plastic, "
         f"centered with a wide empty margin around it, plain light grey background"
     ),
+    "flat2d": lambda subj: (
+        f"{subj}, flat vector hyper-casual mobile game asset, clean solid colours, soft muted pastel palette, "
+        f"simple geometric shapes, minimal subtle shading, thin soft same-hue edge, no texture, no ornaments, "
+        f"no 3D render, no glossy plastic, centered with a wide empty margin around it, plain light grey background"
+    ),
     "jelly2d": lambda subj: (
         f"{TRIGGER} style 2D mobile game sprite, {subj}, soft painterly shading, warm bounce light, "
         f"clean navy outline, cohesive hand-drawn depth, no 3D plastic, "
@@ -46,6 +51,10 @@ BG_STYLES = {
     "royal2d": lambda subj: (
         f"hand-painted 2D mobile game background scene, {subj}, rich layered atmospheric depth, "
         f"warm painterly lighting, uncluttered top and bottom edges for UI, no text, no watermark, no 3D plastic"
+    ),
+    "flat2d": lambda subj: (
+        f"minimal flat vector hyper-casual mobile game background, {subj}, soft muted pastel gradient, "
+        f"very few simple shapes, calm and uncluttered, uncluttered top and bottom edges for UI, no text, no watermark, no 3D"
     ),
     "jelly2d": lambda subj: (
         f"{TRIGGER} style hand-painted 2D mobile game background scene, {subj}, soft pastel atmospheric layers, "

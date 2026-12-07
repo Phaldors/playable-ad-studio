@@ -66,3 +66,18 @@ var Assets = (function(){
   }
   return api;
 })();
+
+/* Paket üst panel (item:header) ve CTA düğmesi (item:cta) plakası verdiyse #hud ve #cta o görselin 9 dilimli çerçevesiyle çizilir (görsel gerilmez). */
+(function(){
+  function plate(id, tag, cls){
+    var a = Assets.byTag('item', tag)[0], host = document.getElementById(id); if(!a || !host){ return; }
+    document.body.classList.add(cls); document.body.style.setProperty('--' + tag + 'img', 'url(' + a.src + ')'); if(a.avg){ document.body.style.setProperty('--' + tag + 'avg', a.avg); }
+    var p = document.createElement('i'); p.className = 'pk-plate'; p.setAttribute('data-for', id); host.insertBefore(p, host.firstChild);
+  }
+  function skin(tag){   // küçük öğeler (skor çipi, hamle/hedef hapları, yuvarlak düğmeler): yalnız görsel değişkeni ve gövde sınıfı; çizimi CSS yapar
+    var a = Assets.byTag('item', tag)[0]; if(!a){ return; }
+    document.body.classList.add('has-' + tag); document.body.style.setProperty('--' + tag + 'img', 'url(' + a.src + ')');
+  }
+  function go(){ if(Assets.meta && Assets.meta.style === 'flat2d'){ document.body.classList.add('pk-flat'); } plate('hud', 'header', 'has-hdr'); if(!document.body.classList.contains('pk-flat')){ plate('cta', 'cta', 'has-ctap'); } /* düz (hyper-casual) paketlerde CTA görselsiz, CSS ile çizilir: bitişte büyüyünce çarpılmaz */ skin('chip'); skin('btn'); }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', go); } else { go(); }
+})();

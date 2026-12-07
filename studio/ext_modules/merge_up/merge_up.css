@@ -15,3 +15,11 @@ body.st-chunky .mu-board{background:rgba(255,255,255,.3);border:4px solid rgba(1
 .mu-shock{position:fixed;z-index:8;pointer-events:none;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%) scale(.25);animation:mushock .38s ease-out forwards}
 @keyframes mushock{to{transform:translate(-50%,-50%) scale(1.65);opacity:0}}
 .mu-fly{position:fixed;z-index:9;pointer-events:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;border:2px solid #fff;box-shadow:0 0 12px rgba(255,255,255,.85);transition:transform .42s cubic-bezier(.22,.9,.35,1),opacity .42s ease-in}
+
+/* paket hücre/çerçeve: boş hücre saksı görseli, tahta sarmaşık çerçevesi */
+.mu-slot:not(.has) .mu-cell{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;display:block}
+body .mu-slot:not(.has):has(.mu-cell){background:none;box-shadow:none}
+.mu-board.pkb{border-color:transparent;background:rgba(0,0,0,.28);box-shadow:none}
+.mu-board.pkb::after{content:"";position:absolute;inset:-14px;border:20px solid transparent;border-image:var(--frame) 15% / 20px stretch;pointer-events:none;z-index:3}
+
+.mu-info{z-index:5}

@@ -17,6 +17,9 @@
   ];
   var GLYPHS = ['●', '▲', '■', '◆', '★'];
   var COLORS = SCHEMES[P.scheme], N = P.colors, CAP = P.capacity, TUBES = N + P.empty;
+  var GLASS = window.Assets && Assets.byTag('item', 'bottle')[0], STOP = window.Assets && Assets.byTag('item', 'cap')[0];   // paket cam şişe ve tıpa görseli verdiyse tüp/kapak onlardır
+  if(GLASS){ document.body.classList.add('bs-glass'); }
+  var USEP = !!window.Assets && Assets.count('tile') >= N;   // paket her renk için bir sıvı görseli verdiyse katmanlar paket görselidir (şekil işareti renk körlüğü için kalır)
 
   // ---- kurallar: döküm = üstteki aynı renkli bloğu, hedefte yer oldukça taşır
   function top(t){ return t.length ? t[t.length - 1] : -1; }
@@ -94,7 +97,7 @@
   var bsCnt = document.createElement('span'); bsCnt.className = 'bs-cnt';
   bsHud.appendChild(bsDots); bsHud.appendChild(bsCnt); field.appendChild(bsHud);
   var caps = [];
-  var cols = Math.ceil(TUBES / rows), tw = Math.floor(ls * 1.25), th = ls * CAP + 10;
+  var cols = Math.ceil(TUBES / rows), th = ls * CAP + 10, tw = (GLASS && GLASS.w && GLASS.h) ? Math.round(th * GLASS.w / GLASS.h) : Math.floor(ls * 1.25);   // cam görseli varsa tüp onun oranında (gerilmez)
   for(var t = 0; t < TUBES; t++){
     var rr = Math.floor(t / cols), cc = t % cols, inRow = rr === rows - 1 ? TUBES - cols * (rows - 1) : cols;
     var el = document.createElement('div'); el.className = 'btube';
@@ -105,8 +108,10 @@
     field.appendChild(el); els.push(el);
     var cap = document.createElement('div'); cap.className = 'bcap';        // tamamlanan tüpün ağzına düşen kapak/tıpa
     var capH = Math.max(10, Math.round(tw * 0.34)), capW = tw + Math.round(tw * 0.14);
+    if(GLASS && !STOP){ capW = tw; capH = Math.max(8, Math.round(tw * 0.17)); cap.classList.add('pkcap'); }   // cam şişeyle uyumlu ince kapak
+    if(STOP){ capW = Math.round(tw * 0.8); capH = Math.round(capW * ((STOP.w && STOP.h) ? STOP.h / STOP.w : 2)); cap.classList.add('pkc'); cap.innerHTML = '<img alt="" draggable="false" src="' + STOP.src + '">'; }
     cap.style.width = capW + 'px'; cap.style.height = capH + 'px';
-    cap.style.left = (parseFloat(el.style.left) - (capW - tw) / 2) + 'px'; cap.style.top = (parseFloat(el.style.top) - capH * 0.62) + 'px';
+    cap.style.left = (parseFloat(el.style.left) - (capW - tw) / 2) + 'px'; cap.style.top = (parseFloat(el.style.top) - capH * (STOP ? 0.4 : (GLASS ? 0.25 : 0.62))) + 'px';
     field.appendChild(cap); caps.push(cap);
   }
   (function(){   // stage panel behind the tubes (same panel language as Match-3: gold frame / jelly navy / chunky outline); tubes sit above it
@@ -141,13 +146,15 @@
       for(var k = 0; k < tubes[i].length; k++){
         var c = tubes[i][k];
         var col = COLORS[c];
+        if(USEP){ h += '<div class="blayer pk" style="height:' + ls + 'px">' + Assets.img(Assets.pick('tile', c)) + '<b class="gl" style="font-size:' + Math.round(ls * 0.4) + 'px">' + GLYPHS[c] + '</b></div>'; continue; }
         h += '<div class="blayer" style="height:' + ls + 'px;background:linear-gradient(180deg,' + Art.shade(col, 0.2, -0.05) + ' 0%,' + col + ' 38%,' + Art.shade(col, -0.14) + ' 100%);font-size:' + Math.round(ls * 0.48) + 'px;line-height:' + ls + 'px">' + GLYPHS[c] + '</div>';
       }
+      if(GLASS){ h += '<img class="bglass" alt="" draggable="false" src="' + GLASS.src + '">'; }
       els[i].innerHTML = h;
       var isDone = complete(tubes[i]);
-      els[i].className = 'btube' + (sel === i ? ' sel' : '') + (isDone ? ' done' : '');
+      els[i].className = 'btube' + (sel === i ? ' sel' : '') + (isDone ? ' done' : '') + (GLASS ? ' pkg' : '');
       var cp = caps[i];
-      if(isDone){ var cc = COLORS[tubes[i][0]]; doneCols[tubes[i][0]] = 1; cp.style.background = 'linear-gradient(180deg,' + Art.shade(cc, 0.32, -0.05) + ' 0%,' + cc + ' 46%,' + Art.shade(cc, -0.22) + ' 100%)'; cp.classList.add('on'); }
+      if(isDone){ var cc = COLORS[tubes[i][0]]; doneCols[tubes[i][0]] = 1; if(USEP){ var tp = Assets.pick('tile', tubes[i][0]); if(tp && tp.avg){ cc = tp.avg; } } if(!STOP){ cp.style.background = 'linear-gradient(180deg,' + Art.shade(cc, 0.32, -0.05) + ' 0%,' + cc + ' 46%,' + Art.shade(cc, -0.22) + ' 100%)'; } cp.classList.add('on'); }
       else { cp.classList.remove('on'); }
     }
     var d = tubes.filter(complete).length;

@@ -90,7 +90,12 @@ var Mascot = (function(){
   var hud = document.getElementById('hud'), score = document.getElementById('score'), cur = 'idle', timer = null;
   document.body.classList.add('has-mascot');
   var spr = Chars.sprite(name); if(spr){ document.body.classList.add('has-sprite'); }
-  var av = document.createElement('div'); av.id = 'mascot'; if(spr){ av.className = 'sprm'; } av.innerHTML = Chars.svg(name, 'idle', '100%', true); hud.appendChild(av);
+  var av = document.createElement('div'); av.id = 'mascot'; if(spr){ av.className = 'sprm' } av.innerHTML = Chars.svg(name, 'idle', '100%', true);
+  // Maskot başlık kutusunda değil: oyun alanının altında, CTA'nın üst kenarında ayakta durur (büyük, tepki veren karakter); başlık kutusu sade kalır.
+  document.body.appendChild(av); document.body.classList.add('mascot-out');
+  var ctaEl = document.getElementById('cta');
+  function place(){ if(!ctaEl){ return; } var r = ctaEl.getBoundingClientRect(); if(r.height){ av.style.bottom = Math.max(0, Math.round(window.innerHeight - r.top - 2)) + 'px'; } }
+  place(); window.addEventListener('resize', place); setTimeout(place, 500); setTimeout(place, 1500);
   function set(m, ms){
     cur = m; av.innerHTML = Chars.svg(name, m, '100%', true); av.classList.remove('mx-happy', 'mx-sad', 'mx-wow'); void av.offsetWidth;
     if(m === 'happy' || m === 'sad' || m === 'wow'){ av.classList.add('mx-' + (m === 'wow' ? 'happy' : m)); }

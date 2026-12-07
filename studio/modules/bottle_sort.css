@@ -43,3 +43,35 @@ body.st-jelly .blayer{width:calc(100% - 6px);margin:0 3px;border-radius:12px;box
 .bs-beam{position:fixed;z-index:8;pointer-events:none;border-radius:99px;transform:translateX(-50%);animation:bsbeam .45s ease-out forwards}
 @keyframes bsbeam{0%{opacity:.95;transform:translateX(-50%) scaleX(1.3) scaleY(.4)}45%{opacity:.9;transform:translateX(-50%) scaleX(1) scaleY(1)}100%{opacity:0;transform:translateX(-50%) scaleX(.35) scaleY(1.15)}}
 .bs-fly{position:fixed;z-index:9;pointer-events:none;width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 12px rgba(255,255,255,.85);transition:transform .42s cubic-bezier(.22,.9,.35,1),opacity .42s ease-in}
+
+.blayer.pk{position:relative;background:none!important;box-shadow:none!important;border-radius:0;overflow:visible}
+.blayer.pk img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:fill!important}
+.blayer.pk .gl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85);opacity:.9}
+
+/* paket cam şişe + tıpa: cam görseli sıvı katmanlarının üstüne biner, CSS kenarlık/cam yerine geçer */
+body .btube.pkg{border:0;background:none;box-shadow:none;padding:0;overflow:hidden;border-radius:0 0 50% 50% / 0 0 13% 13%!important;align-items:center}
+body .btube.pkg .blayer{width:82%}
+body .btube.pkg .blayer:first-child{margin-bottom:5px}
+body .btube.pkg::before{display:none}
+body .btube.pkg .bglass{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:3;opacity:.62}
+body .btube.pkg.sel{box-shadow:none;filter:drop-shadow(0 0 4px var(--acc-hi))}
+body .btube.pkg.done{box-shadow:none;filter:drop-shadow(0 0 5px var(--acc-hi))}
+body .bcap.pkc{border:0;border-radius:0;background:none!important;box-shadow:none}
+body .bcap.pkc::after{display:none}
+body .bcap.pkc img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+/* cam şişeye uyumlu ince kapak: altın ağız halkasıyla aynı genişlikte, gövdesi sıvının rengi */
+body .bcap.pkcap{border-radius:99px;border:max(1.5px,.3vmin) solid #b9822c;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.25),0 2px 3px rgba(0,0,0,.4)}
+body .bcap.pkcap::after{left:14%;top:16%;width:34%;height:26%}
+/* en alttaki sıvı katmanı camın yuvarlak dibini izler; ipucu halkası şişeye göre ince ve sıkı */
+body .btube.pkg .blayer.pk:first-child{overflow:hidden;border-radius:0 0 50% 50% / 0 0 58% 58%}
+/* sıvı dilimleri: sprite'ın koyu çerçevesi ve köşeleri kırpılır, katmanlar birbirine değerek kesintisiz sıvı gibi durur */
+body .btube.pkg .blayer.pk{overflow:hidden;margin-top:-1px}
+body .btube.pkg .blayer.pk img{inset:auto;left:-10%;top:-4%;width:120%!important;height:108%!important}
+/* cam şişede ipucu: dikdörtgen kutu yok, ipucu verilen tüpün kendisi nabız gibi parlar */
+body.bs-glass .jx-hintring{display:none}
+body .btube.pkg.jx-glowing{animation:bsglow .9s ease-in-out infinite}
+@keyframes bsglow{0%,100%{filter:drop-shadow(0 0 2px rgba(255,255,255,.35))}50%{filter:drop-shadow(0 0 9px #fff) drop-shadow(0 0 4px var(--acc-hi))}}
+/* jelly/chunky katman kuralları (yuvarlak köşe, kenar boşluğu, gölge) cam şişede geçerli değil */
+body .btube.pkg .blayer.pk{border-radius:0;margin-left:0;margin-right:0;box-shadow:none}
+body .btube.pkg .blayer.pk:first-child{border-radius:0 0 50% 50% / 0 0 58% 58%}
+body.has-chip .bs-hud{height:34px;padding-left:26px;padding-right:26px;gap:10px}

@@ -70,8 +70,8 @@ def test_tiny_frames_rejected():
 
 def test_large_strip_is_scaled_down_keeping_frame_divisibility():
     pid = new_pack()
-    a = assets.add_image(pid, strip(10, 600, 300), "item", frames=10)           # item sınırı 256: kare 600x300 -> ~256x128
-    assert a["w"] % 10 == 0 and a["fw"] <= 256 and a["h"] <= 256 and a["w"] // 10 == a["fw"]
+    a = assets.add_image(pid, strip(10, 600, 300), "item", frames=10)           # item sınırı 512: kare 600x300 -> ~512x256
+    assert a["w"] % 10 == 0 and a["fw"] <= 512 and a["h"] <= 512 and a["w"] // 10 == a["fw"]
 
 
 def test_static_images_unchanged_and_pack_sha_ignores_frames_for_static_packs():

@@ -422,7 +422,7 @@ def test_bottle_sort_deadlock_is_a_loss_with_crying_mascot_and_direct_cta_and_un
         page.mouse.click(c["x"], c["y"]); page.wait_for_timeout(80)
     page.wait_for_timeout(600)
     assert page.evaluate("document.body.classList.contains('lost') && document.body.classList.contains('ended')")
-    assert page.evaluate("!!document.querySelector('#hero.sad .tear')") and "No moves left" in page.evaluate("document.getElementById('hook').textContent")
+    assert page.evaluate("!!document.querySelector('#hero.sad.tryagain .ta-card')") and "No moves left" in page.evaluate("document.getElementById('hook').textContent")
     box = page.evaluate("(() => { const r = document.getElementById('cta').getBoundingClientRect(); return [r.top, r.height, innerHeight]; })()")
     assert 0.3 * box[2] < box[0] + box[1] / 2 < 0.7 * box[2]                      # CTA ortada, doğrudan
     c = page.evaluate("window.__ad.rect(0)")

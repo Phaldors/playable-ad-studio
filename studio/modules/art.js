@@ -92,7 +92,11 @@ var Art = (function(){
       var h = document.createElement('div'); h.id = 'hero'; h.className = 'sad'; var nm = cfg.character && cfg.character !== 'none' && cfg.character !== 'pack' ? cfg.character : 'blob', html = '';
       if(cfg.character !== 'none' && window.Assets && Assets.has('character')){ var sad = Assets.byTag('character', 'sad'); html = Assets.img((sad[0] || Assets.pick('character', 0)), '100%'); }
       else if(window.Chars){ html = Chars.svg(nm, 'sad', '100%', false); }
-      h.innerHTML = html + '<i class="tear t1"></i><i class="tear t2"></i>'; document.body.appendChild(h);
+      var noMascot = nm === 'blob' && !(cfg.character !== 'none' && window.Assets && Assets.has('character'));   /* sarı blob yedek yüz: kötü duruyor, yerine Try again kartı */
+      if(document.body.classList.contains('pk-flat') || noMascot){ h.className = 'sad tryagain'; h.innerHTML = '<div class="ta-card"><i class="ta-ic"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M18.4 8.2A7.4 7.4 0 1 0 19.4 13" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M19.2 3.6v5.4h-5.4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>' + I18n.t('Try again') + '</b></div>'; }   /* hyper-casual: yüz yok, düz "Try again" yazısı */
+      else { h.innerHTML = html + '<i class="tear t1"></i><i class="tear t2"></i>'; }
+      document.body.appendChild(h);
+      var tc = h.querySelector('.ta-card'); if(tc){ tc.addEventListener('click', function(e){ e.stopPropagation(); if(window.Sound){ Sound.play('tap'); } if(window.AD && AD.openStore){ AD.openStore(); } }); }   /* "Try again" kartı CTA ile aynı yere gider: mağaza sayfası (yalnız dokunuşla) */
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); })();
   (function(){ var sc = document.getElementById('score'); if(sc && window.MutationObserver){ var lastTxt = sc.textContent; new MutationObserver(function(){ if(sc.textContent !== lastTxt){ lastTxt = sc.textContent; sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop'); } }).observe(sc, { childList: true, characterData: true, subtree: true }); } })();
   return {
@@ -102,13 +106,14 @@ var Art = (function(){
     burst: function(x, y, o){
       o = o || {}; var n = o.count || 14, cols = o.colors || PAL, sp = o.speed || 220;
       var fv = o.flavor ? (JELLY ? 'jelly' : CHUNKY ? 'chunky' : 'royal') : '';
-      if(fv){ n = Math.round(n * 1.5); }   // opt-in: jelly drops, royal gold glints, chunky outlined confetti
+      if(fv){ n = Math.round(n * 1.5); }
+      if(document.body.classList.contains('lite')){ n = Math.ceil(n * 0.4); }   // zayıf cihazda parçacık sayısı düşer   // opt-in: jelly drops, royal gold glints, chunky outlined confetti
       for(var i = 0; i < n; i++){ var a = rnd() * 6.2832, s = sp * (0.4 + rnd() * 0.8);
         var kd = fv === 'jelly' ? 'drop' : fv === 'chunky' ? 'rect' : fv === 'royal' ? (rnd() < 0.6 ? 'glint' : 'dot') : (rnd() < 0.35 ? 'star' : 'dot');
         add({ kind: kd, outline: fv === 'chunky', x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, g: fv === 'jelly' ? 700 : 520, t: 0, life: (fv === 'jelly' ? 0.6 : 0.45) + rnd() * 0.35, size: (o.size || 5) * (fv === 'jelly' ? 2.1 : fv === 'royal' ? 1.7 : fv === 'chunky' ? 1.5 : 1) * (0.6 + rnd() * 0.8), color: pick(cols), rot: rnd() * 6, vr: (rnd() - 0.5) * 12 }); }
       add({ kind: 'ring', x: x, y: y, t: 0, life: 0.35, r0: 4, r1: (o.ring || 34), color: cols[0] });
     },
-    text: function(x, y, str, color, sz){ add({ kind: 'text', x: x, y: y, vy: -70, t: 0, life: 0.9, text: I18n.t(str), color: color || '#fff', size: sz || 26 }); },
+    text: function(x, y, str, color, sz, tag){ if(tag){ for(var i = P.length - 1; i >= 0; i--){ if(P[i].kind === 'text' && P[i].tag === tag){ P.splice(i, 1); } } } add({ kind: 'text', tag: tag || '', x: x, y: y, vy: -70, t: 0, life: 0.9, text: I18n.t(str), color: color || '#fff', size: sz || 26 }); },
     confetti: function(){
       for(var i = 0; i < 70; i++){ add({ kind: rnd() < 0.5 ? 'rect' : 'star', x: rnd() * innerWidth, y: -10 - rnd() * 80, vx: (rnd() - 0.5) * 160, vy: 40 + rnd() * 140, g: 260, t: 0, life: 1.6 + rnd() * 0.9, size: 4 + rnd() * 5, color: pick(PAL.concat(['#ff5d8f', '#ffd23f', '#4cc9f0'])), rot: rnd() * 6, vr: (rnd() - 0.5) * 14 }); }
     },
@@ -124,3 +129,26 @@ var Art = (function(){
     pop: function(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   };
 })();
+/* Lite mod: ilk saniyelerde kare süresi uzunsa (zayıf telefon, düşük GPU) ağır efektler (filtre, karışım, parçacık) kapanır; ?lite=1 zorlar, ?lite=0 kapatır. Oyun mantığına dokunmaz. */
+(function(){
+  var q = /[?&]lite=([01])/.exec(location.search || ''); if(q && q[1] === '0'){ return; }
+  function on(){ document.body.classList.add('lite'); }
+  if(q && q[1] === '1'){ on(); return; }
+  if((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)){ on(); return; }
+  var n = 0, last = 0, ds = [];
+  function f(t){ if(last){ ds.push(t - last); } last = t; if(++n < 30){ requestAnimationFrame(f); return; } ds.sort(function(a, b){ return a - b; }); if(ds[ds.length >> 1] > 26){ on(); } }
+  setTimeout(function(){ requestAnimationFrame(f); }, 900);
+})();
+/* ?perf=1: telefonda ölçüm için küçük bir gösterge (fps, dokunuştan sonraki kareye kadar geçen süre, uzun görevler, lite). Yalnız bu parametreyle çalışır. */
+(function(){
+  if(!/[?&]perf=1/.test(location.search || '')){ return; }
+  var box = document.createElement('div'); box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:2147483647;padding:4px 6px;border-radius:6px;background:rgba(0,0,0,.75);color:#7CFC9A;font:11px/1.3 monospace;pointer-events:none;white-space:pre';
+  document.body.appendChild(box);
+  var frames = 0, t0 = performance.now(), fps = 0, tapMs = 0, tapMax = 0, longs = 0, longMax = 0;
+  function loop(){ frames++; var now = performance.now(); if(now - t0 >= 1000){ fps = Math.round(frames * 1000 / (now - t0)); frames = 0; t0 = now; paint(); } requestAnimationFrame(loop); }
+  function paint(){ box.textContent = 'fps ' + fps + '  tap ' + Math.round(tapMs) + 'ms (max ' + Math.round(tapMax) + ')\nlong tasks ' + longs + ' (max ' + Math.round(longMax) + 'ms)  ' + (document.body.classList.contains('lite') ? 'LITE' : 'full'); }
+  window.addEventListener('pointerdown', function(){ var t = performance.now(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ tapMs = performance.now() - t; if(tapMs > tapMax){ tapMax = tapMs; } paint(); }); }); }, true);
+  try{ new PerformanceObserver(function(l){ l.getEntries().forEach(function(e){ longs++; if(e.duration > longMax){ longMax = e.duration; } }); }).observe({ entryTypes: ['longtask'] }); }catch(e){}
+  requestAnimationFrame(loop);
+})();
+

@@ -69,3 +69,42 @@
  background:radial-gradient(circle at 35% 35%,#fff,#ffe066 60%,#f59e0b);box-shadow:0 0 10px 2px rgba(255,224,102,.9);
  transition:left .44s cubic-bezier(.25,.05,.35,1),top .44s cubic-bezier(.15,.85,.35,1),transform .44s,opacity .44s}
 .m3-fly.ice{background:radial-gradient(circle at 35% 35%,#fff,#67e8f9 60%,#0284c7);box-shadow:0 0 10px 2px rgba(103,232,249,.95)}
+
+/* ---- visual lift (polished): depth behind the board, chequered cells, grounded gems, ice that lets the gem show ---- */
+.m3-glow{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(150,112,255,.5),rgba(96,64,220,.22) 55%,rgba(60,30,160,0) 100%);filter:blur(6px)}
+body.st-polished .board.m3b{background:radial-gradient(ellipse at 50% 0%,rgba(96,72,200,.5),rgba(46,28,104,.66) 46%,rgba(16,8,56,.9));box-shadow:inset 0 0 0 2px rgba(255,236,176,.3),inset 0 2px 0 3px rgba(255,236,176,.1),inset 0 0 28px rgba(0,0,0,.55),0 0 0 2px #6b4411,0 6px 0 #45290a,0 16px 24px rgba(0,0,0,.5),0 0 36px rgba(160,120,255,.35)}
+body.st-polished .board.m3b~.cell{background:linear-gradient(180deg,rgba(150,126,236,.3),rgba(104,80,196,.2));box-shadow:inset 0 3px 5px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,236,176,.3),0 1px 0 rgba(255,236,176,.1)}
+body.st-polished .board.m3b~.cell.alt{background:linear-gradient(180deg,rgba(104,82,200,.34),rgba(70,50,156,.28))}
+.tile.gemtile svg{filter:drop-shadow(0 3px 2px rgba(8,4,36,.55)) drop-shadow(0 0 7px color-mix(in srgb,var(--gc,#fff) 60%,transparent))}
+.tile.gemtile.sel svg{filter:none}
+.ice{background:repeating-linear-gradient(135deg,rgba(255,255,255,0) 0 8px,rgba(255,255,255,.1) 8px 10px),linear-gradient(145deg,rgba(240,252,255,.3),rgba(150,214,255,.1) 55%,rgba(110,190,250,.22))}
+.ice::before{height:16%;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.05))}
+.m3-floor{position:absolute;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(190,150,255,.38),rgba(120,80,230,.14) 45%,rgba(60,30,160,0) 72%);filter:blur(4px)}
+body.st-polished .board.m3b{background:radial-gradient(circle at 13px 13px,#ffe9a6 0 3.2px,#a8741c 4.2px 5.4px,transparent 6.4px) top left/auto no-repeat,radial-gradient(circle at calc(100% - 13px) 13px,#ffe9a6 0 3.2px,#a8741c 4.2px 5.4px,transparent 6.4px),radial-gradient(circle at 13px calc(100% - 13px),#ffe9a6 0 3.2px,#a8741c 4.2px 5.4px,transparent 6.4px),radial-gradient(circle at calc(100% - 13px) calc(100% - 13px),#ffe9a6 0 3.2px,#a8741c 4.2px 5.4px,transparent 6.4px),radial-gradient(ellipse at 50% 0%,rgba(96,72,200,.5),rgba(46,28,104,.66) 46%,rgba(16,8,56,.9))}
+.m3-nebula{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;filter:blur(10px);
+ background:radial-gradient(ellipse 60% 38% at 12% 26%,rgba(236,72,153,.34),transparent 70%),radial-gradient(ellipse 55% 36% at 92% 70%,rgba(45,212,191,.28),transparent 70%),radial-gradient(ellipse 70% 40% at 50% 96%,rgba(120,90,255,.34),transparent 70%)}
+
+/* HUD v2: taller goal bar with three star milestones (decorative, no text) */
+.m3-hud{height:42px;border-radius:18px;gap:6px}
+.m3-mv{height:30px;min-width:44px;border-radius:15px;font-size:15px}
+.m3-prog{height:28px;border-radius:14px;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.38));overflow:visible}
+.m3-prog i{border-radius:13px}
+.m3-prog b{font-size:12px}
+.m3-st{position:absolute;top:50%;width:21px;height:21px;margin:-10.5px 0 0 -10.5px;z-index:2;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);background:#3b3f57;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6));transition:background .3s,transform .3s}
+.m3-st.on{background:linear-gradient(180deg,#fff3a8,#ffc928 60%,#f59e0b);transform:scale(1.18);animation:m3star .55s cubic-bezier(.3,1.7,.5,1)}
+@keyframes m3star{0%{transform:scale(.4)}100%{transform:scale(1.18)}}
+
+/* HUD v3 (Match-3 pilot): slim title bar, mascot stands on the goal bar and says the hook in a speech bubble */
+body.m3-top #hud{padding:.9vmin 3vmin;border-radius:14px}
+body.m3-top #title{font-size:min(5vmin,22px);line-height:1.1}
+body.m3-top.has-sprite.has-mascot #hud{padding-left:3vmin}
+body.m3-top #hook{position:fixed;left:calc(var(--m3x) + 92px);right:auto;top:calc(var(--m3y) - 66px);max-width:calc(var(--m3w) - 104px);margin:0;padding:1.4vmin 3vmin;border-radius:16px;background:#fff;color:#2a1a55;font-size:min(4.1vmin,17px);font-weight:800;line-height:1.15;text-align:center;text-shadow:none;-webkit-text-stroke:0;box-shadow:0 3px 0 rgba(0,0,0,.18),0 8px 14px rgba(0,0,0,.25);z-index:6}
+body.m3-top #hook::before{content:"";position:absolute;left:-9px;bottom:14px;width:18px;height:18px;background:#fff;transform:rotate(45deg);border-radius:3px}
+body.m3-top.has-sprite #mascot.sprm{position:fixed;left:calc(var(--m3x) - 4px);top:calc(var(--m3y) - 104px);width:104px;height:104px;max-width:none;max-height:none;transform:none;z-index:6}
+body.m3-top #mascot.mx-happy{animation:m3hop .5s cubic-bezier(.3,1.6,.5,1)}
+body.m3-top #mascot.mx-sad{animation:m3sad .45s}
+@keyframes m3hop{40%{transform:translateY(-14px) scale(1.1)}}
+@keyframes m3sad{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+
+.board.m3b.pkb::after{content:"";position:absolute;inset:-16px;border:22px solid transparent;border-image:var(--frame) 15% / 22px stretch;pointer-events:none;z-index:3}
+body.pk-flat .board.m3b.pkb::after{display:none}

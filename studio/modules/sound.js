@@ -129,7 +129,7 @@ var Sound = (function(){
     unlock(); if(!ctx || ctx.state !== 'running'){ return; }
     var now = performance.now(); if(last[name] && now - last[name] < 45){ return; } last[name] = now;   // aşırı üst üste binmeyi sınırla
     var pk = BUF[name];
-    if(pk && pk.length){ try{ var src = ctx.createBufferSource(); src.buffer = pk[Math.floor(Math.random() * pk.length)]; src.connect(master); src.start(); played++; return; }catch(e){} }
+    if(pk && pk.length){ try{ var src = ctx.createBufferSource(); src.buffer = pk[Math.floor(Math.random() * pk.length)]; src.playbackRate.value = PM; src.connect(master); src.start(); played++; return; }catch(e){} }
     try{ FX[name](); played++; }catch(e){}
   }
   var btn = document.createElement('button'); btn.id = 'mute'; btn.setAttribute('aria-label', 'sound');

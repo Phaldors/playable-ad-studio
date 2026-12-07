@@ -43,6 +43,8 @@
 
   var fw = field.clientWidth, fh = field.clientHeight, gap = 7, cell = Math.floor(Math.min((fw - gap * (C + 1)) / C, (fh - gap * (R + 1) - 30) / R)), bw = C * cell + (C + 1) * gap, bh = R * cell + (R + 1) * gap;
   var bd = document.createElement('div'); bd.className = 'mu-board'; bd.style.cssText = 'left:' + ((fw - bw) / 2) + 'px;top:30px;width:' + bw + 'px;height:' + bh + 'px'; field.appendChild(bd);
+  var CELL = window.Assets && Assets.byTag('item', 'cell')[0], FRAME = window.Assets && Assets.byTag('item', 'frame')[0];   // paket saksı hücresi ve sarmaşık çerçevesi verdiyse tahta onlarla çizilir
+  if(FRAME){ bd.classList.add('pkb'); bd.style.setProperty('--frame', 'url(' + FRAME.src + ')'); }
   var info = document.createElement('div'); info.className = 'mu-info'; info.style.cssText = 'left:' + ((fw - bw) / 2) + 'px;width:' + bw + 'px'; field.appendChild(info);
   var els = [];
   for(var i = 0; i < CELLS; i++){
@@ -71,8 +73,8 @@
   function draw(){
     for(var i = 0; i < CELLS; i++){
       var s = els[i], l = board[i]; s.className = 'mu-slot' + (l ? ' has' : '') + (sel === i ? ' sel' : '');
-      if(!l){ s.innerHTML = ''; s.style.background = ''; continue; }
-      s.innerHTML = '<span class="mu-ic">' + (window.Assets && Assets.has('tile') ? Assets.img(Assets.pick('tile', l - 1)) : Icons.html(P.chain[l - 1], l)) + '</span><span class="mu-lv">' + l + '</span>'; Art.jelly(s, lvlColor(l));
+      if(!l){ s.innerHTML = CELL ? '<img class="mu-cell" alt="" draggable="false" src="' + CELL.src + '">' : ''; s.style.background = ''; continue; }
+      s.innerHTML = '<span class="mu-ic">' + (window.Assets && Assets.has('tile') ? Assets.img(Assets.pick('tile', l - 1)) : Icons.html(P.chain[l - 1], l)) + '</span><span class="mu-lv">' + l + '</span>'; Art.jelly(s, lvlColor(l)); s.style.setProperty('--lvc', lvlColor(l));
     }
     var pct = Math.min(100, Math.round(100 * top / Math.max(1, T)));
     var lowCls = (movesLeft <= 3 && !over) ? ' low' : '';

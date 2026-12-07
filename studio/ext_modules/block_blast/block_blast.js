@@ -5,6 +5,7 @@
   var seed = cfg.seed >>> 0;
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   var N = P.size, COLS = ['#ff5d8f', '#3a86ff', '#ffbe0b', '#2ecc71', '#9b5de5', '#ff8a3d', '#06d6a0'];
+  var USEP = !!window.Assets && Assets.count('tile') >= COLS.length;   // paket 7 blok verdiyse bloklar paket görselidir
   var SHAPES = [[[0, 0]], [[0, 0], [1, 0]], [[0, 0], [0, 1]], [[0, 0], [1, 0], [2, 0]], [[0, 0], [0, 1], [0, 2]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [1, 1]],
     [[0, 0], [1, 0], [2, 0], [0, 1]], [[0, 0], [1, 0], [2, 0], [2, 1]], [[0, 0], [1, 0], [2, 0], [3, 0]], [[0, 0], [0, 1], [0, 2], [0, 3]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]]];
   var grid = [], r, c; for(r = 0; r < N; r++){ grid.push([]); for(c = 0; c < N; c++){ grid[r].push(0); } }
@@ -53,6 +54,9 @@
   var cell = Math.floor(side ? Math.min((fh - 10 - gap * (N + 1)) / N, (fw - trayW - 40 - gap * (N + 1)) / N) : Math.min((fw - 18 - gap * (N + 1)) / N, (fh - trayH - topPad - 22 - gap * (N + 1)) / N)), bw = N * cell + (N + 1) * gap;
   var bLeft = side ? Math.max(6, (fw - bw - trayW - 24) / 2) : (fw - bw) / 2, bTop = side ? Math.max(4, (fh - bw) / 2) : topPad, trayLeft = side ? bLeft + bw + 22 : (fw - trayW) / 2;
   var bd = document.createElement('div'); bd.className = 'bb-board'; bd.style.cssText = 'left:' + (bLeft - 3) + 'px;top:' + (bTop - 3) + 'px;width:' + bw + 'px;height:' + bw + 'px'; field.appendChild(bd);
+  var CELL = window.Assets && Assets.byTag('item', 'cell')[0], FRAME = window.Assets && Assets.byTag('item', 'frame')[0];   // paket hücre ve çerçeve görseli
+  if(CELL){ bd.classList.add('pkb'); bd.style.setProperty('--cell', 'url(' + CELL.src + ')'); }
+  if(FRAME){ bd.classList.add('pkf'); bd.style.setProperty('--frame', 'url(' + FRAME.src + ')'); }
   var cells = []; for(r = 0; r < N; r++){ cells.push([]); for(c = 0; c < N; c++){ var d = document.createElement('div'); d.className = 'bb-c' + ((r + c) % 2 ? ' alt' : ''); d.style.cssText = 'width:' + cell + 'px;height:' + cell + 'px;left:' + (gap + c * (cell + gap)) + 'px;top:' + (gap + r * (cell + gap)) + 'px'; bd.appendChild(d); cells[r].push(d); } }
   var infoEl = null, hudMv = null, hudProg = null, hudFill = null, hudTxt = null;
   if(side){
@@ -80,13 +84,14 @@
     setTimeout(function(){ if(p.parentNode){ p.parentNode.removeChild(p); } hudProg.classList.remove('bb-bump'); void hudProg.offsetWidth; hudProg.classList.add('bb-bump'); }, 430);
   }
   var trayEl = document.createElement('div'); trayEl.className = 'bb-tray'; trayEl.style.cssText = side ? ('left:' + trayLeft + 'px;top:4px;width:' + trayW + 'px;height:' + trayH + 'px') : ('left:' + trayLeft + 'px;top:' + (bTop + bw + 14) + 'px;width:' + trayW + 'px;height:' + trayH + 'px'); field.appendChild(trayEl);
+  var TRAYIMG = window.Assets && Assets.byTag('item', 'tray')[0]; if(TRAYIMG){ trayEl.classList.add('pkt'); trayEl.style.setProperty('--tray', 'url(' + TRAYIMG.src + ')'); }   // paket tepsi görseli
   var mini = side ? Math.max(12, Math.floor(Math.min((trayH / 3 - 10) / 4, (trayW - 14) / 4))) : Math.max(14, Math.floor(Math.min((trayH - 12) / 4.2, (trayW / 3 - 14) / 4)));
-  function paint(){ for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ var v = grid[r2][c2], el = cells[r2][c2]; el.className = 'bb-c' + ((r2 + c2) % 2 ? ' alt' : '') + (v ? ' on' : ''); if(v){ Art.jelly(el, COLS[(v - 1) % COLS.length]); } else { el.style.removeProperty('--c'); el.style.background = ''; el.style.boxShadow = ''; } } }
+  function paint(){ for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ var v = grid[r2][c2], el = cells[r2][c2]; el.className = 'bb-c' + ((r2 + c2) % 2 ? ' alt' : '') + (v ? ' on' : '') + (USEP && v ? ' pk' : ''); if(USEP){ if(v){ if(el.dataset.v !== String(v)){ el.dataset.v = v; el.innerHTML = Assets.img(Assets.pick('tile', v - 1)); } } else if(el.dataset.v){ el.dataset.v = ''; el.innerHTML = ''; } } else if(v){ Art.jelly(el, COLS[(v - 1) % COLS.length]); } if(!v){ el.style.removeProperty('--c'); el.style.background = ''; el.style.boxShadow = ''; } } }
     scoreEl.textContent = cleared + ' / ' + P.goal_lines;
     if(infoEl){ infoEl.textContent = '▣ ' + piecesLeft; }
     if(hudMv){ hudMv.textContent = '▣ ' + piecesLeft; var low = piecesLeft <= 2 && !won; hudMv.classList.toggle('low', low); if(low && !over && window.Mascot && Mascot.mood){ Mascot.mood('sad'); } }
     if(hudFill && hudTxt){ hudFill.style.width = Math.min(100, Math.round(cleared / Math.max(1, P.goal_lines) * 100)) + '%'; hudTxt.textContent = cleared + ' / ' + P.goal_lines + ' lines'; } }
-  function pieceHtml(p, sz){ var dm = dims(p.sh), h = '<div class="bb-pc" style="width:' + (dm[0] * sz) + 'px;height:' + (dm[1] * sz) + 'px">'; p.sh.forEach(function(q){ h += '<i style="left:' + (q[0] * sz) + 'px;top:' + (q[1] * sz) + 'px;width:' + (sz - 2) + 'px;height:' + (sz - 2) + 'px;background:linear-gradient(180deg,' + Art.shade(COLS[(p.col - 1) % COLS.length], 0.18) + ',' + COLS[(p.col - 1) % COLS.length] + ' 60%,' + Art.shade(COLS[(p.col - 1) % COLS.length], -0.16) + ')"></i>'; }); return h + '</div>'; }
+  function pieceHtml(p, sz){ var dm = dims(p.sh), h = '<div class="bb-pc" style="width:' + (dm[0] * sz) + 'px;height:' + (dm[1] * sz) + 'px">'; p.sh.forEach(function(q){ if(USEP){ h += '<i class="pk" style="left:' + (q[0] * sz) + 'px;top:' + (q[1] * sz) + 'px;width:' + (sz - 2) + 'px;height:' + (sz - 2) + 'px">' + Assets.img(Assets.pick('tile', p.col - 1)) + '</i>'; return; } h += '<i style="left:' + (q[0] * sz) + 'px;top:' + (q[1] * sz) + 'px;width:' + (sz - 2) + 'px;height:' + (sz - 2) + 'px;background:linear-gradient(180deg,' + Art.shade(COLS[(p.col - 1) % COLS.length], 0.18) + ',' + COLS[(p.col - 1) % COLS.length] + ' 60%,' + Art.shade(COLS[(p.col - 1) % COLS.length], -0.16) + ')"></i>'; }); return h + '</div>'; }
   var slots = [];
   function drawTray(){ trayEl.innerHTML = ''; slots = []; tray.forEach(function(p, i){
     var s = document.createElement('div'); s.className = 'bb-slot' + (p.used ? ' used' : ''); s.style.cssText = side ? ('left:4px;width:' + (trayW - 8) + 'px;top:' + (i * trayH / 3 + 2) + 'px;height:' + (trayH / 3 - 4) + 'px') : ('left:' + (i * trayW / 3 + 4) + 'px;width:' + (trayW / 3 - 8) + 'px;height:' + (trayH - 4) + 'px;top:2px'); if(!p.used){ var dm = dims(p.sh), sw = side ? (trayW - 12) : (trayW / 3 - 12), sh2 = side ? (trayH / 3 - 8) : (trayH - 12), sz = Math.max(mini, Math.floor(Math.min((sw - 8) / dm[0], (sh2 - 8) / dm[1], cell))); s.innerHTML = pieceHtml(p, sz); (function(ix){ s.addEventListener('pointerdown', function(e){ startDrag(ix, e); }); })(i); } trayEl.appendChild(s); slots.push(s); }); }

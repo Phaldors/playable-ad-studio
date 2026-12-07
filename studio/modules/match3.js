@@ -71,8 +71,8 @@
   }
   function paint(c){ if(c.crate){ paintCrate(c); return; } paint0(c); decorate(c); }
   function paint0(c){
-    if(GEMS){ c.el.innerHTML = Art.gem(c.k, JEWEL[c.k % 5], (s - 4) * 0.9); c.el.style.display = "flex"; c.el.style.alignItems = "center"; c.el.style.justifyContent = "center"; return; }
-    if(USEP){ c.el.firstChild.innerHTML = Assets.img(Assets.pick('tile', c.k)); } else { c.el.firstChild.innerHTML = Icons.html(P.kinds[c.k], c.k); } Art.jelly(c.el, USEP ? '#f2ead8' : GEM[c.k % GEM.length]);
+    if(GEMS){ c.el.style.setProperty("--gc", JEWEL[c.k % 5]); c.el.innerHTML = Art.gem(c.k, JEWEL[c.k % 5], (s - 4) * 0.96); c.el.style.display = "flex"; c.el.style.alignItems = "center"; c.el.style.justifyContent = "center"; return; }
+    if(USEP){ c.el.firstChild.innerHTML = Assets.img(Assets.pick('tile', c.k)); } else { c.el.firstChild.innerHTML = Icons.html(P.kinds[c.k], c.k); } Art.jelly(c.el, USEP ? '#4b3b8c' : GEM[c.k % GEM.length]);
   }
   function mk(k){
     var el = document.createElement("div"); el.className = "tile" + (GEMS ? " gemtile" : "") + (USEP ? " ptile" : ""); el.style.width = el.style.height = (s - 4) + "px";
@@ -255,10 +255,12 @@
     hudBar.style.left = Math.max(8, ox - 8) + "px";
     hudBar.style.top = Math.max(2, oy - 44) + "px";
     hudBar.style.width = (s * N + 16 - 6) + "px";
-    hudBar.innerHTML = '<div class="m3-mv"></div><div class="m3-prog"><i></i><b></b></div>' +
+    hudBar.innerHTML = '<div class="m3-mv"></div><div class="m3-prog"><i></i><b></b><u class="m3-st" style="left:33%"></u><u class="m3-st" style="left:66%"></u><u class="m3-st" style="left:calc(100% - 13px)"></u></div>' +
       (P.ice > 0 ? '<div class="m3-iceb"></div>' : '') +
       ((P.crates || 0) > 0 ? '<div class="m3-crateb"></div>' : '');
     field.appendChild(hudBar);
+    function anchor(){ var r = hudBar.getBoundingClientRect(); document.body.style.setProperty("--m3x", Math.round(r.left) + "px"); document.body.style.setProperty("--m3y", Math.round(r.top) + "px"); document.body.style.setProperty("--m3w", Math.round(r.width) + "px"); }
+    document.body.classList.add("m3-top"); anchor(); window.addEventListener("resize", function(){ setTimeout(anchor, 60); });
     hudMv = hudBar.querySelector(".m3-mv");
     hudProg = hudBar.querySelector(".m3-prog");
     hudFill = hudProg.querySelector("i");
@@ -277,7 +279,8 @@
     if(hudFill && hudPct){
       var pct = Math.min(100, Math.round(score / Math.max(1, P.goal) * 100));
       hudFill.style.width = pct + "%";
-      hudPct.textContent = score + " / " + P.goal;
+      hudPct.textContent = Math.min(score, P.goal) + " / " + P.goal;
+      hudProg.querySelectorAll(".m3-st").forEach(function(st, k){ st.classList.toggle("on", pct >= [33, 66, 100][k]); });
     }
     if(hudIce){
       hudIce.textContent = iceLeft > 0 ? ("◈ " + iceLeft) : "✓";
@@ -363,15 +366,15 @@
     brokenCrates.slice(0, 3).forEach(function(c){ flyToHud(c, "crate"); });
     if(combo || out.length >= 4 || chain >= 2){
       var q0 = Art.at(gone.length ? gone[0].el : out[0].el);
-      var lbl = combo ? (combo.kind === "color+color" ? "ROYAL BLAST!" : "MEGA COMBO!") : (chain >= 2 ? (chain + "× COMBO!") : ("+" + gained));
-      Art.text(q0.x, q0.y - 10, lbl, "#ffe066", combo ? 28 : 24);
+      var fr = field.getBoundingClientRect();                  // the praise sits in the top band of the field; the "+N" popup is kept below it
+      Art.text(q0.x, Math.max(q0.y - 10, fr.top + 84), "+" + gained, "#ffe066", combo ? 26 : 22, "gain");
     }
     if(window.Juice){
       var big = !!combo || Object.keys(made).length > 0 || forced.length > 0;
-      if(combo){ Juice.say(combo.kind === "color+color" ? 'ROYAL!' : 'MEGA!', 36); Juice.impact(out.length + 4); }
-      else if(chain >= 3){ Juice.say('ROYAL!', 34); Juice.impact(out.length); }
-      else if(big){ Juice.say('Amazing!', 34); Juice.impact(out.length); }
-      else if(out.length >= 5 || chain === 2){ Juice.say('Awesome!', 32); }
+      if(combo){ Juice.say(combo.kind === "color+color" ? 'ROYAL BLAST!' : 'MEGA COMBO!', 36, 6); Juice.impact(out.length + 4); }
+      else if(chain >= 3){ Juice.say(chain + '× COMBO!', 34, 5); Juice.impact(out.length); }
+      else if(big){ Juice.say('Amazing!', 34, 4); Juice.impact(out.length); }
+      else if(out.length >= 5 || chain === 2){ Juice.say('Awesome!', 32, 2); }
     }
     setTimeout(function(){
       gone.forEach(function(cell){ if(cell.el.parentNode){ cell.el.parentNode.removeChild(cell.el); } grid[cell.r][cell.c] = null; });
@@ -438,12 +441,18 @@
     }, 230);
   }
   (function(){
-    boardEl = document.createElement("div"); boardEl.className = "board";
+    if(cfg.scene === "space"){ var neb = document.createElement("div"); neb.className = "m3-nebula"; field.appendChild(neb); }   // night scene only: colour clouds behind the board
+    var glow = document.createElement("div"); glow.className = "m3-glow";            // soft light behind the board: separates it from the scene and lights the gems from behind
+    function fit(el, l, t, w, h){ var l2 = Math.max(0, l), r2 = Math.min(fw, l + w); el.style.left = l2 + "px"; el.style.width = Math.max(0, r2 - l2) + "px"; el.style.top = t + "px"; el.style.height = h + "px"; }   // stays inside the field: a wider glow made small screens scroll sideways (gate G19)
+    fit(glow, ox - s, oy - s, s * N + 2 * s, s * N + 2 * s); field.appendChild(glow);
+    var floor = document.createElement("div"); floor.className = "m3-floor"; fit(floor, ox - s * 0.4, oy + s * N + 2, s * N + s * 0.8, Math.round(s * 0.9)); field.appendChild(floor);
+    boardEl = document.createElement("div"); boardEl.className = "board m3b";
+    var FRM = window.Assets && Assets.byTag("item", "frame")[0]; if(FRM){ boardEl.classList.add("pkb"); boardEl.style.setProperty("--frame", "url(" + FRM.src + ")"); }   // paket tahta çerçevesi
     boardEl.style.left = (ox - 8) + "px"; boardEl.style.top = (oy - 8) + "px";
     boardEl.style.width = (s * N + 16 - 6) + "px"; boardEl.style.height = (s * N + 16 - 6) + "px";
     field.appendChild(boardEl);
     for(var r = 0; r < N; r++){ for(var c = 0; c < N; c++){
-      var ce = document.createElement("div"); ce.className = "cell";
+      var ce = document.createElement("div"); ce.className = "cell" + ((r + c) % 2 ? " alt" : "");
       ce.style.left = (ox + c * s + 3) + "px"; ce.style.top = (oy + r * s + 3) + "px";
       ce.style.width = ce.style.height = (s - 6) + "px";
       field.appendChild(ce);
