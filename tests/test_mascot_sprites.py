@@ -41,11 +41,15 @@ def test_sprite_in_hud_and_svg_fallback(tmp_path):
         b.close()
 
 
-def test_each_style_gets_its_own_sprite_set():
-    flat, jelly, royal = sprites_for("fox", "chunky"), sprites_for("fox", "jelly"), sprites_for("fox", "polished")
-    assert all(set(x) == set(MOODS) for x in (flat, jelly, royal))
-    assert len({flat["idle"], jelly["idle"], royal["idle"]}) == 3          # three different looks
-    assert sprites_for("fox", "") == flat and sprites_for("none", "jelly") == {}
+def test_every_style_gets_the_same_full_set_of_four_poses():
+    sets = [sprites_for("fox", st) for st in ("chunky", "jelly", "polished", "")]
+    assert all(set(x) == {"idle", "happy", "sad", "wow"} for x in sets) and all(x == sets[0] for x in sets)
+    assert sprites_for("none", "jelly") == {} and sprites_for("pack", "jelly") == {}
+    assert all(sprites_for(n) for n in ("fox", "cat", "bear", "robot", "alien", "knight", "blob"))
+
+
+def test_a_playable_embeds_one_character_in_well_under_100_kb():
+    assert all(sum(len(v) for v in sprites_for(n).values()) < 100_000 for n in ("fox", "cat", "bear", "robot", "alien", "knight", "blob"))
 
 
 @pytest.mark.parametrize("scene", ["candy", "space", "forest", "ocean", "desert", "castle", "city"])
