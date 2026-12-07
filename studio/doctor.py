@@ -102,10 +102,45 @@ def check_local_modules() -> dict:
     return _row("game modules", "ok", "all load without errors", required=False)
 
 
+def check_node() -> dict:
+    ok = shutil.which("node") is not None
+    return _row("Node.js (Cannon Smash balance simulation)", "ok" if ok else "missing", "found" if ok else "not on the PATH",
+                "" if ok else "Install Node.js 18+ (macOS: brew install node). Only the Cannon Smash win-rate tweaker needs it.", required=False)
+
+
+def check_lora_env() -> dict:
+    home = Path.home() / "pa_lora" / "venv" / "bin"
+    ok = (home / "mflux-generate").exists() or (home / "mflux-train").exists()
+    return _row("mflux / LoRA environment (art generation, Apple silicon)", "ok" if ok else "missing",
+                f"found in {home.parent}" if ok else "~/pa_lora/venv has no mflux",
+                "" if ok else "Create ~/pa_lora/venv and pip install mflux (see docs/HARDWARE.md). Only new AI art needs it; shipped asset packs work without it.", required=False)
+
+
+def check_cannon_smash_build() -> dict:
+    """The vendored libraries must exist and the built cannon_smash.js must equal its parts (the build script must have been re-run after edits)."""
+    d = ROOT / "studio" / "ext_modules" / "cannon_smash"
+    if not d.exists():
+        return _row("Cannon Smash build", "skipped", "module not present", required=False)
+    try:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import build_cannon_smash as b
+        missing = [n for n in b.PARTS if not (d / n).exists()]
+        if missing:
+            return _row("Cannon Smash build", "missing", "missing part(s): " + ", ".join(missing), "Restore the files from git (three.min.js, matter.min.js are vendored)", required=False)
+        fresh = (d / "cannon_smash.js").exists() and (d / "cannon_smash.js").read_text() == b.build()
+        return _row("Cannon Smash build", "ok" if fresh else "missing", "built file matches its parts" if fresh else "cannon_smash.js is out of date",
+                    "" if fresh else "python scripts/build_cannon_smash.py", required=False)
+    except Exception as e:  # noqa: BLE001
+        return _row("Cannon Smash build", "missing", type(e).__name__, required=False)
+    finally:
+        if sys.path and sys.path[0].endswith("scripts"):
+            sys.path.pop(0)
+
+
 def run(chrome: bool = True) -> list[dict]:
     rows = [check_python(), *check_packages()]
     rows.append(check_chrome() if chrome else _row("Google Chrome (gate checks)", "skipped", "skipped (--no-chrome)"))
-    rows += [check_runs_dir(), *check_ollama(), check_ffmpeg(), check_port(), check_local_modules()]
+    rows += [check_runs_dir(), *check_ollama(), check_ffmpeg(), check_node(), check_lora_env(), check_cannon_smash_build(), check_port(), check_local_modules()]
     return rows
 
 

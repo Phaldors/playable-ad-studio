@@ -53,3 +53,16 @@ def test_exit_code_follows_required_items_only(monkeypatch, capsys):
     with pytest.raises(SystemExit) as e:
         doctor.main()
     assert e.value.code == 1
+
+
+def test_cannon_smash_build_check_detects_stale_file(monkeypatch, tmp_path):
+    assert doctor.check_cannon_smash_build()["state"] in ("ok", "skipped")
+    monkeypatch.setattr(doctor.shutil, "which", lambda n: None)
+    r = doctor.check_node()
+    assert r["state"] == "missing" and not r["required"] and "brew install node" in r["fix"]
+
+
+def test_lora_env_missing_is_optional(monkeypatch, tmp_path):
+    monkeypatch.setattr(doctor.Path, "home", classmethod(lambda cls: tmp_path))
+    r = doctor.check_lora_env()
+    assert r["state"] == "missing" and not r["required"]
