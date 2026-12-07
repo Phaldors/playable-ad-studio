@@ -170,7 +170,13 @@ var CSLogic = (function(){
   // ======== 3D SAHNE ========
   var CELLU = 0.92, PLAT = 0.0;
   var fw = field.clientWidth, fh = field.clientHeight;
-  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  var renderer;
+  try{ renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); }
+  catch(noGl){   /* no WebGL on this device: a still scene and a working button instead of an empty field */
+    var still = window.Assets && Assets.byTag && Assets.byTag('item', 'cs_backdrop')[0];
+    field.classList.add('cs-nogl'); if(still){ field.style.backgroundImage = 'url(' + still.src + '),' + getComputedStyle(field).backgroundImage; }
+    return;   /* not cta.pulse: the shared layer reads that as "game over, won" and shows the star end card */
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(fw, fh); renderer.setClearColor(0x000000, 0);
   var cv = renderer.domElement; cv.className = 'cs-cv'; field.appendChild(cv);
   var scene = new THREE.Scene(); scene.fog = new THREE.Fog(SNOW ? 0xeaf6ff : 0xd9f1ff, 38, 90);

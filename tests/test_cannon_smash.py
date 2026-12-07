@@ -105,3 +105,32 @@ def test_can_keep_firing_while_blocks_are_still_moving(tmp_path):
             left.append(page.evaluate("window.__ad.shotsLeft()"))
         b.close()
     assert left == [4, 3, 2, 1], left
+
+
+def test_without_webgl_there_is_no_crash_and_the_button_still_opens_the_store(tmp_path):
+    from playwright.sync_api import sync_playwright
+
+    from studio.config import validate_config
+    from studio.example import EXAMPLES
+    from studio.render import render_html
+    cfg, err = validate_config(EXAMPLES["cannon_smash"])
+    assert not err
+    f = tmp_path / "a.html"
+    f.write_text(render_html(cfg))
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome", headless=True)
+        pg = b.new_page(viewport={"width": 390, "height": 760})
+        pg.add_init_script("var g = HTMLCanvasElement.prototype.getContext;"
+                           "HTMLCanvasElement.prototype.getContext = function(t){ return /webgl/i.test(t) ? null : g.apply(this, arguments); };"
+                           "window.__opened = []; window.mraid = {getState: function(){ return 'default'; }, addEventListener: function(){}, removeEventListener: function(){},"
+                           " isViewable: function(){ return true; }, open: function(u){ window.__opened.push(u); }};")
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f.as_uri())
+        pg.wait_for_selector("#field.cs-nogl")
+        pg.wait_for_timeout(1500)
+        assert not pg.evaluate("document.body.classList.contains('ended') || document.getElementById('cta').classList.contains('pulse')")   # no fake win
+        pg.click("#cta")
+        assert len(pg.evaluate("window.__opened")) == 1
+        assert not errs, errs
+        b.close()

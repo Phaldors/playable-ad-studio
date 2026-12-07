@@ -128,7 +128,7 @@ def mutations_during(pg, ms):
     return n
 
 
-@pytest.mark.parametrize("module", ["tap_score", "catch", "runner", "sort", "drag_drop", "memory", "match3", "bottle_sort", "block_blast", "merge_up", "pin_pull", "tap_away", "odd_one", "gate_rush", "draw_shield"])
+@pytest.mark.parametrize("module", ["tap_score", "catch", "runner", "sort", "drag_drop", "memory", "match3", "bottle_sort", "block_blast", "merge_up", "pin_pull", "tap_away", "odd_one", "gate_rush", "draw_shield", "cannon_smash"])
 def test_every_game_stops_changing_while_hidden(browser, module):
     pg, ctx = new_page(browser, module)
     for k in range(4):                                                                              # ilk etkileşim: zamanlı oyunlar başlasın
