@@ -1,0 +1,97 @@
+{
+  "model": "flux2-klein-base-4b",
+  "data": "data/",
+  "seed": 42,
+  "steps": 30,
+  "guidance": 3.0,
+  "quantize": null,
+  "low_ram": false,
+  "gradient_checkpointing": true,
+  "max_resolution": 512,
+  "training_loop": {
+    "num_epochs": 25,
+    "batch_size": 1,
+    "timestep_low": 0,
+    "timestep_high": 30
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "learning_rate": 0.0001
+  },
+  "checkpoint": {
+    "output_path": "~/pa_lora/train_flag",
+    "save_frequency": 100
+  },
+  "monitoring": {
+    "plot_frequency": 50,
+    "generate_image_frequency": 100
+  },
+  "lora_layers": {
+    "targets": [
+      {
+        "module_path": "transformer_blocks.{block}.attn.to_q",
+        "blocks": {
+          "start": 0,
+          "end": 5
+        },
+        "rank": 16
+      },
+      {
+        "module_path": "transformer_blocks.{block}.attn.to_k",
+        "blocks": {
+          "start": 0,
+          "end": 5
+        },
+        "rank": 16
+      },
+      {
+        "module_path": "transformer_blocks.{block}.attn.to_v",
+        "blocks": {
+          "start": 0,
+          "end": 5
+        },
+        "rank": 16
+      },
+      {
+        "module_path": "transformer_blocks.{block}.attn.to_out",
+        "blocks": {
+          "start": 0,
+          "end": 5
+        },
+        "rank": 16
+      },
+      {
+        "module_path": "transformer_blocks.{block}.ff.linear_in",
+        "blocks": {
+          "start": 0,
+          "end": 5
+        },
+        "rank": 16
+      },
+      {
+        "module_path": "transformer_blocks.{block}.ff.linear_out",
+        "blocks": {
+          "start": 0,
+          "end": 5
+        },
+        "rank": 16
+      },
+      {
+        "module_path": "single_transformer_blocks.{block}.attn.to_qkv_mlp_proj",
+        "blocks": {
+          "start": 0,
+          "end": 20
+        },
+        "rank": 16
+      },
+      {
+        "module_path": "single_transformer_blocks.{block}.attn.to_out",
+        "blocks": {
+          "start": 0,
+          "end": 20
+        },
+        "rank": 16
+      }
+    ]
+  }
+}

@@ -1,0 +1,310 @@
+{
+ "summary": {
+  "n_each": 16,
+  "reference_n": 38,
+  "threshold": 1.888,
+  "reference_loo_median": 0.953,
+  "lora_registry_id": "flagship",
+  "base": {
+   "quality_pass": 16,
+   "consistent": 16,
+   "median_distance": 0.981
+  },
+  "lora": {
+   "quality_pass": 16,
+   "consistent": 16,
+   "median_distance": 0.897
+  },
+  "auc_base_farther_than_lora": 0.566
+ },
+ "rows": [
+  {
+   "subject": "a cute mushroom",
+   "seed": 1,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 0.529,
+   "consistent": true,
+   "worst_property": "hues"
+  },
+  {
+   "subject": "a cute mushroom",
+   "seed": 1,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.573,
+   "consistent": true,
+   "worst_property": "gloss"
+  },
+  {
+   "subject": "a cute mushroom",
+   "seed": 2,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 0.743,
+   "consistent": true,
+   "worst_property": "gloss"
+  },
+  {
+   "subject": "a cute mushroom",
+   "seed": 2,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.506,
+   "consistent": true,
+   "worst_property": "hues"
+  },
+  {
+   "subject": "a golden key",
+   "seed": 1,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 0.981,
+   "consistent": true,
+   "worst_property": "sat"
+  },
+  {
+   "subject": "a golden key",
+   "seed": 1,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 1.221,
+   "consistent": true,
+   "worst_property": "edge"
+  },
+  {
+   "subject": "a golden key",
+   "seed": 2,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 0.934,
+   "consistent": true,
+   "worst_property": "hues"
+  },
+  {
+   "subject": "a golden key",
+   "seed": 2,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.817,
+   "consistent": true,
+   "worst_property": "sat"
+  },
+  {
+   "subject": "a red potion bottle",
+   "seed": 1,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 1.052,
+   "consistent": true,
+   "worst_property": "hues"
+  },
+  {
+   "subject": "a red potion bottle",
+   "seed": 1,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 1.002,
+   "consistent": true,
+   "worst_property": "sat"
+  },
+  {
+   "subject": "a red potion bottle",
+   "seed": 2,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 1.012,
+   "consistent": true,
+   "worst_property": "hues"
+  },
+  {
+   "subject": "a red potion bottle",
+   "seed": 2,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 1.001,
+   "consistent": true,
+   "worst_property": "gloss"
+  },
+  {
+   "subject": "a lime green hexagon gem",
+   "seed": 1,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 1.168,
+   "consistent": true,
+   "worst_property": "sat"
+  },
+  {
+   "subject": "a lime green hexagon gem",
+   "seed": 1,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.897,
+   "consistent": true,
+   "worst_property": "edge"
+  },
+  {
+   "subject": "a lime green hexagon gem",
+   "seed": 2,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 1.174,
+   "consistent": true,
+   "worst_property": "sat"
+  },
+  {
+   "subject": "a lime green hexagon gem",
+   "seed": 2,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.991,
+   "consistent": true,
+   "worst_property": "hues"
+  },
+  {
+   "subject": "a purple cat mascot cheering",
+   "seed": 1,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 0.994,
+   "consistent": true,
+   "worst_property": "hues"
+  },
+  {
+   "subject": "a purple cat mascot cheering",
+   "seed": 1,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 1.267,
+   "consistent": true,
+   "worst_property": "gloss"
+  },
+  {
+   "subject": "a purple cat mascot cheering",
+   "seed": 2,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 0.732,
+   "consistent": true,
+   "worst_property": "hues"
+  },
+  {
+   "subject": "a purple cat mascot cheering",
+   "seed": 2,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.907,
+   "consistent": true,
+   "worst_property": "gloss"
+  },
+  {
+   "subject": "a wooden barrel",
+   "seed": 1,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 0.777,
+   "consistent": true,
+   "worst_property": "val"
+  },
+  {
+   "subject": "a wooden barrel",
+   "seed": 1,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.776,
+   "consistent": true,
+   "worst_property": "gloss"
+  },
+  {
+   "subject": "a wooden barrel",
+   "seed": 2,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 1.201,
+   "consistent": true,
+   "worst_property": "hues"
+  },
+  {
+   "subject": "a wooden barrel",
+   "seed": 2,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.968,
+   "consistent": true,
+   "worst_property": "sat"
+  },
+  {
+   "subject": "a blue shield with a star",
+   "seed": 1,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 0.784,
+   "consistent": true,
+   "worst_property": "sat"
+  },
+  {
+   "subject": "a blue shield with a star",
+   "seed": 1,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.702,
+   "consistent": true,
+   "worst_property": "hues"
+  },
+  {
+   "subject": "a blue shield with a star",
+   "seed": 2,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 0.829,
+   "consistent": true,
+   "worst_property": "gloss"
+  },
+  {
+   "subject": "a blue shield with a star",
+   "seed": 2,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.684,
+   "consistent": true,
+   "worst_property": "sat"
+  },
+  {
+   "subject": "a pink cupcake",
+   "seed": 1,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 1.022,
+   "consistent": true,
+   "worst_property": "sat"
+  },
+  {
+   "subject": "a pink cupcake",
+   "seed": 1,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.842,
+   "consistent": true,
+   "worst_property": "sat"
+  },
+  {
+   "subject": "a pink cupcake",
+   "seed": 2,
+   "variant": "base",
+   "quality_ok": true,
+   "distance": 0.694,
+   "consistent": true,
+   "worst_property": "gloss"
+  },
+  {
+   "subject": "a pink cupcake",
+   "seed": 2,
+   "variant": "lora",
+   "quality_ok": true,
+   "distance": 0.892,
+   "consistent": true,
+   "worst_property": "sat"
+  }
+ ]
+}

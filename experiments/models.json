@@ -1,0 +1,41 @@
+{
+ "models": {
+  "jelly2d": {
+   "kind": "lora",
+   "base_model": "flux2-klein-base-4b",
+   "file": "~/pa_lora/jelly.safetensors",
+   "sha256": "5908200b4994708e9dd47cebd9938d45698001872a273d58d5c834804afb5d14",
+   "bytes": 77679369,
+   "experiment": "experiments/009-style-lora",
+   "steps": 600,
+   "rank": 16,
+   "note": "2D jelly style LoRA",
+   "registered": "2026-12-07"
+  },
+  "jelly3d": {
+   "kind": "lora",
+   "base_model": "flux2-klein-base-4b",
+   "file": "~/pa_lora/jelly3d.safetensors",
+   "sha256": "f61ef8334037a1c7123fdd01bb0ddc068e811d1cc2eef38698d17410dbc1b9bd",
+   "bytes": 77679369,
+   "experiment": "experiments/009-style-lora",
+   "rank": 16,
+   "note": "3D variant, see compare3d.py",
+   "registered": "2026-12-07"
+  },
+  "flagship": {
+   "kind": "lora",
+   "base_model": "flux2-klein-base-4b",
+   "file": "~/pa_lora/flagship.safetensors",
+   "sha256": "88a7d05a2afac6b4b73fc6a4b7093eb53db41e8930d97dd16ac34a45aa13bbcb",
+   "bytes": 77679369,
+   "trigger": "pkflag",
+   "experiment": "experiments/010-flagship-lora",
+   "steps": 950,
+   "train_images": 38,
+   "rank": 16,
+   "note": "polished 2D sprites of the 4 flagship packs, 38 images x 25 epochs; checkpoint 950 of train_flag",
+   "registered": "2026-12-07"
+  }
+ }
+}
