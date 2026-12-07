@@ -3,6 +3,7 @@
 Run: python experiments/012-vlm-qa-accuracy/analyze.py   (prints a table, writes results/summary.md)
 """
 import json
+import sys
 import math
 from collections import defaultdict
 from pathlib import Path
@@ -45,17 +46,20 @@ def ci(k, n):
     return f"{k}/{n} = {pct(k / n if n else 0)} (95% CI {pct(lo)} to {pct(hi)})"
 
 
+COND = "B" if "--cond=B" in sys.argv else "A"
+
+
 def main():
     freeze = json.loads((HERE / "FREEZE.json").read_text(encoding="utf-8"))
     crit = freeze["criteria"]
-    rows = [json.loads(x) for x in (HERE / "results" / "raw_A.jsonl").read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(x) for x in (HERE / "results" / f"raw_{COND}.jsonl").read_text(encoding="utf-8").splitlines()]
     by = defaultdict(list)
     for r in rows:
         r["flag"] = r["result"]["verdict"] != "PASS"
         by[r["label"]].append(r)
     clean, bad = by["clean"], [r for r in rows if r["label"] != "clean"]
     out = [f"# Results: {freeze['experiment']}", "", f"Model `{freeze['model']['name']}` (digest `{freeze['model']['digest'][:12]}`), {len(rows)} items "
-           f"({len(clean)} clean, {len(bad)} defective), one pass, production prompt.", ""]
+           f"({len(clean)} clean, {len(bad)} defective), one pass, " + ("strict checklist prompt (condition B)." if COND == "B" else "production prompt."), ""]
     tp = sum(r["flag"] for r in bad)
     fp = sum(r["flag"] for r in clean)
     fn, tn = len(bad) - tp, len(clean) - fp
@@ -83,7 +87,7 @@ def main():
                ("Silent defaults <= %s" % pct(crit["silent_defaults_max"]), silent / len(rows) <= crit["silent_defaults_max"])]
     out += ["## Frozen criteria", "", "| Criterion | Result |", "| --- | --- |"] + [f"| {n} | {'met' if ok else 'MISSED'} |" for n, ok in checks]
     text = "\n".join(out) + "\n"
-    (HERE / "results" / "summary.md").write_text(text, encoding="utf-8")
+    (HERE / "results" / ("summary_B.md" if COND == "B" else "summary.md")).write_text(text, encoding="utf-8")
     print(text)
 
 

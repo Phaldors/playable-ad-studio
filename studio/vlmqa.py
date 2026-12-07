@@ -74,6 +74,28 @@ def prompt(orient, title, module, hook, cta):
     )
 
 
+def prompt_strict(orient, title, module, hook, cta):
+    """Condition B of experiment 012: no score prior, an explicit defect checklist, and a yes/no per defect so a missing answer cannot read as a pass.
+    Not the production prompt until experiment 012 shows it is better (see experiments/012-vlm-qa-accuracy/README.md)."""
+    return (
+        f"You are a strict QA reviewer of ONE {orient} playable ad screenshot. Game: {title} | Mechanic: {module} | Hook: {hook} | CTA: {cta}. "
+        "Look for these defects, one by one, and answer each with true or false: "
+        "(a) clipped: any text, button or object is cut off by the screen edge or by another element; "
+        "(b) missing: the CTA button, the hook text or the main play area is absent; "
+        "(c) covered: one element sits on top of another and hides it; "
+        "(d) tiny: text or a button is so small it would be hard to read or tap on a phone; "
+        "(e) low_contrast: text or a button is hard to read against its background. "
+        "Do not assume the ad is fine. Report a defect whenever you can point at it. "
+        "Return STRICT JSON ONLY: "
+        '{"clipped": true|false, "missing": true|false, "covered": true|false, "tiny": true|false, "low_contrast": true|false, '
+        '"score": 0-100, "ok": true|false, "cta_ok": true|false, "cta_detail": "short", "clarity_ok": true|false, "clarity_detail": "short", '
+        '"layout_detail": "short factual observation", "suggestion": "1 concrete fix or empty string"}'
+    )
+
+
+DEFECT_KEYS = ("clipped", "missing", "covered", "tiny", "low_contrast")
+
+
 def audit_one(model, img_b64, orient, title, module, hook, cta, prompt_fn=prompt):
     """Ask the model about one screenshot; returns its raw JSON answer (a dict)."""
     rq = urllib.request.Request(
@@ -94,7 +116,12 @@ def audit_one(model, img_b64, orient, title, module, hook, cta, prompt_fn=prompt
 
 
 def combine(ap, al):
-    """Turn the two raw answers (portrait, landscape) into the endpoint's result fields."""
+    """Turn the two raw answers (portrait, landscape) into the endpoint's result fields. Answers from `prompt_strict` carry one boolean per defect: any `true`
+    makes that orientation not ok (the production prompt has no such keys, so its behaviour is unchanged)."""
+    for a in (ap, al):
+        if any(a.get(k) is True for k in DEFECT_KEYS):
+            a["ok"] = False
+            a["score"] = min(int(a.get("score", 85)), 70)
     sp = max(0, min(100, int(ap.get("score", 85))))
     sl = max(0, min(100, int(al.get("score", 85))))
     score = round((sp + sl) / 2)

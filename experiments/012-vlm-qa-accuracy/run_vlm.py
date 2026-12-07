@@ -22,7 +22,8 @@ HERE = Path(__file__).parent
 MODEL = "gemma4:26b"
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
-RAW = OUT / "raw_A.jsonl"
+COND = "B" if "--cond=B" in sys.argv else "A"      # A = production prompt, B = studio.vlmqa.prompt_strict (added after A was measured; not tuned on these items)
+RAW = OUT / f"raw_{COND}.jsonl"
 
 
 def model_digest():
@@ -51,7 +52,7 @@ def main():
             rec = {"id": it["id"], "label": it["label"], "model": MODEL}
             for key, img, orient in (("p", b_p, "Phone Portrait (9:16)"), ("l", b_l, "Phone Landscape (16:9)")):
                 try:
-                    rec[key] = vlmqa.audit_one(MODEL, img, orient, *args)
+                    rec[key] = vlmqa.audit_one(MODEL, img, orient, *args, prompt_fn=vlmqa.prompt_strict) if COND == "B" else vlmqa.audit_one(MODEL, img, orient, *args)
                 except Exception as e:  # noqa: BLE001  (a failed or non-JSON answer is a result too)
                     rec[key] = {"_error": str(e)[:200]}
             rec["result"] = vlmqa.combine({k: v for k, v in rec["p"].items() if not k.startswith("_")}, {k: v for k, v in rec["l"].items() if not k.startswith("_")})
