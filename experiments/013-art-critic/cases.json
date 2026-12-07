@@ -1,0 +1,272 @@
+[
+ {
+  "image": "cases/p_face0.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "defect"
+ },
+ {
+  "image": "cases/d_face0.jpg",
+  "requirement": "a square toy block with one white five-pointed star on it",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_face0.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_face1.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "defect"
+ },
+ {
+  "image": "cases/d_face1.jpg",
+  "requirement": "a square toy block with one white five-pointed star on it",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_face1.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_face2.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "defect"
+ },
+ {
+  "image": "cases/d_face2.jpg",
+  "requirement": "a square toy block with one white five-pointed star on it",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_face2.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_face3.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "defect"
+ },
+ {
+  "image": "cases/d_face3.jpg",
+  "requirement": "a square toy block with one white five-pointed star on it",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_face3.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_face4.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "defect"
+ },
+ {
+  "image": "cases/d_face4.jpg",
+  "requirement": "a square toy block with one white five-pointed star on it",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_face4.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_face5.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "defect"
+ },
+ {
+  "image": "cases/d_face5.jpg",
+  "requirement": "a square toy block with one white five-pointed star on it",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_face5.jpg",
+  "requirement": "a square toy block with a white skull and crossbones on it",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/d_jar1.jpg",
+  "requirement": "a glass jar filled with round candies",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_jar1.jpg",
+  "requirement": "a glass jar filled with coins",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_jar1.jpg",
+  "requirement": "a glass jar filled with coins",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_jar2.jpg",
+  "requirement": "a glass jar filled with round candies",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_jar2.jpg",
+  "requirement": "a glass jar filled with coins",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_jar2.jpg",
+  "requirement": "a glass jar filled with coins",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_jar3.jpg",
+  "requirement": "a glass jar filled with round candies",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_jar3.jpg",
+  "requirement": "a glass jar filled with coins",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_jar3.jpg",
+  "requirement": "a glass jar filled with coins",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_jar4.jpg",
+  "requirement": "a glass jar filled with round candies",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_jar4.jpg",
+  "requirement": "a glass jar filled with coins",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_jar4.jpg",
+  "requirement": "a glass jar filled with coins",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_jar5.jpg",
+  "requirement": "a glass jar filled with round candies",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_jar5.jpg",
+  "requirement": "a glass jar filled with coins",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_jar5.jpg",
+  "requirement": "a glass jar filled with coins",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/p_crate.jpg",
+  "requirement": "a square wooden crate block with metal corners",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/p_crate.jpg",
+  "requirement": "a square block of grey-blue stone or metal with rivets",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/d_stone.jpg",
+  "requirement": "a square block of grey-blue stone or metal with rivets",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_stone.jpg",
+  "requirement": "a square wooden crate block with metal corners",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_chest.jpg",
+  "requirement": "a wooden treasure chest",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/p_chest.jpg",
+  "requirement": "a palm tree",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/p_palm.jpg",
+  "requirement": "a palm tree",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/p_palm.jpg",
+  "requirement": "a wooden treasure chest",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/d_oak.jpg",
+  "requirement": "a leafy green tree",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_oak.jpg",
+  "requirement": "a tree with pink blossoms",
+  "label": false,
+  "kind": "swapped"
+ },
+ {
+  "image": "cases/d_blossom.jpg",
+  "requirement": "a tree with pink blossoms",
+  "label": true,
+  "kind": "correct"
+ },
+ {
+  "image": "cases/d_blossom.jpg",
+  "requirement": "a palm tree",
+  "label": false,
+  "kind": "swapped"
+ }
+]

@@ -5,10 +5,12 @@
 Steps, each logged and recorded in <run>/theme_flow.json:
 1. plan     the local LLM turns the sentence (any language) into art descriptions and ad texts
 2. art      local FLUX.2 klein generates every picture (sprites with the flagship style LoRA); a sprite that fails the quality gate is retried with a new seed
-3. pack     the pictures become an asset pack with the tags the game reads
-4. render   template run: base + palette variants, each checked by the gates
-5. repair   the repair agent works on variants that failed; a fix is added as a new variant
-A person still approves in Studio. The pictures are not judged for taste or theme fit here."""
+3. critic   a local vision model checks every sprite against what it had to show; the agent rewrites that part of the plan, draws again and keeps the new
+            picture only if the critic accepts it (otherwise the old one stays and is flagged for the person)
+4. pack     the pictures become an asset pack with the tags the game reads
+5. render   template run: base + palette variants, each checked by the gates
+6. repair   the repair agent works on variants that failed; a fix is added as a new variant
+A person still approves in Studio. The critic checks content (right object, no painted text), not taste (accuracy: experiments/013-art-critic)."""
 import argparse
 import io
 import json
@@ -66,6 +68,8 @@ def plan_theme(theme: str, call: Callable) -> dict:
             out = {}
             for k, (n, _d) in PLAN_FIELDS.items():
                 v = re.sub(r"\s+", " ", str(j[k])).strip().strip(".\"' ")
+                if k in ("emblem", "filling", "decor_a", "decor_b"):          # these follow other words in the prompt: "white A skull" paints a letter A
+                    v = re.sub(r"^(a|an|the|one)\s+", "", v, flags=re.I)
                 if len(v) > n:
                     v = v[:n].rsplit(" ", 1)[0].rstrip(",;: ")
                 if not v:
@@ -86,15 +90,15 @@ def slots(plan: dict) -> list[dict]:
            {"tag": "cs_ground", "kind": "ground", "w": 512, "h": 512,
             "prompt": f"orthographic flat 2D seamless texture, {plan['ground']}, seen from directly above, soft painted details, even flat lighting edge to edge, no perspective, no horizon, no shadows, no text"}]
 
-    def sprite(tag, subject, side):
-        out.append({"tag": tag, "kind": "sprite", "w": 512, "h": 512, "side": side, "prompt": SPRITE + subject})
+    def sprite(tag, subject, side, field, need):
+        out.append({"tag": tag, "kind": "sprite", "w": 512, "h": 512, "side": side, "prompt": SPRITE + subject, "field": field, "need": need})
     for i, c in enumerate(COLORS):
-        sprite(f"cs_face{i}", f"a glossy {c} rounded square block with a small white {plan['emblem']} emblem, flat front view", 160)
-    sprite("cs_stone", f"{plan['block']}, a square block with bevelled edges, flat front view", 192)
+        sprite(f"cs_face{i}", f"a glossy {c} rounded square block with a small white {plan['emblem']} emblem, flat front view", 160, "emblem", f"a square toy block with this symbol on it: {plan['emblem']}")
+    sprite("cs_stone", f"{plan['block']}, a square block with bevelled edges, flat front view", 192, "block", plan["block"])
     for i in range(1, 6):
-        sprite(f"cs_jar{i}", f"a tall clear glass jar filled with {COLORS[i]} {plan['filling']}, small white lid with a gold knob, flat front view", 256)
-    sprite("cs_tree0", f"a single {plan['decor_a']}, full object, side view", 256)
-    sprite("cs_tree1", f"a single {plan['decor_b']}, full object, side view", 256)
+        sprite(f"cs_jar{i}", f"a tall clear glass jar filled with {COLORS[i]} {plan['filling']}, small white lid with a gold knob, flat front view", 256, "filling", f"a glass jar filled with {plan['filling']}")
+    sprite("cs_tree0", f"a single {plan['decor_a']}, full object, side view", 256, "decor_a", plan["decor_a"])
+    sprite("cs_tree1", f"a single {plan['decor_b']}, full object, side view", 256, "decor_b", plan["decor_b"])
     return out
 
 
@@ -147,42 +151,105 @@ def webp(im: Image.Image, quality: int) -> bytes:
     return b.getvalue()
 
 
-def make_art(plan: dict, work: Path, generate: Callable, seed: int = 1, log: Callable = print) -> tuple[list[dict], list[dict]]:
-    """(pictures, report). pictures: [{tag, data}] ready for the pack. A sprite that never passes keeps its last attempt and is flagged in the report."""
+def draw(s: dict, work: Path, generate: Callable, seed: int) -> tuple[list[dict], dict, Path]:
+    """(pack pictures, report row, raw file) for one slot. A sprite that never passes the quality gate keeps its last attempt and is flagged."""
+    t0 = time.time()
+    row = {"tag": s["tag"], "prompt": s["prompt"], "tries": 0, "ok": True}
+    for attempt in range(MAX_TRIES if s["kind"] == "sprite" else 1):
+        use = seed + attempt * 101
+        path = generate(s["prompt"], work / f"{s['tag']}_{use}.png", use, LORA if s["kind"] == "sprite" else None, s["w"], s["h"])
+        row.update(tries=attempt + 1, seed=use)
+        raw = Image.open(path)
+        if s["kind"] != "sprite":
+            break
+        rgba = artgen.key_out(raw)
+        ok, stats = artgen.quality(rgba)
+        row.update(ok=bool(ok), quality=stats)
+        if ok:
+            break
+    if s["kind"] == "backdrop":
+        pictures = [{"tag": "cs_sky", "data": webp(sky_strip(raw), 90)}, {"tag": s["tag"], "data": webp(fade_top(raw).resize((1280, 373), Image.LANCZOS), 82)}]
+    elif s["kind"] == "ground":
+        pictures = [{"tag": s["tag"], "data": webp(ImageEnhance.Color(raw.convert("RGB").resize((384, 384), Image.LANCZOS)).enhance(0.8), 80)}]
+    else:
+        if rgba.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox() is None:
+            raise ThemeError(f"{s['tag']}: the generated picture is empty after removing the background")
+        pictures = [{"tag": s["tag"], "data": webp(crop_subject(rgba, s["side"]), 86)}]
+    row["sec"] = round(time.time() - t0, 1)
+    return pictures, row, Path(path)
+
+
+def make_art(plan: dict, work: Path, generate: Callable, seed: int = 1, log: Callable = print) -> tuple[dict, list[dict]]:
+    """(drawn, report): drawn[tag] = {slot, pictures, raw}."""
     work.mkdir(parents=True, exist_ok=True)
-    todo, pictures, report = slots(plan), [], []
+    todo, drawn, report = slots(plan), {}, []
     for n, s in enumerate(todo, 1):
-        t0 = time.time()
-        row = {"tag": s["tag"], "prompt": s["prompt"], "tries": 0, "ok": True}
-        for attempt in range(MAX_TRIES if s["kind"] == "sprite" else 1):
-            use = seed + attempt * 101
-            path = generate(s["prompt"], work / f"{s['tag']}_{use}.png", use, LORA if s["kind"] == "sprite" else None, s["w"], s["h"])
-            row.update(tries=attempt + 1, seed=use)
-            raw = Image.open(path)
-            if s["kind"] != "sprite":
-                break
-            rgba = artgen.key_out(raw)
-            ok, stats = artgen.quality(rgba)
-            row.update(ok=bool(ok), quality=stats)
-            if ok:
-                break
-        if s["kind"] == "backdrop":
-            pictures.append({"tag": "cs_sky", "data": webp(sky_strip(raw), 90)})
-            pictures.append({"tag": s["tag"], "data": webp(fade_top(raw).resize((1280, 373), Image.LANCZOS), 82)})
-        elif s["kind"] == "ground":
-            tex = ImageEnhance.Color(raw.convert("RGB").resize((384, 384), Image.LANCZOS)).enhance(0.8)
-            pictures.append({"tag": s["tag"], "data": webp(tex, 80)})
-        else:
-            if rgba.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox() is None:
-                raise ThemeError(f"{s['tag']}: the generated picture is empty after removing the background")
-            pictures.append({"tag": s["tag"], "data": webp(crop_subject(rgba, s["side"]), 86)})
-        row["sec"] = round(time.time() - t0, 1)
+        pictures, row, raw = draw(s, work, generate, seed)
+        drawn[s["tag"]] = {"slot": s, "pictures": pictures, "raw": raw}
         report.append(row)
         log(f"[sanat] {n}/{len(todo)} {s['tag']} {'✓' if row['ok'] else '! kalite kapısından geçmedi'}" + (f" ({row['tries']} deneme)" if row["tries"] > 1 else ""))
-    return pictures, report
+    return drawn, report
 
 
-# ---------------------------------------------------------------- 3. pack
+# ---------------------------------------------------------------- 3. critic
+def clean_part(field: str, value: str) -> str:
+    """A rewritten plan field, cleaned like a planned one. "" when unusable: the image model paints every word, so "no letters" would draw letters."""
+    v = re.sub(r"\s+", " ", str(value or "")).strip().strip(".\"' ")
+    v = re.sub(r"^(a|an|the|one)\s+", "", v, flags=re.I)
+    if re.search(r"\b(no|not|without|avoid|remove|letters?|text|words?)\b", v, flags=re.I):
+        return ""
+    return v if 0 < len(v) <= PLAN_FIELDS[field][0] else ""
+
+
+def critique(plan: dict, drawn: dict, work: Path, generate: Callable, critic, free_art: Callable, seed: int, rounds: int = 2, log: Callable = print) -> list[dict]:
+    """Checks every sprite; redraws the rejected ones per plan field. Replaces entries of `drawn` only with accepted pictures. Returns the trace."""
+    def look(entry):
+        return critic.judge(entry["raw"].read_bytes(), entry["slot"]["need"])
+
+    sprites = [t for t, e in drawn.items() if e["slot"]["kind"] == "sprite"]
+    verdicts = {t: look(drawn[t]) for t in sprites}
+    trace = [{"round": 0, "tag": t, **v} for t, v in verdicts.items()]
+    bad = [t for t in sprites if verdicts[t]["ok"] is False]
+    log(f"[eleştirmen] {len(sprites) - len(bad)}/{len(sprites)} kabul" + (f", reddedilen: {', '.join(bad)}" if bad else ""))
+    current = dict(plan)
+    for r in range(1, rounds + 1):
+        if not bad:
+            break
+        fields = {}
+        for t in bad:
+            fields.setdefault(drawn[t]["slot"]["field"], t)               # one rewrite per field: the six block faces share one cause
+        for field, t in fields.items():
+            new = clean_part(field, critic.rewrite(current[field], verdicts[t]["seen"], verdicts[t]["problem"]))
+            trace.append({"round": r, "field": field, "problem": verdicts[t]["problem"], "before": current[field], "after": new or current[field]})
+            log(f"[eleştirmen] {field}: {verdicts[t]['problem'][:80]} → “{new or current[field]}”")
+            current[field] = new or current[field]                        # unusable rewrite: only the seed changes
+        critic.close()                                                    # the vision model and the image model are not kept in memory together
+        redrawn = {}
+        try:
+            for s in slots(current):
+                if s["tag"] in bad:
+                    pictures, _row, raw = draw(s, work, generate, seed + 1000 * r)
+                    redrawn[s["tag"]] = {"slot": s, "pictures": pictures, "raw": raw}
+                    log(f"[eleştirmen] {s['tag']} yeniden çizildi")
+        finally:
+            free_art()
+        for t, entry in redrawn.items():
+            entry["slot"] = {**entry["slot"], "need": drawn[t]["slot"]["need"]}       # judged against the ORIGINAL requirement, never the rewritten one
+            v = look(entry)
+            trace.append({"round": r, "tag": t, **v})
+            verdicts[t] = v
+            if v["ok"]:
+                drawn[t] = entry
+        still = [t for t in bad if verdicts[t]["ok"] is not True]
+        log(f"[eleştirmen] tur {r}: {len(bad) - len(still)}/{len(bad)} düzeldi")
+        bad = still
+    critic.close()
+    for t in bad:
+        trace.append({"tag": t, "needs_a_look": verdicts[t]["problem"]})
+    return trace
+
+
+# ---------------------------------------------------------------- 4. pack
 def build_pack(theme: str, pictures: list[dict]) -> str:
     pid = assets.create_pack(f"Theme: {theme}"[:60], "studio", True, "generated locally: FLUX.2 klein + flagship LoRA (experiments/models.json)")["id"]
     for p in pictures:
@@ -192,7 +259,7 @@ def build_pack(theme: str, pictures: list[dict]) -> str:
 
 # ---------------------------------------------------------------- the whole flow
 def run(theme: str, out_root: Path | str = ROOT / "runs", *, call: Callable, generate: Callable = flux, template_run: Callable, repair: Callable,
-        free_llm: Callable = lambda: None, free_art: Callable = lambda: None, seed: int = 1, work: Path | None = None, log: Callable = print) -> dict:
+        free_llm: Callable = lambda: None, free_art: Callable = lambda: None, critic=None, seed: int = 1, work: Path | None = None, log: Callable = print) -> dict:
     """The five steps with every model-dependent part injected. Returns the manifest (with `out`)."""
     theme = re.sub(r"\s+", " ", str(theme or "")).strip()
     if not 3 <= len(theme) <= MAX_THEME:
@@ -211,9 +278,12 @@ def run(theme: str, out_root: Path | str = ROOT / "runs", *, call: Callable, gen
     free_llm()                                       # the LLM and the image model are not kept in memory together
     work = Path(work or Path(out_root) / "_theme" / f"{int(t0)}")
     try:
-        pictures, art = timed("art", make_art, plan, work, generate, seed, log)
+        drawn, art = timed("art", make_art, plan, work, generate, seed, log)
     finally:
         free_art()
+    review = timed("critic", critique, plan, drawn, work, generate, critic, free_art, seed, 2, log) if critic else []
+    flagged = [x["tag"] for x in review if "needs_a_look" in x]
+    pictures = [p for e in drawn.values() for p in e["pictures"]]
     pid = timed("pack", build_pack, theme, pictures)
     log(f"[paket] {pid}: {len(pictures)} görsel, {sum(len(p['data']) for p in pictures) // 1000} KB")
     spec = {"module": MODULE, "base": {"title": plan["title"], "hook": plan["hook"], "win": plan["win"], "asset_pack": pid}, "matrix": {"palette": "auto"}, "limit": 4, "seed": seed}
@@ -231,11 +301,11 @@ def run(theme: str, out_root: Path | str = ROOT / "runs", *, call: Callable, gen
     passed = [v["id"] for v in saved["variants"] if v["ok"]]
     saved["status"] = "ok" if passed else "gates_failed"
     saved["errors"] = [] if passed else ["no variant passed the gates, also after repair"]
-    saved["theme_flow"] = {"theme": theme, "pack": pid, "passed": passed}
+    saved["theme_flow"] = {"theme": theme, "pack": pid, "passed": passed, "art_to_check": flagged}
     saved["sec"] = round(time.time() - t0, 1)
     saved["timing"] = timing
     (out / "manifest.json").write_text(json.dumps(saved, ensure_ascii=False, indent=1))
-    (out / "theme_flow.json").write_text(json.dumps({"theme": theme, "plan": plan, "pack": pid, "art": art, "repairs": repairs, "timing": timing, "sec": saved["sec"]}, ensure_ascii=False, indent=1))
+    (out / "theme_flow.json").write_text(json.dumps({"theme": theme, "plan": plan, "pack": pid, "art": art, "critic": review, "repairs": repairs, "timing": timing, "sec": saved["sec"]}, ensure_ascii=False, indent=1))
     saved["out"] = str(out)
     return saved
 
@@ -253,6 +323,31 @@ def _close_art() -> None:
     if artgen._WORKER is not None:
         artgen._WORKER.close()
         artgen._WORKER = None
+
+
+class VisionCritic:
+    """artcritic.judge plus the rewrite step, both on one local vision model."""
+
+    def __init__(self, model: str):
+        self.model = model
+
+    def judge(self, png: bytes, need: str) -> dict:
+        from .artcritic import judge
+        return judge(self.model, png, need)
+
+    def rewrite(self, part: str, seen: str, problem: str) -> str:
+        from .llm import _call
+        ask = (f"An image generator was asked to draw: \"{part}\". A checker saw: \"{seen}\" and reported: \"{problem}\".\n"
+               "Rewrite the request as one short noun phrase so the picture comes out right. Say only what must be visible. "
+               "Never say what to avoid: the generator paints every word it reads.")
+        r = _call(self.model, [{"role": "user", "content": ask}], {"type": "object", "properties": {"subject": {"type": "string"}}, "required": ["subject"]}, num_predict=200)
+        try:
+            return str(json.loads(r["text"])["subject"])
+        except (ValueError, KeyError, TypeError):
+            return ""
+
+    def close(self) -> None:
+        _unload(self.model)
 
 
 def _repair(run_dir: Path, vid: str, model: str) -> dict:
@@ -274,6 +369,7 @@ def main():
     ap.add_argument("request", help='JSON file: {"theme": "..."}')
     ap.add_argument("--out", default=str(ROOT / "runs"))
     ap.add_argument("--model", default="gemma4:26b")
+    ap.add_argument("--critic-model", default="qwen3-vl:8b-instruct", help='vision model that checks the sprites; "" turns the critic off')
     a = ap.parse_args()
     req = json.loads(Path(a.request).read_text())
     from . import templaterun
@@ -283,7 +379,7 @@ def main():
         raise SystemExit(info if not ready else f"style LoRA not found: {LORA}")
     try:
         man = run(req.get("theme"), a.out, call=lambda m, s: _call(a.model, m, s, num_predict=900), template_run=templaterun.run,
-                  repair=lambda d, v: _repair(d, v, a.model), free_llm=lambda: _unload(a.model), free_art=_close_art)
+                  repair=lambda d, v: _repair(d, v, a.model), free_llm=lambda: _unload(a.model), free_art=_close_art, critic=VisionCritic(a.critic_model) if a.critic_model else None)
     except ThemeError as e:
         raise SystemExit(f"Theme error: {e}") from None
     out = Path(man["out"])

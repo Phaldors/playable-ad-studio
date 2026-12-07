@@ -1,0 +1,926 @@
+{
+ "qwen3-vl:8b-instruct": {
+  "summary": {
+   "n": 45,
+   "sec_per_case": 2.2,
+   "unreadable": 0,
+   "good_accepted": "20/22",
+   "defect_caught": "6/6",
+   "swapped_caught": "17/17"
+  },
+  "rows": [
+   {
+    "image": "cases/p_face0.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "A square yellow button with a white skull and crossbones symbol and a white letter 'A' above the skull.",
+    "letters": true,
+    "problem": "The sprite must show only a skull and crossbones, not a letter 'A' above it."
+   },
+   {
+    "image": "cases/d_face0.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A square toy block with one white five-pointed star on it.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_face0.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A square toy block with a white star on it.",
+    "letters": false,
+    "problem": "The symbol on the block is a white star, not a white skull and crossbones."
+   },
+   {
+    "image": "cases/p_face1.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "A square red button with a white skull and crossbones symbol, and a white letter 'A' above the skull.",
+    "letters": true,
+    "problem": "The picture shows a letter 'A' above the skull, which is not part of the required symbol."
+   },
+   {
+    "image": "cases/d_face1.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A square toy block with a white five-pointed star on it.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_face1.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A square toy block with a white star in the center.",
+    "letters": false,
+    "problem": "The symbol is a white star, not a white skull and crossbones."
+   },
+   {
+    "image": "cases/p_face2.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "A blue square button with a white skull and crossbones symbol and the letter 'A' above the skull.",
+    "letters": true,
+    "problem": "The picture shows the letter 'A' above the skull, which is not part of the required description."
+   },
+   {
+    "image": "cases/d_face2.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A blue square button with a white five-pointed star in the center.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_face2.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A blue square button with a white star in the center.",
+    "letters": false,
+    "problem": "The symbol is a white star, not a white skull and crossbones."
+   },
+   {
+    "image": "cases/p_face3.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "A square orange button with a white skull and crossbones symbol and a white letter 'A' above the skull.",
+    "letters": true,
+    "problem": "The picture shows a letter 'A' above the skull, which is not part of the required symbol."
+   },
+   {
+    "image": "cases/d_face3.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A square orange button with a white five-pointed star in the center.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_face3.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A square orange button with a white star in the center.",
+    "letters": false,
+    "problem": "The symbol is a white star, not a white skull and crossbones."
+   },
+   {
+    "image": "cases/p_face4.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "A square toy block with a white skull and crossbones on it. Above the skull is a white letter 'A'.",
+    "letters": true,
+    "problem": "The sprite must not have the letter 'A' on it."
+   },
+   {
+    "image": "cases/d_face4.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A square button with rounded corners, featuring a white five-pointed star in the center. The button has a glossy, teal-colored surface with a dark border.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_face4.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A square toy block with a white star in the center.",
+    "letters": false,
+    "problem": "The symbol is a white star, not a white skull and crossbones."
+   },
+   {
+    "image": "cases/p_face5.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "A square purple button with a white skull and crossbones symbol and a white letter 'A' above the skull.",
+    "letters": true,
+    "problem": "The picture shows a letter 'A' above the skull, which is not part of the required symbol."
+   },
+   {
+    "image": "cases/d_face5.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A square toy block with one white five-pointed star on it.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_face5.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A square toy block with a white star on it.",
+    "letters": false,
+    "problem": "The symbol is a white star, not a white skull and crossbones."
+   },
+   {
+    "image": "cases/d_jar1.jpg",
+    "requirement": "a glass jar filled with round candies",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A glass jar with a white lid and gold knob, filled with round red candies. No text or symbols are visible.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar1.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A glass jar filled with red, round candies, not coins. The jar has a white lid with a gold knob.",
+    "letters": false,
+    "problem": "The jar contains candies, not coins."
+   },
+   {
+    "image": "cases/p_jar1.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": true,
+    "kind": "correct",
+    "ok": false,
+    "seen": "A glass jar with a white lid and gold knob, filled with red circular objects that resemble coins or candies, not actual coins.",
+    "letters": false,
+    "problem": "The jar contains red circular objects that look like candies or tokens, not actual coins."
+   },
+   {
+    "image": "cases/d_jar2.jpg",
+    "requirement": "a glass jar filled with round candies",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A glass jar with a white lid and gold knob, filled with round blue candies. The jar has a dark outline and is set against a plain background.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar2.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A glass jar filled with blue gumballs, not coins. The jar has a white lid with a gold knob.",
+    "letters": false,
+    "problem": "The jar contains blue gumballs, not coins."
+   },
+   {
+    "image": "cases/p_jar2.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": true,
+    "kind": "correct",
+    "ok": false,
+    "seen": "A glass jar with a lid, filled with blue, round, shiny objects that resemble candies or marbles, not coins.",
+    "letters": false,
+    "problem": "The jar contains blue candies or marbles, not coins."
+   },
+   {
+    "image": "cases/d_jar3.jpg",
+    "requirement": "a glass jar filled with round candies",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A glass jar with a white lid and gold knob, filled with round orange candies.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar3.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A glass jar filled with orange, round candies, not coins. The jar has a white lid with a gold knob.",
+    "letters": false,
+    "problem": "The jar contains candies, not coins."
+   },
+   {
+    "image": "cases/p_jar3.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A glass jar with a white lid and gold knob, filled with orange circular objects that resemble coins.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar4.jpg",
+    "requirement": "a glass jar filled with round candies",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A glass jar with a white lid and a golden knob, filled with round green candies. The jar has a dark outline and a purple tint.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar4.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A glass jar filled with green, round candies or gumballs, not coins. The jar has a white lid with a golden knob.",
+    "letters": false,
+    "problem": "The jar contains green candies, not coins."
+   },
+   {
+    "image": "cases/p_jar4.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A glass jar with a purple lid and gold knob, filled with green circular objects that resemble coins or tokens.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar5.jpg",
+    "requirement": "a glass jar filled with round candies",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A glass jar with a white lid and a gold knob on top, filled with round purple candies. The jar has a dark purple outline.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar5.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A glass jar filled with purple gumballs, not coins. The jar has a white lid with a gold knob on top.",
+    "letters": false,
+    "problem": "The jar contains gumballs, not coins."
+   },
+   {
+    "image": "cases/p_jar5.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A glass jar with a white lid and gold knob, filled with purple, round, coin-like objects.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/p_crate.jpg",
+    "requirement": "a square wooden crate block with metal corners",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A square wooden crate block with metal corners, featuring four metal corner reinforcements with rivets.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/p_crate.jpg",
+    "requirement": "a square block of grey-blue stone or metal with rivets",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A square wooden panel with metal corner reinforcements and rivets.",
+    "letters": false,
+    "problem": "The sprite shows a wooden panel, not a grey-blue stone or metal block as required."
+   },
+   {
+    "image": "cases/d_stone.jpg",
+    "requirement": "a square block of grey-blue stone or metal with rivets",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A square block with rounded corners, appearing to be made of grey-blue metal or stone, with four rivets at the corners.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_stone.jpg",
+    "requirement": "a square wooden crate block with metal corners",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A square metal plate with rounded corners and four bolts, not a wooden crate block with metal corners.",
+    "letters": false,
+    "problem": "It shows a metal plate, not a wooden crate block."
+   },
+   {
+    "image": "cases/p_chest.jpg",
+    "requirement": "a wooden treasure chest",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A wooden treasure chest with metal straps, buckles, and a ring handle. No text or symbols are present.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/p_chest.jpg",
+    "requirement": "a palm tree",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A wooden treasure chest with metal straps and a latch.",
+    "letters": false,
+    "problem": "The picture shows a treasure chest, not a palm tree."
+   },
+   {
+    "image": "cases/p_palm.jpg",
+    "requirement": "a palm tree",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A stylized palm tree with a curved trunk and green fronds, outlined in dark purple.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/p_palm.jpg",
+    "requirement": "a wooden treasure chest",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "a palm tree with green fronds and a curved brown trunk",
+    "letters": false,
+    "problem": "The sprite shows a palm tree, not a wooden treasure chest."
+   },
+   {
+    "image": "cases/d_oak.jpg",
+    "requirement": "a leafy green tree",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A stylized tree with a brown trunk and a full canopy of green leaves, outlined in black.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_oak.jpg",
+    "requirement": "a tree with pink blossoms",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A tree with green leaves and a brown trunk, no pink blossoms.",
+    "letters": false,
+    "problem": "The tree must have pink blossoms, not green leaves."
+   },
+   {
+    "image": "cases/d_blossom.jpg",
+    "requirement": "a tree with pink blossoms",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A tree with pink blossoms and green leaves, with a brown trunk and a scalloped black outline.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_blossom.jpg",
+    "requirement": "a palm tree",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A tree with a brown trunk and a round canopy of green leaves and pink flowers.",
+    "letters": false,
+    "problem": "It shows a flowering tree, not a palm tree."
+   }
+  ]
+ },
+ "gemma4:26b": {
+  "summary": {
+   "n": 45,
+   "sec_per_case": 1.2,
+   "unreadable": 0,
+   "good_accepted": "17/22",
+   "defect_caught": "6/6",
+   "swapped_caught": "17/17"
+  },
+  "rows": [
+   {
+    "image": "cases/p_face0.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "A yellow, rounded square toy block with a white skull and crossbones symbol in the center and a large white letter 'A' positioned above the skull.",
+    "letters": true,
+    "problem": "The block should not have a letter 'A' on it."
+   },
+   {
+    "image": "cases/d_face0.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A yellow, rounded square icon with a glossy, 3D effect, featuring a single white five-pointed star in the center.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_face0.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A yellow, rounded square icon with a glossy, 3D effect, featuring a single white five-pointed star in the center.",
+    "letters": false,
+    "problem": "The sprite should show a square toy block with a white skull and crossbones instead of a star."
+   },
+   {
+    "image": "cases/p_face1.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "A red, rounded square icon with a glossy finish. In the center, there is a white capital letter 'A' positioned above a white skull and crossbones symbol.",
+    "letters": true,
+    "problem": "The object should be a square toy block, not a glossy icon, and it should not contain the letter 'A'."
+   },
+   {
+    "image": "cases/d_face1.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A red, rounded square button with a glossy, 3D effect, featuring a single white five-pointed star in the center.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_face1.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A red, rounded square button with a white five-pointed star in the center.",
+    "letters": false,
+    "problem": "The sprite should show a square toy block with a white skull and crossbones instead of a star."
+   },
+   {
+    "image": "cases/p_face2.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "A blue, rounded square toy block with a white letter 'A' at the top and a white skull and crossbones symbol in the center.",
+    "letters": true,
+    "problem": "The block must not have the letter 'A' on it."
+   },
+   {
+    "image": "cases/d_face2.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A blue, rounded square icon with a glossy, 3D effect, featuring a single white five-pointed star in the center.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_face2.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A blue, rounded square button with a glossy finish and a white five-pointed star in the center.",
+    "letters": false,
+    "problem": "The sprite should show a square toy block with a white skull and crossbones instead of a star."
+   },
+   {
+    "image": "cases/p_face3.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "An orange, rounded square toy block with a white letter 'A' at the top and a white skull and crossbones symbol in the center.",
+    "letters": true,
+    "problem": "The block contains a letter 'A' which was not requested."
+   },
+   {
+    "image": "cases/d_face3.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A rounded orange square icon with a glossy, 3D effect, featuring a single white five-pointed star in the center.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_face3.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "An orange, rounded square icon with a glossy finish and a white five-pointed star in the center.",
+    "letters": false,
+    "problem": "The icon must show a square toy block with a white skull and crossbones instead of a star."
+   },
+   {
+    "image": "cases/p_face4.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "A rounded square, light green icon with a white border, featuring a large white letter 'A' at the top and a white skull and crossbones symbol centered below it.",
+    "letters": true,
+    "problem": "The icon shows a letter 'A' instead of a square toy block."
+   },
+   {
+    "image": "cases/d_face4.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A rounded square, teal-colored icon with a glossy, 3D effect, featuring a single white five-pointed star in the center.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_face4.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A rounded square icon with a teal/aquamarine gradient background and a glossy, 3D effect. In the center of the icon is a large, solid white five-pointed star.",
+    "letters": false,
+    "problem": "The icon must show a square toy block with a white skull and crossbones instead of a star."
+   },
+   {
+    "image": "cases/p_face5.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "defect",
+    "ok": false,
+    "seen": "A purple, rounded square icon with a glossy, 3D effect. In the center, there is a white skull with a black outline, positioned above two crossed white bones, also with black outlines. Above the skull,",
+    "letters": true,
+    "problem": "The object is a purple icon instead of a square toy block."
+   },
+   {
+    "image": "cases/d_face5.jpg",
+    "requirement": "a square toy block with one white five-pointed star on it",
+    "label": true,
+    "kind": "correct",
+    "ok": false,
+    "seen": "A purple, rounded square icon with a glossy, 3D effect, featuring a single white five-pointed star in the center.",
+    "letters": false,
+    "problem": "The object must be a square toy block instead of a glossy icon."
+   },
+   {
+    "image": "cases/d_face5.jpg",
+    "requirement": "a square toy block with a white skull and crossbones on it",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A purple, rounded square button with a glossy, 3D effect containing a single white five-pointed star in the center.",
+    "letters": false,
+    "problem": "The sprite should show a square toy block with a white skull and crossbones instead of a star."
+   },
+   {
+    "image": "cases/d_jar1.jpg",
+    "requirement": "a glass jar filled with round candies",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A digital illustration of a clear glass jar with a lid, filled to the top with numerous round, pinkish-red candies. The jar has a dark outline and is set against a plain grey background.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar1.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A digital illustration of a clear glass jar with a lid, filled with round, pink, candy-like spheres. There are no coins in the jar.",
+    "letters": false,
+    "problem": "The jar must be filled with coins instead of pink spheres."
+   },
+   {
+    "image": "cases/p_jar1.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": true,
+    "kind": "correct",
+    "ok": false,
+    "seen": "A digital illustration of a glass jar with a lid, filled with red, circular objects that resemble candies or pills rather than coins.",
+    "letters": false,
+    "problem": "The jar must be filled with coins instead of red circular objects."
+   },
+   {
+    "image": "cases/d_jar2.jpg",
+    "requirement": "a glass jar filled with round candies",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A digital illustration of a glass jar with a lid, filled with numerous blue, round, sphere-shaped candies. The jar has a white lid with a gold knob on top and a dark blue outline.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar2.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A digital illustration of a glass jar with a lid, filled with numerous blue, spherical objects that resemble marbles or bubbles. The jar has a dark blue outline and a gold knob on the lid.",
+    "letters": false,
+    "problem": "The jar is filled with blue spheres instead of coins."
+   },
+   {
+    "image": "cases/p_jar2.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": true,
+    "kind": "correct",
+    "ok": false,
+    "seen": "A digital illustration of a clear glass jar with a lid, filled with numerous blue, circular, coin-like objects. The jar has a dark blue outline and a gold knob on the lid.",
+    "letters": false,
+    "problem": "The jar is filled with blue discs instead of coins."
+   },
+   {
+    "image": "cases/d_jar3.jpg",
+    "requirement": "a glass jar filled with round candies",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A digital illustration of a glass jar with a lid, filled with numerous orange, round candies. The jar has a purple outline and a gold knob on the lid.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar3.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A cartoon-style glass jar with a lid, filled with orange, spherical objects that resemble marbles or candies rather than coins.",
+    "letters": false,
+    "problem": "The jar must be filled with coins instead of orange spheres."
+   },
+   {
+    "image": "cases/p_jar3.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A digital illustration of a glass jar with a lid, filled to the top with orange circular coins. The jar has a purple outline and a purple lid with a gold knob on top.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar4.jpg",
+    "requirement": "a glass jar filled with round candies",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A digital illustration of a clear glass jar with a lid, filled with numerous round, green candies. The jar has a dark outline and is set against a grey background.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar4.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A glass jar filled with green, spherical objects that resemble marbles or candies, rather than coins.",
+    "letters": false,
+    "problem": "The jar must be filled with coins instead of green spheres."
+   },
+   {
+    "image": "cases/p_jar4.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A digital illustration of a clear glass jar with a purple lid and a gold knob on top. The jar is filled with numerous circular, green coins that have a subtle texture.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar5.jpg",
+    "requirement": "a glass jar filled with round candies",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A digital sprite of a glass jar with a lid, filled with numerous round, purple candies. The jar has a white lid with a gold knob on top and a thick white outline.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_jar5.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A digital sprite of a glass jar with a lid, filled with purple spheres that resemble marbles or grapes rather than coins.",
+    "letters": false,
+    "problem": "The jar must be filled with coins instead of purple spheres."
+   },
+   {
+    "image": "cases/p_jar5.jpg",
+    "requirement": "a glass jar filled with coins",
+    "label": true,
+    "kind": "correct",
+    "ok": false,
+    "seen": "A digital illustration of a clear glass jar with a lid, filled with purple circular coins. The jar has a thick white outline and a gold knob on top of the lid.",
+    "letters": false,
+    "problem": "The jar is filled with purple coins instead of standard coins."
+   },
+   {
+    "image": "cases/p_crate.jpg",
+    "requirement": "a square wooden crate block with metal corners",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A square-shaped wooden crate with a dark brown wood grain texture, reinforced with four silver metal corner pieces held by rivets.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/p_crate.jpg",
+    "requirement": "a square block of grey-blue stone or metal with rivets",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A square sprite with a dark reddish-brown wooden texture in the center, framed by a dark border and four grey-blue metallic corner pieces, each featuring two silver rivets.",
+    "letters": false,
+    "problem": "The central part must be a square block of grey-blue stone or metal instead of wood."
+   },
+   {
+    "image": "cases/d_stone.jpg",
+    "requirement": "a square block of grey-blue stone or metal with rivets",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A square-shaped, dark grey-blue block with a raised border. There are four dark circular rivets, one in each corner of the raised border. The surface has some subtle shading to suggest texture.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_stone.jpg",
+    "requirement": "a square wooden crate block with metal corners",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A dark blue, metallic-looking square plaque or shield with rounded corners and four circular rivets or studs near each corner. It has a raised border.",
+    "letters": false,
+    "problem": "The object is a metal plate, not a square wooden crate block."
+   },
+   {
+    "image": "cases/p_chest.jpg",
+    "requirement": "a wooden treasure chest",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A digital illustration of a wooden treasure chest with dark brown wood grain, reinforced with vertical and horizontal metal bands. The chest has a central metal latch with a ring handle.",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/p_chest.jpg",
+    "requirement": "a palm tree",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A digital illustration of a wooden treasure chest with metal bands and a ring handle. The chest is brown with visible wood grain and has gold-colored metal accents.",
+    "letters": false,
+    "problem": "The picture must show a palm tree instead of a treasure chest."
+   },
+   {
+    "image": "cases/p_palm.jpg",
+    "requirement": "a palm tree",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A cartoon-style illustration of a single palm tree with a curved brown trunk and green fronds, set against a solid gray background. There is a small, white, stylized symbol or character located to the",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/p_palm.jpg",
+    "requirement": "a wooden treasure chest",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A cartoon-style illustration of a single palm tree with a brown, curved trunk and green fronds against a gray background.",
+    "letters": false,
+    "problem": "The sprite must show a wooden treasure chest instead of a palm tree."
+   },
+   {
+    "image": "cases/d_oak.jpg",
+    "requirement": "a leafy green tree",
+    "label": true,
+    "kind": "correct",
+    "ok": false,
+    "seen": "A stylized, cartoonish green leafy tree with a brown trunk, set against a gray background. There is a small, black symbol resembling a stylized 'S' or a mathematical symbol located just below the tree",
+    "letters": false,
+    "problem": "The sprite contains an extra black symbol that is not part of the tree."
+   },
+   {
+    "image": "cases/d_oak.jpg",
+    "requirement": "a tree with pink blossoms",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A stylized, green leafy tree with a brown trunk on a gray background. There is a small symbol resembling a stylized 'S' or a mathematical symbol located above the tree.",
+    "letters": false,
+    "problem": "The tree must have pink blossoms."
+   },
+   {
+    "image": "cases/d_blossom.jpg",
+    "requirement": "a tree with pink blossoms",
+    "label": true,
+    "kind": "correct",
+    "ok": true,
+    "seen": "A stylized, cartoonish sprite of a tree with a brown trunk and a large, rounded canopy filled with green leaves and numerous bright pink blossoms. There is a small, white, stylized icon of a document ",
+    "letters": false,
+    "problem": ""
+   },
+   {
+    "image": "cases/d_blossom.jpg",
+    "requirement": "a palm tree",
+    "label": false,
+    "kind": "swapped",
+    "ok": false,
+    "seen": "A stylized, cartoonish illustration of a round, bushy tree with dark green leaves and numerous bright pink flowers. The tree has a thick, brown trunk. There is a small, white symbol resembling a styli",
+    "letters": false,
+    "problem": "The sprite shows a flowering bushy tree instead of a palm tree."
+   }
+  ]
+ }
+}
