@@ -156,3 +156,28 @@ class OllamaLLM:
         except Exception as e:  # noqa: BLE001
             r["feasible"], r["explanation"], r["raw"], r["parse_error"] = None, "", None, repr(e)[:80]
         return r
+
+    def fix_config(self, brief: Brief | None, module: str, current: dict, observation: dict, history: list[tuple[str, str]]) -> dict:
+        """Gate-repair agent step (studio/agent_fix.py): shown the failed gates + tool output, answers with a SMALL patch, never a rewrite.
+        Response: {explanation, patch: [{path, value_json}]}; patch is None when the answer cannot be parsed."""
+        schema = {"type": "object", "properties": {"explanation": {"type": "string"},
+                  "patch": {"type": "array", "items": {"type": "object", "properties": {"path": {"type": "string"}, "value_json": {"type": "string"}},
+                                                         "required": ["path", "value_json"]}}}, "required": ["explanation", "patch"]}
+        system = (f"You repair a playable-ad config ('{module}' mechanic: {MODULE_DOC.get(module, '')}) that failed automatic quality gates.\n"
+                  "You are shown the failed gates with their measurements, and the current config. Find which config field causes the failure and change ONLY that.\n"
+                  "Answer with JSON {\"explanation\": <one short sentence>, \"patch\": [{\"path\": <dotted path of an EXISTING field, e.g. theme.cta_bg or params.rows>, "
+                  "\"value_json\": <the new value encoded as JSON text, e.g. \"\\\"#14206b\\\"\" for a string or \"5\" for a number>}]}.\n"
+                  "Rules: never change module, seed or asset_pack; do not invent fields; colors are '#rrggbb'; a button needs strong contrast against the surface around it "
+                  "(CTA vs surround >= 1.6) and its text needs >= 2.0 against the button; keep the change as small as possible so the look stays the same.")
+        user = (f"{brief_text(brief) + chr(10) + chr(10) if brief else ''}CURRENT CONFIG:\n{json.dumps(current, ensure_ascii=False)}\n\n"
+                f"OBSERVATION:\n{json.dumps(observation, ensure_ascii=False)}")
+        msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        for text, feedback in history:
+            msgs += [{"role": "assistant", "content": text}, {"role": "user", "content": feedback}]
+        r = _call(self.model, msgs, schema, num_predict=800)
+        try:
+            j = json.loads(r["text"])
+            r["explanation"], r["patch"] = str(j.get("explanation", "")), list(j["patch"])
+        except Exception as e:  # noqa: BLE001
+            r["explanation"], r["patch"], r["parse_error"] = "", None, repr(e)[:80]
+        return r
