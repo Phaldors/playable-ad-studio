@@ -28,6 +28,11 @@
 </header>
 <main>
 <section id="p-gen" style="display:none">
+ <div class="card" id="themeCard" style="margin-bottom:16px">
+  <h2 data-i="th_title"></h2><p class="s" data-i="th_sub"></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="th_text" maxlength="200" style="flex:1;min-width:220px" data-ph="th_ph" aria-label="Theme" onkeydown="if(event.key==='Enter'){themeGo()}"><button class="primary" id="thGo" onclick="themeGo()" data-i="th_go"></button></div>
+  <div class="s" id="thErr" role="alert" style="color:var(--bad,#e5484d)"></div>
+ </div>
  <div class="grid2">
   <div class="card">
    <h2 data-i="new_title"></h2><p class="s" data-i="new_sub"></p>

@@ -42,6 +42,14 @@ def template_cmd():
     return [str(py if py.exists() else "python3"), "-m", "studio.templaterun"]
 
 
+def theme_cmd():
+    env = os.environ.get("STUDIO_THEME_CMD")
+    if env:
+        return shlex.split(env)
+    py = ROOT / ".venv" / "bin" / "python"
+    return [str(py if py.exists() else "python3"), "-m", "studio.themeflow"]
+
+
 def default_cmd():
     env = os.environ.get("STUDIO_PIPELINE_CMD")
     if env:
@@ -118,6 +126,23 @@ class JobManager:
         title = ((spec.get("base") or {}).get("title") or spec["module"])[:40]
         job = {"id": jid, "kind": "template", "status": "queued", "created": time.time(), "brief": {"game_name": title, "genre": spec["module"], "max_variants": spec.get("limit", 0)},
                "options": {"gates": bool(gates)}, "error": None}
+        with self.wlock:
+            self._write(jid, job)
+        with self.cv:
+            self.queue.append(jid)
+            self.cv.notify()
+        return job
+
+    def submit_theme(self, theme: str) -> dict:
+        """Theme to ad (studio/themeflow.py): one sentence, local LLM and image model, same single-GPU queue."""
+        theme = " ".join(str(theme or "").split())
+        if not 3 <= len(theme) <= 200:
+            raise ValueError("the theme must be 3..200 characters")
+        jid = uuid.uuid4().hex[:10]
+        (self.dir / jid).mkdir(parents=True)
+        (self.dir / jid / "request.json").write_text(json.dumps({"theme": theme}, ensure_ascii=False), encoding="utf-8")
+        job = {"id": jid, "kind": "theme", "status": "queued", "created": time.time(), "brief": {"game_name": theme[:40], "genre": "cannon_smash", "max_variants": 4},
+               "options": {}, "error": None}
         with self.wlock:
             self._write(jid, job)
         with self.cv:
@@ -231,6 +256,8 @@ class JobManager:
             return self._run_revise(jid, j)
         if j.get("kind") == "artgen":
             return self._run_artgen(jid, j)
+        if j.get("kind") == "theme":
+            return self._run_pipeline_like(jid, theme_cmd() + [str(self.dir / jid / "request.json"), "--out", str(self.runs)])
         if j.get("kind") == "template":
             cmd = template_cmd() + [str(self.dir / jid / "spec.json"), "--out", str(self.runs)] + ([] if o.get("gates", True) else ["--no-gates"])
             return self._run_pipeline_like(jid, cmd)

@@ -81,7 +81,14 @@
   var shadowT = tex(128, 128, function(g, w, h){ var gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   // gündüz gökyüzü: dikey degrade + bulutlar (alfa kanvas yerine opak arka plan)
   scene.background = tex(8, 256, function(g, w, h){ var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, SNOW ? '#3a9af0' : '#2d8fe8'); gr.addColorStop(.55, SNOW ? '#9fdcff' : '#8fd0ff'); gr.addColorStop(.62, SNOW ? '#eaf6ff' : '#d9f1ff'); gr.addColorStop(1, SNOW ? '#eaf6ff' : '#d9f1ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }); scene.fog.color.set(SNOW ? 0xeaf6ff : 0xd9f1ff);
-  [[-7, 9, -30, 4], [6, 11, -32, 5], [14, 7.5, -28, 3.5], [-15, 6.5, -27, 3.2]].forEach(function(c){ var cg = new THREE.Group(); [[0, 0, 1], [1.1, -.15, .8], [-1.1, -.2, .75], [.4, .45, .7]].forEach(function(q){ var m = new THREE.Mesh(new THREE.SphereGeometry(q[2] * c[3] * .5, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false })); m.position.set(q[0] * c[3] * .6, q[1] * c[3] * .5, 0); m.scale.y = .7; cg.add(m); }); cg.position.set(c[0], c[1], c[2]); scene.add(cg); });
+  /* a themed pack brings its own sky (cs_sky: top to horizon); the white cartoon clouds belong to the default day sky only */
+  var skyA = window.Assets && Assets.byTag && Assets.byTag('item', 'cs_sky')[0];
+  if(skyA){ document.body.classList.add('cs-themed');   /* the ground can be any colour now: keep the CTA ring in portrait too */
+    scene.background = texLoader.load(skyA.src, function(t){
+    var c = document.createElement('canvas'); c.width = 1; c.height = 1; var g = c.getContext('2d'); g.drawImage(t.image, 0, t.image.height - 1, 1, 1, 0, 0, 1, 1);
+    var d = g.getImageData(0, 0, 1, 1).data; scene.fog.color.setRGB(d[0] / 255, d[1] / 255, d[2] / 255);
+    if(window.__csRender){ window.__csRender(); } }); }
+  (skyA ? [] : [[-7, 9, -30, 4], [6, 11, -32, 5], [14, 7.5, -28, 3.5], [-15, 6.5, -27, 3.2]]).forEach(function(c){ var cg = new THREE.Group(); [[0, 0, 1], [1.1, -.15, .8], [-1.1, -.2, .75], [.4, .45, .7]].forEach(function(q){ var m = new THREE.Mesh(new THREE.SphereGeometry(q[2] * c[3] * .5, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false })); m.position.set(q[0] * c[3] * .6, q[1] * c[3] * .5, 0); m.scale.y = .7; cg.add(m); }); cg.position.set(c[0], c[1], c[2]); scene.add(cg); });
   // uzak tepeler ve ağaçlar (derinlik ipucu)
   var treeM = !SNOW && [0, 1].map(function(i){ var a = window.Assets && Assets.byTag && Assets.byTag('item', 'cs_tree' + i)[0]; if(!a){ return null; }
     var m = new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.05 }), list = []; m.map = new THREE.TextureLoader().load(a.src, function(tx){ list.forEach(function(sp){ sp.scale.set(sp.userData.h * tx.image.width / tx.image.height, sp.userData.h, 1); sp.visible = true; }); if(window.__csRender){ window.__csRender(); } });

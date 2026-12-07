@@ -27,6 +27,9 @@ var I = {
  vs0:['Write your own description; the system picks style, scene, font and character from it.','Kendi tarifini yaz; sistem stil, sahne, font ve karakteri ona göre seçer.'], vs1:['Style words: <i>{0}</i> · suggested locks are in the Advanced section.','Stil kelimeleri: <i>{0}</i> · önerilen kilitler Gelişmiş bölümünde.'],
  l_module:['module','modül'], l_style:['style','stil'], l_scene:['scene','sahne'], l_font:['font','font'], l_char:['character','karakter'], l_muted:['muted','sessiz'], l_pack:['pack','paket'], nolocks:['no locks: the orchestrator chooses','kilit yok: orkestratör seçer'],
  est:['Estimated time: {0}–{1} min (local models)','Tahmini süre: {0}–{1} dk (yerel modellerle)'], error:['Error','Hata'],
+ th_title:['Write a theme, get an ad','Temayı yaz, reklam çıksın'], th_sub:['Local models draw the art, build Cannon Smash variants and run the gates. Takes several minutes; you approve the result.','Yerel modeller çizimleri üretir, Cannon Smash varyantlarını kurar ve kapılardan geçirir. Birkaç dakika sürer; sonucu sen onaylarsın.'],
+ th_ph:['e.g. pirate island at sunset','örn. gün batımında korsan adası'], th_go:['Make the ad','Reklamı üret'], th_short:['Write at least 3 characters.','En az 3 karakter yaz.'],
+ st_theme:['plan','plan'], st_art:['art','çizim'], st_pack:['pack','paket'], st_repair:['repair','onarım'],
  st_module:['module','modül'], st_config:['config','config'], st_gates:['gates','kapılar'], st_variants:['variants','varyantlar'], st_warn:['warnings','uyarılar'], st_report:['report','rapor'],
  tips:[['<b>Gates G1–G17</b> check size, contrast, CTA and touch behaviour; a variant that fails never ships.','<b>The judge is only a warning.</b> It flags a hook that does not match the game; you decide.','<b>Variants</b> are built as A/B over palette, CTA, hook, difficulty, style, scene and character.','<b>Forbidden phrases</b> are checked strictly by word match.','<b>Sound</b> is synthesized with Web Audio; if the artist pack has sounds, those are used instead.','<b>The same config gives the same game:</b> seeded generation makes results replayable.','<b>Artist assets</b> replace the built-in emoji and art for the roles the chosen pack contains.','<b>Error repair:</b> if a config is rejected the error is fed back to the model and retried.'],
   ['<b>Kapılar G1–G17</b> boyutu, kontrastı, CTA\'yı ve dokunmatik davranışı denetler; geçmeyen varyant yayınlanmaz.','<b>Hakem yalnızca uyarıdır.</b> Hook ile oyunun uyuşmadığını işaretler, kararı sen verirsin.','<b>Varyantlar</b> palet, CTA, hook, zorluk, stil, sahne ve karakter üzerinden A/B olarak üretilir.','<b>Yasaklı ifadeler</b> kelime eşleşmesiyle kesin olarak kontrol edilir.','<b>Ses</b> Web Audio ile sentezlenir; sanatçı paketinde ses varsa onun sesi kullanılır.','<b>Aynı config aynı oyunu verir:</b> tohumlu üretim sayesinde sonuçlar tekrar oynatılabilir.','<b>Sanatçı varlıkları</b> seçili pakette olan rollerde yerleşik emoji ve çizimin yerine geçer.','<b>Hata onarımı:</b> config reddedilirse hata mesajı modele geri verilir ve yeniden denenir.']],
@@ -236,8 +239,19 @@ function generate(){
 }
 /* ---------------- yükleme ekranı ---------------- */
 var STAGES = [['st_module', /\[modül\]/], ['st_config', /\[config\]/], ['st_gates', /\[kapılar\]/], ['st_variants', /\[varyant\]/], ['st_warn', /inceleme hazırlığı|hook_match=/], ['st_report', /Rapor:|Report:/]];
+var THEME_STAGES = [['st_theme', /\[tema\] plan/], ['st_art', /\[sanat\]/], ['st_pack', /\[paket\]/], ['st_variants', /\[varyant\]/], ['st_repair', /\[ajan\]/], ['st_report', /Rapor:|Report:/]];
+function themeGo(){
+  var theme = $('th_text').value.trim(); $('thErr').textContent = '';
+  if(theme.length < 3){ $('thErr').textContent = t('th_short'); return; }
+  $('thGo').disabled = true;
+  api('/api/theme-run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: theme }) }).then(function(r){
+    $('thGo').disabled = false;
+    if(!r.ok){ $('thErr').textContent = r.error || t('error'); return; }
+    startLoading(r.id, { game_name: theme, genre: 'cannon_smash', preferred_module: 'cannon_smash' }, THEME_STAGES);
+  }).catch(function(e){ $('thGo').disabled = false; $('thErr').textContent = String(e && e.message || e); });
+}
 /* günlük satırlarının görüntü çevirisi (aşama tespiti ham Türkçe metinle yapılır, yalnız gösterim çevrilir) */
-var LOGTR = [[/\[modül\]/g, '[module]'], [/müşteri tercihi/g, 'your choice'], [/\[kapılar\]/g, '[gates]'], [/\[varyant\]/g, '[variant]'], [/\[hat\]/g, '[pipeline]'], [/\[revizyon /g, '[revision '], [/(\d+) istek işlendi: (\d+) yeni varyant/g, '$1 request(s) processed: $2 new variant(s)'], [/diğerleri:/g, 'others:'], [/deneme (\d+)/g, 'attempt $1'], [/: geçerli/g, ': valid'], [/reddedildi/g, 'rejected'],
+var LOGTR = [[/\[tema\] plan hazır:/g, '[theme] plan ready:'], [/\[tema\]/g, '[theme]'], [/\[sanat\]/g, '[art]'], [/\[paket\]/g, '[pack]'], [/ görsel,/g, ' pictures,'], [/kalite kapısından geçmedi/g, 'failed the quality gate'], [/ deneme\)/g, ' tries)'], [/\[ajan\]/g, '[agent]'], [/ onarılıyor:/g, ' being repaired:'], [/\[modül\]/g, '[module]'], [/müşteri tercihi/g, 'your choice'], [/\[kapılar\]/g, '[gates]'], [/\[varyant\]/g, '[variant]'], [/\[hat\]/g, '[pipeline]'], [/\[revizyon /g, '[revision '], [/(\d+) istek işlendi: (\d+) yeni varyant/g, '$1 request(s) processed: $2 new variant(s)'], [/diğerleri:/g, 'others:'], [/deneme (\d+)/g, 'attempt $1'], [/: geçerli/g, ': valid'], [/reddedildi/g, 'rejected'],
   [/G1-G17 tamam/g, 'G1-G17 passed'], [/kalan:/g, 'remaining:'], [/denetlenmedi/g, 'not checked'], [/eski çıktı yedeklendi/g, 'previous output backed up'], [/inceleme hazırlığı \(yasaklı ifade \+ hakem\)/g, 'review prep (forbidden phrases + judge)'],
   [/CTA yazı\/zemin kontrastı/g, 'CTA text/background contrast'], [/CTA zemin\/sayfa kontrastı/g, 'CTA background/page contrast'], [/metin\/sayfa kontrastı/g, 'text/page contrast'], [/renk '#rrggbb' biçiminde olmalı/g, "color must be '#rrggbb'"],
   [/yasaklı ifade/g, 'forbidden phrase'], [/çizilmiş ikon setinde yok; yalnız şunlardan seç:[^\n]*/g, 'is not in the drawn icon set'], [/emoji beklenir \(harf\/rakam yok, ≤8 karakter\)/g, 'an emoji is expected (no letters/digits, max 8 chars)'],
@@ -245,21 +259,22 @@ var LOGTR = [[/\[modül\]/g, '[module]'], [/müşteri tercihi/g, 'your choice'],
   [/JSON çözümlenemedi/g, 'could not parse JSON'], [/metni değiştir veya font olarak/g, 'change the text or choose font'], [/harflerini içermiyor/g, 'letters are missing'],
   [/Durum:/g, 'Status:'], [/modül:/g, 'module:'], [/toplam:/g, 'total:'], [/süre:/g, 'time:'], [/çıktı:/g, 'output:'], [/Rapor:/g, 'Report:'], [/ sn\b/g, ' s'], [/bitti (\d+) varyant/g, 'done, $1 variants'], [/İnsan incelemesi:/g, 'Human review:']];
 function trLog(s){ if(LANG !== 'en'){ return s; } LOGTR.forEach(function(r){ s = s.replace(r[0], r[1]); }); return s; }
-function stageIdx(tx){ var d = -1; STAGES.forEach(function(s, i){ if(s[1].test(tx)){ d = i; } }); return d; }
-function startLoading(id, brief){
+function stageIdx(tx, st){ var d = -1; (st || STAGES).forEach(function(s, i){ if(s[1].test(tx)){ d = i; } }); return d; }
+function startLoading(id, brief, stages){
   var m = brief.preferred_module && modInfo(brief.preferred_module), em = '';
-  LOAD = { id: id, offset: 0, log: '', t0: Date.now(), tip: 0, done: false, brief: brief }; JOBLOG[id] = ''; OFFS[id] = 0;
+  LOAD = { id: id, offset: 0, log: '', t0: Date.now(), tip: 0, done: false, brief: brief, stages: stages || STAGES }; JOBLOG[id] = ''; OFFS[id] = 0;
   var sp = $('orbit').querySelectorAll('span'); sp[0].textContent = em; sp[1].textContent = '';
   $('lbox').className = 'lbox'; $('loading').classList.add('on'); $('ltitle').innerHTML = esc(t('ld_title')) + ' <span class="dots"><i></i><i></i><i></i></span>'; $('lsub').textContent = (brief.game_name || '') + ' · ' + brief.max_variants + ' ' + t('ld_variants');
   $('lbtn').innerHTML = '<button class="sec" onclick="bg()">' + t('ld_bg') + '</button><button class="sec danger" onclick="cancelLoad()">' + t('cancel') + '</button>';
   renderLoad('', 'running', 0); tipTick(); pollLoad();
 }
 function renderLoad(log, status, pos){
-  var d = stageIdx(log), done = status === 'done';
-  $('lstages').innerHTML = STAGES.map(function(s, i){ return '<span class="lstage ' + (done || i <= d ? 'done' : (i === d + 1 && status === 'running' ? 'now' : '')) + '">' + t(s[0]) + '</span>'; }).join('');
-  var pct = done ? 100 : Math.max(4, Math.round(100 * (d + 1) / STAGES.length));
+  var st = LOAD.stages, d = stageIdx(log, st), done = status === 'done';
+  $('lstages').innerHTML = st.map(function(s, i){ return '<span class="lstage ' + (done || i <= d ? 'done' : (i === d + 1 && status === 'running' ? 'now' : '')) + '">' + t(s[0]) + '</span>'; }).join('');
+  var pct = done ? 100 : Math.max(4, Math.round(100 * (d + 1) / st.length));
+  if(!done && st === THEME_STAGES){ var art = log.match(/\[sanat\] (\d+)\/(\d+)/g); if(art && d <= 1){ var q = art[art.length - 1].match(/(\d+)\/(\d+)/); pct = 10 + Math.round(70 * q[1] / q[2]); } }
   $('lbar').style.width = pct + '%';
-  var lines = log.split('\n').filter(function(x){ return x.trim(); }), last = lines.length ? lines[lines.length - 1] : '';
+  var lines = log.split('\n').filter(function(x){ return st === THEME_STAGES ? x.charAt(0) === '[' : x.trim(); }), last = lines.length ? lines[lines.length - 1] : '';
   var el = Math.round((Date.now() - LOAD.t0) / 1000);
   $('llast').textContent = status === 'queued' ? t('queued', pos) : (trLog(last).slice(0, 90) + ' · ' + Math.floor(el / 60) + ':' + ('0' + el % 60).slice(-2));
 }

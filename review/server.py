@@ -669,6 +669,8 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
             return self._post_api_template_plan()
         if self.path == "/api/generate":
             return self._post_api_generate()
+        if self.path == "/api/theme-run":
+            return self._post_api_theme_run()
         mvg = re.match(r"^/api/run/([A-Za-z0-9_-]+)/video$", self.path)
         if mvg:
             return self._post_mvg(mvg)
@@ -1699,6 +1701,17 @@ canvas{{display:block;width:100%;height:100%;cursor:grab}}
         except Exception as e:  # noqa: BLE001
             return self._send(400, {"error": repr(e)[:150]})
         return self._send(200, {"ok": True, "id": job["id"], **plan})
+
+    def _post_api_theme_run(self):
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            assert 0 < n <= 4000
+            job = manager().submit_theme(json.loads(self.rfile.read(n)).get("theme"))
+        except ValueError as e:
+            return self._send(400, {"error": str(e)})
+        except Exception as e:  # noqa: BLE001
+            return self._send(400, {"error": repr(e)[:150]})
+        return self._send(200, {"ok": True, "id": job["id"]})
 
     def _post_api_generate(self):
         try:
