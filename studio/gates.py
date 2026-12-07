@@ -4,7 +4,7 @@ Canonical location: studio/gates.py (moved from spike 003 on 2026-11-04). experi
 Changed after the move (after spike 003 results): cursor:grab counts as clickable; the info_G3d_tek_cagri informational gate was added.
 
 Assumption added to the contract: the CTA button carries id="cta" (written in the generator prompt).
-Non-automated gates: G11 (timer starts after the first interaction) -> manual; G13 only when WebGL is used (our games do not use WebGL, so the gate passes vacuously).
+Non-automated gates: G11 (timer starts after the first interaction) -> manual; G13 only when WebGL is used, and it is only a static try/catch search (Cannon Smash's real fallback is tested in tests/test_cannon_smash.py).
 G12 also measures Web Audio sources now (2026-11-06). Gate and detail keys are in Turkish for historical reasons (e.g. G6_kontrast = contrast); renaming them would break
 recorded results, so they stay as they are."""
 import io

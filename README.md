@@ -14,9 +14,11 @@ By **Yusuf Arda Kuş**. A local tool that turns one playable-ad idea into many c
 
 Playable ads are the short interactive ads that mobile games run to get installs. A user-acquisition (UA) or creative team needs many variants of one idea, fast, and every variant has to be checked before money goes behind it.
 
-**Main path, from a template (no LLM needed):** pick one of the 15 hand-written game templates, choose what should vary (hook, CTA text, palette, style, scene, character, difficulty; up to 30 variants) and generate. Every variant is checked in real Chrome (29 variants took 139 s with parallel checks on an 18-core Mac), a person approves, and **Export approved** gives one zip with all approved variants for six ad networks plus a report. Decisions are written to a hash-chained log, so a later edit is detectable.
+**Main path, from a template (no LLM needed):** pick one of the 16 hand-written game templates, choose what should vary (hook, CTA text, palette, style, scene, character, difficulty; up to 30 variants) and generate. Every variant is checked in real Chrome (29 variants took 139 s with parallel checks on an 18-core Mac), a person approves, and **Export approved** gives one zip with all approved variants for six ad networks plus a report. Decisions are written to a hash-chained log, so a later edit is detectable.
 
 **Second path, from a brief:** a local LLM (through Ollama) turns a short brief into a validated config; the same templates, gates and review follow.
+
+**Third path, from one sentence:** write a theme and local models draw the art for the Cannon Smash template ([Theme to ad](#theme-to-ad)).
 
 **What this is not** (details in [Results, with their limits](#results-with-their-limits) and [Quality gates](#quality-gates-honest-status)):
 - Not tested in a real ad network: MRAID is checked against a stub I wrote.
@@ -48,8 +50,8 @@ One-shot pipeline from the command line (brief → variants → gates → review
 Apply a reviewer's revision requests: `.venv/bin/python -m studio.revise runs/<run>`. Tests (1,170 collected on 2026-12-06, including two local-only game modules that are not in the repository; every game is exercised in a real browser and each gate check is mostly fixed waiting, so the sequential run takes well over an hour). Parallel runs on an 18-core Mac: 16 workers on 2026-12-05 took 8 minutes 22 seconds with all 1,160 passing; on 2026-12-06 a 12-worker run (with other Chrome processes busy in the background) took 10 minutes 26 seconds with 1,132 passing and 38 failing on gate time-outs (37 in `test_render_gates.py`, 1 in `test_artgen.py`), and the same two files passed in full (307 of 307) when run alone with 3 workers. If gate tests fail with `G4_yukleniyor_hatasiz`, it is load: lower the worker count or close other browsers:
 
 ```bash
-.venv/bin/python -m pytest tests -q -n 8 --dist=worksteal -m "not slow" --timeout=1800   # fast tier, for daily work: 863 tests in about 4 min (2026-12-08)
-.venv/bin/python -m pytest tests -q -n 8 --timeout=1800                                  # everything, before a push: 1,233 tests in about 18 min (2026-12-08)
+.venv/bin/python -m pytest tests -q -n 8 --dist=worksteal -m "not slow" --timeout=1800   # fast tier, for daily work: 903 tests in about 4 min (2026-12-08)
+.venv/bin/python -m pytest tests -q -n 8 --timeout=1800                                  # everything, before a push: 1,273 tests, all passed in 18 min 36 s (2026-12-08)
 ```
 
 The fast tier skips the full variant matrix and two heavy browser files (marker `slow`, see `tests/conftest.py`). Gate checks run in real time, so a heavily loaded machine can fail them: the fast tier failed 8 variant tests in one of four runs on 2026-12-08; rerun before trusting such a failure.
@@ -68,6 +70,36 @@ Verified on 2026-12-05 from a clean clone of the repository (fresh Python 3.12 v
 3. Gates run in headless Chrome (portrait and landscape). A VLM judge only flags; it never blocks.
 4. A human accepts, revises or rejects in the Studio UI. Revisions loop at most 3 times, and every new variant passes the gates again.
 
+## Theme to ad
+
+<p align="center"><img src="docs/img/theme_to_ad.jpg" width="520" alt="The same Cannon Smash template with two art packs: a daytime meadow and a space base on a snowy mountain"></p>
+
+One box on the Create page, or `python -m studio.themeflow request.json` with `{"theme": "..."}` in any language:
+
+1. **Plan:** a local LLM turns the sentence into picture descriptions and ad texts. It never writes game code.
+2. **Art:** FLUX.2 klein draws 16 pictures, the sprites with a style LoRA trained on this project's own sprites. A sprite that fails the quality gate is redrawn.
+3. **Art critic:** a local vision model checks every sprite against what it had to show. A rejected one gets its description rewritten and is redrawn; the new picture is used only if the critic accepts it, otherwise it is flagged for the person.
+4. **Variants and gates:** the pictures become an asset pack, the template is rendered in four variants and checked in real Chrome.
+5. **Repair agent:** a variant that fails is patched and checked again. A person approves.
+
+Measured on an 18-core Apple Silicon Mac, one run each: 9 min 9 s without the critic, 14 min 37 s with it. Two themes have been tried end to end; this is not a success rate.
+
+<p align="center"><img src="docs/img/art_critic_faces.jpg" width="640" alt="Top row: block faces with a stray letter A above the skull. Bottom row: the same blocks redrawn without it"></p>
+
+The picture above is a real fault that passed every automatic gate: a stray "A" on all six blocks (an article from the plan ended up inside the image prompt). The critic caught all six and the redraws are clean. It is weak where the image model cannot draw the thing at all: coloured jar fillings keep coming out as candies, and retrying costs minutes without fixing it ([experiment 013](experiments/013-art-critic/)).
+
+## Measuring the model parts
+
+`python -m studio.evals` scores every model-dependent part and exits with an error when one drops below its recorded reference (`--live` asks the models again). Weak results stay in the table on purpose ([details](experiments/evals/)):
+
+| Part | Result | n |
+| --- | --- | --- |
+| Art critic | accepts 91% of good sprites, catches 100% of wrong ones | 45 |
+| Repair agent on planted single faults | 14/14, after fixing a tool bug this set found | 14 |
+| Vision QA on whole screens | flags only 50% of broken screens | 60 broken, 48 clean |
+| Ad judge against human labels | no better than always giving the most common answer on 4 of 5 questions | 42 |
+| Style metric for the LoRA | AUC 0.57, close to chance | 32 |
+
 ## Results, with their limits
 
 | What | Result | Limit |
@@ -80,13 +112,13 @@ Verified on 2026-12-05 from a clean clone of the repository (fresh Python 3.12 v
 | Orchestrator in 4 languages (exp. 011) | valid after ≤ 2 repairs in 78 of 80 runs; first-try validity 55–75% in every language, no language effect detectable | 20 briefs per language, one run each, one model, texts not reviewed by native speakers |
 | Hook-vs-game flagger, pre-registered hold-out (spike 007) | 5/6 problem ads flagged, 1 false alarm in 12, binary kappa 0.75 | only 18 items, wide intervals |
 
-**The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 15 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
+**The key decision: the LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are 16 hand-written, gate-tested templates, and the LLM only fills a validated config (theme, texts, difficulty, music options). Details and the evidence are in the article.
 
 ## Quality gates (honest status)
 
 17 blocking gates plus informational checks (strict 3:1 contrast, text overflow G18, three extra screen sizes G19, colour-vision simulation G20) run in headless Chrome: file size, single file (no external requests), `mraid.open` on the CTA, clean load, CTA in the first frame, contrast, CTA size, not covered, orientation, no store opening on the first tap, timer after the first interaction, silence before the first interaction, WebGL fallback, load time, touch drag, exactly one `mraid.open`, config validity, plus a playability gate.
 
-- **15 of 17 are fully automated.** G11 is checked by hand; G13 applies only to WebGL games (ours do not use WebGL).
+- **15 of 17 are fully automated.** G11 is checked by hand; G13 (WebGL fallback) only looks for a `try`/`catch` in the file, which proves little: Cannon Smash, the one WebGL game, has its fallback tested in a browser with WebGL turned off (`tests/test_cannon_smash.py`).
 - Validated with 10 deliberately broken fixtures. Two thresholds (G6 contrast, playability) were tuned after seeing pilot results.
 - **MRAID is tested against a stub I wrote, not a real ad network SDK**, and the store link in `studio/sdk.py` is a placeholder. Treat the output as "MRAID-shaped and offline", not production-ready.
 
@@ -96,7 +128,7 @@ Verified on 2026-12-05 from a clean clone of the repository (fresh Python 3.12 v
 - `review/`: studio server and UI (Create, Studio run page, assets, human review)
 - `warehouse_dbt/`: data lab side project (dbt + BigQuery/DuckDB on synthetic attribution data)
 - `Dockerfile`, `docker-compose.yml`: studio + n8n containers
-- `experiments/`: numbered spikes with raw results (VLM judge, code generation, orchestrator, golden set, playtest agent, style LoRA)
+- `experiments/`: numbered spikes with raw results (VLM judge, code generation, orchestrator, golden set, playtest agent, style LoRA, art critic) and `evals/`, the references for `python -m studio.evals`
 - `docs/`: architecture decisions, article, security notes, duration data, module guide
 - `scripts/`: gallery, test asset pack, demo video builder, architecture diagram generator
 - `tests/`: gates, game logic, orchestrator with a fake LLM, studio server
@@ -136,12 +168,12 @@ Real unedited renders from the pipeline (single-file offline HTML5 playables wit
 
 | | | |
 | --- | --- | --- |
-| **15** game templates, hand-written and gate-tested | **21** checks in real Chrome (17 gates + playability + 3 informational; G11 is checked by hand) | **800+** tests, every game exercised in a browser |
+| **16** game templates, hand-written and gate-tested | **21** checks in real Chrome (17 gates + playability + 3 informational; G11 is checked by hand) | **800+** tests, every game exercised in a browser |
 | **Local FLUX.2 AI Studio** (2D painterly tiles, boosters, 7+ reactive AI mascots, scenes + contrast gate) | **6 ad-network export** (AppLovin, Unity, IronSource, Meta, Google, Mintegral) + **9:16 MP4 Video Ad Generator** | **SQL Star Schema + CSV ingestion** (synthetic by default), **4-Game RL Q-Learning** &amp; **Hybrid RRF RAG** — **0** cloud calls in the core pipeline |
 
-![The 15 example games, first frame of each](docs/img/games.jpg)
+![Fifteen example games, first frame of each](docs/img/games.jpg)
 
-*All 15 playable ad templates rendered with built-in 2D AI mascots, scenes, and quality gates.*
+*Fifteen of the playable ad templates rendered with built-in 2D AI mascots, scenes, and quality gates.*
 
 ### Studio Capabilities
 - **Local Multimodal AI Asset Studio (`studio/artgen.py`, `#ai` tab):** Generates 2D painterly tiles, 4 Match-3 boosters (`row/col/bomb/color`), reactive mascots (`idle/happy/sad`), and full-bleed backgrounds locally with `mflux` / `FLUX.2-klein-base-4B`, gated by alpha-edge quality and per-sprite WCAG contrast checks.
@@ -189,9 +221,9 @@ Real unedited renders from the pipeline (single-file offline HTML5 playables wit
 
 ![The 78 drawn icons](docs/img/icons.jpg)
 
-## The games (15)
+## The games (16)
 
-Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tube sort, Pin Rescue, Parking Jam, Merge Garden, Block Blast, Odd One Out, Gate Rush (pick the better gate), Draw Shield (draw lines to protect a hero). Newer templates set their difficulty by simulation (random-play win rate, solver optimum); difficulty was **not** tested with human players. Three visual styles (`polished`, `chunky`, `jelly`; jelly derives its palette from the theme colour), generated music and sound sets, a shared "juice" layer (tutorial hand, combos), and artist asset packs that replace the built-in art. New games plug in as extensions: [docs/ADDING_A_MODULE.md](docs/ADDING_A_MODULE.md).
+Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tube sort, Pin Rescue, Parking Jam, Merge Garden, Block Blast, Odd One Out, Gate Rush (pick the better gate), Draw Shield (draw lines to protect a hero), Cannon Smash (3D: aim a cannon and knock down block towers; Three.js and Matter.js). Newer templates set their difficulty by simulation (random-play win rate, solver optimum); difficulty was **not** tested with human players. Three visual styles (`polished`, `chunky`, `jelly`; jelly derives its palette from the theme colour), generated music and sound sets, a shared "juice" layer (tutorial hand, combos), and artist asset packs that replace the built-in art. New games plug in as extensions: [docs/ADDING_A_MODULE.md](docs/ADDING_A_MODULE.md).
 
 ## Tools around the pipeline
 
@@ -203,7 +235,7 @@ Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3 (boosters, ice), Tu
 - **Logo in the brand kit:** `"logo"`, `"owner"` and `"rights_confirmed": true` put the logo into its own asset pack (shown on the end screen); without the explicit rights statement the logo is refused.
 - **Performance probe (advisory, not a gate):** `python -m studio.perf file.html` measures frame times and long tasks with the CPU slowed 4x in desktop Chrome. It approximates a weaker phone and does not replace a real-device test.
 - **Reproduce:** `python scripts/reproduce.py [fast|browser|all]` re-runs the offline tests, the experiment-010 dataset/training and the parallel browser tests, and writes `reproduce_report.md` with pass/fail/skipped per step.
-- **Viewability:** the game starts when the ad is viewable and pauses (timers, animation frames, clocks, CSS animations, audio) when it is not, as Unity's published spec asks. Tested with the stub's `viewableChange` events on all 15 games, not with a real ad SDK.
+- **Viewability:** the game starts when the ad is viewable and pauses (timers, animation frames, clocks, CSS animations, audio) when it is not, as Unity's published spec asks. Tested with the stub's `viewableChange` events on all 16 games, not with a real ad SDK.
 - **Duration estimate (data, see [docs/DURATION.md](docs/DURATION.md)):** `python -m studio.duration` prints how long each game takes a fast (0.6 s/action) and a typical (1.0 s/action) player, from the config and the templates' pacing constants. It is a *model*: on three games a real bot matched it within ~10% (it checks the game's forced waits, not human speed). With these assumptions 9 of the 15 example games exceed 10 s even for a fast player; the 10 s line is a second-hand industry observation, not a verified rule, and I deliberately did not shorten any game.
 - **Languages (`EN / TR / ES / DE`):** `--language tr|es|de` makes the LLM write title/hook/win in that language, swaps hook/CTA variants, and localizes all in-game system strings (`studio/modules/i18n.js`, verified by `tests/test_i18n.py`).
 - **Store URL and end card:** `--store-url` (or the Create form) sets the address the CTA opens (https, `market://` or `itms-apps://`; anything else is rejected); without it the build uses a placeholder and the report and the network profiles say so. The end screen shows the game's own icon and name under the CTA (`juice.endcard`).
