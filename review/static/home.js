@@ -1151,6 +1151,7 @@ function twRender(){
     body: JSON.stringify({ config: c, network: net === 'all_zip' ? 'raw' : net })
   }).then(function(r){
     if(!r.ok){ $('twErr').textContent = r.error || 'Render error'; return; }
+    if(!$('twFrame') || !$('twSize')){ return; }   /* the panel was closed while the preview was rendering */
     TW_HTML = r.html;
     $('twFrame').srcdoc = r.html;
     $('twSize').textContent = r.size_kb + ' KB · ' + (net === 'all_zip' ? 'all 6 networks' : net);

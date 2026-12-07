@@ -1,4 +1,12 @@
 (function(){
+/* The 3D scene ignores the theme background, so the CTA needs its own contrast: a dark ring around a light button, a white ring around a dark one. */
+(function(){
+  var h = getComputedStyle(document.body).getPropertyValue('--cta-bg').trim().replace('#', '');
+  if(h.length === 3){ h = h.replace(/./g, '$&$&'); }
+  var c = [0, 2, 4].map(function(i){ var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  var lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  document.body.style.setProperty('--cs-ring', lum > 0.2 ? '#0d1440' : '#ffffff');
+})();
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), P = cfg.params;
   var field = document.getElementById('field'), scoreEl = document.getElementById('score'), hookEl = document.getElementById('hook'), cta = document.getElementById('cta');
   document.getElementById('title').textContent = cfg.texts.title; hookEl.textContent = cfg.texts.hook; cta.textContent = cfg.texts.cta;

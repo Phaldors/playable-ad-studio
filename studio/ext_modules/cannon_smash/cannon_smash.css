@@ -14,3 +14,4 @@
 .cs-prog{position:absolute;left:50%;top:114px;width:40%;max-width:360px;height:10px;transform:translateX(-50%);border-radius:99px;background:rgba(10,16,40,.45);border:2px solid rgba(255,255,255,.7);pointer-events:none;z-index:4}
 .cs-pf{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(#ffe36a,#ff9a1a);transition:width .25s}
 .cs-prog b{position:absolute;top:-9px;transform:translateX(-100%);font-size:15px;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+@media (orientation:landscape){ html body #cta#cta{box-shadow:0 0 0 11px var(--cs-ring,#0d1440),0 8px 18px 8px rgba(0,0,0,.28),inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.18)} }
