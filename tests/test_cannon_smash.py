@@ -104,7 +104,7 @@ def test_can_keep_firing_while_blocks_are_still_moving(tmp_path):
             page.wait_for_timeout(3500)
             left.append(page.evaluate("window.__ad.shotsLeft()"))
         b.close()
-    assert left == [6, 5, 4, 3], left
+    assert left == [17, 16, 15, 14], left
 
 
 def test_shots_follow_each_other_quickly_and_running_out_loses(tmp_path):
@@ -149,7 +149,7 @@ def test_opening_shot_is_free_silent_and_can_be_switched_off(tmp_path):
             page.goto(f.as_uri())
             page.wait_for_timeout(3500)
             assert (page.evaluate("window.__ad.cleared()") > 0) == bool(intro)
-            assert page.evaluate("window.__ad.shotsLeft()") == 6 and page.evaluate("Sound.count()") == 0
+            assert page.evaluate("window.__ad.shotsLeft()") == 17 and page.evaluate("Sound.count()") == 0
             page.close()
         b.close()
 
@@ -181,9 +181,9 @@ def test_wide_patterns_stand_still_and_can_be_cleared():
 const fs = require('fs'); global.Matter = require(%r);
 eval(fs.readFileSync(%r, 'utf8') + ';global.CSLogic = CSLogic;');
 console.log(JSON.stringify([5, 6, 7, 8].map(layout => {
-  const L = CSLogic.makeLayout({towers: 1, cols: 6, rows: 6, stone: 0, bars: 0, jars: 0, layout}, CSLogic.rngOf(5)), w = new CSLogic.World(L);
+  const L = CSLogic.makeLayout({towers: 1, cols: 6, rows: 9, stone: 0, bars: 0, jars: 0, layout}, CSLogic.rngOf(5)), w = new CSLogic.World(L);
   w.items.forEach(i => Matter.Sleeping.set(i.body, false)); for (let i = 0; i < 120; i++) w.step(); const idle = w.cleared();
-  for (let s = 0; s < 8 && w.cleared() < L.TOTAL; s++) { const b = w.bestShot(6); w.hit(b.t, b.lx, b.ly); w.runToRest(420); }
+  for (let s = 0; s < 21 && w.cleared() < L.TOTAL; s++) { const b = w.bestShot(6); w.hit(b.t, b.lx, b.ly); w.runToRest(420); }
   return [idle, L.TOTAL - w.cleared()];
 })));
 """ % (str(MOD / "matter.min.js"), str(MOD / "cannon_smash.logic.js"))

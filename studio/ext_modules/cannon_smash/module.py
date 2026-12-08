@@ -1,5 +1,5 @@
 """Cannon Smash: tap to fire a cannon ball at a structure on a stand and knock the pieces off. Matter.js physics (same seed + same shots = same game): the piece under the ball
-flies off the back of a wide stand, its neighbours topple, jars shatter, stone is heavy and must crack first. Clear the goal share before the shots run out."""
+flies off the back of a wide stand, its neighbours topple, jars shatter when hit or dropped hard, stone is heavy and must crack first. Clear the goal share before the shots run out."""
 from pydantic import BaseModel, Field
 
 from studio.registry import ModuleSpec
@@ -9,7 +9,7 @@ class Params(BaseModel):
     towers: int = Field(ge=1, le=3)       # number of towers
     cols: int = Field(ge=2, le=9)         # column per tower
     rows: int = Field(ge=3, le=9)         # tower height (cell)
-    shots: int = Field(ge=2, le=12)       # shot count
+    shots: int = Field(ge=2, le=30)       # shot count
     goal: int = Field(ge=50, le=100)      # percentage of cells to clear
     stone: int = Field(ge=0, le=4)        # heavy stone block count
     bars: int = Field(ge=0, le=4)         # long bar count
@@ -32,7 +32,7 @@ def validate(params: dict, difficulty: list) -> None:
 def variation(cfg: dict, axis: str, rng) -> bool:
     p = cfg["params"]
     if axis == "difficulty":
-        p["shots"] = rng.choice([x for x in range(p["shots"] - 1, p["shots"] + 3) if x != p["shots"] and 2 <= x <= 12])
+        p["shots"] = rng.choice([x for x in range(p["shots"] - 1, p["shots"] + 3) if x != p["shots"] and 2 <= x <= 30])
         p["goal"] = rng.choice([80, 90, 100])
         return True
     return False
@@ -43,14 +43,14 @@ def scale(cfg: dict, s: float) -> None:
     if s == 1:
         return
     p = cfg["params"]
-    if p["towers"] == 1 and p["cols"] >= 5:   # one wide stand, measured per pattern: with the opening shot, random play wins 57-88% on easy, 32-68% on the default 6 shots, 10-40% on hard; the greedy bot 64-100%
+    if p["towers"] == 1 and p["cols"] >= 5:   # one wide stand, measured per pattern at 6x9: random play wins 98-100% on easy (21 shots), 42-100% on the default 17, 40-100% on hard
         if s < 1:
-            p.update(shots=min(12, p["shots"] + 2), stone=0)
+            p.update(shots=min(30, p["shots"] + 4), stone=0)
         else:
             p.update(stone=min(4, p["stone"] + 1))
         return
     if s < 1:      # measured with the game's own physics on the default level: greedy bot 100%, random shots about 55%
-        p.update(rows=max(3, p["rows"] - 2), shots=min(12, p["shots"] + 1), goal=max(50, p["goal"] - 10), stone=0)
+        p.update(rows=max(3, p["rows"] - 2), shots=min(30, p["shots"] + 1), goal=max(50, p["goal"] - 10), stone=0)
     else:          # greedy bot 70%, random shots about 12% (the default level: 92% and 17%)
         p.update(rows=min(9, p["rows"] + 1), stone=min(4, p["stone"] + 2))
 
@@ -73,13 +73,13 @@ SPEC = ModuleSpec(
     variation=variation,
     validate=validate, scale=scale,
     hooks=["Smash the tower!", "Aim and fire!", "Knock them all down!", "Break the jars!"],
-    rules="towers 1-3; cols 2-9 per tower; rows 3-9; shots 2-12; goal 50-100 (percent of cells to clear); stone 0-4 heavy stone blocks; bars 0-4 tall bars; jars 0-10; stone*2 + bars*3 + jars at most 75% of the cells; towers*cols+gaps at most 14.",
+    rules="towers 1-3; cols 2-9 per tower; rows 3-9; shots 2-30; goal 50-100 (percent of cells to clear); stone 0-4 heavy stone blocks; bars 0-4 tall bars; jars 0-10; stone*2 + bars*3 + jars at most 75% of the cells; towers*cols+gaps at most 14.",
     emoji="💥", label_en="Cannon smash", shipped=True,
     example={
         "module": "cannon_smash", "seed": 5, "style": "polished", "font": "rounded", "scene": "none", "character": "none", "sound": True, "juice": {"combo": False, "praise": False},
         "theme": {"bg": "#d9f1ff", "fg": "#0a1a40", "accent": "#ffd23f", "cta_bg": "#14206b", "cta_fg": "#ffffff"},
         "texts": {"title": "Cannon Smash", "hook": "Smash the tower!", "win": "Tower down!", "cta": "PLAY FREE"},
-        "params": {"towers": 1, "cols": 6, "rows": 6, "shots": 6, "goal": 100, "stone": 0, "bars": 0, "jars": 0, "layout": 7, "env": 0, "intro": 1, "cannon_turn": 0},
+        "params": {"towers": 1, "cols": 6, "rows": 9, "shots": 17, "goal": 100, "stone": 0, "bars": 0, "jars": 0, "layout": 7, "env": 0, "intro": 1, "cannon_turn": 0},
         "difficulty": [],
     },
 )

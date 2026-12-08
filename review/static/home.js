@@ -1014,7 +1014,7 @@ function openTweaker(runId, vid){
 var TW_T = null;
 function twDeb(){ clearTimeout(TW_T); TW_T = setTimeout(twRender, 280); }
 var TW_BOUNDS = { size:[5,8], goal_lines:[2,6], prefill:[0.05,0.4], slack:[1,8], moves:[5,20], goal:[90,600], ice:[0,12], crates:[0,8], colors:[3,8], capacity:[3,5], empty:[1,3], target:[3,7], items:[4,14], level:[1,99], racks:[5,10], mystery:[0,12], goal_cash:[80,360], unlock_cost:[30,120], carry_cap:[3,8], speed:[1,3], time_limit_s:[15,45] };
-var TW_BOUNDS_MOD = { cannon_smash: { towers:[1,3], cols:[2,9], rows:[3,9], shots:[2,12], goal:[50,100], stone:[0,4], bars:[0,4], jars:[0,10], layout:[0,8], env:[0,1], intro:[0,1], cannon_turn:[0,7] } };   /* module-specific spacing: must not collide with 'goal' (score) in the shared table */
+var TW_BOUNDS_MOD = { cannon_smash: { towers:[1,3], cols:[2,9], rows:[3,9], shots:[2,30], goal:[50,100], stone:[0,4], bars:[0,4], jars:[0,10], layout:[0,8], env:[0,1], intro:[0,1], cannon_turn:[0,7] } };   /* module-specific spacing: must not collide with 'goal' (score) in the shared table */
 var TW_FIT = { cannon_smash: function(p){ var changed = false, cells = function(){ return p.towers * p.cols * p.rows; }, heavy = function(){ return p.stone * 2 + p.bars * 3 + p.jars; };
   while(p.towers * p.cols + p.towers - 1 > 14 && p.cols > 2){ p.cols--; changed = true; }
   ['jars', 'bars', 'stone'].forEach(function(k){ while(heavy() > cells() * 0.75 && p[k] > 0){ p[k]--; changed = true; } });
