@@ -853,6 +853,7 @@ function cmpPick(runId, vid, msgId){
 }
 /* Edit panel: the panel is built from long English strings; in Turkish mode exact texts are mapped through this table (also for texts the panel sets later). Data values (pack names, scenes, styles, languages) are left as they are. */
 var TW_TR = {
+ 'Game art — change one part at a time':'Oyun görselleri: parça parça değiştir', 'Change':'Değiştir', 'built-in':'hazır çizim', '3D model':'3D model',
  '← Variants':'← Varyantlar', 'Pending review':'İnceleme bekliyor', 'Approved':'Onaylandı', 'Rejected':'Reddedildi', '✓ Approve':'✓ Onayla', '✗ Reject':'✗ Reddet',
  'Variant':'Varyant', 'Export Target':'Dışa aktarma hedefi', 'All 6 Networks + RL (.zip)':'6 ağın hepsi + RL (.zip)', 'Standalone HTML':'Tek başına HTML',
  'Content — title, CTA, hook, win text':'İçerik: başlık, CTA, kanca, kazanma metni', 'Title':'Başlık', 'CTA':'CTA', 'Hook':'Kanca', 'Win text':'Kazanma metni',
@@ -949,6 +950,7 @@ function openTweaker(runId, vid){
       '<div class="row3"><div><label>Music Theme</label><select id="twMusic" onchange="twRender()"><option value="auto">Auto (pack or synth)</option><option value="pack">Pack Music (uploaded)</option><option value="royal_harp">Royal Harp</option><option value="cozy_ukulele">Cozy Ukulele</option><option value="dungeon_tension">Dungeon Tension</option><option value="arcade_rush">Arcade Rush</option><option value="off">Off</option></select></div>' +
       '<div><label>Scene (fallback)</label><select id="twScene" onchange="twRender()"><option value="castle">castle</option><option value="candy">candy</option><option value="forest">forest</option><option value="ocean">ocean</option><option value="space">space</option><option value="desert">desert</option><option value="city">city</option><option value="none">none</option></select></div>' +
       '<div><label>Palette <small id="twConBadge" style="color:#4c9a5f;font-weight:700">WCAG AA ✓</small></label><div style="display:flex;gap:6px"><input type="color" id="twBg" title="Primary BG" onchange="twRender()"><input type="color" id="twAcc" title="Accent" onchange="twRender()"><input type="color" id="twCtaBg" title="CTA BG" onchange="twRender()"></div></div></div>' +
+      '<div id="twSlots"></div>' +
       '</details>' +
       '<details class="twgrp" id="twAdv"><summary>Details — gameplay sliders and RL auto-balance</summary>' + '<div id="twParams" class="row3" style="margin-top:8px;gap:10px"></div>' +
       '<div id="twRlBox" style="margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(29,27,23,.38)">' +
@@ -1012,12 +1014,47 @@ function openTweaker(runId, vid){
 var TW_T = null;
 function twDeb(){ clearTimeout(TW_T); TW_T = setTimeout(twRender, 280); }
 var TW_BOUNDS = { size:[5,8], goal_lines:[2,6], prefill:[0.05,0.4], slack:[1,8], moves:[5,20], goal:[90,600], ice:[0,12], crates:[0,8], colors:[3,8], capacity:[3,5], empty:[1,3], target:[3,7], items:[4,14], level:[1,99], racks:[5,10], mystery:[0,12], goal_cash:[80,360], unlock_cost:[30,120], carry_cap:[3,8], speed:[1,3], time_limit_s:[15,45] };
-var TW_BOUNDS_MOD = { cannon_smash: { towers:[1,3], cols:[2,5], rows:[3,7], shots:[2,6], goal:[50,100], stone:[0,4], bars:[0,4], jars:[0,10], layout:[0,4], env:[0,1] } };   /* module-specific spacing: must not collide with 'goal' (score) in the shared table */
+var TW_BOUNDS_MOD = { cannon_smash: { towers:[1,3], cols:[2,9], rows:[3,9], shots:[2,12], goal:[50,100], stone:[0,4], bars:[0,4], jars:[0,10], layout:[0,8], env:[0,1], intro:[0,1], cannon_turn:[0,7] } };   /* module-specific spacing: must not collide with 'goal' (score) in the shared table */
 var TW_FIT = { cannon_smash: function(p){ var changed = false, cells = function(){ return p.towers * p.cols * p.rows; }, heavy = function(){ return p.stone * 2 + p.bars * 3 + p.jars; };
   while(p.towers * p.cols + p.towers - 1 > 14 && p.cols > 2){ p.cols--; changed = true; }
   ['jars', 'bars', 'stone'].forEach(function(k){ while(heavy() > cells() * 0.75 && p[k] > 0){ p[k]--; changed = true; } });
   return changed; } };   /* if extra is added, fit to board: excess is automatically reduced */
 var TW_ORIG_TEXTS = null, TW_ORIG_LANG = 'en';
+/* sliders whose numbers mean something else get the name next to the value */
+var TW_ADDED = { cannon_smash: { intro: 1, cannon_turn: 0 } };
+var TW_NAMES = { cannon_smash: { layout: ['auto', 'full towers', 'columns', 'bridge', 'pyramid', 'wall', 'cans', 'castle', 'rings'], env: ['meadow', 'snow'], intro: ['off', 'on'], cannon_turn: ['0°', '45°', '90°', '135°', '180°', '225°', '270°', '315°'] } };
+function twValName(module, k, v){ var n = (TW_NAMES[module] || {})[k]; return n && n[v] !== undefined ? v + ' · ' + n[v] : String(v); }
+/* Replaceable art of a game (pictures and 3D models), one tile each. The first change copies the pack, so other variants keep theirs. */
+function twSlots(){
+  var box = $('twSlots'); if(!box || !TW_CFG){ return; }
+  var module = TW_CFG.module, pack = $('twPack').value || '';
+  api('/api/pack-slots?module=' + encodeURIComponent(module) + '&pack=' + encodeURIComponent(pack)).then(function(r){ twSlotsDraw((r && r.slots) || [], pack); });
+}
+function twSlotsDraw(slots, pack){
+  var box = $('twSlots'); if(!box){ return; }
+  if(!slots.length){ box.innerHTML = ''; return; }
+  box.innerHTML = '<label style="margin-top:10px">Game art — change one part at a time</label>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px">' + slots.map(function(x){
+      var thumb = x.asset && x.kind === 'image' ? '<img alt="" src="/asset/' + esc(pack) + '/' + x.asset + '?t=' + x.asset + '" style="width:100%;height:46px;object-fit:contain">'
+        : '<div style="height:46px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut)">' + (x.asset ? '3D model' : 'built-in') + '</div>';
+      return '<div style="border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center">' + thumb + '<div style="font-size:11px;margin:3px 0">' + esc(x.name) + '</div>' +
+        '<label class="sec" style="display:inline-block;margin:0;padding:2px 7px;font-size:11px;cursor:pointer;border:1px solid var(--line2);border-radius:8px">Change<input type="file" data-slot="' + esc(x.slot) + '" accept="' + (x.kind === 'model' ? '.glb' : 'image/png,image/webp,image/jpeg') + '" onchange="twSlotSet(this)" style="display:none"></label>' +
+        (x.asset ? ' <button class="sec" title="Use the built-in art" data-slot="' + esc(x.slot) + '" onclick="twSlotClear(this)" style="padding:2px 7px;font-size:11px">×</button>' : '') + '</div>';
+    }).join('') + '</div><div class="err" id="twSlotErr"></div>';
+  twTr(box);
+}
+function twSlotSend(slot, body, clear){
+  var q = '/api/pack-slot?module=' + encodeURIComponent(TW_CFG.module) + '&pack=' + encodeURIComponent($('twPack').value || '') + '&slot=' + encodeURIComponent(slot) + (clear ? '&clear=1' : '');
+  api(q, { method: 'POST', body: body }).then(function(r){
+    if(!r || r.error){ if($('twSlotErr')){ $('twSlotErr').textContent = (r && r.error) || 'failed'; } return; }
+    var sel = $('twPack');
+    if(!Array.prototype.some.call(sel.options, function(o){ return o.value === r.pack; })){ var o = document.createElement('option'); o.value = r.pack; o.textContent = r.pack; sel.appendChild(o); }
+    sel.value = r.pack;
+    twSlotsDraw(r.slots, r.pack); twRender();
+  });
+}
+function twSlotSet(input){ var f = input.files && input.files[0]; if(f){ twSlotSend(input.getAttribute('data-slot'), f, false); } }
+function twSlotClear(btn){ twSlotSend(btn.getAttribute('data-slot'), '', true); }
 var TW_I18N = {
   en: { cta: 'PLAY FREE', win: 'Victory!', hooks: { match3: 'Swap gems for explosive combos!', block_blast: 'Clear lines for explosive combos!', bottle_sort: 'Sort the colors to clear the tubes!', merge_up: 'Merge matching items to level up!', _def: 'Tap to play and win!' } },
   tr: { cta: 'ÜCRETSİZ OYNA', win: 'Harika Zafer!', hooks: { match3: 'Taşları eşleştir, komboları patlat!', block_blast: 'Satırları temizle, kombo yap!', bottle_sort: 'Renkleri ayır, tüpleri tamamla!', merge_up: 'Eşleştir, en üst seviyeye ulaş!', _def: 'Dokun, oyna ve kazan!' } },
@@ -1041,8 +1078,8 @@ function twOnLang(){
   twRender();
 }
 function twOnPack(){
-  if($('twPack').value && $('twChar').value !== 'pack'){ $('twChar').value = 'pack'; }
-  twRender();
+  if($('twPack').value && $('twChar').value !== 'pack' && !(TW_CFG && TW_NAMES[TW_CFG.module])){ $('twChar').value = 'pack'; }
+  twRender(); twSlots();
 }
 function twLoad(vid){
   TW_VID = vid;
@@ -1062,7 +1099,7 @@ function twLoad(vid){
     $('twCta').value = (cfg.texts || {}).cta || '';
     $('twStyle').value = cfg.style || 'polished';
     if($('twLang')){ $('twLang').value = cfg.language || 'en'; }
-    $('twChar').value = cfg.asset_pack ? 'pack' : (cfg.character || 'none');
+    $('twChar').value = cfg.asset_pack && !TW_NAMES[cfg.module] ? 'pack' : (cfg.character || 'none');
     $('twSound').value = cfg.sound === false ? '0' : '1';
     $('twMusic').value = typeof cfg.music === 'string' ? cfg.music : 'auto';
     $('twScene').value = cfg.scene || 'castle';
@@ -1070,15 +1107,16 @@ function twLoad(vid){
     $('twAcc').value = (cfg.theme || {}).accent || '#c98a1b';
     $('twCtaBg').value = (cfg.theme || {}).cta_bg || '#2ecc71';
     var ph = '';
-    Object.keys(cfg.params || {}).forEach(function(k){
+    cfg.params = Object.assign({}, TW_ADDED[cfg.module], cfg.params);   // settings added after a variant was made still get a slider
+    Object.keys(cfg.params).forEach(function(k){
       var v = cfg.params[k];
       if(typeof v === 'number'){
         var b = ((TW_BOUNDS_MOD[cfg.module] || {})[k]) || TW_BOUNDS[k];
         var stp = Number.isInteger(v) ? '1' : '0.05';
         if(b && v >= b[0] && v <= b[1]){
           ph += '<div style="padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0;font-size:11px">' + esc(k) + '</label><strong id="twpv_' + esc(k) + '" style="font-size:12px;color:#f08a5d">' + v + '</strong></div>' +
-            '<input type="range" min="' + b[0] + '" max="' + b[1] + '" step="' + stp + '" data-pk="' + esc(k) + '" value="' + v + '" style="width:100%;accent-color:#f08a5d;cursor:pointer" oninput="$(\'twpv_' + esc(k) + '\').textContent=this.value;twParamDeb()">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0;font-size:11px">' + esc(k) + '</label><strong id="twpv_' + esc(k) + '" style="font-size:12px;color:#f08a5d">' + twValName(cfg.module, k, v) + '</strong></div>' +
+            '<input type="range" min="' + b[0] + '" max="' + b[1] + '" step="' + stp + '" data-pk="' + esc(k) + '" value="' + v + '" style="width:100%;accent-color:#f08a5d;cursor:pointer" oninput="$(\'twpv_' + esc(k) + '\').textContent=twValName(TW_CFG.module,\'' + esc(k) + '\',this.value);twParamDeb()">' +
             '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut)"><span>' + b[0] + '</span><span>' + b[1] + '</span></div></div>';
         } else {
           ph += '<div><label>' + esc(k) + '</label><input type="number" step="' + stp + '" data-pk="' + esc(k) + '" value="' + v + '" onchange="twRender()"></div>';
@@ -1086,6 +1124,7 @@ function twLoad(vid){
       }
     });
     $('twParams').innerHTML = ph;
+    twSlots();
     TW_BASE = twSnap();
     twSyncDecBadge(); twSyncAppr();
     twRender();
@@ -1133,7 +1172,7 @@ function twCollectConfig(){
   if($('twLang') && $('twLang').value){ c.language = $('twLang').value; }
   if($('twPack')){ c.asset_pack = $('twPack').value || null; }
   var ch = $('twChar').value;
-  c.character = (ch === 'pack' && !c.asset_pack) ? 'fox' : (ch || 'fox');
+  c.character = (ch === 'pack' && !c.asset_pack) ? 'fox' : (ch || (TW_NAMES[c.module] ? 'none' : 'fox'));
   c.sound = $('twSound').value === '1';
   if($('twMusic') && $('twMusic').value){ c.music = $('twMusic').value; }
   if($('twScene') && $('twScene').value){ c.scene = $('twScene').value; }

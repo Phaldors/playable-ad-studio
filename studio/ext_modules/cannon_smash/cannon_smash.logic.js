@@ -7,7 +7,8 @@ var CSLogic = (function(){
 
   function rngOf(s0){ var seed = s0 >>> 0; return function(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-  // ---- arrangement: block = {id,t,k,x,y,w,h,hp,hp0,c}; k: 'n' normal, 'b' long bar, 's' stone (heavy), 'j' jar. x,y inside tower (from bottom). Patterns: full, columns, bridge, pyramid
+  // ---- arrangement: block = {id,t,k,x,y,w,h,hp,hp0,c}; k: 'n' normal, 'b' long bar, 's' stone (heavy), 'j' jar, 'c' can (topples, never breaks). x,y inside tower (from bottom).
+  // Patterns 1-4 suit narrow towers (full, columns, bridge, pyramid); 5-8 are one wide picture on a single stand (wall, cans, castle, rings).
   function mask(L, CW, RH){
     return function(x, y){
       if(L === 2){ var hgt = (x === 0 || x === CW - 1) ? RH : (x % 2 ? Math.max(2, Math.floor(RH * 0.55)) : RH); return y < hgt; }
@@ -16,10 +17,33 @@ var CSLogic = (function(){
       return true;
     };
   }
+  // wide patterns: every block is placed explicitly, so the picture is the same whatever the seed
+  function picture(L, CW, RH, add){
+    var x, y;
+    if(L === 5){ for(y = 0; y < RH; y++){ for(x = 0; x < CW; x++){ var edge = x === 0 || y === 0 || x === CW - 1 || y === RH - 1; add(edge ? 'n' : 'c', x, y, 1, 1, edge ? 0 : 5); } } }
+    if(L === 6){ for(y = 0; y < RH; y++){ for(x = 0; x < CW; x++){ add('c', x, y, 1, 1, [1, 3, 0, 2, 5, 4][x % 6]); } } }
+    if(L === 8){ for(y = 0; y < RH; y++){ for(x = 0; x < CW; x++){ var ring = Math.min(x, y, CW - 1 - x, RH - 1 - y); add(ring % 2 ? 'c' : 'n', x, y, 1, 1, [1, 0, 2, 5, 4][ring % 5]); } } }
+    if(L === 7){   // storeys of two-block pillars with a beam across each pair
+      var segs = Math.max(1, Math.floor(CW / 3)), off = (CW - segs * 3) / 2, floors = Math.max(1, Math.floor(RH / 3));
+      for(var f = 0; f < floors; f++){ for(var g = 0; g < segs; g++){ var x0 = off + g * 3, c = [4, 3, 2, 1, 5][(g + f) % 5];
+        for(y = 0; y < 2; y++){ add('n', x0, f * 3 + y, 1, 1, c); add('n', x0 + 2, f * 3 + y, 1, 1, c); }
+        add('c', x0 + 1, f * 3, 1, 1, c);
+        add('b', x0, f * 3 + 2, 3, 1, 5); } }
+      for(y = floors * 3; y < RH; y++){ add('c', CW / 2 - 1, y, 1, 1, 0); add('c', CW / 2, y, 1, 1, 0); }
+    }
+  }
   function makeLayout(P, rnd){
     var TW = P.towers, CW = P.cols, RH = P.rows, GAP = 1, nid = 0, blocks = [];
     for(var t = 0; t < TW; t++){
-      var L = P.layout || 0; if(!L){ var r = rnd(); L = r < 0.3 ? 1 : (r < 0.55 ? 2 : (r < 0.8 ? 3 : 4)); if(CW < 3 && L !== 1){ L = 1; } }
+      var L = P.layout || 0; if(!L){ var r = rnd(); L = CW >= 5 && TW === 1 ? 5 + Math.floor(r * 4) : (r < 0.3 ? 1 : (r < 0.55 ? 2 : (r < 0.8 ? 3 : 4))); if(CW < 3 && L !== 1){ L = 1; } }
+      if(L >= 5){
+        var made = [];
+        picture(L, CW, RH, function(k, x, y, w, h, c){ made.push({ id: ++nid, t: t, k: k, x: x, y: y, w: w, h: h, hp: 1, hp0: 1, c: c }); });
+        var plain = made.filter(function(b){ return b.w === 1; });
+        for(var q = 0; q < Math.ceil((P.stone || 0) / TW) * 2 && plain.length; q++){ var heavy = plain.splice(Math.floor(rnd() * plain.length), 1)[0]; heavy.k = 's'; heavy.hp = heavy.hp0 = 4; }
+        made.forEach(function(b){ if(b.k === 'b'){ b.hp = b.hp0 = b.w; } blocks.push(b); });
+        continue;
+      }
       var has = mask(L, CW, RH), occ = {}, out = [];
       var free = function(x, y, w, h){ for(var i = 0; i < w; i++){ for(var j = 0; j < h; j++){ if(x + i >= CW || y + j >= RH || occ[(x + i) + ',' + (y + j)] || !has(x + i, y + j)){ return false; } } } return true; };
       var put = function(k, w, h, hp, c){
@@ -50,7 +74,7 @@ var CSLogic = (function(){
     for(var t = 0; t < TW; t++){ add.push(M.Bodies.rectangle((ofx(layout, t) + CW / 2) * U, 0.25 * U, (CW + 0.5) * U, 0.5 * U, { isStatic: true, friction: 0.9, collisionFilter: { category: 1 << t, mask: 0xFFFF } })); }
     add.push(M.Bodies.rectangle(layout.TW * (CW + layout.GAP + 4) * U / 2, (PLATC + 2) * U, 600 * U, 4 * U, { isStatic: true, friction: 0.9, collisionFilter: { category: GROUND, mask: 0xFFFF } }));
     layout.blocks.forEach(function(b){
-      var s = snap ? snap.byId[b.id] : null, dens = b.k === 's' ? 0.006 : (b.k === 'j' ? 0.0012 : 0.002);
+      var s = snap ? snap.byId[b.id] : null, dens = b.k === 's' ? 0.006 : (b.k === 'j' || b.k === 'c' ? 0.0012 : 0.002);
       var body = M.Bodies.rectangle((ofx(layout, b.t) + b.x + b.w / 2) * U, -(b.y + b.h / 2) * U, b.w * U - 1.6, b.h * U - 1.6,
         { friction: 0.75, frictionStatic: 1.2, restitution: 0.04, density: dens, chamfer: { radius: 3 }, sleepThreshold: 40, collisionFilter: { category: 1 << b.t, mask: (1 << b.t) | GROUND } });
       body.csId = b.id;
@@ -78,21 +102,29 @@ var CSLogic = (function(){
   // local coordinate (cell) -> center inside tower
   World.prototype.center = function(it){ var p = it.body.position; return { x: p.x / U - ofx(this.L, it.t), y: -p.y / U, a: it.body.angle }; };
   World.prototype.hit = function(t, px, py){
-    var self = this, CW = this.L.CW, BASEM = 2.98, n = 0;
+    var self = this, CW = this.L.CW, BASEM = 2.98, n = 0, wide = CW >= 5, R = wide ? 2.5 : 1.9, CORE = wide ? 0.8 : 0.62, POW = wide ? 9.6 : 7.2;
     this.wake(t);
+    if(wide){   // the single piece under the ball flies off the back of the stand (stone first has to crack)
+      var struck = null, near = 0.2;
+      this.items.forEach(function(it){ if(it.t !== t || it.gone || it.fell || it.w * it.h !== 1){ return; } var c = self.center(it), d = Math.hypot(Math.max(Math.abs(px - c.x) - 0.5, 0), Math.max(Math.abs(py - c.y) - 0.5, 0)) + Math.hypot(px - c.x, py - c.y) * 0.01; if(d < near){ near = d; struck = it; } });
+      if(struck && !(struck.k === 's' && struck.hp > 3)){
+        struck.gone = struck.fell = true; M.Composite.remove(this.eng.world, struck.body); n++;
+        this.ev.push({ type: 'knock', id: struck.id });
+      }
+    }
     this.items.forEach(function(it){
       if(it.t !== t || it.gone){ return; }
       var c = self.center(it), dx = Math.max(Math.abs(px - c.x) - it.w / 2, 0), dy = Math.max(Math.abs(py - c.y) - it.h / 2, 0), d = Math.hypot(dx, dy);
-      if(d > 1.9){ return; }
+      if(d > R){ return; }
       if(it.k === 'j' && d <= 0.7){ self.shatter(it); n++; return; }
-      var f = d <= 0.62 ? 1 : Math.pow(Math.max(0, 1 - (d - 0.62) / 1.28), 1.3); if(f <= 0.02){ return; }
+      var f = d <= CORE ? 1 : Math.pow(Math.max(0, 1 - (d - CORE) / (R - CORE)), 1.3); if(f <= 0.02){ return; }
       var vx = c.x - px, vy = c.y - py, Ln = Math.hypot(vx, vy); if(Ln < 0.05){ vx = c.x >= CW / 2 ? 1 : -1; vy = 0.3; Ln = Math.hypot(vx, vy); }
       vx /= Ln; vy = vy / Ln * 0.55 + 0.4;
-      var S = 7.2 * f / Math.pow(it.body.mass / BASEM, it.k === 's' ? 0.62 : 0.4);
+      var S = POW * f / Math.pow(it.body.mass / BASEM, it.k === 's' ? 0.62 : 0.4);
       M.Sleeping.set(it.body, false);
       M.Body.setVelocity(it.body, { x: it.body.velocity.x + vx * S, y: it.body.velocity.y - vy * S });
       M.Body.setAngularVelocity(it.body, it.body.angularVelocity - vx * 0.05 * f / Math.sqrt(it.w * it.h) + ((it.id % 3) - 1) * 0.006);
-      if(d <= 0.62 && it.k === 's'){ it.hp -= 1; }
+      if(d <= CORE && it.k === 's'){ it.hp -= 1; }
       n++;
     });
     this.restN = 0; this.hits = (this.hits || 0) + 1;
@@ -104,7 +136,8 @@ var CSLogic = (function(){
     this.items.forEach(function(it){
       if(it.gone){ return; }
       var b = it.body;
-      if(!it.fell && b.position.y > 0.35 * U){ it.fell = true; self.ev.push({ type: 'fall', id: it.id }); }
+      // off the stand = below the board, or past its side edge and on the way down (pieces piled on the ground can sit higher than the board)
+      if(!it.fell){ var lx = b.position.x / U - ofx(self.L, it.t); if(b.position.y > 0.35 * U || ((lx < -1 || lx > self.L.CW + 1) && b.velocity.y > -0.5)){ it.fell = true; self.ev.push({ type: 'fall', id: it.id }); } }
       if(!it.fell && !b.isSleeping && (b.speed > 0.08 || Math.abs(b.angularSpeed) > 0.002)){ moving = true; }
     });
     this.restN = moving ? 0 : this.restN + 1;
@@ -132,5 +165,8 @@ var CSLogic = (function(){
     return best;
   };
 
-  return { U: U, makeLayout: makeLayout, World: World, rngOf: rngOf, COLN: COLN, PLATC: PLATC, ofx: ofx };
+  // the opening shot the ad plays by itself (free for the player): upper right corner, so the first thing seen is a collapse. Shared with the balance simulator.
+  function introShot(L){ return { t: 0, lx: L.CW * 0.8, ly: L.RH * 0.72 }; }
+
+  return { introShot: introShot, U: U, makeLayout: makeLayout, World: World, rngOf: rngOf, COLN: COLN, PLATC: PLATC, ofx: ofx };
 })();

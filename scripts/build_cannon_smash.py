@@ -2,7 +2,7 @@
 Usage: python scripts/build_cannon_smash.py   (rerun when source changes; tests/test_cannon_smash.py checks freshness)"""
 from pathlib import Path
 
-PARTS = ("three.min.js", "matter.min.js", "cannon_smash.logic.js", "cannon_smash.src.js")
+PARTS = ("three.min.js", "GLTFLoader.js", "matter.min.js", "cannon_smash.logic.js", "cannon_smash.src.js")
 D = Path(__file__).resolve().parent.parent / "studio" / "ext_modules" / "cannon_smash"
 
 

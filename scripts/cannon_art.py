@@ -21,8 +21,9 @@ LORA = Path.home() / "pa_lora" / "flagship.safetensors"
 FACE = ("pkflag style polished 2D mobile game sprite, glossy painted look, bold dark outline, rich saturated colours, centered, plain light grey background, "
         "a glossy {c} rounded square block with a small white star emblem, flat front view")
 COLORS = ["sunny yellow", "coral red", "azure blue", "tangerine orange", "mint green", "violet"]        # same order as COL in cannon_smash.src.js
-BACKDROP = ("wide panoramic hand-painted 2D mobile game background, rolling green hills, round trees, a tiny colourful village in the distance, "
-            "plain bright blue sky in the upper half, soft atmospheric depth, warm daylight, no text, no characters, no watermark, no 3D")
+BACKDROP = ("wide panoramic 2D mobile game background, bright cheerful cartoon, crisp shapes and saturated colours, blue mountains with snowy peaks far away, "
+            "a lakeside town with red and yellow roofs, two windmills, three striped hot air balloons, dense round green trees, winding sandy paths, "
+            "deep blue sky with big puffy white clouds in the upper half, flat open meadow along the bottom edge, no text, no characters, no watermark")
 
 
 def gen(prompt, path, seed, lora=None, w=512, h=512):

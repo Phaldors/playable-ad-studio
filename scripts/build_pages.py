@@ -37,8 +37,8 @@ DEMOS = [  # (module, title, what it is, how it was made, local run folder)
      "Tubes and mascot drawn by local FLUX.2; undo and a completion effect.", "alchemist-cellar-9f7fb7"),
     ("merge_up", "Merge Up · Merge Garden", "Merge matching fruit to reach the target.",
      "Fruit, frames and mascot drawn by local FLUX.2; shockwave effect and a progress bar.", "merge-garden-dc6545"),
-    ("cannon_smash", "Cannon Smash", "Aim the cannon and knock the block towers off their stands.",
-     "3D with Three.js and Matter.js physics; textures drawn by local FLUX.2.", "cannon-smash-c9e148"),
+    ("cannon_smash", "Cannon Smash", "Tap to fire the cannon and clear the stand before the shots run out.",
+     "3D with Three.js and Matter.js physics; textures drawn by local FLUX.2.", "cannon-smash-stand"),
 ]
 
 

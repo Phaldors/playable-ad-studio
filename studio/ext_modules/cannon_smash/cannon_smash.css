@@ -10,7 +10,6 @@
 .cs-dot{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd23f 45%,#ff7a1a);border:1.5px solid #9a4300}
 .cs-dot.used{opacity:.25;filter:grayscale(1)}
 #field{position:fixed!important;left:0;top:0;right:0;bottom:0;width:auto!important;height:auto!important;margin:0!important;z-index:0}
-.cs-dp{position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(255,150,30,.85);opacity:0;pointer-events:none;z-index:3}
 .cs-prog{position:absolute;left:50%;top:114px;width:40%;max-width:360px;height:10px;transform:translateX(-50%);border-radius:99px;background:rgba(10,16,40,.45);border:2px solid rgba(255,255,255,.7);pointer-events:none;z-index:4}
 .cs-pf{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(#ffe36a,#ff9a1a);transition:width .25s}
 .cs-prog b{position:absolute;top:-9px;transform:translateX(-100%);font-size:15px;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}

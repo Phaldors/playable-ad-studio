@@ -7,22 +7,6 @@
  "created": 1796676165.718944,
  "assets": [
   {
-   "id": "1e53b67ed3",
-   "kind": "image",
-   "file": "1e53b67ed3.webp",
-   "mime": "image/webp",
-   "role": "item",
-   "tags": [
-    "cs_backdrop"
-   ],
-   "label": "backdrop",
-   "w": 512,
-   "h": 149,
-   "bytes": 6732,
-   "sha": "91b14cabfb6345d2",
-   "alpha": true
-  },
-  {
    "id": "f2b5c2f103",
    "kind": "image",
    "file": "f2b5c2f103.webp",
@@ -260,6 +244,22 @@
    "h": 255,
    "bytes": 22634,
    "sha": "6b7f3974db6a90be",
+   "alpha": true
+  },
+  {
+   "id": "b9cc116d8f",
+   "kind": "image",
+   "file": "b9cc116d8f.webp",
+   "mime": "image/webp",
+   "role": "item",
+   "tags": [
+    "cs_backdrop"
+   ],
+   "label": "backdrop",
+   "w": 512,
+   "h": 149,
+   "bytes": 16810,
+   "sha": "b274c16b9607d2f3",
    "alpha": true
   }
  ]

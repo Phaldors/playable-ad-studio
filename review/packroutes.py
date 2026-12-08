@@ -28,6 +28,7 @@ class PackRoutes:
     GET_PACK_ROUTES = (
         (r"/api/asset-roles", "_pack_roles"),
         (r"/api/packs", "_pack_list"),
+        (r"/api/pack-slots", "_pack_slots"),
         (PACK, "_pack_get"),
         (PACK + r"/pending", "_pack_pending"),
         (r"/asset/([a-z0-9-]+)/([a-f0-9]{10})/pending/(\d{1,6})", "_pack_pending_image"),
@@ -35,6 +36,7 @@ class PackRoutes:
     )
     POST_PACK_ROUTES = (
         (r"/api/packs", "_pack_create"),
+        (r"/api/pack-slot", "_pack_slot_change"),
         (PACK + r"/upload", "_pack_upload"),
         (ASSET, "_pack_update_asset"),
         (ASSET + r"/delete", "_pack_delete_asset"),
@@ -85,6 +87,15 @@ class PackRoutes:
         roles = [{"id": r, "help": library.ROLE_HELP[r], "max": library.IMAGE_ROLES[r]} for r in library.IMAGE_ROLES]
         return self._send(200, {"image_roles": roles, "audio_events": library.AUDIO_EVENTS, "model3d_roles": library.MODEL3D_ROLES,
                                 "moods": library.MOODS, "limits": library.LIMITS})
+
+    def _pack_slots(self, library):
+        from studio import artslots
+        return self._send(200, {"slots": artslots.describe(self._query("module", ""), self._query("pack", ""))})
+
+    def _pack_slot_change(self, library, body, query):
+        from studio import artslots
+        data = None if query.get("clear") else body
+        return self._send(200, artslots.change(query.get("module", ""), query.get("pack", ""), query.get("slot", ""), data))
 
     def _pack_list(self, library):
         return self._send(200, library.list_packs())

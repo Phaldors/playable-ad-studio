@@ -30,7 +30,7 @@ AID_RE = re.compile(r"^[a-f0-9]{10}$")
 TAG_RE = re.compile(r"^[a-z0-9][a-z0-9:_ -]{0,29}$")
 IMAGE_ROLES = {"character": 384, "item": 512, "hazard": 256, "obstacle": 256, "tile": 256, "booster": 256, "background": 1080, "logo": 384, "none": 1080}
 AUDIO_EVENTS = ["tap", "pop", "coin", "match", "flip", "error", "win", "jump", "land", "whoosh", "pour", "snap", "bomb", "cta", "lose", "combo", "music", "none"]
-MODEL3D_ROLES = ["character_3d", "machine_3d", "cash_3d", "prop_3d", "none"]
+MODEL3D_ROLES = ["character_3d", "machine_3d", "cash_3d", "prop_3d", "cannon_3d", "stand_3d", "none"]
 # (max width, target height, max depth) in world units per 3D role: the single source for the Studio report (assetfix.py) and for the
 # in-ad fit (Assets.fit3d in modules/assets.js, which reads it from the embedded pack data). A role without an entry is not resized.
 SLOTS_3D = {"character_3d": (1.0, 2.05, 0.7), "machine_3d": (1.38, 2.25, 1.38), "cash_3d": (0.95, 0.72, 0.8)}

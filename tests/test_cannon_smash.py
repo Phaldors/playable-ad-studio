@@ -10,7 +10,7 @@ MOD = ROOT / "studio" / "ext_modules" / "cannon_smash"
 def test_built_file_matches_sources():
     built = (MOD / "cannon_smash.js").read_text()
     src = (MOD / "cannon_smash.src.js").read_text()
-    parts = "\n".join((MOD / n).read_text() for n in ("three.min.js", "matter.min.js", "cannon_smash.logic.js", "cannon_smash.src.js"))
+    parts = "\n".join((MOD / n).read_text() for n in ("three.min.js", "GLTFLoader.js", "matter.min.js", "cannon_smash.logic.js", "cannon_smash.src.js"))
     assert built == parts and src in built, "cannon_smash.js eski: scripts/build_cannon_smash.py çalıştırın"
 
 
@@ -104,7 +104,91 @@ def test_can_keep_firing_while_blocks_are_still_moving(tmp_path):
             page.wait_for_timeout(3500)
             left.append(page.evaluate("window.__ad.shotsLeft()"))
         b.close()
-    assert left == [4, 3, 2, 1], left
+    assert left == [6, 5, 4, 3], left
+
+
+def test_shots_follow_each_other_quickly_and_running_out_loses(tmp_path):
+    """Real taps: a new shot does not wait for the previous ball to land, and an empty cannon with pieces left is a loss."""
+    from playwright.sync_api import sync_playwright
+
+    from studio.config import validate_config
+    from studio.example import EXAMPLES
+    from studio.render import render_html
+    cfg, err = validate_config({**EXAMPLES["cannon_smash"], "params": {**EXAMPLES["cannon_smash"]["params"], "shots": 3}})
+    assert not err, err
+    f = tmp_path / "cs.html"
+    f.write_text(render_html(cfg))
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(channel="chrome", headless=True)
+        page = b.new_page(viewport={"width": 390, "height": 760})
+        page.goto(f.as_uri())
+        page.wait_for_timeout(1000)
+        for _ in range(3):
+            page.mouse.click(20, 190)
+            page.wait_for_timeout(230)
+        assert page.evaluate("window.__ad.shotsLeft()") == 0
+        page.wait_for_function("document.body.classList.contains('lost')", timeout=15000)
+        assert not page.evaluate("window.__ad.solved()")
+        b.close()
+
+
+def test_opening_shot_is_free_silent_and_can_be_switched_off(tmp_path):
+    from playwright.sync_api import sync_playwright
+
+    from studio.config import validate_config
+    from studio.example import EXAMPLES
+    from studio.render import render_html
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(channel="chrome", headless=True)
+        for intro in (1, 0):
+            cfg, err = validate_config({**EXAMPLES["cannon_smash"], "params": {**EXAMPLES["cannon_smash"]["params"], "intro": intro}})
+            assert not err, err
+            f = tmp_path / f"intro{intro}.html"
+            f.write_text(render_html(cfg))
+            page = b.new_page(viewport={"width": 390, "height": 760})
+            page.goto(f.as_uri())
+            page.wait_for_timeout(3500)
+            assert (page.evaluate("window.__ad.cleared()") > 0) == bool(intro)
+            assert page.evaluate("window.__ad.shotsLeft()") == 6 and page.evaluate("Sound.count()") == 0
+            page.close()
+        b.close()
+
+
+def test_one_art_slot_can_be_swapped_without_touching_the_shared_pack(monkeypatch, tmp_path):
+    import io
+
+    from PIL import Image
+
+    from studio import artslots, assets
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path)
+    shared = assets.create_pack("Shared", "studio", True)["id"]
+    buf = io.BytesIO()
+    Image.new("RGBA", (64, 64), (200, 30, 30, 255)).save(buf, "PNG")
+    first = artslots.change("cannon_smash", shared, "cs_face2", buf.getvalue())
+    again = artslots.change("cannon_smash", first["pack"], "cs_face2", buf.getvalue())
+    assert first["pack"] != shared and again["pack"] == first["pack"] and not assets.get_pack(shared)["assets"]
+    assert len(assets.get_pack(again["pack"])["assets"]) == 1                      # replaced, not piled up
+    assert not artslots.change("cannon_smash", again["pack"], "cs_face2", None)["slots"][7]["asset"]
+
+
+def test_wide_patterns_stand_still_and_can_be_cleared():
+    import shutil
+
+    import pytest
+    if not shutil.which("node"):
+        pytest.skip("node yok")
+    js = r"""
+const fs = require('fs'); global.Matter = require(%r);
+eval(fs.readFileSync(%r, 'utf8') + ';global.CSLogic = CSLogic;');
+console.log(JSON.stringify([5, 6, 7, 8].map(layout => {
+  const L = CSLogic.makeLayout({towers: 1, cols: 6, rows: 6, stone: 0, bars: 0, jars: 0, layout}, CSLogic.rngOf(5)), w = new CSLogic.World(L);
+  w.items.forEach(i => Matter.Sleeping.set(i.body, false)); for (let i = 0; i < 120; i++) w.step(); const idle = w.cleared();
+  for (let s = 0; s < 8 && w.cleared() < L.TOTAL; s++) { const b = w.bestShot(6); w.hit(b.t, b.lx, b.ly); w.runToRest(420); }
+  return [idle, L.TOTAL - w.cleared()];
+})));
+""" % (str(MOD / "matter.min.js"), str(MOD / "cannon_smash.logic.js"))
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=200)
+    assert r.stdout.strip().splitlines()[-1] == "[[0,0],[0,0],[0,0],[0,0]]", r.stdout[-300:] + r.stderr[-300:]
 
 
 def test_without_webgl_there_is_no_crash_and_the_button_still_opens_the_store(tmp_path):
