@@ -42,6 +42,22 @@ def _tail_hash(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def read_jsonl(path: Path) -> list[dict]:
+    return [json.loads(x) for x in path.read_text().splitlines() if x.strip()] if path.exists() else []
+
+
+def latest_decisions(run_dir: Path) -> dict[str, dict]:
+    """The last decision for each variant; earlier ones stay in the file as history."""
+    return {r["variant"]: r for r in read_jsonl(run_dir / "decisions.jsonl")}
+
+
+def pending_revisions(run_dir: Path) -> list[dict]:
+    """Variants whose latest decision is 'revize' with a request that has not been processed yet."""
+    done = {(r["variant"], r["decision_ts"]) for r in read_jsonl(run_dir / "revisions.jsonl")}
+    return [r for r in latest_decisions(run_dir).values()
+            if r["decision"] == "revize" and r.get("revise_request", "").strip() and (r["variant"], r["ts"]) not in done]
+
+
 def append(path: Path | str, record: dict) -> dict:
     """Appends `record` as one chained line and returns the stored record."""
     path = Path(path)

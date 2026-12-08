@@ -18,6 +18,7 @@ from typing import Callable
 
 from .brief import Brief
 from .config import validate_config
+from .ledger import pending_revisions
 from .orchestrator import apply_autofix, retry_cta_colors, validate_draft
 from .render import render_html
 from .tools import contrast_feedback
@@ -26,18 +27,9 @@ from .variants import diff
 MAX_ROUNDS = 3
 
 
-def _read_jsonl(p: Path) -> list[dict]:
-    return [json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []
-
-
 def pending(run_dir: Path) -> list[dict]:
-    """İşlenmemiş revizyon istekleri: her varyantın SON kararı "revize" + istek dolu ve (varyant, karar zamanı) revisions.jsonl'de yok."""
-    run_dir = Path(run_dir)
-    latest = {}
-    for r in _read_jsonl(run_dir / "decisions.jsonl"):
-        latest[r["variant"]] = r
-    done = {(r["variant"], r["decision_ts"]) for r in _read_jsonl(run_dir / "revisions.jsonl")}
-    return [r for r in latest.values() if r["decision"] == "revize" and r.get("revise_request", "").strip() and (r["variant"], r["ts"]) not in done]
+    """Unprocessed revision requests (the same rule the review server shows)."""
+    return pending_revisions(Path(run_dir))
 
 
 def depth(variants: list[dict], vid: str) -> int:

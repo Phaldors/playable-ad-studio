@@ -110,6 +110,21 @@ def export_ab(base: dict, out_zip: Path | str, *, axes: list[str] | None = None,
     return man
 
 
+def export_run_zip(run_dir: Path) -> bytes:
+    """The A/B package of a run's main variant, with the brief's brand rules, locked axes and language."""
+    import tempfile
+
+    from .brief import Brief, locked_axes, pack_locked_axes
+
+    manifest = json.loads((run_dir / "manifest.json").read_text())
+    brief = Brief.model_validate(manifest["brief"])
+    base = json.loads((run_dir / "variants" / "v00.config.json").read_text())
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder) / "ab.zip"
+        export_ab(base, out, brand_rules=brief.brand_rules, lock=locked_axes(brief) | pack_locked_axes(brief), language=brief.language)
+        return out.read_bytes()
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser(description="Build a single-axis A/B package (zip) from a run's main config.")

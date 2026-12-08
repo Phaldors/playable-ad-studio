@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+</style></head><body><script>__THREE_JS__
+__GLTF_JS__</script><script>
+(function(){
+  var r = new THREE.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+  r.outputEncoding = THREE.sRGBEncoding;
+  document.body.appendChild(r.domElement);
+  var s = new THREE.Scene();
+  var c = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
+  c.position.set(0, 1.45, 3.6); c.lookAt(0, 0.95, 0);
+  s.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.1));
+  var d = new THREE.DirectionalLight(0xffffff, 1.15); d.position.set(3, 5, 4); s.add(d);
+  var pivot = new THREE.Group(); s.add(pivot);
+  function rs(){ var w=innerWidth||180,h=innerHeight||120; r.setSize(w,h,false); c.aspect=w/h; c.updateProjectionMatrix(); }
+  rs(); addEventListener('resize', rs);
+  var drag=false, lx=0;
+  r.domElement.addEventListener('pointerdown', function(e){ drag=true; lx=e.clientX; });
+  addEventListener('pointerup', function(){ drag=false; });
+  addEventListener('pointermove', function(e){ if(drag){ pivot.rotation.y += (e.clientX-lx)*0.015; lx=e.clientX; } });
+  var mixer=null, last=performance.now();
+  // The model is embedded: the card iframe is sandboxed (opaque origin), so a fetch back to the server would be blocked.
+  Promise.resolve((function(){ var b = atob('__GLB_B64__'), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; })()).then(function(buf){
+    new THREE.GLTFLoader().parse(buf, '', function(gltf){
+      var root = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+      if(!root) return;
+      var box = new THREE.Box3().setFromObject(root), sz = new THREE.Vector3(), ctr = new THREE.Vector3();
+      box.getSize(sz); box.getCenter(ctr);
+      var sc = 1.9 / Math.max(0.001, Math.max(sz.x, sz.y, sz.z));
+      root.scale.setScalar(sc);
+      root.position.set(-ctr.x*sc, -box.min.y*sc, -ctr.z*sc);
+      pivot.add(root);
+      if(gltf.animations && gltf.animations.length){ mixer = new THREE.AnimationMixer(root); mixer.clipAction(gltf.animations[0]).play(); }
+    });
+  });
+  (function loop(ts){
+    var dt = Math.min(0.05, (ts-last)/1000); last=ts;
+    if(!drag) pivot.rotation.y += dt * 0.9;
+    if(mixer) mixer.update(dt);
+    r.render(s, c);
+    requestAnimationFrame(loop);
+  })(performance.now());
+})();
+</script></body></html>
