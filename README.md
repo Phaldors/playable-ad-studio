@@ -12,6 +12,8 @@ By **Yusuf Arda Kuş**. A local studio for playable ads: pick a game template, w
 </tr>
 </table>
 
+**▶ Two-minute demo video: [youtu.be/lrGSeDkjGAk](https://youtu.be/lrGSeDkjGAk)**
+
 **🎮 Play these five in your browser (no install): [phaldors.github.io/playable-ad-studio/play](https://phaldors.github.io/playable-ad-studio/play/)**. Each is one offline HTML file of about 1 MB, with art drawn locally by FLUX.2.
 
 ## Three ways in
@@ -46,7 +48,7 @@ One box on the Create page, or `python -m studio.themeflow request.json` with `{
 1. **Plan:** a local LLM turns the sentence into picture descriptions and ad texts.
 2. **Art:** FLUX.2 klein draws 16 pictures, the sprites with a style LoRA trained on this project's own sprites. A sprite that fails the quality gate is redrawn.
 3. **Art critic:** a local vision model checks every sprite against what it had to show. A rejected one gets its description rewritten and is redrawn; the new picture is used only if the critic accepts it, otherwise it is flagged for the person.
-4. **Variants and gates:** the pictures become an asset pack, the template is rendered in four variants and checked in real Chrome.
+4. **Variants and gates:** the pictures become an asset pack, the template is rendered at three difficulty levels (normal, easy, hard) and checked in real Chrome.
 5. **Repair agent:** a variant that fails is patched and checked again. A person approves.
 
 Measured on an 18-core Apple Silicon Mac, one run each: 9 min 9 s without the critic, 14 min 37 s with it. Two themes have been tried end to end, both typed in Turkish; this is not a success rate. Ad texts come out in English.
@@ -60,7 +62,7 @@ A real fault that passed every automatic gate: a stray "A" on all six blocks (an
 <table>
 <tr>
 <td align="center"><img src="docs/img/studio_v3_create.jpg" width="420" alt="Create page with the theme box and the template cards"><br><sub><b>Create</b>: type a theme, or pick a template and what should vary</sub></td>
-<td align="center"><img src="docs/img/studio_v3_run.jpg" width="420" alt="Run page with four variants of a themed Cannon Smash ad"><br><sub><b>Run page</b>: gate results, approve or reject, live preview, export</sub></td>
+<td align="center"><img src="docs/img/studio_v3_run.jpg" width="420" alt="Run page with the normal, easy and hard levels of a themed Cannon Smash ad"><br><sub><b>Run page</b>: gate results, approve or reject, live preview, export</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="docs/img/studio_v3_ai_art.jpg" width="420" alt="Local image generation page with a pack of blocks and a dragon mascot"><br><sub><b>AI art</b>: sprites, mascots and scenes generated locally, with contrast checks</sub></td>
@@ -126,7 +128,7 @@ Tests:
 .venv/bin/python -m pytest tests -q -n 8 --timeout=1800                                  # everything: about 19 min
 ```
 
-On 2026-12-08 the full run passed 1,273 of 1,273. Gate checks run in real time, so a heavily loaded machine can fail them; rerun before trusting such a failure.
+On 2026-12-08 the full run passed 1,283 of 1,283. Gate checks run in real time, so a heavily loaded machine can fail them; rerun before trusting such a failure.
 
 ## Data lab (side project, synthetic data)
 
