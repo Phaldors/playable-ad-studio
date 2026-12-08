@@ -1,4 +1,4 @@
-"""Performans sondası: yapısal çıktı ve kasıtlı takılan sayfanın uyarı vermesi. Gerçek oyunların geçmesi ZORUNLU DEĞİL (zamanlama yüke bağlı; sonda danışma niteliğinde)."""
+"""Performance probe: structural output and intentional page warning. Passing real games is NOT MANDATORY (timing depends on load; probe is for consultation purposes)."""
 import copy
 
 import pytest

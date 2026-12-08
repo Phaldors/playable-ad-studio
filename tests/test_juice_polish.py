@@ -1,4 +1,4 @@
-"""Ortak juice katmanı: combo darbesi, hedefe yakınlık ("Almost there!"), kazanma yıldızları; cfg.juice ile kapatılabilir."""
+"""Common juice layer: combo hit, proximity to target ("Almost there!"), win stars; can be disabled with cfg.juice."""
 import copy
 
 import pytest
@@ -84,7 +84,7 @@ def test_haptics_on_score_and_win_and_switchable(browser):
     pg = _page(browser)
     pg.evaluate(_VIB)
     _bump(pg, 2)
-    assert pg.evaluate("window.__vib.length") == 0          # dokunuştan önce titreşim yok (Chrome uyarısı G4'ü bozar)
+    assert pg.evaluate("window.__vib.length") == 0          # no vibration before touch (breaks Chrome warning G4)
     pg.mouse.click(5, 5)
     _bump(pg, 3)
     pg.evaluate("document.body.classList.add('ended')")
@@ -108,12 +108,12 @@ def test_loss_haptic_and_no_vibrate_support_is_silent(browser):
     pg.wait_for_timeout(100)
     assert 90 in pg.evaluate("window.__vib")
     pg.evaluate("delete navigator.vibrate"); pg.evaluate("Object.defineProperty(navigator, 'vibrate', {value: undefined, configurable: true})")
-    _bump(pg, 2)                                     # hata atmamalı
+    _bump(pg, 2)                                     # should not throw error
     pg.close()
 
 
 def test_mascot_reacts_to_score_change(browser):
-    raw = copy.deepcopy(EXAMPLES["runner"])           # örnek config çizili karakter kullanır
+    raw = copy.deepcopy(EXAMPLES["runner"])           # sample config uses drawn characters
     cfg, err = validate_config(raw)
     assert not err, err
     pg = browser.new_page(viewport={"width": 390, "height": 844})
@@ -125,7 +125,7 @@ def test_mascot_reacts_to_score_change(browser):
 
 
 def test_background_does_not_react_to_taps(browser):
-    """Dokunuşla değişen arka plan 'Gp oynanabilir' kapısını kör eder (ölü oyun da tepki verir sanılır): sahne dokunuşta SABİT kalmalı."""
+    """Background changing on touch blinds the 'Gp playable' gate (dead games are also thought to respond): the scene must remain FIXED on touch."""
     pg = _page(browser)
     before = pg.evaluate("document.querySelector('#bg svg').outerHTML + getComputedStyle(document.querySelector('#bg svg')).transform")
     pg.mouse.click(60, 400); pg.wait_for_timeout(700)
@@ -139,10 +139,10 @@ def test_block_blast_multiline_clear_triggers_impact(browser):
     pg.close()
 
 
-# ---- ödül katmanı ----
+# ---- reward layer ----
 def test_coin_chip_appears_after_first_score_and_counts_ten_per_point(browser):
     pg = _page(browser)
-    assert pg.evaluate("document.getElementById('jx-coins') === null")                              # boşta yok
+    assert pg.evaluate("document.getElementById('jx-coins') === null")                              # none when idle
     _bump(pg, 3)
     assert pg.evaluate("document.querySelector('#jx-coins b').textContent") == "30"
     pg.close()
@@ -186,10 +186,10 @@ def test_halfway_is_translated(browser):
 
 
 def test_repeated_taps_do_not_rewrite_body_attributes(browser):
-    """Her dokunuşta aynı sınıfı yeniden eklemek bile MutationObserver kaydı üretir ve 'Gp oynanabilir' kapısını kör eder (ölü oyun tepki verir sanılır)."""
+    """Even re-adding the same class on every touch produces a MutationObserver record and blinds the 'Gp playable' gate (it is thought to give a dead game response)."""
     pg = _page(browser, {"hand": False})
-    pg.mouse.click(5, 5); pg.wait_for_timeout(100)                                              # ilk dokunuş sınıfı ekler
-    pg.evaluate("window.__m = 0; new MutationObserver(function(l){ window.__m += l.length; }).observe(document.body, { attributes: true })")                                    # yalnız body özniteliği (oyunun kendi zamanlayıcıları DOM'u zaten değiştirir)
+    pg.mouse.click(5, 5); pg.wait_for_timeout(100)                                              # first touch adds a class
+    pg.evaluate("window.__m = 0; new MutationObserver(function(l){ window.__m += l.length; }).observe(document.body, { attributes: true })")                                    # only body attribute (the game's own timers already modify the DOM)
     for _ in range(10):
         pg.mouse.click(6, 6); pg.wait_for_timeout(40)
     assert pg.evaluate("window.__m") == 0

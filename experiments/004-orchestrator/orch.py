@@ -1,7 +1,7 @@
-"""Orkestratör testi: brief -> modül seçimi -> strict-schema config (+ en fazla 2 doğrulama-geri-bildirimli onarım).
+"""Orchestrator test: brief -> module selection -> strict-schema config (+ max 2 validation-feedback repairs).
 
-Kullanım: python orch.py <model> [onarım=2]   Çıktı: out/<model>/results.json
-Notlar: iki aşama (1: modül, 2: config). Şema Ollama `format` parametresiyle verilir; doğrulama studio.config ile yapılır.
+Usage: python orch.py <model> [repair=2]   Output: out/<model>/results.json
+Notes: two stages (1: module, 2: config). Schema is provided via Ollama `format` parameter; validation is done with studio.config.
 """
 import json
 import sys
@@ -66,7 +66,7 @@ def call(model, messages, schema, num_predict=3000):
             break
         except urllib.error.HTTPError as e:
             if e.code == 400 and "think" in body:
-                body.pop("think")  # bazı modeller 'think' parametresini reddeder
+                body.pop("think")  # some models reject the 'think' parameter
                 continue
             raise
     msg = r["message"]
@@ -108,7 +108,7 @@ def make_config(model, b, module, repairs):
         try:
             raw = json.loads(r["text"])
             raw["seed"] = 1
-            raw["module"] = module  # modül 1. aşamada seçildi; şemada varsayılanlı alan zorunlu sayılmadığı için model yazmayabilir
+            raw["module"] = module  # module selected in stage 1; model may not write schema because default field is not mandatory
             raw.setdefault("difficulty", [])
             cfg, errors = validate_config(raw, b["brand_rules"])
         except Exception as e:  # noqa: BLE001

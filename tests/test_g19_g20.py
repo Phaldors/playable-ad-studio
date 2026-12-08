@@ -1,4 +1,4 @@
-"""G19 (çoklu ekran boyutu) ve G20 (renk körlüğü) bilgi kapıları: kasıtlı bozuk fixture'larla YAKALADIKLARI kanıtlanır, sağlam fixture geçer."""
+"""G19 (multiple screen size) and G20 (color blindness) info gates: proven by CATCHING them with intentionally broken fixtures, healthy fixtures pass."""
 import pytest
 from playwright.sync_api import sync_playwright
 
@@ -29,7 +29,7 @@ def test_g19_flags_a_cta_that_only_overflows_on_small_phones(browser, tmp_path):
     html = GOOD.replace("width:70%;height:14%;max-height:20vmin", "width:360px;height:14%;max-height:20vmin")
     r = check(browser, tmp_path, html)
     assert not r["flat"]["info_G19_viewports"] and "320x568" in r["details"]["info_G19_viewports"] and "outside the frame" in r["details"]["info_G19_viewports"]
-    assert r["flat"]["G5_cta_cerceve_icinde[p]"] and r["flat"]["G5_cta_cerceve_icinde[l]"]       # G19 olmadan bu hata görünmezdi: ana iki boyutta geçiyor
+    assert r["flat"]["G5_cta_cerceve_icinde[p]"] and r["flat"]["G5_cta_cerceve_icinde[l]"]       # This error would not be visible without G19: passing in the two main dimensions
 
 
 def test_g19_flags_horizontal_scroll(browser, tmp_path):
@@ -41,7 +41,7 @@ def test_g19_flags_horizontal_scroll(browser, tmp_path):
 def test_g20_flags_red_cta_that_passes_normal_contrast_but_not_for_protanopia(browser, tmp_path):
     html = GOOD.replace("background:#1b2a49", "background:#281414").replace("background:#2ecc71;color:#08210f", "background:#960000;color:#ffffff")
     r = check(browser, tmp_path, html)
-    assert r["flat"]["G6_kontrast[p]"]                                       # normal görüşte G6'dan geçer (1.9:1 ≥ 1.6)
+    assert r["flat"]["G6_kontrast[p]"]                                       # passes G6 in normal view (1.9:1 ≥ 1.6)
     assert not r["flat"]["info_G20_renk_koru[p]"] and "protan" in r["details"]["info_G20_renk_koru[p]"]
 
 

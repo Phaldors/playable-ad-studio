@@ -8,7 +8,7 @@
 .tile.land{animation:m3land .24s cubic-bezier(.25,1.35,.5,1)}
 @keyframes m3land{0%{transform:scale(1.1,.88)}55%{transform:scale(.95,1.06)}100%{transform:scale(1)}}
 
-/* buz: donmuş kare. Yarı saydam ama net okunur: beyaz çerçeve, don dokusu, parlak yansıma */
+/* ice: frozen square. Semi-transparent but clearly legible: white border, frost texture, bright reflection */
 .ice{position:absolute;pointer-events:none;z-index:3;transition:opacity .3s,transform .3s;
  background:repeating-linear-gradient(135deg,rgba(255,255,255,0) 0 7px,rgba(255,255,255,.2) 7px 9px),linear-gradient(145deg,rgba(240,252,255,.5),rgba(150,214,255,.26) 55%,rgba(110,190,250,.4));
  border:3px solid #fff;border-radius:22%;box-shadow:inset 0 0 0 2px rgba(120,200,255,.9),inset 0 0 14px rgba(255,255,255,.95),0 0 9px rgba(140,215,255,.95),0 3px 0 rgba(30,100,190,.55)}
@@ -25,7 +25,7 @@
 .tile.ptile .gi{left:3%;top:3%;right:3%;bottom:3%;border-radius:0}
 .tile.ptile .gi img{filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
 
-/* P0 Görsel Hedef Barı (tahtanın hemen üstünde, çakışmasız) */
+/* P0 Visual Target Bar (immediately above the board, no overlap) */
 .m3-hud{position:absolute;height:38px;display:flex;align-items:center;gap:5px;padding:0 7px;box-sizing:border-box;border-radius:16px;z-index:5;
  background:linear-gradient(180deg,rgba(24,32,68,.92),rgba(13,18,42,.95));border:2.5px solid #e6b84c;
  box-shadow:inset 0 2px 0 rgba(255,244,200,.35),0 4px 10px rgba(0,0,0,.38);color:#fff;font-weight:800;pointer-events:none}
@@ -45,14 +45,14 @@
 .m3-bump{animation:m3bump .26s cubic-bezier(.3,1.6,.5,1)}
 @keyframes m3bump{50%{transform:scale(1.22)}}
 
-/* P2 Çift Katmanlı 2D Ahşap Sandık (Crate) Engeli */
+/* P2 Double-Layered 2D Wooden Crate Obstacle */
 .tile.crate{cursor:default;border-radius:20%;background:linear-gradient(180deg,#d48c3e,#9c581c 65%,#713b0f);border:2.5px solid #4a2307;
  box-shadow:inset 0 3px 0 rgba(255,230,170,.45),inset 0 -4px 0 rgba(48,20,4,.5),0 3px 5px rgba(0,0,0,.4)}
 .tile.crate.hp1{filter:brightness(.94) contrast(1.08)}
 .tile.crate .cr-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .m3-fly.crate{background:radial-gradient(circle at 35% 35%,#fde68a,#d97706 65%,#78350f);box-shadow:0 0 10px 2px rgba(217,119,6,.9)}
 
-/* P0 Rocket Beam, Bomb Shockwave & Fly-to-HUD Parçacıkları */
+/* P0 Rocket Beam, Bomb Shockwave & Fly-to-HUD Particles */
 .m3-beam{position:absolute;pointer-events:none;z-index:6;border-radius:99px;
  background:linear-gradient(90deg,rgba(255,220,90,0),#fff 35%,#ffe066 50%,#fff 65%,rgba(255,220,90,0));
  box-shadow:0 0 18px 4px rgba(255,215,64,.85),0 0 8px #fff;animation:m3beam .3s ease-out forwards}

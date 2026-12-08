@@ -1,6 +1,6 @@
-"""Spike 006: yargıç (qwen3-vl:32b-instruct + prompt v2) gerçek üretilmiş playable karelerinde.
-Prompt, şema ve çağrı biçimi spike 002 ile birebir aynıdır (experiments/002-vlm-judge/run_judge.py); karar için dondurulmuştur.
-Kullanım: python run_judge.py [model=qwen3-vl:32b-instruct]   Çıktı: data/results__<model>.json (artımlı)"""
+"""Spike 006: judge (qwen3-vl:32b-instruct + prompt v2) on real produced playable frames.
+Prompt, schema, and call format are identical to spike 002 (experiments/002-vlm-judge/run_judge.py); frozen for decision.
+Usage: python run_judge.py [model=qwen3-vl:32b-instruct]   Output: data/results__<model>.json (incremental)"""
 import base64
 import json
 import sys

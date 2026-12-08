@@ -1,5 +1,5 @@
-"""010: LoRA eğitim seti, dört flagship paketimizden (kendi ürettiğimiz + kenarı normalize edilmiş sprite'lar; üçüncü taraf veri yok).
-RGBA sprite -> kare 512 px düz gri zemin (sonra yine anahtarlanır) + tek caption, nadir tetik sözcüğü `pkflag`."""
+"""010: LoRA training set, from our four flagship packages (self-produced + edge-normalized sprites; no third-party data).
+RGBA sprite -> square 512 px flat gray background (then switched back) + single caption, rare trigger word `pkflag`."""
 import json
 from pathlib import Path
 

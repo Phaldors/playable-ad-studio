@@ -11,7 +11,7 @@
   var CH = cfg.character && cfg.character !== 'none', CHN = (CH && Assets.has('character')) ? 'pack' : cfg.character;
   var vmin = Math.min(innerWidth, innerHeight) / 100;
   var fw = field.clientWidth, fh = field.clientHeight, psize = (CH ? 15 : 12) * vmin, groundY = fh * 0.82, px = fw * 0.15;
-  // zemin bandı (başlayınca kayar), bulutlar (başlayınca süzülür), oyuncu gölgesi
+  // ground band (slides when starting), clouds (float when starting), player shadow
   var ground = document.createElement('div'); ground.id = 'rground'; ground.style.top = groundY + 'px'; ground.style.height = Math.max(fh - groundY, 18) + 'px'; field.appendChild(ground);
   var clouds = [];
   for(var ci = 0; ci < 3; ci++){ var cl = document.createElement('div'); cl.className = 'rcloud'; var cw = (14 + rnd() * 12) * vmin; cl.style.width = cw + 'px'; cl.style.height = cw * 0.4 + 'px';
@@ -21,7 +21,7 @@
   var pv = document.createElement('div'); pv.className = 'pv'; player.appendChild(pv);
   if(CH){ pv.innerHTML = Chars.svg(CHN, 'idle', '100%', false); } else { pv.innerHTML = Icons.html(P.player, 1); pv.style.fontSize = psize * 0.8 + 'px'; pv.style.lineHeight = psize + 'px'; }
   function mood(m, ms){ if(CH){ pv.innerHTML = Chars.svg(CHN, m, '100%', false); if(ms){ setTimeout(function(){ pv.innerHTML = Chars.svg(CHN, 'idle', '100%', false); }, ms); } } }
-  var FLIP = '';   // emoji çoğunlukla sola bakar, oyuncu sağa koşar; çizili karakterler öne bakar
+  var FLIP = '';   // emoji mostly looks left, player runs right; drawn characters look forward
   player.style.width = player.style.height = psize + 'px';
   player.style.left = px + 'px'; player.style.top = (groundY - psize) + 'px'; player.style.transform = FLIP.trim() || 'none'; field.appendChild(player);
   var score = 0, started = false, won = false, obs = [], coins = [], last = 0, t0 = 0, acc = 0, jumpStart = -1, dist = 0, wasAir = false, landT = -1, hits = 0, dblStart = -1, dblBase = 0;
@@ -43,7 +43,7 @@
     el.style.width = el.style.height = size + 'px'; el.style.fontSize = size * 0.8 + 'px'; el.style.lineHeight = size + 'px'; el.style.top = (fly ? groundY - psize * 1.25 - size : groundY - size) + 'px';
     var vx = (fw + size) / (p.cross_ms / 1000);
     obs.push({ el: el, x: fw, size: size, vx: vx, passed: false, ph: rnd() * 6, fly: fly }); field.appendChild(el);
-    if(!fly && (P.coins || 0) > 0 && rnd() * 100 < P.coins){   // altın: engelin üstünde, doğru zıplamanın tepesinde toplanır
+    if(!fly && (P.coins || 0) > 0 && rnd() * 100 < P.coins){   // gold: collected above obstacle, at the peak of a correct jump
       var cs = 6 * vmin, ce = document.createElement('div'); ce.className = 'rcoin'; ce.style.width = ce.style.height = cs + 'px'; ce.style.fontSize = cs * 0.8 + 'px'; ce.style.lineHeight = cs + 'px';
       Assets.set(ce, 'item', 0, '\uD83E\uDE99'); var hc = Math.min(jumpH * 0.8, Math.max(jumpH * 0.55, size * 1.7));
       ce.style.top = (groundY - hc - cs / 2 - psize * 0.4) + 'px'; field.appendChild(ce);
@@ -54,7 +54,7 @@
     var dt = Math.min((now - last) / 1000, 0.05); last = now;
     var tsec = (now - t0) / 1000, p = params(tsec), off = 0, u = -1;
     if(jumpStart >= 0){
-      if(dblStart >= 0){   // ikinci zıplama (double_jump): önceki yükseklikten sönümlenen yeni yay
+      if(dblStart >= 0){   // second jump (double_jump): new spring damped from previous height
         u = (now - dblStart) / (P.jump_ms * 0.85);
         if(u >= 1){ jumpStart = -1; dblStart = -1; u = -1; } else { off = Math.min(fh * 0.62, dblBase * (1 - u) + 4 * jumpH * 0.75 * u * (1 - u)); }
       } else {
@@ -66,7 +66,7 @@
     if(wasAir && !air){ landT = now; Sound.play('land'); dust(7); }
     wasAir = air;
     player.style.transform = 'translateY(' + (-off) + 'px)' + FLIP;
-    // koşu sallanması, zıplamada uzama, inişte ezilme
+    // run sway, stretch on jump, squash on landing
     var sx = 1, sy = 1, bob = 0, tilt = 0;
     if(air){ var st = Math.sin(Math.PI * u); sx = 1 - 0.12 * st; sy = 1 + 0.18 * st; tilt = (u - 0.5) * -10; }
     else if(landT >= 0 && now - landT < 140){ var k2 = 1 - (now - landT) / 140; sx = 1 + 0.16 * k2; sy = 1 - 0.18 * k2; }
@@ -78,7 +78,7 @@
     acc += dt * 1000; if(acc >= p.spawn_ms){ acc = 0; spawn(p); }
     for(var i = obs.length - 1; i >= 0; i--){
       var o = obs[i]; o.x -= o.vx * dt; o.el.style.transform = 'translateX(' + (o.x) + 'px) rotate(' + (Math.sin(tsec * 5 + o.ph) * 4) + 'deg)';
-      // Çarpışma kutusu görünen emojiye yakın: engelin ve oyuncunun ortadaki %60'ı
+      // Collision box near visible emoji: middle 60% of obstacle and player
       var overlapX = o.x + o.size * 0.2 < px + psize * 0.8 && o.x + o.size * 0.8 > px + psize * 0.2;
       if(overlapX && (o.fly ? (off > psize * 0.18 && off < psize * 2.4) : off < o.size * 0.6)){
         hits++; score = Math.max(0, score - 1); scoreEl.textContent = score + ' / ' + P.goal;
@@ -106,11 +106,11 @@
   }
   function jump(){
     if(jumpStart < 0){ jumpStart = performance.now(); dblStart = -1; Sound.play('jump'); dust(4); }
-    else if(P.double_jump && dblStart < 0 && (performance.now() - jumpStart) > P.jump_ms * 0.15){   // havada ikinci dokunuş: çift zıplama
+    else if(P.double_jump && dblStart < 0 && (performance.now() - jumpStart) > P.jump_ms * 0.15){   // second touch in air: double jump
       var u0 = (performance.now() - jumpStart) / P.jump_ms; dblBase = 4 * jumpH * u0 * (1 - u0); dblStart = performance.now(); Sound.play('jump', { step: 4 }); dust(3);
     }
   }
-  // Zıplama: ekranın her yerine dokunuş (CTA ve ses düğmesi hariç).
+  // Jump: touch anywhere on screen (except CTA and volume button).
   document.addEventListener('pointerdown', function(e){
     if(e.target && e.target.closest && (e.target.closest('#cta') || e.target.closest('#mute'))){ return; }
     if(!started){ started = true; t0 = last = performance.now(); requestAnimationFrame(frame); }
@@ -118,7 +118,7 @@
   });
   scoreEl.textContent = '0 / ' + P.goal;
   window.__ad = { score: function(){ return score; }, hits: function(){ return hits; }, offset: function(){ return jumpStart < 0 ? 0 : -1; }, jump: jump, coins: function(){ return coins.length; },
-    inject: function(kind){   // test: oyuncunun hemen önüne nesne koy
+    inject: function(kind){   // test: place object immediately in front of player
       var size = 10 * vmin, el = document.createElement('div');
       if(kind === 'coin'){ var cs = 6 * vmin; el.className = 'rcoin'; el.style.width = el.style.height = cs + 'px'; el.style.top = (groundY - 2 * psize) + 'px'; field.appendChild(el); coins.push({ el: el, x: px + psize * 0.4, vx: 0, size: cs, h: psize * 1.6 }); return; }
       el.className = 'robs' + (kind === 'fly' ? ' fly' : ''); el.style.width = el.style.height = size + 'px'; el.style.top = (kind === 'fly' ? groundY - psize * 1.25 - size : groundY - size) + 'px'; field.appendChild(el);

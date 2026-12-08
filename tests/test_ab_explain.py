@@ -1,4 +1,4 @@
-"""A/B dışa aktarım (tek eksen kuralı) ve kapı açıklayıcı: tarayıcı gerekmez."""
+"""A/B export (single axis rule) and gate descriptor: no browser required."""
 import copy
 import json
 import zipfile
@@ -41,7 +41,7 @@ def test_export_zip_contents(tmp_path):
     assert {"control.html", "cta.html", "hook.html", "style.html", "manifest.json", "README.md"} <= names
     m = json.loads(z.read("manifest.json"))
     assert [r["id"] for r in m["variants"]] == ["control", "cta", "hook", "style"] and m == json.loads(json.dumps(man))
-    assert len({r["sha256"] for r in m["variants"]}) == 4                      # hepsi farklı dosya
+    assert len({r["sha256"] for r in m["variants"]}) == 4                      # all different files
     assert b"<html" in z.read("cta.html").lower()
     assert "ONE axis" in z.read("README.md").decode()
 
@@ -51,7 +51,7 @@ def test_explain_known_and_unknown_gate():
     assert e["orientation"] == "portrait" and "2.1:1" in e["measured"]
     assert "stand out" in e["cause"]
     u = explain("Gzz_yok[l]")
-    assert "No explanation" in u["cause"]                                       # uydurma açıklama yok
+    assert "No explanation" in u["cause"]                                       # no fake description
 
 
 def test_explain_merges_orientations_and_info():
@@ -65,4 +65,4 @@ def test_new_info_gates_have_specific_explanations():
     for key, word in (("info_G18_metin_tasmiyor[p]", "translations"), ("info_G19_viewports", "screen sizes"), ("info_G20_renk_koru[l]", "colour blindness")):
         e = explain(key)
         assert word in e["cause"] and "No explanation" not in e["cause"], key
-    assert explain("info_G6_siki_3to1[p]")["cause"].startswith("A stricter")           # eski bilgi kapısı genel açıklamada kalır
+    assert explain("info_G6_siki_3to1[p]")["cause"].startswith("A stricter")           # old info gate remains in general description

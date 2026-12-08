@@ -1,4 +1,4 @@
-"""Yönlendirme: fixture'lar studio/fixtures.py'de. Dosyaya yazmak için: python make_fixtures.py"""
+"""Redirect: fixtures are in studio/fixtures.py. To write to file: python make_fixtures.py"""
 import sys
 from pathlib import Path
 

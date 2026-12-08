@@ -28,39 +28,39 @@ ROOT = Path(__file__).resolve().parent.parent
 class State(TypedDict, total=False):
     module: str
     reason: str
-    history: list  # [(önceki yanıt, geri bildirim)]
+    history: list  # [(previous response, feedback)]
     attempts: list  # [{ok, errors, sec, tokens}]
     cfg: dict | None
     errors: list
     gates: dict
     variants: list
-    timing: dict  # {düğüm: toplam saniye} (draft birden çok kez çağrılabilir, toplanır)
+    timing: dict  # {node: total seconds} (draft can be called multiple times, summed up)
     status: str  # ok | module_failed | config_failed | gates_failed
 
 
 def _slug(brief: Brief) -> str:
     base = re.sub(r"[^a-z0-9]+", "-", brief.game_name.lower()).strip("-") or "ad"
-    new = {"language", "brand_theme", "store_url"}                       # sonradan eklenen alanlar: varsayılandaysa özetten çıkar (eski run adları değişmesin)
+    new = {"language", "brand_theme", "store_url"}                       # later added fields: exclude from summary if default (to keep old run names unchanged)
     skip = {k for k in new if getattr(brief, k) == Brief.model_fields[k].default}
     return f"{base}-{hashlib.sha256(brief.model_dump_json(exclude=skip).encode()).hexdigest()[:6]}"
 
 
 def validate_draft(brief: Brief, module: str, raw: dict):
-    """Taslak config'i doğrular: şema + render öncesi kurallar + orkestratör kuralları (CTA ve oyun adı brief'tekiyle aynı).
-    (cfg | None, hatalar). Kontrast aracı önerileri burada DEĞİL, çağıran tarafta eklenir (spike 005 iki koşulu ayırabilsin diye)."""
+    """Validates draft config: schema + pre-render rules + orchestrator rules (CTA and game name must match brief).
+    (cfg | None, errors). Contrast tool suggestions are NOT here, they are added by the caller (so spike 005 can separate two conditions)."""
     raw = dict(raw)
     raw["seed"], raw["module"] = 1, module
     for k, pref in (("style", brief.preferred_style), ("scene", brief.preferred_scene), ("font", brief.preferred_font), ("character", brief.preferred_character)):
         if pref:
-            raw[k] = pref           # müşteri tercihi LLM seçimini ezer
+            raw[k] = pref           # customer preference overrides LLM selection
     raw["sound"] = brief.sound
     raw["language"] = brief.language
     raw["store_url"] = brief.store_url
-    if brief.brand_theme:                              # marka renkleri LLM temasını ezer (kontrast yine auto_fix_theme ile garanti)
+    if brief.brand_theme:                              # brand colors overwrite LLM theme (contrast still guaranteed with auto_fix_theme)
         raw["theme"], _ = auto_fix_theme(dict(brief.brand_theme))
     if raw.get("module") == "match3" and raw.get("music", "auto") == "auto":
         raw["music"] = "royal_harp"
-    if brief.asset_pack:                               # sanatçı paketi: config'e bağlanır; karakter görseli varsa karakter 'pack' olur
+    if brief.asset_pack:                               # artist pack: connects to config; if character visual exists, character becomes 'pack'
         from . import assets as _assets
         raw["asset_pack"], raw["asset_sha"] = brief.asset_pack, _assets.pack_sha(brief.asset_pack)
         if _assets.summary(brief.asset_pack)["images"].get("character"):
@@ -78,7 +78,7 @@ def validate_draft(brief: Brief, module: str, raw: dict):
 
 
 def apply_autofix(brief: Brief, raw: dict) -> list[str]:
-    """Deterministik düzeltmeler (LLM'e geri döngü yerine): başlık/CTA metni brief'ten birebir, tema kontrastı. Yapılanları döndürür."""
+    """Deterministic fixes (instead of feedback loop to LLM): title/CTA text must match brief exactly, theme contrast. Returns what was done."""
     fixes = []
     texts = raw.get("texts")
     if isinstance(texts, dict):
@@ -86,7 +86,7 @@ def apply_autofix(brief: Brief, raw: dict) -> list[str]:
             texts["title"] = brief.game_name; fixes.append("texts.title set from brief")
         if texts.get("cta") != brief.cta_text:
             texts["cta"] = brief.cta_text; fixes.append("texts.cta set from brief")
-    if not brief.preferred_font and isinstance(texts, dict):    # metin harfleri seçili fontta yoksa (örn. Türkçe ğ ş İ) harfleri karşılayan gömülü fonta geç
+    if not brief.preferred_font and isinstance(texts, dict):    # if text characters are missing in selected font (e.g. Turkish ğ ş İ), switch to embedded font that covers characters
         from .config import font_charset
         need = {ord(ch) for v in texts.values() if isinstance(v, str) for ch in v if ord(ch) >= 0x20}
         cur = raw.get("font", "rounded")
@@ -104,7 +104,7 @@ def apply_autofix(brief: Brief, raw: dict) -> list[str]:
 
 
 def retry_cta_colors(cfg: dict, brand, html_path, checker, log):
-    """G6 (CTA/çevre kontrastı) başarısızsa CTA zemin tonunu koyulaştırıp/açıp/siyah-beyaza çekip yeniden denetler. İlk geçeni (config dict) döndürür, yoksa None."""
+    """If G6 (CTA/environmental contrast) fails, it darkens/lightens/converts the CTA background tone to black-white and re-checks. Returns the first successful one (config dict), otherwise None."""
     from .tools import _mix
     th = cfg.get("theme") or {}
     base = th.get("cta_bg")
@@ -160,7 +160,7 @@ def build_graph(brief: Brief, llm, out: Path, checker: Callable, *, max_repairs:
         raw = r.get("raw")
         if raw is None:
             cfg, errors = None, [f"could not parse JSON: {r.get('parse_error', '')}"]
-        elif not isinstance(raw, dict):                  # kök nesne değil (liste, metin, sayı...): çökme, onarım turuna gönder
+        elif not isinstance(raw, dict):                  # not a root object (list, text, number...): crash, send to repair turn
             cfg, errors = None, [f"the JSON root must be an object, got {type(raw).__name__}"]
         else:
             fixes = apply_autofix(brief, raw)
@@ -168,7 +168,7 @@ def build_graph(brief: Brief, llm, out: Path, checker: Callable, *, max_repairs:
                 log("[config] auto-fix: " + "; ".join(fixes))
             cfg, errors = validate_draft(brief, state["module"], raw)
             if cfg is None:
-                errors = errors + contrast_feedback(raw.get("theme"))  # araç: ölçülmüş kontrast + düzeltme önerisi
+                errors = errors + contrast_feedback(raw.get("theme"))  # tool: measured contrast + correction suggestion
         attempts = state["attempts"] + [{"ok": cfg is not None, "errors": errors, "sec": r["sec"], "tokens": r["tokens"]}]
         log(f"[config] deneme {len(attempts)}: {'geçerli' if cfg else 'reddedildi: ' + '; '.join(errors[:3])}")
         history = state["history"]
@@ -193,7 +193,7 @@ def build_graph(brief: Brief, llm, out: Path, checker: Callable, *, max_repairs:
         (out / "config.json").write_text(json.dumps(state["cfg"], ensure_ascii=False, indent=1))
         c = checker(html_path, cfg.module, brand)
         if not c["ok"] and c["failed"] and all(k.startswith("G6_kontrast") for k in c["failed"]):
-            # CTA düğmesi sahne/zeminle yeterince ayrışmıyor (ölçülen kontrast): ton değişimleri dene (LLM'e geri döngü yok, deterministik)
+            # CTA button does not contrast enough with scene/background (measured contrast): try tone changes (no feedback loop to LLM, deterministic)
             fixed = retry_cta_colors(state["cfg"], brand, html_path, checker, log)
             if fixed is not None:
                 state = {**state, "cfg": fixed}
@@ -225,7 +225,7 @@ def build_graph(brief: Brief, llm, out: Path, checker: Callable, *, max_repairs:
         return {"variants": rows}
 
     g = StateGraph(State)
-    def timed(name, fn):                                  # aşama süreleri: manifest.timing (hangi aşama yavaş, hangisi LLM)
+    def timed(name, fn):                                  # stage durations: manifest.timing (which stage is slow, which is LLM)
         def wrapped(state):
             t0 = time.time()
             r = fn(state) or {}

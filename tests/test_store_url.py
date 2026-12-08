@@ -1,4 +1,4 @@
-"""store_url: doğrulama, SDK'ya güvenli gömme, CTA'nın tam bu adresi açması, brief/CLI/arayüz akışı, eski run adlarının değişmemesi."""
+"""store_url: validation, secure embedding into SDK, CTA opening this exact address, brief/CLI/UI flow, old run names remaining unchanged."""
 import copy
 import hashlib
 import json
@@ -45,7 +45,7 @@ def test_render_embeds_the_url_and_removes_the_placeholder():
     html = render_html(validate_config(raw)[0])
     assert URL in html and "example.com/store" not in html
     default = render_html(validate_config(copy.deepcopy(EXAMPLES["memory"]))[0])
-    assert "example.com/store" in default                                       # boşsa yer tutucu (geriye uyumlu)
+    assert "example.com/store" in default                                       # if empty, use placeholder (backward compatible)
 
 
 def test_cta_opens_exactly_the_configured_url():

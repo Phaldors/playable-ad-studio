@@ -1,4 +1,4 @@
-"""Gemma4 CTA testi, prompt varyantlı. v1 = genel soru, v2 = somut kriterler."""
+"""Gemma4 CTA test, with prompt variants. v1 = general question, v2 = concrete criteria."""
 import base64
 import json
 import sys
@@ -65,7 +65,7 @@ print(f"== {tag}: doğruluk {len(ok)}/{len(valid)} (hata {len(rows) - len(valid)
 for label, val in (("net CTA", True), ("kusurlu CTA", False)):
     sub = [r for r in valid if r["truth"] is val]
     print(f"   {label}: {sum(r['pred'] == r['truth'] for r in sub)}/{len(sub)}")
-# dosya bazında özet (tekrarlar üzerinden)
+# summary per file (via repetitions)
 by = {}
 for r in valid:
     by.setdefault(r["file"], []).append(r)

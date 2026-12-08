@@ -1,4 +1,4 @@
-/* Çizilmiş ikonlar: config'teki emoji -> gömülü vektör çizim (#ad-icons, studio/icons.py). Bilinmeyen emoji için tema renginde çizilmiş mücevher; ekranda emoji GLİFİ gösterilmez. */
+/* Drawn icons: config's emoji -> embedded vector drawing (#ad-icons, studio/icons.py). For unknown emojis, a jewel drawn in theme color; emoji GLYPH is not shown on screen. */
 var Icons = (function(){
   var D = {}; try{ var el = document.getElementById('ad-icons'); if(el){ D = JSON.parse(el.textContent); } }catch(e){}
   function key(s){ return String(s == null ? '' : s).replace(/️/g, ''); }

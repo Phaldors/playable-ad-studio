@@ -28,11 +28,11 @@ from .checks import touch_drag
 URL = "http://localhost:11434"
 DEFAULT_MODEL = "qwen3-vl:8b-instruct"
 VW, VH = 390, 844
-PRE_MS = 500             # bir SONRAKİ eylemden hemen önce oyun saati bu kadar ilerler (zamanlayıcılar/kilitler çözülsün)
-OBS_MS = 300             # eylemden sonra ajanın göreceği ekran için saat bu kadar ilerler (geçici durumlar görünsün)
+PRE_MS = 500             # game clock advances this much just before a NEXT action (timers/locks should be released)
+OBS_MS = 300             # time advances this much for the screen the agent will see after the action (to show transient states)
 START_MS = 400
-READY_REAL_MS = 300       # oyun MRAID hazır olunca başlar; taslak 150 ms (gerçek zaman) sonra hazır olur
-NO_REACTION_LIMIT = 4    # art arda bu kadar etkisiz eylem = "yanıtsız"
+READY_REAL_MS = 300       # game starts when MRAID is ready; the stub is ready after 150 ms (real time)
+NO_REACTION_LIMIT = 4    # this many consecutive ineffective actions = "unresponsive"
 
 PROMPT = """You are an automated QA tester playing a mobile game ad (a "playable") on a phone screen. The screenshot shows the current screen. Red numbered boxes mark elements that look interactive (the marks may be incomplete or missing, for example when the whole screen is the control).
 Your job: work out how the game works from what you see, play it to make progress and win, and report anything that looks broken.
@@ -66,7 +66,7 @@ MARKS_JS = """() => { const out=[], cta=document.getElementById('cta');
     out.push({x:r.x, y:r.y, w:r.width, h:r.height, cta: !!(cta && (e===cta || cta.contains(e)))}); }
   return out; }"""
 
-SETTLE_JS = "document.getAnimations().forEach(a => { try { a.finish(); } catch (e) {} })"   # CSS animasyonları gerçek zamanla işler (sahte saate bağlı değil): gözlemden önce bitir, durum deterministik olsun
+SETTLE_JS = "document.getAnimations().forEach(a => { try { a.finish(); } catch (e) {} })"   # CSS animations work with real time (not dependent on fake clock): finish before observation, state should be deterministic
 
 STATE_JS = """() => ({ score: (document.getElementById('score')||{}).textContent || '', ended: document.body.classList.contains('ended') || (document.getElementById('cta')||{classList:{contains:()=>false}}).classList.contains('pulse'),
   mut: window.__mut || 0, store: (window.__mraid && window.__mraid.calls.filter(c => c.fn === 'open').length) || 0 })"""
@@ -99,14 +99,14 @@ def _draw(png: bytes, marks) -> bytes:
 
 
 class Session:
-    """Tek playable için oyun saati kontrollü tarayıcı oturumu."""
+    """Browser session controlled by game time for single playable."""
 
     def __init__(self, browser, html_path: Path):
         self.page, self.errors, _blocked, self._close = gates.make_page_factory(browser)(VW, VH)
         self.page.clock.install(time=0)
         self.page.clock.pause_at(5000)
         self.page.goto(Path(html_path).resolve().as_uri(), wait_until="load")
-        self.page.wait_for_timeout(READY_REAL_MS)   # GERÇEK zaman: MRAID taslağının "hazır" zamanlayıcısı sahte saatten bağımsız; oyun hazır olunca başlar (AD.onReady)
+        self.page.wait_for_timeout(READY_REAL_MS)   # REAL time: MRAID stub "ready" timer is independent of the fake clock; starts when the game is ready (AD.onReady)
         self.page.clock.run_for(START_MS)
         self.marks = []
         self._acted = False
@@ -121,7 +121,7 @@ class Session:
         return self.page.screenshot()
 
     def observe(self) -> tuple[bytes, list]:
-        """(işaretli ekran görüntüsü, işaretler). İşaretler eylem çözümlemede kullanılır."""
+        """(marked screenshot, marks). Marks are used in action parsing."""
         self.page.evaluate(SETTLE_JS)
         self.marks = _dedupe(self.page.evaluate(MARKS_JS))
         return _draw(self.screenshot(), self.marks), self.marks
@@ -137,9 +137,9 @@ class Session:
         return min(max(x / 1000 * VW, 1), VW - 1), min(max(y / 1000 * VH, 1), VH - 1), False
 
     def act(self, d: dict) -> dict:
-        """Eylemi uygular, oyun saatini ilerletir, ÖLÇÜLEN etkiyi döndürür."""
+        """Applies the action, advances game time, returns the MEASURED effect."""
         if self._acted:
-            self.page.clock.run_for(PRE_MS)      # ajanın gördüğü ekrandan sonra oyun zamanı akar (ör. uyuşmayan kartlar geri döner)
+            self.page.clock.run_for(PRE_MS)      # game time flows after the screen seen by the agent (e.g., mismatched cards return)
         self._acted = True
         self.page.evaluate(SETTLE_JS)
         before_img = Image.open(io.BytesIO(self.screenshot()))
@@ -160,7 +160,7 @@ class Session:
                 info["valid"] = False
             else:
                 on_cta = "([x,y]) => { const e=document.elementFromPoint(x,y), c=document.getElementById('cta'); return !!(c && e && (e===c||c.contains(e))); }"
-                info["cta_tap"] = p[2] or q[2] or bool(self.page.evaluate(on_cta, [p[0], p[1]])) or bool(self.page.evaluate(on_cta, [q[0], q[1]]))  # CTA'da başlayan/biten sürükleme CTA etkileşimidir
+                info["cta_tap"] = p[2] or q[2] or bool(self.page.evaluate(on_cta, [p[0], p[1]])) or bool(self.page.evaluate(on_cta, [q[0], q[1]]))  # Dragging starting/ending on CTA is CTA interaction
                 touch_drag(self.page, p[0], p[1], q[0], q[1])
         elif a != "wait":
             info["valid"] = False
@@ -215,7 +215,7 @@ class PlaytestVLM:
 
 
 def _issues_from_trace(trace: list[dict]) -> list[dict]:
-    """Araç ölçümünden bulgular (doğrulanabilir) + ajan iddiaları (doğrulanmamış)."""
+    """Findings from tool measurement (verifiable) + agent claims (unverified)."""
     issues, streak = [], 0
     for t in trace:
         info = t["effect"]
@@ -235,7 +235,7 @@ def _issues_from_trace(trace: list[dict]) -> list[dict]:
 
 
 def run_playtest(browser, html_path: Path, agent, *, max_steps: int = 12, max_sec: float = 600, frames_dir: Path | None = None, log=print) -> dict:
-    """Ajanı oynatır. `agent.decide(png, history) -> dict`. Dönüş: rapor (JSON uyumlu)."""
+    """Plays the agent. `agent.decide(png, history) -> dict`. Return: report (JSON compatible)."""
     t0 = time.time()
     s = Session(browser, html_path)
     trace, history, outcome = [], [], "budget"
@@ -264,12 +264,12 @@ def run_playtest(browser, html_path: Path, agent, *, max_steps: int = 12, max_se
         else:
             outcome = "budget"
         issues = _issues_from_trace(trace)
-        for e in load_errors:      # sayfa yüklenirken oluşan hatalar (eylem öncesi)
+        for e in load_errors:      # errors occurring while page loads (pre-action)
             issues.insert(0, {"type": "js_error", "step": 0, "evidence": e, "source": "tool"})
         if any(i["type"] == "unresponsive" for i in issues) and outcome in ("budget", "finished"):
             outcome = "stuck"
         cta = None
-        if outcome == "won":     # kazanma sonrası CTA gerçekten mağaza açıyor mu (deterministik kontrol)
+        if outcome == "won":     # does CTA actually open the store after winning (deterministic check)
             before = s.state()["store"]
             r = s.page.evaluate("(() => { const b=document.getElementById('cta').getBoundingClientRect(); return [b.x+b.width/2, b.y+b.height/2]; })()")
             s.page.touchscreen.tap(r[0], r[1])
@@ -290,7 +290,7 @@ def run_playtest(browser, html_path: Path, agent, *, max_steps: int = 12, max_se
 
 
 class Replay:
-    """Kayıtlı eylemleri aynen tekrar eden 'ajan' (tekrar doğrulama için)."""
+    """'Agent' that repeats recorded actions exactly (for re-validation)."""
 
     def __init__(self, actions):
         self.actions, self.i = list(actions), 0
@@ -306,7 +306,7 @@ class Replay:
 
 
 def verify(browser, html_path: Path, report: dict) -> dict:
-    """Kayıtlı eylemleri sahte saatle yeniden oynatır: araç bulguları ve sonuç yeniden üretiliyor mu? Rapora `reproduced` alanları ekler."""
+    """Replays recorded actions with a fake clock: are tool findings and results reproduced? Adds `reproduced` fields to the report."""
     if report.get("outcome") == "error":
         return report
     rep = run_playtest(browser, html_path, Replay(report["actions"]), max_steps=len(report["actions"]) + 1, log=lambda *_: None)

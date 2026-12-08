@@ -1,4 +1,4 @@
-"""M4: inceleme arayüzü sunucusu + hazırlık (kural uyarıları, dondurulmuş hakem prompt'u)."""
+"""M4: review interface server + preparation (rule warnings, frozen judge prompt)."""
 import importlib.util
 import json
 import re
@@ -31,7 +31,7 @@ def test_brand_hits_word_boundary_and_case():
     t = {"title": "Dino Dash", "hook": "Extinction made fun!", "win": "You love GAMBLING!", "cta": "PLAY"}
     hits = review_prep.brand_hits(t, ["extinction", "gambling", "drugs"])
     assert {(h["rule"], h["field"]) for h in hits} == {("extinction", "hook"), ("gambling", "win")}
-    assert review_prep.brand_hits({"title": "Scarycat", "hook": "", "win": "", "cta": ""}, ["scary"]) == []  # kelime sınırı
+    assert review_prep.brand_hits({"title": "Scarycat", "hook": "", "win": "", "cta": ""}, ["scary"]) == []  # word limit
 
 
 @pytest.fixture
@@ -82,7 +82,7 @@ def test_decision_is_appended_with_warnings_shown(served):
     base, d, _ = served
     r = _post(base + "/api/decide", {"run": "demo-abc123", "variant": "v00", "decision": "ret", "note": "yasaklı kelime"})
     assert r["ok"]
-    _post(base + "/api/decide", {"run": "demo-abc123", "variant": "v00", "decision": "revize", "revise_request": "hook'u değiştir"})  # son kayıt geçerli, geçmiş korunur
+    _post(base + "/api/decide", {"run": "demo-abc123", "variant": "v00", "decision": "revize", "revise_request": "hook'u değiştir"})  # last record is valid, history is preserved
     rows = [json.loads(x) for x in (d / "decisions.jsonl").read_text().splitlines()]
     assert len(rows) == 2 and rows[0]["warnings_shown"]["brand_hits"] and rows[0]["warnings_shown"]["hook_match"] == "no"
     assert _get(base + "/api/run/demo-abc123")["variants"][0]["decision"]["decision"] == "revize"
@@ -108,7 +108,7 @@ def test_export_agreement(served):
 
 
 def test_export_dialog_downloads_json_and_csv(tmp_path):
-    """Dışa aktar yalnız özet göstermesin: JSON ve CSV dosyası indirilebilsin."""
+    """Export should not only show summary: JSON and CSV files must be downloadable."""
     import importlib.util, json, threading
     from http.server import ThreadingHTTPServer
     from pathlib import Path

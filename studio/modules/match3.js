@@ -319,7 +319,7 @@
     var out = rawOut.filter(function(c){ return !c.crate; });
     var gone = out.filter(function(c){ return !made[key(c)]; });
 
-    // P2: Çift katmanlı ahşap sandık (crate) hasarı — komşu eşleşmeler + doğrudan geçen booster'lar
+    // P2: Double layer wooden chest (crate) damage — adjacent matches + direct passing boosters
     var hitCrates = {}, brokenCrates = [];
     function hitCrate(cr){
       if(!cr || !cr.crate || hitCrates[key(cr)]){ return; }
@@ -447,7 +447,7 @@
     fit(glow, ox - s, oy - s, s * N + 2 * s, s * N + 2 * s); field.appendChild(glow);
     var floor = document.createElement("div"); floor.className = "m3-floor"; fit(floor, ox - s * 0.4, oy + s * N + 2, s * N + s * 0.8, Math.round(s * 0.9)); field.appendChild(floor);
     boardEl = document.createElement("div"); boardEl.className = "board m3b";
-    var FRM = window.Assets && Assets.byTag("item", "frame")[0]; if(FRM){ boardEl.classList.add("pkb"); boardEl.style.setProperty("--frame", "url(" + FRM.src + ")"); }   // paket tahta çerçevesi
+    var FRM = window.Assets && Assets.byTag("item", "frame")[0]; if(FRM){ boardEl.classList.add("pkb"); boardEl.style.setProperty("--frame", "url(" + FRM.src + ")"); }   // package board frame
     boardEl.style.left = (ox - 8) + "px"; boardEl.style.top = (oy - 8) + "px";
     boardEl.style.width = (s * N + 16 - 6) + "px"; boardEl.style.height = (s * N + 16 - 6) + "px";
     field.appendChild(boardEl);
@@ -461,7 +461,7 @@
   })();
   fillInitial();
   seedOpeningMove();
-  // P2: Ahşap sandık yerleşimi (açılış 4-match karelerine konmaz, alt satırlar öncelikli)
+  // P2: Wooden chest placement (not placed on opening 4-match squares, bottom rows prioritized)
   (function(){
     var want = Math.min(P.crates || 0, N * N - 8), locked = { "2,0":1, "2,1":1, "2,2":1, "2,3":1, "1,2":1 }, pool = [];
     for(var r = N - 1; r >= 0; r--){ for(var c = 0; c < N; c++){ if(!locked[r + "," + c]){ pool.push([r, c]); } } }

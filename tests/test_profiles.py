@@ -1,4 +1,4 @@
-"""Ağ profilleri: resmi kurallar geçti/kaldı verir; üçüncü taraf kuralları ASLA geçti/kaldı vermez (yalnız 'unverified')."""
+"""Network profiles: official rules give pass/fail; third-party rules NEVER give pass/fail (only 'unverified')."""
 import copy
 
 import pytest
@@ -75,7 +75,7 @@ def test_real_builds_against_applovin_and_the_known_unity_gap(module):
     ap = summarize(check_profile(html, "applovin"))
     assert not ap["fail"], ap
     un = summarize(check_profile(html, "unity"))
-    assert not un["fail"], un                                    # görünürlük artık uygulanıyor (SDK sanal saati + oyun AD.onReady içinde başlar); tests/test_viewability.py davranışı sınar
+    assert not un["fail"], un                                    # visibility is now applied (starts within SDK virtual clock + game AD.onReady); tests/test_viewability.py tests behavior
 
 
 def test_placeholder_store_url_is_reported_and_real_one_passes():

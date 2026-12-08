@@ -1,10 +1,10 @@
-"""Spike 002: VLM yargıç karşılaştırması (Ollama).
+"""Spike 002: VLM judge comparison (Ollama).
 
-Kullanım:
-  python run_judge.py <veri_klasörü> <split: dev|test> <model> [tekrar=3] [prompt=v2]
+Usage:
+  python run_judge.py <data_folder> <split: dev|test> <model> [repeat=3] [prompt=v2]
 
-Her koşu results/<model>__<split>__<prompt>.json dosyasına yazılır ve model kimliği
-(özet/digest, boyut, değişiklik tarihi) kaydedilir.
+Each run is written to results/<model>__<split>__<prompt>.json and the model identity
+(summary/digest, size, modification date) is recorded.
 """
 import base64
 import json
@@ -79,7 +79,7 @@ def ask(b64):
             "messages": [{"role": "user", "content": PROMPT, "images": [b64]}]}
     try:
         return post("/api/chat", body)
-    except urllib.error.HTTPError as e:  # bazı modeller 'think' parametresini reddeder
+    except urllib.error.HTTPError as e:  # some models reject the 'think' parameter
         if e.code == 400:
             body.pop("think")
             return post("/api/chat", body)

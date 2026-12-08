@@ -1,4 +1,4 @@
-/* ---------------- i18n: varsayılan İngilizce, isteğe bağlı Türkçe ---------------- */
+/* ---------------- i18n: default English, optional Turkish ---------------- */
 var I = {
  tagline:['Local AI Studio for Playable Ads','Playable Reklamlar için Yerel AI Stüdyosu'], tab_gen:['Create','Üret'], tab_runs:['Studio','Stüdyo'], tab_assets:['Assets','Varlıklar'], tab_ai:['AI Art','AI Görsel'], tab_ana:['Insights','İçgörüler'], ana_sep:['Data lab · synthetic UA ▸','Veri laboratuvarı · sentetik UA ▸'], syn_ua:['<b>Synthetic data.</b> The attribution rows (impressions, installs, spend, D7 revenue) are generated for this demo or come from a CSV you upload. No real ad network or MMP is connected, so these numbers say nothing about real campaign performance.','<b>Sentetik veri.</b> Atıf satırları (gösterim, kurulum, harcama, 7. gün geliri) bu demo için üretilir ya da yüklediğin bir CSV den gelir. Gerçek bir reklam ağı ya da MMP bağlı değil, bu sayılar gerçek kampanya performansı hakkında bir şey söylemez.'], syn_sql:['<b>Mixed data.</b> <code>runs</code>, <code>variants</code> and <code>decisions</code> are real records of this studio; the Star Schema tables (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>) hold synthetic attribution data.','<b>Karışık veri.</b> <code>runs</code>, <code>variants</code> ve <code>decisions</code> bu stüdyonun gerçek kayıtları; yıldız şema tabloları (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>) sentetik atıf verisi içerir.'], tab_review:['Review →','İnceleme →'],
  new_title:['Create','Üret'], new_sub:['Pick a template, choose what should vary (hook, CTA, palette…), and get up to 30 variants, each run through the automatic checks. Or start from a brief.','Bir şablon seç, neyin değişeceğini belirle (hook, CTA, palet…); 30 varyanta kadar üretilsin, her biri otomatik kontrolden geçsin. İstersen brief ile başla.'],
@@ -131,7 +131,7 @@ function fillOptions(){
   fillSel('preferred_style', o.style, true); fillSel('preferred_scene', o.scene, true); fillSel('preferred_font', o.font, true); fillSel('preferred_character', o.character, true); onModule(true);
 }
 function pickMod(id){ $('module').value = id; onModule(); }
-/* ---------------- başlangıç ---------------- */
+/* ---------------- initialization ---------------- */
 function applyTheme(dark){
   document.documentElement.classList.toggle('dark', !!dark);
   var b = $('themeBtn'); if(b){ b.innerHTML = dark ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'; }
@@ -237,7 +237,7 @@ function generate(){
     startLoading(r.id, brief);
   }).catch(function(e){ $('go').disabled = false; $('err').textContent = String(e && e.message || e); });
 }
-/* ---------------- yükleme ekranı ---------------- */
+/* ---------------- loading screen ---------------- */
 var STAGES = [['st_module', /\[modül\]/], ['st_config', /\[config\]/], ['st_gates', /\[kapılar\]/], ['st_variants', /\[varyant\]/], ['st_warn', /inceleme hazırlığı|hook_match=/], ['st_report', /Rapor:|Report:/]];
 var THEME_STAGES = [['st_theme', /\[tema\] plan/], ['st_art', /\[sanat\]/], ['st_critic', /\[eleştirmen\]/], ['st_pack', /\[paket\]/], ['st_variants', /\[varyant\]/], ['st_repair', /\[ajan\]/], ['st_report', /Rapor:|Report:/]];
 function themeGo(){
@@ -250,7 +250,7 @@ function themeGo(){
     startLoading(r.id, { game_name: theme, genre: 'cannon_smash', preferred_module: 'cannon_smash' }, THEME_STAGES);
   }).catch(function(e){ $('thGo').disabled = false; $('thErr').textContent = String(e && e.message || e); });
 }
-/* günlük satırlarının görüntü çevirisi (aşama tespiti ham Türkçe metinle yapılır, yalnız gösterim çevrilir) */
+/* display translation of log lines (stage detection is done with raw Turkish text, only display is translated) */
 var LOGTR = [[/\[tema\] plan hazır:/g, '[theme] plan ready:'], [/\[tema\]/g, '[theme]'], [/\[sanat\]/g, '[art]'], [/\[eleştirmen\]/g, '[critic]'], [/ kabul, reddedilen:/g, ' accepted, rejected:'], [/ kabul$/gm, ' accepted'], [/ yeniden çizildi/g, ' redrawn'], [/tur (\d+): (\d+\/\d+) düzeldi/g, 'round $1: $2 fixed'], [/\[paket\]/g, '[pack]'], [/ görsel,/g, ' pictures,'], [/kalite kapısından geçmedi/g, 'failed the quality gate'], [/ deneme\)/g, ' tries)'], [/\[ajan\]/g, '[agent]'], [/ onarılıyor:/g, ' being repaired:'], [/\[modül\]/g, '[module]'], [/müşteri tercihi/g, 'your choice'], [/\[kapılar\]/g, '[gates]'], [/\[varyant\]/g, '[variant]'], [/\[hat\]/g, '[pipeline]'], [/\[revizyon /g, '[revision '], [/(\d+) istek işlendi: (\d+) yeni varyant/g, '$1 request(s) processed: $2 new variant(s)'], [/diğerleri:/g, 'others:'], [/deneme (\d+)/g, 'attempt $1'], [/: geçerli/g, ': valid'], [/reddedildi/g, 'rejected'],
   [/G1-G17 tamam/g, 'G1-G17 passed'], [/kalan:/g, 'remaining:'], [/denetlenmedi/g, 'not checked'], [/eski çıktı yedeklendi/g, 'previous output backed up'], [/inceleme hazırlığı \(yasaklı ifade \+ hakem\)/g, 'review prep (forbidden phrases + judge)'],
   [/CTA yazı\/zemin kontrastı/g, 'CTA text/background contrast'], [/CTA zemin\/sayfa kontrastı/g, 'CTA background/page contrast'], [/metin\/sayfa kontrastı/g, 'text/page contrast'], [/renk '#rrggbb' biçiminde olmalı/g, "color must be '#rrggbb'"],
@@ -304,7 +304,7 @@ function closeLoad(){ $('loading').classList.remove('on'); LOAD = null; }
 function bg(){ $('loading').classList.remove('on'); if(LOAD){ LOAD.done = true; } LOAD = null; tab('runs'); }
 function cancelLoad(){ if(LOAD && confirm(t('confirm_cancel'))){ api('/api/job/' + LOAD.id + '/cancel', { method: 'POST' }); } }
 function confetti(){ var cols = ['#6aa9ff', '#b48cff', '#ffd23f', '#ff6bcb', '#4cc38a']; for(var i = 0; i < 60; i++){ var c = document.createElement('div'); c.className = 'conf'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % 5]; c.style.animationDuration = (1.6 + Math.random() * 1.6) + 's'; c.style.animationDelay = Math.random() * .5 + 's'; document.body.appendChild(c); setTimeout(function(x){ x.remove(); }, 4200, c); } }
-/* ---------------- durum, işler, üretimler ---------------- */
+/* ---------------- state, jobs, productions ---------------- */
 function status(){
   api('/api/status').then(function(s){
     var allOk = s.ollama && Object.keys(s.need).every(function(m){ return s.need[m].ok; });
@@ -350,7 +350,7 @@ function a11yLabels(){ document.querySelectorAll('select,input:not([type=hidden]
   txt = txt.replace(/\s+/g, ' ').trim().slice(0, 80); if(txt){ e.setAttribute('aria-label', txt); } }); }
 document.addEventListener('DOMContentLoaded', function(){ setTimeout(a11yLabels, 600); });
 function kbClick(e){ if((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget){ e.preventDefault(); e.currentTarget.click(); } }
-/* ---------------- şablon modu (studio/templaterun.py) ---------------- */
+/* ---------------- template mode (studio/templaterun.py) ---------------- */
 var TPL = { theme: null, module: '', pools: null, palettes: [], example: {}, max: 30, timer: null, seq: 0 };
 var TPL_AXES = ['hook', 'cta', 'palette', 'style', 'scene', 'character', 'difficulty'];
 function setMode(m){
@@ -1012,11 +1012,11 @@ function openTweaker(runId, vid){
 var TW_T = null;
 function twDeb(){ clearTimeout(TW_T); TW_T = setTimeout(twRender, 280); }
 var TW_BOUNDS = { size:[5,8], goal_lines:[2,6], prefill:[0.05,0.4], slack:[1,8], moves:[5,20], goal:[90,600], ice:[0,12], crates:[0,8], colors:[3,8], capacity:[3,5], empty:[1,3], target:[3,7], items:[4,14], level:[1,99], racks:[5,10], mystery:[0,12], goal_cash:[80,360], unlock_cost:[30,120], carry_cap:[3,8], speed:[1,3], time_limit_s:[15,45] };
-var TW_BOUNDS_MOD = { cannon_smash: { towers:[1,3], cols:[2,5], rows:[3,7], shots:[2,6], goal:[50,100], stone:[0,4], bars:[0,4], jars:[0,10], layout:[0,4], env:[0,1] } };   /* modüle özel aralıklar: ortak tablodaki 'goal' (puan) ile çakışmasın */
+var TW_BOUNDS_MOD = { cannon_smash: { towers:[1,3], cols:[2,5], rows:[3,7], shots:[2,6], goal:[50,100], stone:[0,4], bars:[0,4], jars:[0,10], layout:[0,4], env:[0,1] } };   /* module-specific spacing: must not collide with 'goal' (score) in the shared table */
 var TW_FIT = { cannon_smash: function(p){ var changed = false, cells = function(){ return p.towers * p.cols * p.rows; }, heavy = function(){ return p.stone * 2 + p.bars * 3 + p.jars; };
   while(p.towers * p.cols + p.towers - 1 > 14 && p.cols > 2){ p.cols--; changed = true; }
   ['jars', 'bars', 'stone'].forEach(function(k){ while(heavy() > cells() * 0.75 && p[k] > 0){ p[k]--; changed = true; } });
-  return changed; } };   /* ekstra eklenince tahtaya sığsın: fazlalık otomatik azaltılır */
+  return changed; } };   /* if extra is added, fit to board: excess is automatically reduced */
 var TW_ORIG_TEXTS = null, TW_ORIG_LANG = 'en';
 var TW_I18N = {
   en: { cta: 'PLAY FREE', win: 'Victory!', hooks: { match3: 'Swap gems for explosive combos!', block_blast: 'Clear lines for explosive combos!', bottle_sort: 'Sort the colors to clear the tubes!', merge_up: 'Merge matching items to level up!', _def: 'Tap to play and win!' } },
@@ -1653,7 +1653,7 @@ function preview(id){
   });
 }
 window.addEventListener('resize', applyDev);
-/* Playable önizlemesi: metni alıp srcdoc'a yazarız (iframe sandbox="allow-scripts", same-origin YOK). Sunucunun CSP başlığı yalnız doğrudan erişimi korur; src ile yüklenen sandbox'lı iframe bu başlıkla boş kalıyordu. */
+/* Playable preview: we take the text and write it to srcdoc (iframe sandbox="allow-scripts", no same-origin). The server's CSP header only protects direct access; sandboxed iframes loaded via src would be empty with this header. */
 function setFrame(f, url){ if(!f){ return; } fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : Promise.reject(r.status); }).then(function(t){ f.srcdoc = t; }).catch(function(){ f.srcdoc = '<body style="margin:0;background:#000;color:#fff;font:14px sans-serif;display:grid;place-items:center;height:100vh">preview unavailable</body>'; }); }
 function showVar(id, vid){ var f = $('pv'); if(!f){ return; } setFrame(f, '/run/' + id + '/variants/' + vid + '.html?t=' + Date.now()); var v = (window.CURV || []).filter(function(x){ return x.id === vid; })[0] || {};
   $('vinfo').textContent = (v.axes && v.axes.length ? t('axis') + v.axes.join(', ') : t('mainvar')) + ' · ' + ((v.texts || {}).hook || ''); }
@@ -1669,7 +1669,7 @@ function md(tx){
   }); flushT(); if(inUl){ out += '</ul>'; } return out;
 }
 function report(id){ fetch('/run/' + id + '/report.md').then(function(r){ return r.ok ? r.text() : t('norep'); }).then(function(tx){ modal('<div class="report" style="width:min(860px,88vw)">' + md(tx) + '</div>'); }); }
-/* ---------------- varlıklar ---------------- */
+/* ---------------- assets ---------------- */
 function loadPacks(quiet){
   if(!quiet && !$('packs').innerHTML){ $('packs').innerHTML = '<div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div>'; }
   return api('/api/packs').then(function(ps){
@@ -2178,7 +2178,7 @@ function stage(files){
     var row = document.createElement('div'); row.className = 'stg'; row.id = 'stg' + idx; row.setAttribute('data-kind', kind);
     row.innerHTML = '<div class="thumb">' + media + '</div><div><div style="font-size:12px;color:var(--mut)">' + esc(f.name) + ' · ' + Math.round(f.size / 1000) + ' KB</div><div class="f"><select>' + roleOpts(kind, kind === 'audio' ? 'pop' : (kind === 'model3d' ? 'character_3d' : 'item')) + '</select><input placeholder="' + t('tags_s') + '"><input placeholder="' + t('name_s') + '"></div><div class="stgmsg hint"></div></div>';
     host.appendChild(row);
-    var g = guessFromName(f.name, kind), fl = row.querySelectorAll('select,input');             // dosya adından rol/etiket: character__happy.png, tile__group-a__cat.png, pop.wav
+    var g = guessFromName(f.name, kind), fl = row.querySelectorAll('select,input');             // role/tag from filename: character__happy.png, tile__group-a__cat.png, pop.wav
     if(g.role){ fl[0].value = g.role; } if(g.tags){ fl[1].value = g.tags; } if(g.label){ fl[2].value = g.label; }
   });
   if(!$('upBtn') && STAGED.length){ var b = document.createElement('button'); b.id = 'upBtn'; b.className = 'primary'; b.style.marginTop = '10px'; b.textContent = t('upload'); b.onclick = uploadStaged; host.appendChild(b); }
@@ -2189,7 +2189,7 @@ function uploadStaged(){
   (function next(){
     var j = jobs.shift(); if(!j){ btn.disabled = false; STAGED = STAGED.map(function(f, i){ return $('stg' + i) && $('stg' + i).getAttribute('data-done') ? null : f; }); openPack(pid, true); loadPacks(true); return; }
     var f = j[0], row = j[2], fl = row.querySelectorAll('select,input'), kind = row.getAttribute('data-kind');
-    var tg = fl[1].value.split(',').map(function(x){ return x.trim(); }).filter(Boolean), nf = 1, fp = 12;    // sprite şeridi: etiket olarak frames6 / fps10 yazılır (dosya adı: character__idle__frames6__fps10.png)
+    var tg = fl[1].value.split(',').map(function(x){ return x.trim(); }).filter(Boolean), nf = 1, fp = 12;    // sprite strip: written as frames6 / fps10 as label (file name: character__idle__frames6__fps10.png)
     tg = tg.filter(function(x){ var m = /^frames(\d+)$/i.exec(x), n = /^fps(\d+)$/i.exec(x); if(m){ nf = +m[1]; return false; } if(n){ fp = +n[1]; return false; } return true; });
     var url = '/api/pack/' + pid + '/upload?kind=' + kind + '&role=' + encodeURIComponent(fl[0].value) + '&tags=' + encodeURIComponent(tg.join(',')) + '&label=' + encodeURIComponent(fl[2].value) + (kind === 'image' && nf > 1 ? '&frames=' + nf + '&fps=' + fp : '');
     fetch(url, { method: 'POST', body: f }).then(function(r){ return r.json(); }).then(function(r){

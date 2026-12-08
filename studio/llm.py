@@ -114,7 +114,7 @@ class OllamaLLM:
         return r
 
     def draft_config(self, brief: Brief, module: str, history: list[tuple[str, str]], rag_context: str = "") -> dict:
-        """history: [(önceki yanıt metni, geri bildirim)] ; boşsa ilk deneme."""
+        """history: [(previous response text, feedback)] ; if empty, first attempt."""
         schema = config_model(module).model_json_schema()
         system = (f"You configure a playable ad using the '{module}' mechanic ({MODULE_DOC[module]}).\n"
                   f"Produce a JSON config matching this JSON schema:\n{json.dumps(schema)}\n\n{RULES}")
@@ -122,7 +122,7 @@ class OllamaLLM:
         msgs = [{"role": "system", "content": system}, {"role": "user", "content": user_msg}]
         for text, feedback in history:
             msgs += [{"role": "assistant", "content": text}, {"role": "user", "content": feedback}]
-        r = _call(self.model, msgs, schema, num_predict=int(os.environ.get("STUDIO_DRAFT_TOKENS", 3000)))     # muhakeme modelleri (gpt-oss) düşünme token'larıyla sınırı doldurabilir: deneylerde artırılır
+        r = _call(self.model, msgs, schema, num_predict=int(os.environ.get("STUDIO_DRAFT_TOKENS", 3000)))     # reasoning models (gpt-oss) may fill limit with thinking tokens: increased in experiments
         try:
             r["raw"] = json.loads(r["text"])
         except Exception as e:  # noqa: BLE001
@@ -130,7 +130,7 @@ class OllamaLLM:
         return r
 
     def revise_config(self, brief: Brief, module: str, current: dict, request: str, history: list[tuple[str, str]], others: dict | None = None) -> dict:
-        """İnsan revizyon isteğini mevcut config'e uygular. Yanıt: {feasible, explanation, config}. Modül sabittir (oyun türü değişmez)."""
+        """Applies human revision request to current config. Response: {feasible, explanation, config}. Module is fixed (game type does not change)."""
         env = create_model(f"Revise_{module}", feasible=(bool, ...), explanation=(str, ...), config=(config_model(module), ...))
         schema = env.model_json_schema()
         system = (f"You revise an existing playable-ad config ('{module}' mechanic: {MODULE_DOC[module]}) according to a human reviewer's request. "

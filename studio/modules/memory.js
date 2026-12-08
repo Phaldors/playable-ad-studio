@@ -55,7 +55,7 @@
     }
   }
   hud();
-  if((P.peek_ms || 0) > 0){   // oyun başında tüm kartlar kısa süre açık: ezberle
+  if((P.peek_ms || 0) > 0){   // all cards are visible for a short time at the start: memorize
     peeking = true; cards.forEach(function(c){ show(c, true); });
     setTimeout(function(){ cards.forEach(function(c){ show(c, false); }); peeking = false; }, P.peek_ms);
   }
@@ -63,7 +63,7 @@
     sym: function(i){ return cards[i].sym; }, tap: function(i){ cards[i].el.click(); } };
   if(window.Juice){ Juice.hint(function(){
     if(won || over){ return null; }
-    if(peeking){ return { from: cards[0].el }; }   // önizleme sırasında da el görünür (el 1,5 sn'de bir yeniden dener)
+    if(peeking){ return { from: cards[0].el }; }   // hand is also visible during preview (hand retries every 1.5 sec)
     if(lock){ return null; }
     var open = function(c){ return !c.done && !c.up; };
     if(first){ var m = cards.filter(function(c){ return c !== first && c.sym === first.sym && open(c); })[0]; return m ? { from: m.el } : null; }

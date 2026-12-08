@@ -1,4 +1,4 @@
-"""Stüdyo arayüzü: A/B paketi indirme ve marka renkleri ucu (tarayıcı/model gerekmez)."""
+"""Studio interface: A/B package download and brand color endpoints (no browser/model required)."""
 import importlib.util
 import io
 import json
@@ -55,7 +55,7 @@ def test_ab_zip_download(srv):
     z = zipfile.ZipFile(io.BytesIO(r.read()))
     names = set(z.namelist())
     assert {"control.html", "manifest.json", "README.md"} <= names and len(names) >= 6
-    assert all(v["gates"] is None for v in json.loads(z.read("manifest.json"))["variants"])     # kapı denetimi yok, açıkça "not checked"
+    assert all(v["gates"] is None for v in json.loads(z.read("manifest.json"))["variants"])     # no gate check, explicitly "not checked"
 
 
 def test_ab_zip_missing_run_and_missing_variant(srv):
@@ -75,7 +75,7 @@ def test_brandkit_endpoint_returns_theme_and_adjustments(srv):
     code, r = _post(f"{url}/api/brandkit", {"primary": "#1b2a49", "accent": "#ffb703", "cta": "#2ecc71"})
     assert code == 200 and r["brand_theme"]["bg"] == "#1b2a49" and r["adjusted"] == []
     code, r = _post(f"{url}/api/brandkit", {"primary": "#888888", "text": "#8a8a8a"})
-    assert code == 200 and r["adjusted"]                                    # okunabilirlik için sapma söylenir
+    assert code == 200 and r["adjusted"]                                    # deviation is stated for readability
 
 
 def test_brandkit_endpoint_rejects_bad_input(srv):

@@ -1,4 +1,4 @@
-"""Hyper-casual (flat2d) paketler: sade, düz renkli prompt'lar, paketin stilinin oyuna bildirilmesi (pk-flat sınıfı) ve yeni ses setinin sağlamlığı."""
+"""Hyper-casual (flat2d) packages: simple, flat-colored prompts, notifying the game of the package style (pk-flat class), and the robustness of the new sound set."""
 import copy
 import io
 import subprocess

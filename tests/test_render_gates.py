@@ -1,4 +1,4 @@
-"""Üretilen playable, spike 003'te doğrulanan kapı denetleyicisinden (G1-G14) geçmeli."""
+"""Generated playable must pass the gate controller (G1-G14) verified in spike 003."""
 import pytest
 from playwright.sync_api import sync_playwright
 
@@ -36,7 +36,7 @@ def _check(browser, tmp_path, html):
 
 
 def test_gates_catch_missing_sdk(browser, tmp_path):
-    """Duyarlılık: SDK bloğu silinirse G3d düşmeli (testin boş geçmediğini gösterir)."""
+    """Sensitivity: if SDK block is deleted, G3d should fail (shows test is not passing empty)."""
     cfg, _ = validate_config(EXAMPLE)
     html = render_html(cfg)
     a, b = html.index('<script id="ad-sdk">'), html.index("</script>", html.index('<script id="ad-sdk">')) + len("</script>")
@@ -45,7 +45,7 @@ def test_gates_catch_missing_sdk(browser, tmp_path):
 
 
 def test_gates_catch_dead_game(browser, tmp_path):
-    """Duyarlılık: hedef tıklama işleyicisi kaldırılırsa Gp (oynanabilirlik) düşmeli."""
+    """Sensitivity: if target click handler is removed, Gp (playability) should fail."""
     cfg, _ = validate_config(EXAMPLE)
     html = render_html(cfg).replace("el.addEventListener('click', function(){ hit(rec); });", "")
     c, failed = _check(browser, tmp_path, html)
@@ -53,7 +53,7 @@ def test_gates_catch_dead_game(browser, tmp_path):
 
 
 def _variant_params():
-    """(module, variant) çiftleri: her varyant ayrı test, işçilere dengeli dağılır."""
+    """(module, variant) pairs: each variant is a separate test, distributed evenly to workers."""
     from studio.variants import make_variants
     out = []
     for module in EXAMPLES:
@@ -69,7 +69,7 @@ def test_variant_passes_gates(browser, tmp_path, module, v):
     f = tmp_path / f"{v['id']}.html"
     f.write_text(render_html(cfg))
     c = gates.check_file(browser, f)
-    failed = [k for k, ok in c["flat"].items() if not ok and not k.startswith("info_")]   # info_* (ör. sıkı 3:1 kontrast) bilgi kapısı: üretimi durdurmaz (2026-11-05)
+    failed = [k for k, ok in c["flat"].items() if not ok and not k.startswith("info_")]   # info_* (e.g. tight 3:1 contrast) info gate: does not stop production (2026-11-05)
     assert not failed and c["flat"]["info_G3d_tek_cagri[p]"], (v["axes"], failed)
 
 

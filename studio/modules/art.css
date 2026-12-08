@@ -1,4 +1,4 @@
-/* ---- Ortak sanat kiti: parlak jöle/camsı şeker-mücevher stili. Idle animasyon YOK (yalnız etkileşim ve kazanma efektleri). ---- */
+/* ---- Common art kit: bright jelly/glassy candy-jewel style. NO idle animation (only interaction and winning effects). ---- */
 html,body,button{font-family:"AdFont","Arial Rounded MT Bold","Trebuchet MS",system-ui,-apple-system,Helvetica,sans-serif;font-weight:700}
 #bg{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;
  background:radial-gradient(130% 55% at 50% -8%,var(--bg-hi),transparent 62%),radial-gradient(90% 45% at 50% 112%,var(--bg-lo),transparent 70%),var(--bg)}
@@ -16,7 +16,7 @@ html,body,button{font-family:"AdFont","Arial Rounded MT Bold","Trebuchet MS",sys
  box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.16),0 6px 0 var(--cta-deep),0 12px 18px rgba(0,0,0,.38)}
 #cta::after{content:"";position:absolute;z-index:-1;left:7%;right:7%;top:7%;height:38%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.04))}
 #cta:active{transform:translateX(-50%) translateY(3px)}
-/* jöle: --c taban rengi; parlak yansıma, alt gölge, iç ışık */
+/* jelly: --c base color; bright reflection, bottom shadow, inner light */
 .jelly{position:relative;background:radial-gradient(120% 95% at 30% 18%,var(--hi,#fff) 0%,var(--c) 46%,var(--lo,#000) 100%);
  box-shadow:inset 0 3px 3px rgba(255,255,255,.55),inset 0 -5px 7px rgba(0,0,0,.28),0 4px 0 var(--deep,rgba(0,0,0,.35)),0 8px 12px rgba(0,0,0,.28)}
 .jelly::after{content:"";position:absolute;left:14%;top:8%;width:46%;height:26%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.05));transform:rotate(-12deg);pointer-events:none}
@@ -26,11 +26,11 @@ html,body,button{font-family:"AdFont","Arial Rounded MT Bold","Trebuchet MS",sys
 .nope{animation:anope .3s}
 @keyframes apop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
 @keyframes anope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-/* ---- tahta paneli (match3, ileride diğerleri) ---- */
+/* ---- wooden panel (match3, others later) ---- */
 .board{position:absolute;border-radius:22px;background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.42));border:3px solid var(--acc-hi);
  box-shadow:inset 0 0 22px rgba(0,0,0,.45),0 5px 0 var(--acc-deep),0 12px 18px rgba(0,0,0,.35)}
 .cell{position:absolute;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
-/* ================= CHUNKY (kalın dış çizgi, tombul, sert gölge, temiz parlak) ================= */
+/* ================= CHUNKY (thick outline, chubby, hard shadow, clean bright) ================= */
 body.st-chunky #bg{background:linear-gradient(180deg,var(--bg-hi) 0%,var(--bg) 100%)}
 body.st-chunky #bg::before{background:radial-gradient(rgba(255,255,255,.09) 2.4px,transparent 3px) 0 0/22px 22px}
 body.st-chunky #hud{border:4px solid rgba(12,12,30,.78);border-radius:24px;background:var(--bg-hi);box-shadow:0 6px 0 rgba(12,12,30,.5)}
@@ -46,7 +46,7 @@ body.st-chunky .board{background:rgba(255,255,255,.14);border:4px solid rgba(12,
 body.st-chunky .cell{background:rgba(96,36,112,.3);box-shadow:inset 0 3px 0 rgba(12,12,30,.2)}
 
 
-/* ================= JELLY (tek canlı palet: tonu temadan türer; doygun panel, beyaz kalın çerçeve, koyu kontur, kremsi plaka) ================= */
+/* ================= JELLY (single vibrant palette: tone derived from theme; saturated panel, thick white frame, dark contour, creamy plate) ================= */
 body.st-jelly #bg{background:linear-gradient(180deg,var(--jb1) 0%,var(--jb2) 48%,var(--jb3) 100%)}
 body.st-jelly #bg::before{background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.35) 0 6vmin,transparent 6.6vmin),radial-gradient(circle at 88% 30%,rgba(255,255,255,.28) 0 11vmin,transparent 11.6vmin),
  radial-gradient(circle at 18% 76%,rgba(255,255,255,.22) 0 8vmin,transparent 8.6vmin),radial-gradient(circle at 80% 88%,rgba(255,255,255,.3) 0 5vmin,transparent 5.6vmin),
@@ -69,7 +69,7 @@ body.st-jelly .tile.jelly{box-shadow:inset 0 3px 0 #fff,inset 0 -5px 6px rgba(12
 body.has-scene #bg::before{display:none}
 #bg svg{position:absolute;left:0;top:0}
 
-/* maskot */
+/* mascot */
 #mascot{position:absolute;left:2vmin;top:50%;transform:translateY(-50%);width:12vmin;height:12vmin;max-width:56px;max-height:56px;border-radius:50%;padding:.6vmin;box-sizing:border-box;z-index:4;
  background:radial-gradient(100% 100% at 35% 25%,var(--acc-hi),var(--acc-lo));border:max(2px,.5vmin) solid #fff;box-shadow:0 3px 0 var(--acc-deep),0 6px 10px rgba(0,0,0,.3);overflow:hidden}
 #mascot svg{width:100%;height:100%}
@@ -78,7 +78,7 @@ body.st-chunky #mascot{border-color:rgba(12,12,30,.8);box-shadow:0 4px 0 rgba(12
 #hero{position:fixed;left:50%;top:15%;width:min(34vmin,200px);height:min(34vmin,200px);margin-left:calc(min(34vmin,200px) / -2);z-index:6;pointer-events:none;animation:ahero 1s ease-in-out .4s infinite;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
 @keyframes ahero{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
 
-/* ses düğmesi (başlık kutusunun sağında) */
+/* sound button (to the right of the title box) */
 #mute{position:absolute;right:2vmin;top:50%;transform:translateY(-50%);width:9vmin;height:9vmin;max-width:40px;max-height:40px;border-radius:50%;padding:min(1.6vmin,7px);box-sizing:border-box;pointer-events:auto;cursor:pointer;z-index:4;
  background:radial-gradient(100% 100% at 35% 25%,var(--acc-hi),var(--acc-lo));border:max(2px,.4vmin) solid rgba(255,255,255,.9);box-shadow:0 2px 0 var(--acc-deep),0 4px 8px rgba(0,0,0,.3)}
 #hud{padding-right:min(14vmin,60px)}
@@ -87,7 +87,7 @@ body.st-chunky #mascot{border-color:rgba(12,12,30,.8);box-shadow:0 4px 0 rgba(12
 @keyframes muteneed{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}60%{box-shadow:0 0 0 2.2vmin rgba(255,255,255,0)}}
 body.st-chunky #mute{border-color:rgba(12,12,30,.8);box-shadow:0 3px 0 rgba(12,12,30,.5)}
 
-/* çizilmiş ikonlar (studio/icons.py): dış çizgi stile göre */
+/* drawn icons (studio/icons.py): outer line based on style */
 :root{--ol:rgba(22,14,60,.88);--ow:3.6}
 body.st-chunky{--ol:#0c0c1e;--ow:5}
 .ic{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.15em;overflow:visible;pointer-events:none}
@@ -95,7 +95,7 @@ body.st-chunky{--ol:#0c0c1e;--ow:5}
 .gi .ic,.sbin-e .ic,.dpiece .ic,.dslot .ic,.cf .ic,.tile .ic{width:100%;height:100%;vertical-align:top}
 .gi{display:flex;align-items:center;justify-content:center}
 
-/* kaybetme: üzgün maskot, gözyaşları */
+/* loss: sad mascot, tears */
 #hero.sad{animation:asad 2.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4)) saturate(.8)}
 @keyframes asad{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(6px) rotate(2deg) scale(.985)}}
 #hero.sad .tear{position:absolute;top:47%;width:7%;height:11%;border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;background:linear-gradient(#bfe9ff,#5fb4ff);box-shadow:0 0 0 1.5px rgba(255,255,255,.7);opacity:0;animation:atear 1.3s ease-in infinite}
@@ -103,7 +103,7 @@ body.st-chunky{--ol:#0c0c1e;--ow:5}
 @keyframes atear{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(80%) scale(1)}}
 body.lost #hook{color:#ffd0d0}
 
-/* öğretici el (Juice): dokunmayı/sürüklemeyi gösterir; etkileşimi engellemez */
+/* tutorial hand (Juice): shows touch/drag; does not prevent interaction */
 #hand{position:fixed;left:0;top:0;width:46px;height:46px;z-index:9;pointer-events:none;opacity:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
 #hand.show{animation:hdin .25s ease-out}
 #hand.tap svg{animation:hdtap 1s ease-in-out infinite;transform-origin:30% 10%}
@@ -114,7 +114,7 @@ body.lost #hook{color:#ffd0d0}
 @keyframes hdtap{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-2px,5px) scale(.9)}60%{transform:translate(-2px,5px) scale(.9)}}
 @keyframes hdring{0%,40%{opacity:0;transform:scale(.4)}55%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.5)}}
 
-/* ---- telefon YATAY (kısa ekran): kompakt başlık + CTA sağ kenarda dikey blok => oyun alanı hem yükseklikte hem genişlikte büyür (2026-11-05: "yatayda oyunlar çok küçük") ---- */
+/* ---- phone LANDSCAPE (short screen): compact header + CTA vertical block on right edge => game area grows in both height and width (2026-11-05: "landscape games are too small") ---- */
 @media (orientation:landscape) and (max-height:560px){
  #hud{left:3%;right:3%;top:1.2%;padding:.9vmin 2vmin;display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:2.6vmin;flex-wrap:nowrap;white-space:nowrap}
  #title{font-size:min(5.2vmin,24px)} #hook{font-size:min(3.8vmin,16px);margin-top:0}
@@ -128,14 +128,14 @@ body.lost #hook{color:#ffd0d0}
  #mascot{width:8.4vmin;height:8.4vmin;max-width:34px;max-height:34px}
 }
 
-/* Can çubuğu: sahnede yüzmez, skor rozetinin aynası olarak HUD'a asılır */
+/* Lives bar: does not float in scene, attached to HUD as a mirror of the score badge */
 #hud .ct-lives,#hud .ts-lives,#hud .so-lives,#hud .ta-lives,#hud .od-lives{position:absolute;left:0;right:auto;top:100%;width:auto;height:auto;margin-top:1vmin;padding:.7vmin 1.8vmin;gap:1vmin;align-items:center;justify-content:center;border-radius:99px;background:rgba(8,12,30,.62);border:max(2px,.4vmin) solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.25),0 4px 8px rgba(0,0,0,.28);z-index:5}
 #hud .ct-h,#hud .ts-h,#hud .so-h,#hud .ta-h,#hud .od-h{width:min(5.2vmin,24px);height:min(5.2vmin,24px);filter:drop-shadow(0 1px 0 rgba(0,0,0,.35));transition:transform .25s,opacity .25s}
 #hud .ct-h.off,#hud .ts-h.off,#hud .so-h.off,#hud .ta-h.off,#hud .od-h.off{transform:scale(.8);opacity:.3;filter:grayscale(1)}
 body.st-jelly #hud .ct-lives,body.st-jelly #hud .ts-lives,body.st-jelly #hud .so-lives,body.st-jelly #hud .ta-lives,body.st-jelly #hud .od-lives{background:linear-gradient(180deg,var(--jp1),var(--jp2));border:max(3px,.7vmin) solid #fff}
 @media (orientation:landscape) and (max-height:520px){#hud .ct-lives,#hud .ts-lives,#hud .so-lives,#hud .ta-lives,#hud .od-lives{padding:.4vmin 1.4vmin}}
 
-/* Juice: combo darbesi, hedefe yakınlık, kazanma yıldızları */
+/* Juice: combo hit, proximity to target, winning stars */
 .jx-shake{animation:jxshake .28s ease-out}
 @keyframes jxshake{0%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}100%{transform:translate(0,0)}}
 #jx-flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,224,102,.55) 100%)}
@@ -149,33 +149,33 @@ body.st-jelly #hud .ct-lives,body.st-jelly #hud .ts-lives,body.st-jelly #hud .so
 @keyframes jxstar{to{opacity:1;transform:scale(1) rotate(0)}}
 @media (orientation:landscape){#jx-stars{top:16%;padding:.8vmin 2.4vmin}#jx-stars svg{width:min(10vmin,44px);height:min(10vmin,44px)}}
 
-/* Maskot tepkisi: mutlu zıplar, üzgün titrer (yalnız skor değişince; boşta animasyon yok) */
+/* Mascot reaction: jumps happily, trembles sadly (only when score changes; no idle animation) */
 #mascot.mx-happy{animation:mxhop .5s cubic-bezier(.3,1.6,.5,1)}
 #mascot.mx-sad{animation:mxsad .45s}
 @keyframes mxhop{40%{transform:translateY(-50%) translateY(-1.8vmin) scale(1.12)}}
 @keyframes mxsad{20%,60%{transform:translateY(-50%) translateX(-.7vmin)}40%,80%{transform:translateY(-50%) translateX(.7vmin)}}
 
-/* Bitiş kartı: oyun ikonu + adı, CTA'nın altında (CTA bitişte %36-64 arası; kart %70'ten başlar). Tıklamayı engellemez. */
+/* End card: game icon + name, below CTA (CTA ends between 36-64%; card starts at 70%). Does not prevent clicking. */
 #jx-end{position:fixed;left:50%;top:70%;transform:translateX(-50%);z-index:6;pointer-events:none;display:flex;align-items:center;gap:2.2vmin;max-width:88vw;padding:1.2vmin 3.2vmin 1.2vmin 1.2vmin;border-radius:99px;background:rgba(8,12,30,.62);border:max(2px,.4vmin) solid rgba(255,255,255,.55);color:#fff;animation:jxend .45s cubic-bezier(.3,1.5,.5,1) both}
 #jx-end .jx-ico{flex:none;width:min(11vmin,54px);height:min(11vmin,54px);border-radius:24%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc-hi),var(--accent));box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 2px 0 rgba(0,0,0,.35);font-weight:800;font-size:min(6vmin,28px);color:#fff}
 #jx-end .jx-ico svg{width:72%;height:72%}
 #jx-end .jx-name{min-width:0;font-weight:800;font-size:min(4.6vmin,22px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgba(0,0,0,.35)}
 @keyframes jxend{from{opacity:0;transform:translateX(-50%) scale(.85)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 
-/* Sprite şeridi (sanatçı paketi, kare sayısı > 1): kareler ilk dokunuştan SONRA oynar (boşta animasyon yok kuralı); azaltılmış harekette durur */
+/* Sprite strip (artist package, frame count > 1): frames play AFTER the first touch (no idle animation rule); stops on reduced motion */
 .spr{display:block;background-repeat:no-repeat;background-position:0 0;animation:sprplay calc(var(--n) / var(--fps) * 1s) steps(var(--n), jump-none) infinite;animation-play-state:paused;pointer-events:none}
 body.jx-touched .spr{animation-play-state:running}
 @keyframes sprplay{from{background-position:0 0}to{background-position:100% 0}}
 @media (prefers-reduced-motion:reduce){.spr{animation:none}}
 
-/* Para sayacı (ödül katmanı): HUD'un altında ortada; can ve skor rozetleri arasında. Tıklamayı engellemez. */
+/* Money counter (reward layer): centered below the HUD; between health and score badges. Does not prevent clicking. */
 #jx-coins{position:absolute;left:3vmin;top:100%;transform:none;margin-top:calc(1.8vmin + 6px);display:flex;align-items:center;gap:1vmin;padding:.5vmin 2vmin;border-radius:99px;background:rgba(8,12,30,.62);border:max(2px,.4vmin) solid rgba(255,255,255,.5);color:#fff;font-weight:800;font-size:min(3.8vmin,16px);line-height:1;pointer-events:none;z-index:3}
 #jx-coins svg{width:min(4.8vmin,22px);height:min(4.8vmin,22px)} #jx-coins.pop{animation:jxcoin .35s}
 /* games with a lives row under the HUD (left): the coin chip sits one row lower, under the lives, so the two never overlap */
 @media not all and (orientation:landscape) and (max-height:560px){#hud:has(.ct-lives,.ts-lives,.so-lives,.ta-lives,.od-lives) #jx-coins{margin-top:calc(1.8vmin + 6px + 9vmin)}}
 @keyframes jxcoin{40%{transform:scale(1.18)}}
 
-/* Reklam görünmez (MRAID viewableChange=false): CSS animasyonları da durur */
+/* Ad is invisible (MRAID viewableChange=false): CSS animations also stop */
 body.ad-paused *,body.ad-paused *::before,body.ad-paused *::after{animation-play-state:paused !important}
 
 #mascot.sprm{width:17vmin;height:17vmin;max-width:78px;max-height:78px;left:.6vmin;padding:0;border:0;background:none;box-shadow:none;overflow:visible;filter:drop-shadow(0 3px 0 rgba(12,12,30,.45))}
@@ -183,7 +183,7 @@ body.has-sprite.has-mascot #hud{padding-left:min(19.5vmin,88px)}
 body.has-sprite #hero{filter:drop-shadow(0 7px 0 rgba(12,12,30,.35))}
 @media (orientation:landscape) and (max-height:560px){body.has-sprite.has-mascot #hud{padding-left:min(15vmin,66px)}#mascot.sprm{width:11vmin;height:11vmin;max-width:46px;max-height:46px}}
 
-/* ---- Çizgi film maskot varken: Runner / Sort / Drag&Drop / Tap Score ögeleri de aynı dilde (koyu kontur, düz renk, sert gölge) ---- */
+/* ---- When cartoon mascot is present: Runner / Sort / Drag&Drop / Tap Score elements are in the same style (dark outline, flat color, hard shadow) ---- */
 body.has-sprite.st-chunky #rground{border-top:max(4px,1vmin) solid rgba(12,12,30,.85);background:
  linear-gradient(180deg,var(--acc-lo) 0 24%,rgba(12,12,30,.55) 24% 28%,transparent 28%),
  radial-gradient(rgba(12,12,30,.22) 28%,transparent 30%) 0 0/26px 26px,linear-gradient(180deg,var(--bg-hi),var(--bg-lo));box-shadow:none}
@@ -264,7 +264,7 @@ body.lite *,body.lite *::before,body.lite *::after{filter:none!important;backdro
 body.lite #hud::after{display:none}
 body.lite .m3-glow,body.lite .m3-nebula{display:none}
 
-/* paket panel/düğme plakası (9 dilimli): CSS gradyanı, kenarlık ve parlak bant plakaya yerini bırakır */
+/* package panel/button plate (9-slice): CSS gradient, border, and bright band are replaced by the plate */
 .pk-plate{position:absolute;pointer-events:none;border:solid transparent;border-image-repeat:stretch}
 .pk-plate[data-for=hud]{inset:-13px -6px;z-index:0;border-width:22px;border-image:var(--headerimg) 30% fill / 22px stretch}
 .pk-plate[data-for=cta]{inset:-8px;z-index:-1;border-width:26px;border-image:var(--ctaimg) 30% fill / 26px stretch}
@@ -273,7 +273,7 @@ body.has-hdr #hud::before,body.has-hdr #hud::after{display:none!important}
 body.has-ctap #cta{background:var(--ctaavg,transparent)!important;border-color:transparent!important;box-shadow:none!important;overflow:visible!important}
 body.has-ctap #cta::after{display:none!important}
 
-/* paket çip ve düğme görselleri: skor çipi, hamle/hedef hapları, yuvarlak ses/geri al düğmeleri; geniş HUD çubukları 9 dilimli */
+/* package chip and button assets: score chip, move/target pills, round sound/undo buttons; wide HUD bars are 9-slice */
 body.has-chip #score,body.has-chip .bs-hud,body.has-chip .mu-goal,body.has-chip .mu-mv:not(.low){background:var(--chipimg) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;padding-left:20px;padding-right:20px}
 body.has-chip .bb-hud,body.has-chip .m3-hud{background:none!important;border-color:transparent!important;box-shadow:none!important}
 body.has-chip .bb-hud::before,body.has-chip .m3-hud::before{content:"";position:absolute;inset:-3px;border:14px solid transparent;border-image:var(--chipimg) 38% fill / 14px stretch;z-index:-1;pointer-events:none}
@@ -281,24 +281,24 @@ body.has-btn #mute,body.has-btn #undo{background:var(--btnimg) center/100% 100% 
 body.has-btn #undo>*{filter:brightness(.18) drop-shadow(0 1px 0 rgba(255,255,255,.55))}
 body.has-btn #mute svg{overflow:visible;filter:none}
 body.has-btn #mute svg path[fill="#fff"]{fill:#2b1b05}
-body.has-btn #mute svg path[stroke]{stroke:#2b1b05}   /* altın zeminde koyu ikon */
-body.has-hdr #score{margin-top:calc(1vmin + 14px)!important}   /* plaka 13px aşağı uzadı, skor kutusu çerçeveye değmesin */
+body.has-btn #mute svg path[stroke]{stroke:#2b1b05}   /* dark icon on gold background */
+body.has-hdr #score{margin-top:calc(1vmin + 14px)!important}   /* plate extended 13px down, so score box does not touch the frame */
 
-/* hyper-casual (flat2d) paketler: tahta çerçevesi süssüz, düz ve sakin */
+/* hyper-casual (flat2d) packs: board frame is unadorned, flat and calm */
 body.pk-flat .board,body.pk-flat .bstage{background:rgba(22,30,70,.55)!important;border:2px solid rgba(255,255,255,.16)!important;box-shadow:none!important}
 body.pk-flat .board.m3b~.cell{box-shadow:none!important;background:rgba(255,255,255,.05)!important}
 body.pk-flat .tile.gemtile svg{filter:none}
 body.pk-flat .bb-board{background:rgba(22,30,70,.55)!important;border:3px solid transparent!important;box-shadow:none!important}
-/* hyper-casual: parlak "jelly" kartlar düz, koyu lacivert kartlara; Merge Up tahtası da Block Blast gibi sade */
+/* hyper-casual: bright "jelly" cards on flat, dark navy cards; Merge Up board is also simple like Block Blast */
 body.pk-flat .tile.ptile{background:rgba(24,32,74,.62)!important;box-shadow:0 3px 0 rgba(10,14,40,.4)!important}
-/* Merge Up: seviyeye göre düz renk (--lvc merge_up.js'ten), alt kenarda biraz koyu şerit */
+/* Merge Up: solid color based on level (--from lvc merge_up.js), slightly darker strip at the bottom edge */
 body.pk-flat .mu-slot.has.jelly{background:var(--lvc,#7dd3fc)!important;box-shadow:0 4px 0 color-mix(in srgb,var(--lvc,#7dd3fc) 72%,#10183c)!important}
 body.pk-flat .mu-slot.has .mu-ic img{filter:drop-shadow(0 2px 0 rgba(16,24,60,.45))}
 body.pk-flat .jelly::before,body.pk-flat .jelly::after{display:none!important}
 body.pk-flat .mu-board.pkb::after{display:none!important}
 body.pk-flat .mu-board{background:rgba(22,30,70,.55)!important;border:3px solid transparent!important;box-shadow:none!important}
 
-/* Maskot HUD'dan çıktı: CTA'nın üst kenarında, sol altta, büyük ve ayakta (konum characters.js'ten: bottom). Bitişte #hero devralır. */
+/* Mascot exited HUD: at the top edge of CTA, bottom left, large and standing (position from characters.js: bottom). #hero takes over at the end. */
 body.mascot-out #mascot#mascot{position:fixed;left:3vmin;top:auto;right:auto;transform:none;width:min(22vmin,96px);height:min(22vmin,96px);max-width:none;max-height:none;z-index:9;pointer-events:none;border:0;background:none;box-shadow:none;padding:0;overflow:visible;filter:drop-shadow(0 3px 0 rgba(12,12,30,.35)) drop-shadow(0 6px 8px rgba(0,0,0,.25))}
 body.mascot-out #mascot img,body.mascot-out #mascot svg{width:100%;height:100%;object-fit:contain}
 body.mascot-out.ended #mascot{display:none}
@@ -309,7 +309,7 @@ body.mascot-out #mascot.mx-sad{animation:mxsad2 .45s}
 @keyframes mxsad2{20%,60%{transform:translateX(-.7vmin)}40%,80%{transform:translateX(.7vmin)}}
 @media (orientation:landscape){body.mascot-out #hud{padding-left:2vmin!important}body.mascot-out #mascot#mascot{width:min(18vmin,80px);height:min(18vmin,80px)}}
 
-/* Bitiş ekranı: üstte maskot (tek başına), ortada CTA, altında kavisli animasyonlu yıldızlar, en altta oyun kartı. Yıldızlar ve maskot artık üst üste binmez. */
+/* End screen: mascot at top (alone), CTA in middle, curved animated stars below, game card at the very bottom. Stars and mascot no longer overlap. */
 #jx-stars{background:none;box-shadow:none;gap:2.4vmin;align-items:center;filter:drop-shadow(0 0 10px rgba(255,210,63,.45))}
 #jx-stars svg:nth-child(2){margin-top:0}
 @keyframes jxstar{0%{opacity:0;transform:translateY(var(--y,0)) scale(0) rotate(-140deg)}55%{opacity:1;transform:translateY(var(--y,0)) scale(calc(var(--s,1) * 1.4)) rotate(calc(var(--r,0deg) + 12deg))}100%{opacity:1;transform:translateY(var(--y,0)) scale(var(--s,1)) rotate(var(--r,0deg))}}
@@ -322,7 +322,7 @@ body.mascot-out #mascot.mx-sad{animation:mxsad2 .45s}
 @media not all and (orientation:landscape){#hero{top:13%;width:min(40vmin,190px);height:min(40vmin,190px);margin-left:calc(min(40vmin,190px) / -2)}#jx-stars{top:76.5%}#jx-end{top:88%}}
 #jx-stars::before{content:"";position:absolute;inset:-3vmin -6vmin;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(8,12,30,.62),rgba(8,12,30,.38) 62%,rgba(8,12,30,0));pointer-events:none}
 
-/* hyper-casual: CTA düz sarı hap (görselsiz), bitişteki büyük boyutta bozulmaz; mascotsuz kayıpta jenerik jöle yüz yok */
+/* hyper-casual: CTA is a flat yellow pill (no visuals), does not break at large end size; no generic jelly face on loss without mascots */
 body.pk-flat #cta{background:#ffd93b!important;border:0!important;box-shadow:0 6px 0 #e3a400!important;border-radius:36px!important}
 body.pk-flat #cta::after,body.pk-flat #cta::before{display:none!important}
 #hero.tryagain{display:flex;align-items:flex-end;justify-content:center;padding-bottom:1.2vmin;box-sizing:border-box;filter:none;animation:none}

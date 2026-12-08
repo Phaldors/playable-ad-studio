@@ -1,21 +1,21 @@
-"""Top at, devir: kanonla blok kulelerini devir. Izgara tabanlı, deterministik yıkım (aynı tohum = aynı oyun): normal bloklar tek vuruşta, uzun çubuklar boyu kadar vuruşta,
-taş bloklar (ağır) iki kat dayanıklı; kavanozlar tek vuruşta kırılır; altı boşalan blok düşer, düşen kavanoz ve (taş ise) hafif blok ezilir. Hedefe atış limiti içinde ulaş."""
+"""Throw ball, knock down: knock down block towers with a cannon. Grid-based, deterministic destruction (same seed = same game): normal blocks in one hit, long rods in hits equal to their length,
+stone blocks (heavy) are twice as durable; jars break in one hit; blocks with empty bottoms fall, falling jars and (if stone) light blocks are crushed. Reach the target within the shot limit."""
 from pydantic import BaseModel, Field
 
 from studio.registry import ModuleSpec
 
 
 class Params(BaseModel):
-    towers: int = Field(ge=1, le=3)       # kule sayısı
-    cols: int = Field(ge=2, le=5)         # kule başına sütun
-    rows: int = Field(ge=3, le=7)         # kule yüksekliği (hücre)
-    shots: int = Field(ge=2, le=6)        # top sayısı
-    goal: int = Field(ge=50, le=100)      # temizlenmesi gereken hücre yüzdesi
-    stone: int = Field(ge=0, le=4)        # ağır taş blok sayısı
-    bars: int = Field(ge=0, le=4)         # uzun çubuk sayısı
-    jars: int = Field(ge=0, le=10)        # kavanoz sayısı
-    env: int = Field(default=0, ge=0, le=1)       # ortam: 0 çayır, 1 karlı buz
-    layout: int = Field(default=0, ge=0, le=4)   # kule deseni (0 otomatik, 1 tam, 2 sütunlar, 3 köprü, 4 piramit)
+    towers: int = Field(ge=1, le=3)       # number of towers
+    cols: int = Field(ge=2, le=5)         # column per tower
+    rows: int = Field(ge=3, le=7)         # tower height (cell)
+    shots: int = Field(ge=2, le=6)        # top count
+    goal: int = Field(ge=50, le=100)      # percentage of cells to clear
+    stone: int = Field(ge=0, le=4)        # heavy stone block count
+    bars: int = Field(ge=0, le=4)         # long bar count
+    jars: int = Field(ge=0, le=10)        # jar count
+    env: int = Field(default=0, ge=0, le=1)       # environment: 0 meadow, 1 snowy ice
+    layout: int = Field(default=0, ge=0, le=4)   # tower pattern (0 auto, 1 full, 2 columns, 3 bridge, 4 pyramid)
 
 
 def validate(params: dict, difficulty: list) -> None:

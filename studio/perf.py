@@ -17,7 +17,7 @@ FRAMES = """(secs) => new Promise(res => { const d = []; let last = performance.
 
 
 def _frames(deltas: list[float]) -> list[float]:
-    """Kare süreleri: İLK ölçüm (başlatma gecikmesi) sıralamadan ÖNCE atılır; sonra sıralanır. (Eskiden sıralamadan sonra atılıyor, en küçük kare gidiyordu.)"""
+    """Frame durations: INITIAL measurement (startup latency) is taken BEFORE sorting; then it is sorted. (Previously taken after sorting, causing the smallest frame to be lost.)"""
     return sorted(deltas[1:] if len(deltas) > 2 else deltas)
 
 
@@ -35,7 +35,7 @@ def probe(browser, html_path, throttle: float = 4.0, seconds: float = 3.0, viewp
         page.wait_for_timeout(600)
         load_lt = page.evaluate("window.__lt.reduce((a, e) => a + e[1], 0)")
         handle = page.evaluate_handle(FRAMES, seconds)
-        for gx, gy in [(0.3, 0.4), (0.5, 0.5), (0.7, 0.4), (0.4, 0.6), (0.6, 0.35), (0.5, 0.45)]:     # oynanış sırasında kare süresi: dokunuşlar
+        for gx, gy in [(0.3, 0.4), (0.5, 0.5), (0.7, 0.4), (0.4, 0.6), (0.6, 0.35), (0.5, 0.45)]:     # frame time during gameplay: touches
             page.touchscreen.tap(viewport[0] * gx, viewport[1] * gy)
             page.wait_for_timeout(int(seconds * 1000 / 7))
         d = handle.json_value()

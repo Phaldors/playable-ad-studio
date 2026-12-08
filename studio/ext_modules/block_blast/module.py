@@ -1,14 +1,14 @@
-"""Block-blast: parçaları ızgaraya sürükle, dolan satır/sütun temizlenir; hedef kadar çizgi temizle. İlk hamlede bir çizgi tamamlanabilir (garanti); parça yerleşemezse oyun kaybedilir."""
+"""Block-blast: drag pieces to the grid, full rows/columns are cleared; clear as many lines as the target. A line can be completed on the first move (guaranteed); if a piece cannot be placed, the game is lost."""
 from pydantic import BaseModel, Field
 
 from studio.registry import ModuleSpec
 
 
 class Params(BaseModel):
-    size: int = Field(ge=6, le=8)                            # ızgara boyutu (size x size)
-    goal_lines: int = Field(ge=2, le=6)                      # temizlenecek çizgi sayısı
-    prefill: float = Field(ge=0.05, le=0.4)                  # başlangıçta dolu hücre oranı (yüksek = daha zor)
-    slack: int = Field(ge=1, le=8)                           # akıllı botun gereken parça sayısının üstüne ek parça (düşük = daha zor)
+    size: int = Field(ge=6, le=8)                            # grid size (size x size)
+    goal_lines: int = Field(ge=2, le=6)                      # number of lines to clear
+    prefill: float = Field(ge=0.05, le=0.4)                  # initial full cell ratio (high = harder)
+    slack: int = Field(ge=1, le=8)                           # extra piece above the required number of pieces for the smart bot (lower = harder)
 
 
 def validate(params: dict, difficulty: list) -> None:

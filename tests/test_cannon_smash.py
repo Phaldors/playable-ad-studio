@@ -1,4 +1,4 @@
-"""cannon_smash (3B top atışlı kule yıkma): derlenmiş dosya kaynakla uyumlu, oyun mantığı kuralları, kapılar."""
+"""cannon_smash (3D cannon shot tower destruction): compiled file compatible with source, game logic rules, gates."""
 import subprocess
 import sys
 from pathlib import Path
@@ -17,8 +17,8 @@ def test_built_file_matches_sources():
 def test_only_jars_shatter_blocks_topple():
     src = (MOD / "cannon_smash.src.js").read_text()
     logic = (MOD / "cannon_smash.logic.js").read_text()
-    assert "it.k === 'j'" in logic and "shatter" in logic   # yalnız kavanoz kırılır; diğer bloklar fizikle devrilir
-    assert "var cur = anims; anims = [];" in src            # animasyon içinden eklenen animasyonlar kaybolmamalı
+    assert "it.k === 'j'" in logic and "shatter" in logic   # only jar breaks; other blocks tip over with physics
+    assert "var cur = anims; anims = [];" in src            # animations added from within an animation should not be lost
 
 
 def test_example_config_passes_gates(tmp_path):
@@ -55,7 +55,7 @@ const fs = require('fs'); global.Matter = require(%r);
 eval(fs.readFileSync(%r, 'utf8') + ';global.CSLogic = CSLogic;');
 const P = {towers: 2, cols: 3, rows: 5, shots: 4, goal: 70, stone: 2, bars: 1, jars: 3};
 const run = (layout) => { const L = CSLogic.makeLayout({...P, layout}, CSLogic.rngOf(5)), w = new CSLogic.World(L);
-  for (let i = 0; i < 90; i++) w.step(); const idle = w.cleared();                        // dokunulmayan kule 90 adımda kıpırdamaz
+  for (let i = 0; i < 90; i++) w.step(); const idle = w.cleared();                        // an untouched tower does not move in 90 steps
   const b = w.bestShot(6); w.hit(b.t, b.lx, b.ly); w.runToRest(420); return [idle, w.cleared(), Math.round(w.items[3].body.position.x * 1000)]; };
 const out = [1, 2, 3, 4].map(l => JSON.stringify([run(l), run(l)]));
 console.log(JSON.stringify(out.map(o => { const [a, b] = JSON.parse(o); return a[0] === 0 && JSON.stringify(a) === JSON.stringify(b); })));
@@ -65,7 +65,7 @@ console.log(JSON.stringify(out.map(o => { const [a, b] = JSON.parse(o); return a
 
 
 def test_no_block_is_left_floating_and_layouts_stand_on_their_own():
-    """Regresyon: uyuyan fizik gövdeleri desteksiz kalınca havada asılıyordu (180 atışın 129'u); köprü diziliminin orta bloğu baştan boşluktaydı."""
+    """Regression: sleeping physics bodies remained suspended in mid-air when unsupported (129 out of 180 shots); the middle block of the bridge layout was empty from the start."""
     import re
     import shutil
     import subprocess
@@ -82,7 +82,7 @@ def test_no_block_is_left_floating_and_layouts_stand_on_their_own():
 
 
 def test_can_keep_firing_while_blocks_are_still_moving(tmp_path):
-    """Regresyon: atış, fiziğin tamamen durmasını bekliyordu; titreyen enkaz yüzünden ikinci atış hiç açılmayabiliyordu."""
+    """Regression: shooting was waiting for physics to stop completely; the second shot might not trigger at all due to shaking debris."""
     from playwright.sync_api import sync_playwright
 
     from studio.config import validate_config

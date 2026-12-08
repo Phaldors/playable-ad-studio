@@ -1,5 +1,5 @@
-"""Spike 008: playtest ajanı ölçümü. 2 model (qwen3-vl 8B/32B instruct) x (8 modül + 6 kusur örneği). Tek frozen koşu, artımlı (yeniden çalıştırılırsa biteni atlar).
-Kullanım: python run.py   Çıktı: data/results.jsonl, data/reports/<model>__<ad>.json, data/frames/..."""
+"""Spike 008: playtest agent measurement. 2 models (qwen3-vl 8B/32B instruct) x (8 modules + 6 defect examples). Single frozen run, incremental (skips finished ones if rerun).
+Usage: python run.py   Output: data/results.jsonl, data/reports/<model>__<name>.json, data/frames/..."""
 import json
 import sys
 import time
@@ -34,7 +34,7 @@ def mutant(module, old, new):
     return h.replace(old, new)
 
 
-# ad -> (html, beklenen araç bulgusu | None (araç yakalayamaz: zor vaka), açıklama)
+# ad -> (html, expected tool finding | None (tool cannot catch: hard case), description)
 DEFECTS = {
     "bad_static": (VARIANTS["bad_static"][0], "unresponsive", "tıklanınca hiçbir şey olmayan sayfa"),
     "bad_console_error": (VARIANTS["bad_console_error"][0], "js_error", "yüklenirken JS hatası"),

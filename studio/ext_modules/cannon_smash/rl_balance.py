@@ -1,6 +1,6 @@
-"""Tweaker "Auto-Balance" simülatörü: oyunun GERÇEK mantık + fizik kodunu (cannon_smash.logic.js, Matter.js) Node'da, çok tohumla çalıştırır.
-Rastgele oyuncu = rastgele bir bloğa atış; usta oyuncu = açgözlü en iyi atış (oyundaki ipucu botu). Tahmin formülü değil: oyunun kendi fiziği.
-Kazanma = `shots` atışta hücrelerin goal%'sinin temizlenmesi (platformdan düşen veya kırılan kavanoz)."""
+"""Tweaker "Auto-Balance" simulator: runs the game's REAL logic + physics code (cannon_smash.logic.js, Matter.js) in Node over many seeds.
+Random player = shoots a random block; skilled player = greedy best shot (the in-game hint bot). Not a formula estimate: the game's own physics.
+Winning = clearing goal% of the cells within `shots` shots (a jar that falls off the platform or breaks)."""
 import json
 import shutil
 import subprocess
@@ -30,7 +30,7 @@ for (let s = 1; s <= NG; s++) if (play(s, true)) gw++;
 console.log(JSON.stringify({ rw: rw / NR * 100, gw: gw / NG * 100 }));
 """
 
-PRESETS = {"easy": {"shots": 5, "goal": 70}, "sweet_spot": {"shots": 4, "goal": 75}, "hard": {"shots": 4, "goal": 85}}   # ölçüldü (2 kule 3x5, desen otomatik): usta oyuncu ~%90 / ~%79 / ~%36
+PRESETS = {"easy": {"shots": 5, "goal": 70}, "sweet_spot": {"shots": 4, "goal": 75}, "hard": {"shots": 4, "goal": 85}}   # measured (2 towers 3x5, auto pattern): master player ~90% / ~79% / ~36%
 
 
 def _sim(params: dict) -> tuple[float, float]:

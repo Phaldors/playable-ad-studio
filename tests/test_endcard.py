@@ -1,4 +1,4 @@
-"""Bitiş kartı (ikon + oyun adı): kazanma ve kayıpta çıkar, CTA'yı örtmez, ekrandan taşmaz, kapatılabilir, logo varsa çıkmaz."""
+"""End card (icon + game name): appears on win and loss, does not cover CTA, does not overflow screen, is closable, does not appear if logo exists."""
 import copy
 
 import pytest
@@ -35,10 +35,10 @@ def end(pg, lost=False):
 
 @pytest.mark.parametrize("lost", [False, True])
 def test_card_shows_title_and_icon_on_win_and_loss(browser, lost):
-    pg = page(browser); assert pg.evaluate("document.getElementById('jx-end') === null")        # oyun sırasında yok
+    pg = page(browser); assert pg.evaluate("document.getElementById('jx-end') === null")        # not present during game
     end(pg, lost)
     assert pg.evaluate("document.querySelector('#jx-end .jx-name').textContent") == EXAMPLES["tap_score"]["texts"]["title"]
-    assert pg.evaluate("document.querySelector('#jx-end .jx-ico').innerHTML.length") > 20       # çizilmiş ikon (svg) ya da baş harf
+    assert pg.evaluate("document.querySelector('#jx-end .jx-ico').innerHTML.length") > 20       # drawn icon (svg) or initial
     pg.close()
 
 
@@ -67,7 +67,7 @@ def test_switch_off_and_logo_suppress_the_card(browser):
     off = page(browser, juice={"endcard": False}); end(off)
     assert off.evaluate("document.getElementById('jx-end') === null"); off.close()
     pg = page(browser)
-    pg.evaluate("Assets.has = function(r){ return r === 'logo'; }")                              # sanatçı logosu var: assets.js onu gösterir, bu kart çıkmaz
+    pg.evaluate("Assets.has = function(r){ return r === 'logo'; }")                              # artist logo exists: assets.js shows it, this card does not appear
     end(pg)
     assert pg.evaluate("document.getElementById('jx-end') === null"); pg.close()
 

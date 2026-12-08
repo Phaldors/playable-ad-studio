@@ -26,7 +26,7 @@ details{margin-top:10px} summary{cursor:pointer;color:var(--mut)} .msg{padding:3
 <header><b>Altın set etiketleme</b><span id="phase"></span><div class="bar"><i id="prog"></i></div><span id="count"></span></header>
 <div id="app"></div>
 <script>
-var FAZ = 9;   // denetim turu: ana etiket fazı değil; önceki cevaplar ÖNDOLDURULMAZ (kör yeniden etiketleme)
+var FAZ = 9;   // audit round: not the main labelling phase; earlier answers are NOT pre-filled (blind relabelling)
 var st = null, idx = 0, cur = null, t0 = 0, play = false;
 var Q = [
  ['hook_clear', 'Hook (kısa talimat) ve ekran, oyuncuya ne yapacağını ilk 3 saniyede anlatıyor mu?', [['evet','Evet'],['kismen','Kısmen'],['hayir','Hayır']],

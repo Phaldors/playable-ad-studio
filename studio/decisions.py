@@ -11,7 +11,7 @@ from pathlib import Path
 MIN_PER_CLASS = 30
 
 
-from .abresults import wilson   # tek uygulama (eskiden burada bir kopya vardı)
+from .abresults import wilson   # single app (there used to be a copy here)
 
 
 def load_rows(runs_dir: str | Path) -> list[dict]:
@@ -27,7 +27,7 @@ def load_rows(runs_dir: str | Path) -> list[dict]:
                     r = json.loads(line)
                 except json.JSONDecodeError:
                     continue
-                if not isinstance(r, dict) or "variant" not in r or "decision" not in r:    # bozuk/eski kayıt tüm raporu düşürmesin
+                if not isinstance(r, dict) or "variant" not in r or "decision" not in r:    # broken/old record should not drop the entire report
                     continue
                 last[r["variant"]] = r
         man = json.loads((d / "manifest.json").read_text()) if (d / "manifest.json").exists() else {}

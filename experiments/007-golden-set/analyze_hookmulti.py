@@ -1,4 +1,4 @@
-"""Tek kare vs çok kare, aynı 42 öğe, aynı insan etiketi (hook_match). Kullanım: python analyze_hookmulti.py"""
+"""Single frame vs multi-frame, same 42 items, same human label (hook_match). Usage: python analyze_hookmulti.py"""
 import collections, json, math
 from pathlib import Path
 HERE = Path(__file__).parent; DATA = HERE / "data"; M = "qwen3-vl_32b-instruct"

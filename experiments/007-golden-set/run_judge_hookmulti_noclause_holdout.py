@@ -1,5 +1,5 @@
-"""Altın set, üçüncü deney: hook–oyun uyumu, ÇOK KARELİ, ABLASYON (gevşetici "plausible action" cümlesi YOK). Yargıç 4 kare görür (ilk kare + otomatik test oyuncusuyla 3 oyun karesi; bkz. capture_frames.py) + oyun adı + başlık + hook.
-Görmediği: brief mekaniği, marka kuralları, kaynak türü, insan etiketi. Tek frozen koşu. Çıktı: data/judge_hookmulti_noclause_holdout__<model>.json"""
+"""Gold set, third experiment: hook–game alignment, MULTI-FRAME, ABLATION (no relaxing "plausible action" sentence). Judge sees 4 frames (first frame + 3 game frames with automatic test player; see capture_frames.py) + game name + title + hook.
+Does not see: brief mechanic, brand rules, source type, human label. Single frozen run. Output: data/judge_hookmulti_noclause_holdout__<model>.json"""
 import base64, json, sys, time, urllib.request
 from pathlib import Path
 
@@ -44,7 +44,7 @@ print("model kimliği:", ident, flush=True)
 public = {i["id"]: i for i in json.loads((DATA / "items_public.json").read_text())}
 ids = [json.loads(l)["id"] for l in (HERE / "labels" / "hook_match.jsonl").read_text().splitlines() if l.strip()]
 HOLD = [i for i in json.loads((DATA / "items_public.json").read_text())][42:]
-ids = [i for i in ids if i in {h["id"] for h in HOLD}]   # doğrulama: yalnız g43-g60 (tek fark)
+ids = [i for i in ids if i in {h["id"] for h in HOLD}]   # validation: only g43-g60 (single difference)
 out = DATA / f"judge_hookmulti_noclause_holdout__{MODEL.replace(':', '_').replace('/', '_')}.json"
 rows = []
 for n, iid in enumerate(ids, 1):

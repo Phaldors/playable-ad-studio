@@ -1,6 +1,6 @@
-"""İndirilen OFL fontlarını playable'a gömmek için küçültür (Bold'a sabitle, Latin + Latin Ek-A + noktalama), iç adı nötr bir adla değiştirir
-(Orbitron "Reserved Font Name" ilan eder; değiştirilmiş sürüm o adla dağıtılamaz), telif/lisans kayıtlarını korur.
-Kullanım: python -I scripts/build_fonts.py   Girdi: studio/assets/fonts/src/*.ttf (+OFL-*.txt)   Çıktı: studio/assets/fonts/<anahtar>.woff2 + COVERAGE.json"""
+"""Shrinks downloaded OFL fonts to embed in playable (fix to Bold, Latin + Latin Ext-A + punctuation), renames internal name to a neutral name
+(Orbitron declares "Reserved Font Name"; modified version cannot be distributed with that name), preserves copyright/license records.
+Usage: python -I scripts/build_fonts.py   Input: studio/assets/fonts/src/*.ttf (+OFL-*.txt)   Output: studio/assets/fonts/<key>.woff2 + COVERAGE.json"""
 import json
 from pathlib import Path
 
@@ -11,7 +11,7 @@ from fontTools.varLib import instancer
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "studio/assets/fonts/src"
 OUT = ROOT / "studio/assets/fonts"
-# anahtar -> (kaynak dosya, değişken eksen ayarı | None, nötr iç ad)
+# key -> (source file, variable axis setting | None, neutral internal name)
 FONTS = {
     "rounded": ("Fredoka.ttf", {"wght": 700, "wdth": 100}, "Ad Rounded"),
     "chunky": ("LilitaOne.ttf", None, "Ad Chunky"),
@@ -33,7 +33,7 @@ for key, (fn, axes, name) in FONTS.items():
     sub = subset.Subsetter(opts); sub.populate(unicodes=UNICODES); sub.subset(f)
     names = f["name"]
     for rec in list(names.names):
-        if rec.nameID in (1, 3, 4, 6, 16, 17, 21, 22):          # ad kayıtları nötrleşir; 0 (telif), 13/14 (lisans) korunur
+        if rec.nameID in (1, 3, 4, 6, 16, 17, 21, 22):          # ad records are neutralized; 0 (copyright), 13/14 (license) are preserved
             names.removeNames(nameID=rec.nameID)
     for pid, eid, lid in ((3, 1, 0x409), (1, 0, 0)):
         names.setName(name, 1, pid, eid, lid); names.setName("Regular", 2, pid, eid, lid); names.setName(name + " Bold", 4, pid, eid, lid); names.setName(name.replace(" ", "") + "-Bold", 6, pid, eid, lid)

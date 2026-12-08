@@ -1,4 +1,4 @@
-"""Odd One Out modülü: şema kuralları, tohumlu tur planı, oynanış (doğru/yanlış dokunuş, büyüme, kazanma/kaybetme), varyantlar. Yerleşik kapı testleri SPEC.example ile ayrıca koşar."""
+"""Odd One Out module: schema rules, seeded turn plan, gameplay (correct/wrong touch, growth, win/loss), variants. Built-in gate tests run separately with SPEC.example."""
 import copy
 
 import pytest
@@ -52,11 +52,11 @@ def test_plan_is_deterministic_and_grows_every_two_rounds(browser):
     a, b = page(browser), page(browser)
     pa, pb = a.evaluate("window.__ad.plan()"), b.evaluate("window.__ad.plan()")
     assert pa == pb and len(pa) == 6
-    assert [p["side"] for p in pa] == [3, 3, 4, 4, 5, 5]                                        # start 3, her iki turda +1, en çok max_side 5
+    assert [p["side"] for p in pa] == [3, 3, 4, 4, 5, 5]                                        # start 3, +1 in both rounds, max max_side 5
     assert all(0 <= p["at"] < p["side"] ** 2 and p["base"] != p["odd"] for p in pa)
     other = copy.deepcopy(EXAMPLES["odd_one"]); other["seed"] = 99
     c = browser.new_page(); c.set_content(render_html(validate_config(other)[0])); c.wait_for_timeout(400)
-    assert c.evaluate("window.__ad.plan()") != pa                                               # farklı tohum farklı oyun
+    assert c.evaluate("window.__ad.plan()") != pa                                               # different seed different game
     for p in (a, b, c):
         p.close()
 
@@ -87,22 +87,22 @@ def test_wrong_taps_cost_lives_then_lose(browser):
     click(pg, y, x); assert pg.evaluate("window.__ad.lives()") == 0 and pg.evaluate("window.__ad.over()")
     assert pg.evaluate("document.body.classList.contains('lost')")
     o = pg.evaluate("window.__ad.odd()"); click(pg, o[0], o[1])
-    assert not pg.evaluate("window.__ad.solved()")                                              # kaybettikten sonra puan yok
+    assert not pg.evaluate("window.__ad.solved()")                                              # no score after losing
     pg.close()
 
 
 def test_taps_are_ignored_while_the_next_round_loads(browser):
     pg = page(browser)
     o = pg.evaluate("window.__ad.odd()")
-    click(pg, o[0], o[1])                                                                       # doğru: 480 ms geçiş başlar
+    click(pg, o[0], o[1])                                                                       # correct: 480 ms transition starts
     y, x = (0, 0)
-    pg.evaluate(f"window.__ad.tap({y}, {x})")                                                   # geçişte yanlış dokunuş sayılmaz
+    pg.evaluate(f"window.__ad.tap({y}, {x})")                                                   # wrong touch during transition does not count
     assert pg.evaluate("window.__ad.lives()") == 3 and pg.evaluate("window.__ad.found()") == 1
     pg.close()
 
 
 def test_idle_page_does_not_change_before_first_tap(browser):
-    pg = page(browser, juice={"hand": False})                                                   # öğretici el 1.4 sn sonra çıkar (tasarım gereği, izinli); asıl kural: oyunun kendisi kıpırdamaz
+    pg = page(browser, juice={"hand": False})                                                   # tutorial hand disappears after 1.4s (by design, permitted); main rule: the game itself does not move
     a = pg.screenshot(); pg.wait_for_timeout(1800); b = pg.screenshot()
     assert a == b
     pg.close()

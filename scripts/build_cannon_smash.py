@@ -1,5 +1,5 @@
-"""cannon_smash.js = three.min.js + matter.min.js (ikisi MIT, ayrı dosyalar) + mantık (cannon_smash.logic.js) + 3D oyun kaynağı (cannon_smash.src.js). Registry yalnız <ad>.js okur; bu betik ikisini birleştirir.
-Kullanım: python scripts/build_cannon_smash.py   (kaynak değişince yeniden çalıştır; tests/test_cannon_smash.py güncelliği denetler)"""
+"""cannon_smash.js = three.min.js + matter.min.js (both MIT, separate files) + logic (cannon_smash.logic.js) + 3D game source (cannon_smash.src.js). Registry only reads <name>.js; this script merges the two.
+Usage: python scripts/build_cannon_smash.py   (rerun when source changes; tests/test_cannon_smash.py checks freshness)"""
 from pathlib import Path
 
 PARTS = ("three.min.js", "matter.min.js", "cannon_smash.logic.js", "cannon_smash.src.js")

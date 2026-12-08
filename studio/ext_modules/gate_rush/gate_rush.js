@@ -6,14 +6,14 @@
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   var OPS = P.mul ? ['+', 'x', '-', '/'] : ['+', '-'], SIGN = { '+': '+', 'x': '×', '-': '−', '/': '÷' };
 
-  // ---- kapılar ve oyun hesabı
+  // ---- gates and game arithmetic
   function val(op){ if(op === '+'){ return 2 + Math.floor(rnd() * 19); } if(op === '-'){ return 2 + Math.floor(rnd() * 13); } if(op === 'x'){ return 2 + Math.floor(rnd() * 2); } return 2; }
   function apply(c, g){ if(g.op === '+'){ return c + g.v; } if(g.op === '-'){ return Math.max(0, c - g.v); } if(g.op === 'x'){ return c * g.v; } return Math.floor(c / g.v); }
   function good(g){ return g.op === '+' || g.op === 'x'; }
   function makeRows(){ var rows = []; for(var r = 0; r < P.rows; r++){ var row = []; while(row.length < 2){ var op = OPS[Math.floor(rnd() * OPS.length)], g = { op: op, v: val(op) }; if(!row.some(function(o){ return o.op === g.op && o.v === g.v; })){ row.push(g); } } rows.push(row); } return rows; }
   function bestFrom(rows, i, c){ if(i >= rows.length){ return c; } return Math.max(bestFrom(rows, i + 1, apply(c, rows[i][0])), bestFrom(rows, i + 1, apply(c, rows[i][1]))); }
   function finals(rows){ var out = [[P.start, []]]; rows.forEach(function(row){ var nx = []; out.forEach(function(o){ row.forEach(function(g, k){ nx.push([apply(o[0], g), o[1].concat(k)]); }); }); out = nx; }); return out; }
-  // ---- üretim: simülasyonla zorluk. En iyi yol patronu yener (boss < opt); rastgele yolla kazanma oranı en çok %50 ve her satırda iki kapı farklı sonuç verir.
+  // ---- production: difficulty via simulation. Best path beats boss (boss < opt); random path win rate is max 50% and two different gates per row give different results.
   function gen(){
     var best = null;
     for(var a = 0; a < 400; a++){
@@ -29,7 +29,7 @@
   }
   var PLAN = gen(), ROWS = PLAN.rows, BOSS = PLAN.boss, crowd = P.start, ri = 0, busy = false, over = false, won = false, picked = [];
 
-  // ---- görünüm
+  // ---- view
   var wrap = document.createElement('div'); wrap.className = 'gr-wrap'; field.appendChild(wrap); var lane = document.createElement('div'); lane.className = 'gr-lane'; wrap.appendChild(lane);
   var bossEl = document.createElement('div'); bossEl.className = 'gr-boss'; var bossIcon = (P.boss_emoji && P.boss_emoji[0]) || '🐻';
   bossEl.innerHTML = '<div class="gr-bi">' + ((window.Assets && Assets.has('obstacle')) ? Assets.img(Assets.pick('obstacle', 0)) : Icons.html(bossIcon, 90)) + '</div><div class="gr-bn">' + BOSS + '</div>'; wrap.appendChild(bossEl);

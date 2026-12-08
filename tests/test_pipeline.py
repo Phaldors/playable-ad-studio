@@ -1,4 +1,4 @@
-"""Tek komutlu hat (orkestratör + inceleme hazırlığı + rapor): sahte LLM, tarayıcısız/Ollama'sız (judge=False)."""
+"""Single-command pipeline (orchestrator + review preparation + report): fake LLM, no browser/Ollama (judge=False)."""
 import copy
 import json
 
@@ -47,7 +47,7 @@ def test_pipeline_writes_run_review_report_and_pipeline_json(tmp_path):
     for f in ("index.html", "config.json", "manifest.json", "pipeline.json", "report.md", "review/review.json"):
         assert (out / f).exists(), f
     rev = json.loads((out / "review" / "review.json").read_text())
-    assert len(rev["variants"]) == len(m["variants"]) and all(v["stale"] is False for v in rev["variants"])   # taze üretim: eski şablon uyarısı yok
+    assert len(rev["variants"]) == len(m["variants"]) and all(v["stale"] is False for v in rev["variants"])   # fresh build: no old template warning
     rep = (out / "report.md").read_text()
     assert "Fruit Match" in rep and "memory" in rep and "G1–G17" in rep and "python -m studio.pipeline X" in rep and "yapay zekâ uyarısıdır" in rep
     p = json.loads((out / "pipeline.json").read_text())
@@ -55,11 +55,11 @@ def test_pipeline_writes_run_review_report_and_pipeline_json(tmp_path):
 
 
 def test_report_lists_repairs_and_flags_brand_hits(tmp_path):
-    bad = good(); bad["texts"]["hook"] = "Gambling made fun!"        # yasaklı ifade: ilk deneme reddedilir, onarılır
+    bad = good(); bad["texts"]["hook"] = "Gambling made fun!"        # forbidden expression: first attempt rejected, repaired
     m = go(tmp_path, FakeLLM([bad, good()]))
     rep = (m["out"] and open(m["out"] + "/report.md").read())
     assert "1 reddedildi" in rep and "deneme 1 reddedildi" in rep
-    # yasaklı ifade uyarısı tablosu: sonradan elle bozulmuş varyant yakalanır
+    # forbidden expression warning list: detects variants manually corrupted later
     from pathlib import Path
     out = Path(m["out"])
     cfgp = out / "variants" / "v01.config.json"
@@ -78,18 +78,18 @@ def test_refuses_to_overwrite_run_with_human_decisions_and_force_backs_up(tmp_pa
     (out / "decisions.jsonl").write_text(json.dumps({"variant": "v00", "decision": "kabul"}) + "\n")
     with pytest.raises(FileExistsError, match="insan kararı"):
         go(tmp_path, FakeLLM([good()]))
-    assert (out / "decisions.jsonl").exists()                           # dokunulmadı
+    assert (out / "decisions.jsonl").exists()                           # untouched
     go(tmp_path, FakeLLM([good()]), force=True)
     backups = list(tmp_path.glob(out.name + ".old-*"))
-    assert len(backups) == 1 and (backups[0] / "decisions.jsonl").exists()  # insan kararı yedekte
-    assert not (out / "decisions.jsonl").exists()                        # yeni çıktı temiz
+    assert len(backups) == 1 and (backups[0] / "decisions.jsonl").exists()  # human decision on standby
+    assert not (out / "decisions.jsonl").exists()                        # new output is clean
 
 
 def test_failed_orchestration_still_writes_a_report(tmp_path):
     bad = good(); bad["texts"]["hook"] = "Gambling x"
-    m = go(tmp_path, FakeLLM([bad]))                                      # onarılamaz: config_failed
+    m = go(tmp_path, FakeLLM([bad]))                                      # unrecoverable: config_failed
     assert m["status"] == "config_failed"
     rep = open(m["out"] + "/report.md").read()
     assert "Hat durdu" in rep and not (open(m["out"] + "/manifest.json").read() == "")
     from pathlib import Path
-    assert not (Path(m["out"]) / "review").exists()                       # başarısız hatta inceleme hazırlığı yapılmaz
+    assert not (Path(m["out"]) / "review").exists()                       # failure even if no review preparation is made

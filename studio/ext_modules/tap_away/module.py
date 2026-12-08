@@ -1,4 +1,4 @@
-"""Parking Jam (tap-away): otoparkta sıkışmış arabalar (2-3 hücre uzunlukta, üstten görünüş). Her araba yalnızca baktığı yöne ilerler; önü boşsa dokununca çıkar, önü tıkalıysa can gider. Hepsini çıkar. Seviye tohumdan üretilir, çözülebilirliği doğrulanır (JS)."""
+"""Parking Jam (tap-away): cars stuck in a parking lot (2-3 cells long, top-down view). Each car only moves in the direction it faces; if the front is clear, it exits on touch; if the front is blocked, lives are lost. Clear them all. Level is generated from a seed, solvability is verified (JS)."""
 from pydantic import BaseModel, Field, field_validator
 
 from studio.config import _check_emojis
@@ -8,9 +8,9 @@ from studio.registry import ModuleSpec
 class Params(BaseModel):
     cols: int = Field(ge=4, le=6)
     rows: int = Field(ge=4, le=7)
-    fill: float = Field(ge=0.45, le=0.85)                    # otoparkın doluluk oranı (arabaların kapladığı hücre oranı; yüksek = daha zor)
-    lives: int = Field(ge=2, le=5)                           # tıkalı bloğa dokunma hakkı
-    emojis: list[str] = Field(min_length=2, max_length=4)    # araç teması: sayısı kaç araba rengi kullanılacağını belirler (2-4)
+    fill: float = Field(ge=0.45, le=0.85)                    # parking lot occupancy rate (ratio of cells occupied by cars; high = harder)
+    lives: int = Field(ge=2, le=5)                           # allowed taps on a blocked car
+    emojis: list[str] = Field(min_length=2, max_length=4)    # vehicle theme: determines how many car colors to use (2-4)
     _e = field_validator("emojis")(lambda cls, v: _check_emojis(v))
 
 

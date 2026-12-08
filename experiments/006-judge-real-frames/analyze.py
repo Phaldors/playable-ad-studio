@@ -1,4 +1,4 @@
-"""Spike 006 özeti: yargıcın gerçek playable karelerinde yakalama / iyi-kabul oranları (Wilson %95)."""
+"""Spike 006 summary: judge detection / good-acceptance rates on real playable frames (Wilson %95)."""
 import collections
 import json
 import math

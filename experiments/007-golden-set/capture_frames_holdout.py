@@ -1,7 +1,7 @@
-"""Çok kareli yargıç için kare yakalama. Her etiketli öğe için aynı protokol (yargıç görmeden):
-  kare 0 = mevcut ilk kare; sonra 3 tur otomatik 'test oyuncusu': her turda ~1.5 sn etkileşim, tur sonunda ekran görüntüsü (kare 1-3).
-Etkileşim: tıklanabilir öğelere dokunma (kapılardaki aday listesiyle aynı), alan ortasına dokunma; drag_drop için parçaları yuvalara sürükleme,
-catch için sepeti sağa-sola sürükleme (gerçek dokunma olayları). Kullanım: python capture_frames.py  -> data/frames/<id>_<k>.png"""
+"""Frame capture for multi-frame judge. Same protocol for each labeled item (without judge seeing):
+  frame 0 = current first frame; then 3 rounds of automatic 'test player': ~1.5s interaction per round, screenshot at end of round (frames 1-3).
+Interaction: tapping clickable items (same as candidate list in the gates), tapping center of area; dragging pieces to slots for drag_drop,
+dragging basket left-right for catch (real touch events). Usage: python capture_frames.py  -> data/frames/<id>_<k>.png"""
 import json, sys
 from pathlib import Path
 
@@ -16,7 +16,7 @@ DATA = HERE / "data"
 (DATA / "frames").mkdir(exist_ok=True)
 pub = {i["id"]: i for i in json.loads((DATA / "items_public.json").read_text())}
 ids = [json.loads(l)["id"] for l in (HERE / "labels" / "hook_match.jsonl").read_text().splitlines() if l.strip()]
-HOLD = [i["id"] for i in json.loads((DATA / "items_public.json").read_text())][42:]   # doğrulama: yalnız g43-g60 (tek fark)
+HOLD = [i["id"] for i in json.loads((DATA / "items_public.json").read_text())][42:]   # validation: only g43-g60 (single difference)
 ids = [i for i in ids if i in HOLD]
 
 CANDS = """() => { const out=[], seen=new Set(), cta=document.getElementById('cta');
@@ -35,7 +35,7 @@ def play_round(page, module, rnd):
     if module == "drag_drop":
         n = page.evaluate("window.__ad.n")
         for i in range(n):
-            if rnd == 0 and i >= 2 or rnd == 1 and i >= 3:   # tur başına birkaç parça: ilerleme kareler arasında görünsün
+            if rnd == 0 and i >= 2 or rnd == 1 and i >= 3:   # a few pieces per round: progress should appear between frames
                 break
             idx = i + (rnd * 2 if rnd else 0)
             if idx >= n:

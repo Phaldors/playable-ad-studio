@@ -5,7 +5,7 @@
   var seed = cfg.seed >>> 0;
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   var N = P.size, COLS = ['#ff5d8f', '#3a86ff', '#ffbe0b', '#2ecc71', '#9b5de5', '#ff8a3d', '#06d6a0'];
-  var USEP = !!window.Assets && Assets.count('tile') >= COLS.length;   // paket 7 blok verdiyse bloklar paket görselidir
+  var USEP = !!window.Assets && Assets.count('tile') >= COLS.length;   // if package gave 7 blocks, blocks are the package visual
   var SHAPES = [[[0, 0]], [[0, 0], [1, 0]], [[0, 0], [0, 1]], [[0, 0], [1, 0], [2, 0]], [[0, 0], [0, 1], [0, 2]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [1, 1]],
     [[0, 0], [1, 0], [2, 0], [0, 1]], [[0, 0], [1, 0], [2, 0], [2, 1]], [[0, 0], [1, 0], [2, 0], [3, 0]], [[0, 0], [0, 1], [0, 2], [0, 3]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]]];
   var grid = [], r, c; for(r = 0; r < N; r++){ grid.push([]); for(c = 0; c < N; c++){ grid[r].push(0); } }
@@ -15,7 +15,7 @@
   function anyFitG(g, sh){ for(var y = 0; y < N; y++){ for(var x = 0; x < N; x++){ if(fitsG(g, sh, x, y)){ return [x, y]; } } } return null; }
   function anyFit(sh){ return anyFitG(grid, sh); }
   function fullLines(g){ var rows = [], cols = [], i, j; for(i = 0; i < N; i++){ var rf = true, cf = true; for(j = 0; j < N; j++){ if(!g[i][j]){ rf = false; } if(!g[j][i]){ cf = false; } } if(rf){ rows.push(i); } if(cf){ cols.push(i); } } return { rows: rows, cols: cols }; }
-  // ---- başlangıç: rastgele dolgu (dolu çizgi yok) + bir satır tek parçayla tamamlanabilir (ilk hamlede ödül garantisi)
+  // ---- start: random fill (no full lines) + one row can be completed as a single piece (guaranteed reward on first move)
   var gapRow = Math.floor(rnd() * N), gapLen = 2 + Math.floor(rnd() * 2), gapAt = Math.floor(rnd() * (N - gapLen + 1)), first = [];
   for(r = 0; r < N; r++){ for(c = 0; c < N; c++){ if(r === gapRow){ grid[r][c] = (c >= gapAt && c < gapAt + gapLen) ? 0 : 1 + Math.floor(rnd() * COLS.length); } else if(rnd() < P.prefill){ grid[r][c] = 1 + Math.floor(rnd() * COLS.length); } } }
   for(r = 0; r < N; r++){ if(r !== gapRow){ var cnt = grid[r].filter(Boolean).length; if(cnt === N){ grid[r][Math.floor(rnd() * N)] = 0; } } }
@@ -23,7 +23,7 @@
   for(var k = 0; k < gapLen; k++){ first.push([k, 0]); }
   function trayRoll(){ var t = []; for(var a = 0; a < 30; a++){ t = []; for(var i = 0; i < 3; i++){ t.push({ sh: SHAPES[Math.floor(rnd() * SHAPES.length)], col: 1 + Math.floor(rnd() * COLS.length), used: false }); } if(t.some(function(p){ return anyFit(p.sh); })){ break; } } return t; }
   var tray = trayRoll(); tray[0] = { sh: first, col: tray[0].col, used: false };
-  // ---- zorluk: parça (yerleştirme) bütçesi = akıllı botun hedefe yetiştiği parça sayısı + slack. Rastgele oynayan çoğunlukla yetişemez.
+  // ---- difficulty: piece (placement) budget = number of pieces the smart bot reaches the target + slack. Random players mostly cannot reach it.
   function cloneG(g){ return g.map(function(row){ return row.slice(); }); }
   function simGame(policy){
     var save = seed, g = cloneG(grid), tr = tray.map(function(p){ return { sh: p.sh, used: false }; }), cl = 0, placed = 0, out = Infinity;
@@ -42,10 +42,10 @@
     seed = save; return out;
   }
   var smart = simGame('smart');
-  for(var fix = 0; fix < 4 && !isFinite(smart); fix++){ for(r = 0; r < N; r++){ for(c = 0; c < N; c++){ if(r !== gapRow && grid[r][c] && rnd() < 0.4){ grid[r][c] = 0; } } } smart = simGame('smart'); }    // akıllı bot bile yetişemiyorsa dolgu azaltılır
+  for(var fix = 0; fix < 4 && !isFinite(smart); fix++){ for(r = 0; r < N; r++){ for(c = 0; c < N; c++){ if(r !== gapRow && grid[r][c] && rnd() < 0.4){ grid[r][c] = 0; } } } smart = simGame('smart'); }    // if even the smart bot cannot reach, padding is reduced
   var need = isFinite(smart) ? smart : 12, slack = P.slack, rw = 0;
   function randWin(limit){ var w = 0; for(var t = 0; t < 40; t++){ if(simGame('random') <= limit){ w++; } } return w / 40; }
-  rw = randWin(need + slack); while(rw > 0.3 && slack > 1){ slack--; rw = randWin(need + slack); }       // rastgele oynayan çoğunlukla kazanıyorsa bütçeyi kıs
+  rw = randWin(need + slack); while(rw > 0.3 && slack > 1){ slack--; rw = randWin(need + slack); }       // if random player wins most of the time, cut the budget
   var piecesLeft = need + slack;
   var cleared = 0, won = false, over = false, busy = false;
 
@@ -54,7 +54,7 @@
   var cell = Math.floor(side ? Math.min((fh - 10 - gap * (N + 1)) / N, (fw - trayW - 40 - gap * (N + 1)) / N) : Math.min((fw - 18 - gap * (N + 1)) / N, (fh - trayH - topPad - 22 - gap * (N + 1)) / N)), bw = N * cell + (N + 1) * gap;
   var bLeft = side ? Math.max(6, (fw - bw - trayW - 24) / 2) : (fw - bw) / 2, bTop = side ? Math.max(4, (fh - bw) / 2) : topPad, trayLeft = side ? bLeft + bw + 22 : (fw - trayW) / 2;
   var bd = document.createElement('div'); bd.className = 'bb-board'; bd.style.cssText = 'left:' + (bLeft - 3) + 'px;top:' + (bTop - 3) + 'px;width:' + bw + 'px;height:' + bw + 'px'; field.appendChild(bd);
-  var CELL = window.Assets && Assets.byTag('item', 'cell')[0], FRAME = window.Assets && Assets.byTag('item', 'frame')[0];   // paket hücre ve çerçeve görseli
+  var CELL = window.Assets && Assets.byTag('item', 'cell')[0], FRAME = window.Assets && Assets.byTag('item', 'frame')[0];   // package cell and frame visual
   if(CELL){ bd.classList.add('pkb'); bd.style.setProperty('--cell', 'url(' + CELL.src + ')'); }
   if(FRAME){ bd.classList.add('pkf'); bd.style.setProperty('--frame', 'url(' + FRAME.src + ')'); }
   var cells = []; for(r = 0; r < N; r++){ cells.push([]); for(c = 0; c < N; c++){ var d = document.createElement('div'); d.className = 'bb-c' + ((r + c) % 2 ? ' alt' : ''); d.style.cssText = 'width:' + cell + 'px;height:' + cell + 'px;left:' + (gap + c * (cell + gap)) + 'px;top:' + (gap + r * (cell + gap)) + 'px'; bd.appendChild(d); cells[r].push(d); } }
@@ -84,7 +84,7 @@
     setTimeout(function(){ if(p.parentNode){ p.parentNode.removeChild(p); } hudProg.classList.remove('bb-bump'); void hudProg.offsetWidth; hudProg.classList.add('bb-bump'); }, 430);
   }
   var trayEl = document.createElement('div'); trayEl.className = 'bb-tray'; trayEl.style.cssText = side ? ('left:' + trayLeft + 'px;top:4px;width:' + trayW + 'px;height:' + trayH + 'px') : ('left:' + trayLeft + 'px;top:' + (bTop + bw + 14) + 'px;width:' + trayW + 'px;height:' + trayH + 'px'); field.appendChild(trayEl);
-  var TRAYIMG = window.Assets && Assets.byTag('item', 'tray')[0]; if(TRAYIMG){ trayEl.classList.add('pkt'); trayEl.style.setProperty('--tray', 'url(' + TRAYIMG.src + ')'); }   // paket tepsi görseli
+  var TRAYIMG = window.Assets && Assets.byTag('item', 'tray')[0]; if(TRAYIMG){ trayEl.classList.add('pkt'); trayEl.style.setProperty('--tray', 'url(' + TRAYIMG.src + ')'); }   // package tray visual
   var mini = side ? Math.max(12, Math.floor(Math.min((trayH / 3 - 10) / 4, (trayW - 14) / 4))) : Math.max(14, Math.floor(Math.min((trayH - 12) / 4.2, (trayW / 3 - 14) / 4)));
   function paint(){ for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ var v = grid[r2][c2], el = cells[r2][c2]; el.className = 'bb-c' + ((r2 + c2) % 2 ? ' alt' : '') + (v ? ' on' : '') + (USEP && v ? ' pk' : ''); if(USEP){ if(v){ if(el.dataset.v !== String(v)){ el.dataset.v = v; el.innerHTML = Assets.img(Assets.pick('tile', v - 1)); } } else if(el.dataset.v){ el.dataset.v = ''; el.innerHTML = ''; } } else if(v){ Art.jelly(el, COLS[(v - 1) % COLS.length]); } if(!v){ el.style.removeProperty('--c'); el.style.background = ''; el.style.boxShadow = ''; } } }
     scoreEl.textContent = cleared + ' / ' + P.goal_lines;

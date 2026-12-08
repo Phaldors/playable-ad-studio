@@ -6,8 +6,8 @@
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   var N = P.chambers;
 
-  // ---- kurallar: pim çekilince oda içeriği (liste) açık tabanlardan geçip ilk KAPALI tabana yığılır; hepsi açıksa kahramana ulaşır.
-  // c = altın (+1), i = buz (kalkan +1), f = ateş (kalkan varsa söner, yoksa kahraman ölür). Yığın gibi: bir odaya EN SON düşen içerik kahramana İLK ulaşır (LIFO).
+  // ---- rules: when pin is pulled, room contents (list) pass through OPEN bases and pile up at the first CLOSED base; if all are open, it reaches the hero.
+  // c = gold (+1), i = ice (shield +1), f = fire (extinguishes if shield exists, otherwise hero dies). Like a stack: the content that falls into a room LAST reaches the hero FIRST (LIFO).
   function clone(s){ return { piles: s.piles.map(function(p){ return p.slice(); }), pulled: s.pulled.slice(), shield: s.shield, cashed: s.cashed, dead: s.dead }; }
   function pull(s, i){
     var items = s.piles[i]; s.piles[i] = []; s.pulled[i] = true;
@@ -37,15 +37,15 @@
       for(i = items.length - 1; i > 0; i--){ var j = Math.floor(rnd() * (i + 1)), tmp = items[i]; items[i] = items[j]; items[j] = tmp; }
       items.forEach(function(it){ var opts = []; for(var r2 = 0; r2 < N; r2++){ if(s.piles[r2].length < 2){ opts.push(r2); } } s.piles[opts[Math.floor(rnd() * opts.length)]].push(it); });
       var TOT = countCoins(s), sol = solve(s, TOT); if(!sol){ continue; }
-      if(wins(s, seq, TOT) || wins(s, seq.slice().reverse(), TOT)){ continue; }          // "yukarıdan aşağı" ya da "aşağıdan yukarı" çekmek kazandırmasın
-      var w = randWin(s, TOT), score = Math.abs(w - 0.22) + (sol.length < 3 ? 0.2 : 0);     // rastgele oynayanın kazanma şansı ~%22: gerçek bulmaca
+      if(wins(s, seq, TOT) || wins(s, seq.slice().reverse(), TOT)){ continue; }          // "top-to-bottom" or "bottom-to-top" dragging should not result in a win
+      var w = randWin(s, TOT), score = Math.abs(w - 0.22) + (sol.length < 3 ? 0.2 : 0);     // random player win chance ~22%: real puzzle
       s.TOT = TOT; s.sol = sol; if(score < bestScore){ best = s; bestScore = score; } if(w >= 0.08 && w <= 0.4 && sol.length >= 3){ return s; }
     }
     return best;
   }
-  var S = gen(), TOT = S.TOT, busy = false, over = false, forgiven = false;   // ilk yanlış hamle affedilir (geri alınır)
+  var S = gen(), TOT = S.TOT, busy = false, over = false, forgiven = false;   // first wrong move is forgiven (undone)
 
-  // ---- yerleşim
+  // ---- layout
   var fw = field.clientWidth, fh = field.clientHeight, heroH = Math.min(fh * 0.2, fw * 0.3), tubeH = fh - heroH - 6, rowH = tubeH / N, tubeW = Math.min(fw * 0.7, 300);
   var tube = document.createElement('div'); tube.className = 'pp-tube'; tube.style.cssText = 'left:' + ((fw - tubeW) / 2) + 'px;top:0;width:' + tubeW + 'px;height:' + tubeH + 'px';
   field.appendChild(tube);

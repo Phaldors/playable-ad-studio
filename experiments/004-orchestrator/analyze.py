@@ -1,4 +1,4 @@
-"""Orkestratör testi özeti. Kullanım: python analyze.py"""
+"""Orchestrator test summary. Usage: python analyze.py"""
 import collections
 import json
 import math

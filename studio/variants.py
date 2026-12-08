@@ -9,7 +9,7 @@ from .config import EXTERNAL, validate_config
 
 MAX_VARIANTS = 15
 
-PALETTES = [  # hepsi şemanın kontrast kurallarından geçer (testte doğrulanır)
+PALETTES = [  # all pass the schema's contrast rules (verified in test)
     {"bg": "#1b2a49", "fg": "#ffffff", "accent": "#ffb703", "cta_bg": "#2ecc71", "cta_fg": "#08210f"},
     {"bg": "#2d1b4e", "fg": "#ffffff", "accent": "#ff6bcb", "cta_bg": "#ffd23f", "cta_fg": "#2b1a00"},
     {"bg": "#0f3d3e", "fg": "#f4fff8", "accent": "#7bdff2", "cta_bg": "#ff7a59", "cta_fg": "#1a0a05"},
@@ -41,14 +41,14 @@ EMOJI_SETS = {
         ("🏃", ["🌵", "🪨"]), ("🐕", ["🚧", "🪵"]), ("🦊", ["🌳", "🪨"]), ("🚴", ["🚧", "🌵"])],
     "drag_drop": [["🏠", "🚗", "🌳", "⭐", "🎈"], ["🍎", "🍌", "🍇", "🍓", "🍊"], ["🐱", "🐶", "🐰", "🐸", "🐼"], ["⚽", "🏀", "🎾", "🏈", "⚾"]],
     "match3": [["🔴", "🔵", "🟢", "🟡"], ["🍎", "🍊", "🍋", "🍇", "🍓"], ["💎", "🪙", "⭐", "🍀"], ["🍬", "🍭", "🍩", "🍪", "🧁"]],
-    "bottle_sort": [0, 1, 2, 3],  # renk paleti numaraları (bottle_sort.js)
+    "bottle_sort": [0, 1, 2, 3],  # color palette numbers (bottle_sort.js)
 }
-for _n, _sp in EXTERNAL.items():           # eklenti modüllerin hook'ları
+for _n, _sp in EXTERNAL.items():           # plugin modules' hooks
     HOOKS[_n] = list(_sp.hooks) or ["Tap to play!", "Can you win?", "Give it a try!"]
-DIFFICULTY_SCALES = [0.7, 1.0, 1.3]  # <1 daha kolay (yavaş), >1 daha zor
+DIFFICULTY_SCALES = [0.7, 1.0, 1.3]  # <1 is easier (slow), >1 is harder
 
-# Çok dilli varyant metinleri (yalnız cta ve hook eksenleri). Dil/modül çifti için çeviri yoksa o eksen değişmez (İngilizce cümleyi yabancı dilli reklama karıştırmayız).
-# Sınır: oyun içi sistem yazıları ("Nice!", "Out of moves!" vb.) şablonlarda İngilizce kalır; yalnız title/hook/win/cta metinleri yerelleşir.
+# Multilingual variant texts (only cta and hook axes). If no translation for the language/module pair, that axis remains unchanged (we do not mix English sentences into foreign language ads).
+# Limit: in-game system texts ("Nice!", "Out of moves!" etc.) remain English in templates; only title/hook/win/cta texts are localized.
 I18N = {
     "tr": {"cta": ["ÜCRETSİZ OYNA", "ŞİMDİ OYNA", "ÜCRETSİZ YÜKLE", "HEMEN DENE", "EĞLENCEYE KATIL"],
            "hooks": {"tap_score": ["Yıldızlara hızlıca dokun!", "12'yi geçebilir misin?", "Çabuk! Kaçırma!", "Dokun ve patlat!", "Ne kadar hızlısın?"],
@@ -86,7 +86,7 @@ def _ctas(lang: str) -> list[str]:
 
 
 def _hooks(m: str, lang: str):
-    """Modül ve dil için hook listesi; çeviri yoksa None (eksen değişmez)."""
+    """Hook list for module and language; None if no translation (axis does not change)."""
     if lang == "en":
         return HOOKS[m]
     return I18N.get(lang, {}).get("hooks", {}).get(m)
@@ -99,7 +99,7 @@ PROGS = [[0, 3, 4, 2], [0, 5, 3, 4], [0, 4, 5, 3], [5, 3, 0, 4], [0, 2, 3, 4], [
 
 
 def random_music(rng: random.Random) -> dict:
-    """Varyasyon için sıfırdan üretilmiş müzik tarifi."""
+    """Music recipe generated from scratch for variation."""
     tempo = rng.randrange(70, 150, 5)
     mode = rng.choice(MODES)
     groove = rng.choice(GROOVES)
@@ -110,21 +110,21 @@ SFXS = ["arcade", "soft", "retro", "bubble"]
 
 
 def _apply(cfg: dict, axis: str, rng: random.Random, lang: str = "en") -> None:
-    """Dil açıkça parametre: eskiden modül-global durumdu ve iş parçacıkları arasında yarışıyordu (sunucu çok iş parçacıklı)."""
+    """Language is explicitly a parameter: previously it was module-global state and had race conditions between threads (server is multi-threaded)."""
     m = cfg["module"]
     ext = EXTERNAL.get(m)
     if ext and ext.variation and ext.variation(cfg, axis, rng):
-        return                                   # eklenti ekseni kendisi uyguladı
+        return                                   # plugin axis applied itself
     if axis == "palette":
         cfg["theme"] = copy.deepcopy(rng.choice(PALETTES))
     elif axis == "cta":
         cfg["texts"]["cta"] = rng.choice(_ctas(lang))
     elif axis == "character":
         cfg["character"] = rng.choice([x for x in ["none", "blob", "cat", "bear", "fox", "robot", "alien", "knight"] if x != cfg.get("character", "none")])
-    elif axis == "audio":           # fon müziği ve ses efekti seti birlikte değişir (sound=False ise eksen devre dışı: make_variants)
+    elif axis == "audio":           # background music and sound effect set change together (if sound=False, axis is disabled: make_variants)
         cfg["music"] = random_music(rng)
         cfg["sfx"] = rng.choice([x for x in SFXS if x != cfg.get("sfx", "arcade")])
-    elif axis == "tutorial":          # öğretici el A/B: açık (farklı gecikme) ya da kapalı
+    elif axis == "tutorial":          # tutorial hand A/B: on (different delay) or off
         j = cfg.setdefault("juice", {})
         cur = (j.get("hand", True), j.get("hand_delay_ms", 1400))
         opts = [(True, 800), (True, 1400), (True, 2600), (False, 1400)]
@@ -138,7 +138,7 @@ def _apply(cfg: dict, axis: str, rng: random.Random, lang: str = "en") -> None:
         if hooks:
             cfg["texts"]["hook"] = rng.choice(hooks)
     elif axis == "emojis":
-        if m not in EMOJI_SETS or (m == "sort" and lang != "en"):      # sort kutu etiketleri İngilizce: yabancı dilli reklama karıştırma
+        if m not in EMOJI_SETS or (m == "sort" and lang != "en"):      # sort box labels in English: do not mix with foreign language ads
             return
         pick = rng.choice(EMOJI_SETS[m])
         if m == "catch":
@@ -210,7 +210,7 @@ def diff(base: dict, other: dict) -> dict:
 
 
 def make_variants(base: dict, n: int, seed: int = 0, brand_rules: list[str] | None = None, lock: set[str] | None = None, language: str = "en") -> list[dict]:
-    """[{id, axes, diff, config}]. Tabanın kendisi 'v00' olarak ilk sırada gelir; n toplam sayıdır (≤15)."""
+    """[{id, axes, diff, config}]. The base itself comes first as 'v00'; n is the total count (≤15)."""
     if not 1 <= n <= MAX_VARIANTS:
         raise ValueError(f"varyant sayısı 1..{MAX_VARIANTS} olmalı: {n}")
     cfg0, err = validate_config(base, brand_rules)

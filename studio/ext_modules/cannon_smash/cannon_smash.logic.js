@@ -1,5 +1,5 @@
-// cannon_smash MANTIK: dizilim üretimi + Matter.js (2B, yandan görünüm) fizik dünyası. DOM/three bilmez; Node'da da çalışır (rl_balance.py bunu kullanır).
-// Koordinat: hücre birimi, kule yerel (x sağa, y platform üstünden yukarı). Fizik dünyası y aşağı ve 40 piksel = 1 hücre. Aynı tohum + aynı atışlar = aynı sonuç (sabit adım, tohumlu rastgelelik).
+// cannon_smash LOGIC: layout generation + Matter.js (2D, side view) physics world. Does not know DOM/three; also works in Node (rl_balance.py uses this).
+// Coordinate: cell unit, tower local (x right, y up from platform). Physics world is y down and 40 pixels = 1 cell. Same seed + same shots = same result (fixed step, seeded randomness).
 var CSLogic = (function(){
   var M = (typeof Matter !== 'undefined') ? Matter : null;
   var U = 40, GROUND = 1 << 6, PLATC = 1.59, DT = 1000 / 60;
@@ -7,7 +7,7 @@ var CSLogic = (function(){
 
   function rngOf(s0){ var seed = s0 >>> 0; return function(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-  // ---- dizilim: blok = {id,t,k,x,y,w,h,hp,hp0,c}; k: 'n' normal, 'b' uzun çubuk, 's' taş (ağır), 'j' kavanoz. x,y kule içi (alttan). Desenler: tam, sütunlar, köprü, piramit
+  // ---- arrangement: block = {id,t,k,x,y,w,h,hp,hp0,c}; k: 'n' normal, 'b' long bar, 's' stone (heavy), 'j' jar. x,y inside tower (from bottom). Patterns: full, columns, bridge, pyramid
   function mask(L, CW, RH){
     return function(x, y){
       if(L === 2){ var hgt = (x === 0 || x === CW - 1) ? RH : (x % 2 ? Math.max(2, Math.floor(RH * 0.55)) : RH); return y < hgt; }
@@ -28,7 +28,7 @@ var CSLogic = (function(){
         return false;
       };
       var st = Math.ceil(P.stone / TW), br = Math.ceil(P.bars / TW), jr = Math.ceil(P.jars / TW), i;
-      // köprü: üst sıra, iki yan sütuna oturan TEK kiriştir (ayrı hücreler olsaydı ortadakilerin altı boş kalır, havada dururdu)
+      // bridge: top row, SINGLE beam sitting on two side columns (if there were separate cells, the middle ones would be hollow and float in air)
       if(L === 3 && CW >= 3){ out.push({ id: ++nid, t: t, k: 'b', x: 0, y: RH - 1, w: CW, h: 1, hp: 1, hp0: 1, c: 5 }); for(i = 0; i < CW; i++){ occ[i + ',' + (RH - 1)] = 1; } }
       for(i = 0; i < st; i++){ if(rnd() < 0.5){ put('s', 2, 1, 4, 0); } else { put('s', 1, 2, 4, 0); } }
       for(i = 0; i < br; i++){ put('b', 1, 2 + Math.floor(rnd() * 3), 0, 5); }
@@ -40,7 +40,7 @@ var CSLogic = (function(){
     return { blocks: blocks, TW: TW, CW: CW, RH: RH, GAP: GAP, TOTAL: total };
   }
 
-  // ---- fizik dünyası
+  // ---- physics world
   function ofx(L, t){ return t * (L.CW + L.GAP + 4); }
   function World(layout, snap){
     var self = this, eng = M.Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 });
@@ -60,7 +60,7 @@ var CSLogic = (function(){
       self.items.push(it);
     });
     M.Composite.add(eng.world, add);
-    if(!snap){ this.items.forEach(function(it){ M.Sleeping.set(it.body, true); }); }       // başlangıçta uyur: kule kıpırdamaz
+    if(!snap){ this.items.forEach(function(it){ M.Sleeping.set(it.body, true); }); }       // sleeps at start: tower does not move
     else { this.items.forEach(function(it){ if(!it.gone && it.body.speed < 0.05){ M.Sleeping.set(it.body, true); } }); }
     M.Events.on(eng, 'collisionStart', function(e){
       e.pairs.forEach(function(pr){
@@ -72,10 +72,10 @@ var CSLogic = (function(){
     });
   }
   World.prototype.byId = function(id){ for(var i = 0; i < this.items.length; i++){ if(this.items[i].id === id){ return this.items[i]; } } return null; };
-  // Matter'da uyuyan gövde, altındaki destek gidince kendiliğinden uyanmaz (blok havada kalır): bir şey eksildiğinde o kulenin tamamı uyandırılır
-  World.prototype.wake = function(t){ this.items.forEach(function(it){ if(it.t === t && !it.gone){ M.Sleeping.set(it.body, false); it.body.sleepThreshold = 1e9; } }); this.restN = 0; };   // bir kez dokunulan kule bir daha uyumaz: desteği sonradan kayan blok da düşer
+  // In Matter, a sleeping body does not wake up automatically when the support below it is removed (block stays in air): when something is missing, the entire tower is awakened
+  World.prototype.wake = function(t){ this.items.forEach(function(it){ if(it.t === t && !it.gone){ M.Sleeping.set(it.body, false); it.body.sleepThreshold = 1e9; } }); this.restN = 0; };   // once touched, the tower never sleeps again: block that loses support later also falls
   World.prototype.shatter = function(it){ if(it.gone){ return; } it.gone = it.shat = true; M.Composite.remove(this.eng.world, it.body); this.wake(it.t); this.ev.push({ type: 'shatter', id: it.id, x: it.body.position.x / U, y: -it.body.position.y / U }); };
-  // yerel koordinat (hücre) -> kule içi merkez
+  // local coordinate (cell) -> center inside tower
   World.prototype.center = function(it){ var p = it.body.position; return { x: p.x / U - ofx(this.L, it.t), y: -p.y / U, a: it.body.angle }; };
   World.prototype.hit = function(t, px, py){
     var self = this, CW = this.L.CW, BASEM = 2.98, n = 0;
@@ -109,7 +109,7 @@ var CSLogic = (function(){
     });
     this.restN = moving ? 0 : this.restN + 1;
   };
-  World.prototype.atRest = function(){ return this.restN >= 36; };      // yavaş devrilen blok da bitsin
+  World.prototype.atRest = function(){ return this.restN >= 36; };      // slow tilting block should also end
   World.prototype.runToRest = function(maxSteps){ var n = 0; while(!this.atRest() && n++ < (maxSteps || 420)){ this.step(); } this.ev.length = 0; };
   World.prototype.cleared = function(){ var n = 0; this.items.forEach(function(it){ if(it.shat || it.fell){ n += it.w * it.h; } }); return n; };
   World.prototype.snapshot = function(){
@@ -118,7 +118,7 @@ var CSLogic = (function(){
   };
   World.prototype.destroy = function(){ M.Events.off(this.eng); M.Composite.clear(this.eng.world, false); M.Engine.clear(this.eng); };
 
-  // ---- açgözlü en iyi atış (ipucu + dengeleme simülatörü): aday = yerinde duran blokların merkezi; her biri anlık görüntüden denenir
+  // ---- greedy best shot (hint + balancing simulator): candidate = center of stationary blocks; each is tested from the snapshot
   World.prototype.bestShot = function(nCand){
     var live = this.items.filter(function(it){ return !it.gone && !it.fell; }); if(!live.length){ return null; }
     var self = this, snap = this.snapshot(), base = this.cleared();

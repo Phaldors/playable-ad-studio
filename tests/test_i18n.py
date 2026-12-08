@@ -1,4 +1,4 @@
-"""Oyun içi sistem yazılarının yerelleştirilmesi (studio/modules/i18n.js)."""
+"""Localization of in-game system text (studio/modules/i18n.js)."""
 import copy
 import re
 from pathlib import Path
@@ -57,15 +57,15 @@ def test_tables_are_complete_and_consistent(browser):
         assert set(t) == keys, (lang, set(t) ^ keys)
         for k, v in t.items():
             assert v.strip(), (lang, k)
-            assert ("{n}" in k) == ("{n}" in v), (lang, k)          # yer tutucu her dilde korunur
+            assert ("{n}" in k) == ("{n}" in v), (lang, k)          # the placeholder is kept in every language
 
 
 def test_every_ingame_literal_is_translatable(browser):
-    """Art.lose / say / Art.text'e verilen İngilizce sabit yazıların hepsi tabloda olmalı (yeni yazı eklenip çevrilmezse düşer)."""
+    """All English constant strings given to Art.lose / say / Art.text must be in the table (if new text is added without translation, this test fails)."""
     pg = _page(browser, "en"); keys = set(pg.evaluate("Object.keys(I18n.table.tr)")); pg.close()
     pats = [r"Art\.lose\(\s*(['\"])((?:(?!\1).)+)\1", r"\bsay\(\s*(['\"])((?:(?!\1).)+)\1", r"Art\.text\(\s*[^,;]+,\s*[^,;]+,\s*(['\"])([A-Za-z][^'\"]*)\1"]
     missing = []
-    for f in (STUDIO / "modules").glob("*.js"):                                  # yalnız repodaki modüller; yerel eklentiler kendi çevirilerini taşır
+    for f in (STUDIO / "modules").glob("*.js"):                                  # only modules in the repo; local plugins carry their own translations
         if f.name == "i18n.js":
             continue
         src = f.read_text()
@@ -74,7 +74,7 @@ def test_every_ingame_literal_is_translatable(browser):
                 lit = m.group(2)
                 if re.search(r"[A-Za-z]{3}", lit) and lit not in keys and lit not in ("+1",):
                     missing.append((f.name, lit))
-    for k in ("Nice!", "Great!", "Awesome!", "Amazing!", "Unstoppable!"):          # PRAISE tablosu çağrı biçimi dışında
+    for k in ("Nice!", "Great!", "Awesome!", "Amazing!", "Unstoppable!"):          # PRAISE table is outside the call format
         assert k in keys
     assert not missing, missing
 
@@ -96,7 +96,7 @@ def test_english_unchanged_and_unknown_keys_fall_back(browser):
     assert pg.evaluate("I18n.t('Something new')") == "Something new"
     pg.close()
     tr = _page(browser, "tr")
-    assert tr.evaluate("I18n.t('Something new')") == "Something new"      # çeviri yoksa İngilizce gösterilir, hata yok
+    assert tr.evaluate("I18n.t('Something new')") == "Something new"      # if no translation, English is shown, no error
     tr.close()
 
 

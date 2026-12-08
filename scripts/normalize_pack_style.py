@@ -1,6 +1,6 @@
-"""Tek tip kenar: pakettaki taş/sıvı/karakter sprite'larının halesini keser, rengine göre koyulaştırılmış aynı kalınlıkta çizgi ekler.
-Kullanım: python scripts/normalize_pack_style.py PACK [--apply]   (--apply olmadan yalnız önizleme sayfası yazar)
-Geri alma: assets.restore_image(pack, id)."""
+"""Single edge type: crops the halo of stone/liquid/character sprites in the pack, adds a darkened line of the same thickness based on color.
+Usage: python scripts/normalize_pack_style.py PACK [--apply]   (--apply without only writes preview page)
+Undo: assets.restore_image(pack, id)."""
 import argparse
 import json
 import sys
@@ -11,7 +11,7 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from studio import assets  # noqa: E402
 
-RULES = {"tile": (9, 13, None), "character": (5, 9, (40, 22, 44))}   # (erode kernel, dilate kernel, sabit çizgi rengi)
+RULES = {"tile": (9, 13, None), "character": (5, 9, (40, 22, 44))}   # (erode kernel, dilate kernel, fixed line color)
 
 
 def mean_rgb(im, mask):
@@ -36,13 +36,13 @@ def normalize(im, role):
 
 
 def equalize(ims):
-    """Aynı gruptaki sprite'ları kırp ve ortak kutuya aynı oranda sığdır (büyük/küçük sapmaları giderir)."""
+    """Crop sprites in the same group and fit them into a common box at the same scale (eliminates large/small deviations)."""
     crops = [i.crop(i.getbbox()) for i in ims]
     tw = sorted(c.width for c in crops)[len(crops) // 2]
     th = sorted(c.height for c in crops)[len(crops) // 2]
     res = []
     for c, i in zip(crops, ims):
-        c2 = c.resize((tw, th), Image.LANCZOS)   # şerit sıvılar oyunda yuvaya gerildiği için ortak kutuya zorlanır
+        c2 = c.resize((tw, th), Image.LANCZOS)   # strip liquids are forced into the common box because they stretch into the slot in-game
         canvas = Image.new("RGBA", i.size, (0, 0, 0, 0))
         canvas.paste(c2, ((i.width - c2.width) // 2, (i.height - c2.height) // 2), c2)
         res.append(canvas)

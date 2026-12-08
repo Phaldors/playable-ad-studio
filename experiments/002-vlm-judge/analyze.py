@@ -1,11 +1,11 @@
-"""results/*.json dosyalarından model karşılaştırma tablosu üretir.
+"""Generates a model comparison table from results/*.json files.
 
-Kullanım: python analyze.py <veri_klasörü> [split=test] [prompt=v2]
+Usage: python analyze.py <data_folder> [split=test] [prompt=v2]
 
-Metrikler (hepsi tekrarlar birleştirilerek, Wilson %95 güven aralığıyla):
-  - kusurlu sınıflarda yakalama (recall): kusurlu CTA'ya 'iyi değil' demek
-  - iyi sınıflarda yanlış alarm: iyi CTA'yı reddetmek
-  - tutarlılık: aynı görselde tüm tekrarların aynı cevabı vermesi
+Metrics (all aggregated from repeats, with Wilson 95% confidence interval):
+  - recall in faulty classes: saying 'not good' to a faulty CTA
+  - false alarm in good classes: rejecting a good CTA
+  - consistency: all repeats giving the same answer on the same visual
 """
 import json
 import math
@@ -53,7 +53,7 @@ for f in files:
         n = sum(len(by_class[c]) for c in cls_list)
         return k, n
 
-    # tutarlılık
+    # consistency
     per_img = defaultdict(list)
     for r in valid:
         per_img[r["file"]].append(r["pred"])

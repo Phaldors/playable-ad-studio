@@ -1,5 +1,5 @@
-"""Yönlendirme: kapı denetleyicisi studio/gates.py'ye taşındı (2026-11-04). Spike 003 betikleri `import gates` ile çalışmaya devam eder.
-Not: taşıma sonrası kapı kodu değişti (cursor:grab, G16 bilgi kapısı); spike 003 sonuçları eski sürümle üretilmişti."""
+"""Redirect: the gate checker moved to studio/gates.py (2026-11-04). Spike 003 scripts continue to work with `import gates`.
+Note: gate code changed after migration (cursor:grab, G16 info gate); spike 003 results were produced with the old version."""
 import sys
 from pathlib import Path
 

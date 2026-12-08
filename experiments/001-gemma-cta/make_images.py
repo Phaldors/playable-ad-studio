@@ -1,4 +1,4 @@
-"""Sentetik oyun reklamı kareleri üretir: 5 net CTA, 5 kusurlu CTA."""
+"""Generates synthetic game ad frames: 5 clear CTAs, 5 flawed CTAs."""
 import json
 import sys
 from pathlib import Path
@@ -68,7 +68,7 @@ img, d = base((60, 130, 80), (30, 70, 50)); title(d, "Free to Play")
 d.rounded_rectangle([20, 130, W - 20, 190], 12, fill=(0, 0, 0)); d.text((W // 2, 160), "★ 4.8  •  10M+ downloads", font=font(28), fill=(255, 255, 255), anchor="mm")
 board(d, 120, 260); button(d, (90, 790, 450, 890), "PLAY NOW", (231, 76, 60), (255, 255, 255)); save("ok5_with_banner", img, True, "banner + kırmızı buton")
 
-# --- 5 kusurlu ---
+# --- 5 flawed ---
 img, d = base((40, 60, 120), (20, 20, 60)); title(d, "Match & Win!"); board(d, 120, 220)
 button(d, (90, 780, 450, 880), "INSTALL NOW", (36, 52, 106), (52, 70, 130)); save("bad1_low_contrast", img, False, "buton arka planla neredeyse aynı renk")
 

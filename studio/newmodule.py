@@ -15,8 +15,8 @@ from studio.registry import ModuleSpec
 
 class Params(BaseModel):
     """Modüle özel parametreler. LLM bu şemaya göre doldurur; alan sınırları doğrulamayı da belirler."""
-    count: int = Field(ge=3, le=12)                         # kaç hedef
-    emojis: list[str] = Field(min_length=1, max_length=4)   # hedeflerde görünecek semboller
+    count: int = Field(ge=3, le=12)                         # how many targets
+    emojis: list[str] = Field(min_length=1, max_length=4)   # symbols shown on the targets
     _e = field_validator("emojis")(lambda cls, v: _check_emojis(v))
 
 
@@ -32,11 +32,11 @@ SPEC = ModuleSpec(
     doc="__DOC__",
     default_mechanic="__MECHANIC__",
     params=Params,
-    keyframe=None,                                          # zorluk anahtar karesi gerekmiyorsa None (difficulty boş kalır)
+    keyframe=None,                                          # None if no difficulty keyframe is needed (difficulty stays empty)
     validate=validate,
     hooks=["Tap them all!", "Can you get every one?", "Quick, tap!"],
     rules="count 3-12; emojis only emoji characters (1-4).",
-    example={                                               # geçerli ve TAM bir config: kapı testleri bunu otomatik sınar
+    example={                                               # a valid and COMPLETE config: the gate tests run it automatically
         "module": "__NAME__", "seed": 3, "style": "polished", "font": "rounded", "scene": "none", "character": "none", "sound": True,
         "theme": {"bg": "#1b2a49", "fg": "#ffffff", "accent": "#ffb703", "cta_bg": "#2ecc71", "cta_fg": "#08210f"},
         "texts": {"title": "__LABEL__", "hook": "Tap them all!", "win": "All done!", "cta": "PLAY FREE"},
@@ -47,7 +47,7 @@ SPEC = ModuleSpec(
 '''
 
 MODULE_JS = '''(function(){
-  // Hazır nesneler: cfg (config), Art (efekt/parçacık/jöle), Sound (ses), Chars/Mascot (karakter). #field oyun alanı, #score skor rozeti, #cta buton.
+  // Ready-made objects: cfg (config), Art (effects/particles/jelly), Sound, Chars/Mascot (character). #field is the play area, #score the score badge, #cta the button.
   var cfg = JSON.parse(document.getElementById('ad-config').textContent);
   var P = cfg.params;
   var field = document.getElementById('field'), scoreEl = document.getElementById('score'), hookEl = document.getElementById('hook');
@@ -66,7 +66,7 @@ MODULE_JS = '''(function(){
       if(e.classList.contains('gone')){ return; }
       e.classList.add('gone'); var q = Art.at(e); Art.burst(q.x, q.y, { colors: [ACC, '#ffffff'], count: 10, size: 4, ring: q.w * 0.6 }); Art.text(q.x, q.y - 6, '+1', '#ffffff', 22); Sound.play('pop');
       done++; scoreEl.textContent = done + ' / ' + P.count;
-      if(!won && done >= P.count){ won = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); }   // 'pulse' sınıfı kazanma ekranını (karartma, konfeti, ses, maskot) tetikler
+      if(!won && done >= P.count){ won = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); }   // the 'pulse' class triggers the win screen (dimming, confetti, sound, mascot)
     }); })(el);
     field.appendChild(el);
   }

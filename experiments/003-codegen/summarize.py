@@ -1,4 +1,4 @@
-"""out/<model>/results.json dosyalarından özet tablo (Wilson %95 aralığıyla)."""
+"""Summary table (with Wilson 95% interval) from out/<model>/results.json files."""
 import collections
 import json
 import math

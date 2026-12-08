@@ -5,32 +5,32 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class Brief(BaseModel):
-    game_name: str = Field(min_length=1, max_length=40)  # kurgusal oyun, telifsiz
+    game_name: str = Field(min_length=1, max_length=40)  # fictional game, royalty-free
     genre: str
     audience: str
     tone: str
-    core_mechanic: str  # serbest metin; orkestratör bir modüle eşler
+    core_mechanic: str  # free text; orchestrator maps to a module
     cta_text: str = Field(min_length=1, max_length=20)
-    brand_rules: list[str] = Field(default_factory=list)  # yasaklı ifadeler
-    visual_style: str = ""  # serbest kelimelerle görsel tarif (örn. "rich glossy jewels" / "bold outlined hyper-casual"); şirket adı/IP kullanılmaz
-    # Müşteri tercihleri (menüden kilitleme): boş = orkestratör seçer. Doluysa orkestratörde uygulanır ve o eksen varyantlarda değişmez.
-    preferred_module: str = ""   # "" = orkestratör seçer; dolu = kilitli (kayıtlı bir modül adı)
+    brand_rules: list[str] = Field(default_factory=list)  # forbidden expressions
+    visual_style: str = ""  # free-text visual description (e.g. "rich glossy jewels" / "bold outlined hyper-casual"); no company name/IP used
+    # Customer preferences (locking from menu): empty = orchestrator chooses. If filled, it is applied in the orchestrator and that axis does not change in variants.
+    preferred_module: str = ""   # "" = orchestrator selects; full = locked (a registered module name)
     preferred_style: Literal["", "polished", "chunky", "jelly"] = ""
     preferred_scene: Literal["", "none", "candy", "space", "forest", "ocean", "desert", "castle", "city"] = ""
     preferred_font: Literal["", "rounded", "chunky", "fantasy", "scifi", "comic"] = ""
     preferred_character: Literal["", "none", "blob", "cat", "bear", "fox", "robot", "alien", "knight"] = ""
     sound: bool = True
-    asset_pack: str = ""   # sanatçı varlık paketi kimliği (menüden); boşsa yerleşik görsel ve ses
+    asset_pack: str = ""   # artist asset pack id (from menu); if empty, built-in visual and sound
     target_network: str = "applovin-like"
-    store_url: str = ""                                # mağaza adresi (boşsa yer tutucu); config.store_url'e geçer
-    language: Literal["en", "tr", "es", "de"] = "en"   # oyuncuya görünen metinlerin (hook, win; title/CTA brief'ten) dili
-    brand_theme: dict | None = None                    # marka kitinden gelen tema (bg/fg/accent/cta_bg/cta_fg); doluysa LLM temayı ezmez, palette ekseni kilitlenir
+    store_url: str = ""                                # store address (placeholder if empty); uses config.store_url
+    language: Literal["en", "tr", "es", "de"] = "en"   # language of texts visible to the player (hook, win; title/CTA from brief)
+    brand_theme: dict | None = None                    # theme from brand kit (bg/fg/accent/cta_bg/cta_fg); if present, LLM does not override the theme, palette axis is locked
     max_variants: int = Field(default=6, ge=1, le=15)
 
     @field_validator("brand_theme")
     @classmethod
     def _brand_theme(cls, v):
-        """Marka teması tam 5 renk anahtarı ve #rrggbb değerleri taşımalı (serbest sözlük reddedilir)."""
+        """Brand theme must carry exactly 5 color keys and #rrggbb values (free dictionary is rejected)."""
         if v is None:
             return v
         from .config import Theme
@@ -66,7 +66,7 @@ class Brief(BaseModel):
 
     @classmethod
     def from_experiment(cls, b: dict, max_variants: int = 6) -> "Brief":
-        """experiments/004-orchestrator/briefs.json biçiminden."""
+        """From experiments/004-orchestrator/briefs.json format."""
         return cls(game_name=b["game"], genre=b["genre"], audience=b["audience"], tone=b["tone"], core_mechanic=b["mechanic"],
                    cta_text=b["cta"], brand_rules=b.get("brand_rules", []), max_variants=max_variants)
 
@@ -75,20 +75,20 @@ LOCKABLE = {"style": "preferred_style", "scene": "preferred_scene", "character":
 
 
 def locked_axes(brief: "Brief") -> set[str]:
-    """Varyant eksenlerinden kilitlenenler (font ve modül zaten varyant ekseni değil)."""
+    """Locked from variant axes (font and module are not variant axes)."""
     out = {axis for axis, field in LOCKABLE.items() if getattr(brief, field)}
     if brief.brand_theme:
-        out.add("palette")                             # marka renkleri varyantlarda değişmez
+        out.add("palette")                             # brand colors do not change in variants
     return out
 
 
 def pack_locked_axes(brief: "Brief") -> set[str]:
-    """Varlık paketi varsa değişmemesi gereken varyant eksenleri: emoji (paket görselleri kullanılır), karakter ve sahne (paket sağlıyorsa)."""
+    """Variant axes that must not change if an asset pack exists: emoji (uses pack images), character, and scene (if provided by pack)."""
     if not brief.asset_pack:
         return set()
     from . import assets
     sm = assets.summary(brief.asset_pack)
-    out = {"emojis"} if any(sm["images"].get(r) for r in ("item", "tile", "hazard", "obstacle")) else set()   # yalnız logo/arka plan/karakter içeren paket emoji eksenini kilitlemez
+    out = {"emojis"} if any(sm["images"].get(r) for r in ("item", "tile", "hazard", "obstacle")) else set()   # only package containing logo/background/character does not lock emoji axis
     if sm["images"].get("character"):
         out.add("character")
     if sm["images"].get("background"):

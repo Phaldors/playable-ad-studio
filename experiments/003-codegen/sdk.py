@@ -1,4 +1,4 @@
-"""Yönlendirme: sabit SDK bloğu studio/sdk.py'de."""
+"""Redirect: the fixed SDK block is in studio/sdk.py."""
 import sys
 from pathlib import Path
 

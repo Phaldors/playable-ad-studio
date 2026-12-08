@@ -1,6 +1,6 @@
-"""Test varlık paketi üretici: "Jelly Critters". Özgün, kodla çizilmiş sticker tarzı görseller + sentezlenmiş sesler (tamamı bu repoda üretilir; üçüncü taraf telif yok).
-Çıktı: test-assets/jelly-critters/ (dosya adları rolü/etiketi taşır; stüdyo yükleme ekranı adlardan rol ve etiketi kendiliğinden doldurur).
-Kullanım: .venv/bin/python scripts/make_test_pack.py"""
+"""Test asset pack generator: "Jelly Critters". Original, code-drawn sticker-style visuals + synthesized sounds (all produced in this repo; no third-party copyright).
+Output: test-assets/jelly-critters/ (filenames carry role/tag; studio loading screen fills role and tag from names automatically).
+Usage: .venv/bin/python scripts/make_test_pack.py"""
 import math
 import random
 import struct
@@ -16,7 +16,7 @@ FONT = next((ROOT / "studio" / "assets" / "fonts" / "src").glob("*Fredoka*.ttf")
 S = 1024
 
 
-# ------------------------------------------------------------ görseller
+# ------------------------------------------------------------ visuals
 CUR = [None]
 
 
@@ -26,13 +26,13 @@ def canvas():
 
 
 def blend_ellipse(box, rgba):
-    """Yarı saydam elips: şeklin üstüne karıştırılır (yalnız şeklin dolu olduğu yerde), şeffaf delik açmaz."""
+    """Semi-transparent ellipse: blended over the shape (only where the shape is solid), does not create transparent holes."""
     ov = Image.new("RGBA", CUR[0].size, (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse(box, fill=rgba)
     a = ImageChops.multiply(ov.getchannel("A"), CUR[0].getchannel("A")); ov.putalpha(a); CUR[0].alpha_composite(ov)
 
 
 def sticker(im, size):
-    """Beyaz kalın kenar + yumuşak gölge: sticker görünümü."""
+    """White thick border + soft shadow: sticker look."""
     a = im.getchannel("A")
     edge = a.filter(ImageFilter.MaxFilter(41)).filter(ImageFilter.GaussianBlur(2))
     white = Image.new("RGBA", im.size, (255, 255, 255, 255)); white.putalpha(edge)
@@ -221,7 +221,7 @@ def logo():
     return im.resize((384, 195), Image.LANCZOS)
 
 
-# ------------------------------------------------------------ sesler (saf Python, 22.05 kHz)
+# ------------------------------------------------------------ sounds (pure Python, 22.05 kHz)
 SR = 22050
 
 
@@ -278,7 +278,7 @@ def make_audio():
     }
     for k, v in snd.items():
         write_wav(OUT / f"{k}.wav", v)
-    # fon müziği: 4 ölçü, 100 BPM (9.6 sn), do majör pentatonik; MP3'e çevrilir (boyut sınırı 300 KB)
+    # background music: 4 bars, 100 BPM (9.6 sec), C major pentatonic; converted to MP3 (size limit 300 KB)
     beat = 0.6; parts = []; rnd = random.Random(11)
     prog = [0, 5, 7, 4]; scale = [0, 2, 4, 7, 9]
     for bar, root in enumerate(prog):

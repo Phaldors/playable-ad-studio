@@ -1,4 +1,4 @@
-"""Kod incelemesinin 11 bulgusu için regresyon testleri (her biri düzeltmeden ÖNCE düşecek biçimde)."""
+"""Regression tests for the 11 findings of the code review (each designed to fail BEFORE the fix)."""
 import copy
 import io
 import json
@@ -16,7 +16,7 @@ from studio.variants import I18N
 BRIEF = {"game_name": "Gleam", "genre": "match", "audience": "all", "tone": "playful", "core_mechanic": "tap stars", "cta_text": "PLAY FREE"}
 
 
-# 1) dil, iş parçacıkları arasında paylaşılan global durum değil
+# 1) language is not a global state shared between threads
 def test_language_is_a_parameter_not_global_state():
     assert not hasattr(variants, "_LANG")
     results, errors = {}, []
@@ -39,7 +39,7 @@ def test_language_is_a_parameter_not_global_state():
     for lang, vs in results.items():
         for v in vs:
             t = v["config"]["texts"]
-            assert t["cta"] in I18N[lang]["cta"] and t["hook"] in I18N[lang]["hooks"]["memory"], (lang, t)     # başka dilin metni sızmadı
+            assert t["cta"] in I18N[lang]["cta"] and t["hook"] in I18N[lang]["hooks"]["memory"], (lang, t)     # text from another language did not leak
 
 
 def test_apply_default_language_is_english():
@@ -48,7 +48,7 @@ def test_apply_default_language_is_english():
     assert cfg["texts"]["cta"] in variants.CTA_TEXTS
 
 
-# 2) 'forbidden' bir dize olamaz
+# 2) 'forbidden' cannot be a string
 def test_forbidden_must_be_a_list_of_strings():
     for bad in ("casino", ["ok", ""], ["ok", 5], {"a": 1}):
         with pytest.raises(BrandKitError, match="forbidden"):
@@ -56,7 +56,7 @@ def test_forbidden_must_be_a_list_of_strings():
     assert to_brief_fields({"colors": ["#1b2a49"], "forbidden": [" casino ", "gambling"]})["brand_rules"] == ["casino", "gambling"]
 
 
-# 3) logo paketi: önce doğrula, sonra oluştur; aynı logo yeniden paket açmaz
+# 3) logo package: verify first, then create; same logo does not reopen package
 @pytest.fixture
 def kitdir(tmp_path, monkeypatch):
     monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
@@ -79,10 +79,10 @@ def test_same_logo_reuses_the_same_pack_and_slug(kitdir):
     assert a.asset_pack == b.asset_pack and len(assets.list_packs()) == 1
 
 
-# 4, 5) A/B sonuç analizi
+# 4, 5) A/B result analysis
 def test_verdict_needs_enough_failures_too():
     rows = {"control": {"impressions": 1000, "clicks": 995}, "a": {"impressions": 1000, "clicks": 990}}
-    assert abresults.analyze(rows)["arms"][1]["verdict"] == "insufficient sample"                  # yalnız 5 ve 10 başarısızlık
+    assert abresults.analyze(rows)["arms"][1]["verdict"] == "insufficient sample"                  # only 5 and 10 failures
 
 
 def test_zero_denominator_arm_is_insufficient_not_an_error():
@@ -93,7 +93,7 @@ def test_zero_denominator_arm_is_insufficient_not_an_error():
         abresults.analyze({"control": {"impressions": 5000, "clicks": 0, "installs": 0}, "a": rows["a"]}, metric="cvr")
 
 
-# 6) MRAID 2.0 çağrıları 3.0 sayılmaz
+# 6) MRAID 2.0 calls do not count as 3.0
 def test_mraid2_calls_are_not_flagged_as_mraid3():
     base = "<script>var m=window.mraid; if(m.getState()==='loading'){m.addEventListener('ready',function(){});}"
     ok = profiles.check_profile(base + "m.supports('sms'); m.getMaxSize(); m.getScreenSize();</script>", "applovin")
@@ -102,13 +102,13 @@ def test_mraid2_calls_are_not_flagged_as_mraid3():
     assert next(r for r in bad if "MRAID 2.0" in r["check"])["status"] == "unverified"
 
 
-# 7) ilk kare sıralamadan ÖNCE atılır
+# 7) first frame is discarded BEFORE sorting
 def test_first_frame_is_dropped_before_sorting():
-    assert perf._frames([50.0, 16.0, 17.0, 16.0, 18.0]) == [16.0, 16.0, 17.0, 18.0]                # 50 (ilk) gitti, en küçük kare KALDI
+    assert perf._frames([50.0, 16.0, 17.0, 16.0, 18.0]) == [16.0, 16.0, 17.0, 18.0]                # 50 (first) was dropped, the smallest frame STAYED
     assert perf._frames([10.0, 20.0]) == [10.0, 20.0]
 
 
-# 8, 10) karar raporu bozuk satırlara dayanıklı; tek wilson
+# 8, 10) decision report is resilient to broken lines; single wilson
 def test_decisions_skip_malformed_records(tmp_path):
     d = tmp_path / "r1"; d.mkdir(); (d / "manifest.json").write_text(json.dumps({"module": "memory"}))
     lines = ["{}", "[]", '"text"', "5", '{"variant": "v1"}', '{"variant": "v2", "decision": "kabul"}', "not json"]
@@ -121,7 +121,7 @@ def test_single_wilson_implementation():
     assert decisions.wilson is abresults.wilson
 
 
-# 9) atlanan eksenler manifest'te ve README'de
+# 9) skipped axes are listed in the manifest and the README
 def test_skipped_axes_are_reported(tmp_path):
     base = copy.deepcopy(EXAMPLES["memory"])
     man = export_ab(base, tmp_path / "ab.zip", axes=["cta", "palette", "scene"], lock={"palette"}, language="en")

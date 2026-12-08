@@ -1,4 +1,4 @@
-"""Varlık paketleri: yükleme güvenliği, etiketleme, bütçe, haklar beyanı, sürüm özeti. Yüklemeler güvenilmez girdi sayılır."""
+"""Asset packs: upload security, labeling, budget, rights statement, version summary. Uploads are treated as untrusted input."""
 import io
 import sys
 from pathlib import Path
@@ -58,13 +58,13 @@ def test_rejects_svg_garbage_wrong_role_and_oversize():
         assets.add_image(p["id"], b"x" * (assets.LIMITS["image_bytes"] + 1), "item")
     with pytest.raises(assets.AssetError, match="etiket"):
         assets.add_image(p["id"], png(), "item", ["<script>"])
-    assert assets.get_pack(p["id"])["assets"] == []                     # reddedilenler kaydedilmedi
+    assert assets.get_pack(p["id"])["assets"] == []                     # rejected files were not saved
 
 
 def test_filenames_never_reach_the_filesystem_and_ids_are_validated():
     p = pack()
     a = assets.add_image(p["id"], png(), "item", label="../../etc/passwd")
-    assert a["label"] == "../../etc/passwd".replace("<", "") or "/" in a["label"]      # etiket yalnız metin; dosya yolunda kullanılmaz
+    assert a["label"] == "../../etc/passwd".replace("<", "") or "/" in a["label"]      # label is text only; not used in file path
     assert all(f.parent == assets.ASSETS_DIR / p["id"] for f in (assets.ASSETS_DIR / p["id"]).iterdir())
     for bad in ("../x", "A/B", "", "x" * 80):
         with pytest.raises(assets.AssetError):
@@ -90,7 +90,7 @@ def test_pack_budget_and_asset_count_limits(monkeypatch):
     monkeypatch.setitem(assets.LIMITS, "pack_bytes", 6000)
     p = pack()
     b = io.BytesIO()
-    Image.effect_noise((128, 128), 80).convert("RGB").save(b, "PNG")      # gürültü: sıkışmaz, WebP büyük kalır
+    Image.effect_noise((128, 128), 80).convert("RGB").save(b, "PNG")      # noise: does not compress, WebP remains large
     with pytest.raises(assets.AssetError):
         for _ in range(10):
             assets.add_image(p["id"], b.getvalue(), "tile")

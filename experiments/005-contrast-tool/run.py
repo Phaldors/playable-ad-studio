@@ -1,9 +1,9 @@
-"""Spike 005: kontrast aracının onarım başarısına etkisi (eşleştirilmiş tasarım).
+"""Spike 005: effect of contrast tool on repair success (paired design).
 
-Her brief için tek ilk taslak (spike 004 brief'leri, modül = altın etiket). Taslak geçersizse iki koşula dallanır:
-  A: onarım geri bildirimi = yalnız doğrulama hataları
-  B: hatalar + kontrast aracının ölçülmüş değerleri ve düzeltme önerileri (studio.tools.contrast_feedback)
-Her koşul en fazla 2 onarım turu alır. Kullanım: python run.py <model>   Çıktı: out/<model>/results.json
+Single initial draft for each brief (spike 004 briefs, module = gold label). If draft is invalid, branches into two conditions:
+  A: repair feedback = validation errors only
+  B: errors + contrast tool's measured values and correction suggestions (studio.tools.contrast_feedback)
+Each condition takes at most 2 repair rounds. Usage: python run.py <model>   Output: out/<model>/results.json
 """
 import json
 import sys

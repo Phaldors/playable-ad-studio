@@ -1,5 +1,5 @@
-"""Kaydedilmiş HTML'leri güncel kapı kurallarıyla yeniden denetler (üretimi tekrarlamaz).
-Kullanım: python recheck.py <model_klasörü_adı>   (örn. gemma4_26b)"""
+"""Re-checks saved HTMLs with updated gate rules (no regeneration).
+Usage: python recheck.py <model_folder_name>   (e.g., gemma4_26b)"""
 import json
 import sys
 from pathlib import Path

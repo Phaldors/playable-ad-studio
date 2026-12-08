@@ -36,7 +36,7 @@ def check_profile(html: str, name: str) -> list[dict]:
     src = SRC[name]
     uses_mraid = bool(re.search(r"\bmraid\b", html))
     rows: list[dict] = []
-    # kendi kuralımız (resmi kaynak değil): yayına giden reklamda gerçek mağaza adresi olmalı, yer tutucu değil
+    # our own rule (not official source): the live ad must have a real store address, not a placeholder
     rows.append(_row("real store URL (not the example.com placeholder)", "fail" if "example.com/store" in html else "pass", "own", "this project's own rule",
                      "the build still uses the placeholder store address: set store_url" if "example.com/store" in html else ""))
     if name in ("applovin", "unity"):
@@ -60,7 +60,7 @@ def check_profile(html: str, name: str) -> list[dict]:
     if name == "mintegral":
         rows.append(_row("file size ≤ 5 MB", "pass" if size <= 5 * MB else "fail", "third_party", src, f"{size / MB:.2f} MB"))
         present = {"calls window.install() from the store button": bool(re.search(r"window\.install\b", html)), "calls gameReady() when loaded": bool(re.search(r"gameReady", html)),
-                   "calls gameEnd() at the end": bool(re.search(r"gameEnd", html)), "does not rely on MRAID": not uses_mraid}     # bir kez hesaplanır
+                   "calls gameEnd() at the end": bool(re.search(r"gameEnd", html)), "does not rely on MRAID": not uses_mraid}     # calculated once
         for chk, ok in present.items():
             rows.append(_row(chk, "unverified", "third_party", src, ("present" if ok else "absent") + " in this file; rule not confirmed from an official source"))
     return rows

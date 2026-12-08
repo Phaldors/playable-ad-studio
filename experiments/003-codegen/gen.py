@@ -1,4 +1,4 @@
-"""Brief -> tek dosya HTML playable (Ollama). Sözleşme: CTA id="cta", MRAID 2.0, gömülü kaynak, harici ağ yok."""
+"""Brief -> single file HTML playable (Ollama). Contract: CTA id="cta", MRAID 2.0, embedded resources, no external network."""
 import json
 import re
 import time
@@ -56,7 +56,7 @@ def generate(model, brief, seed=1, temperature=0.4, num_predict=9000, sdk=False)
     t0 = time.time()
     try:
         r = post("/api/chat", body)
-    except urllib.error.HTTPError as e:  # bazı modeller 'think' parametresini reddeder
+    except urllib.error.HTTPError as e:  # some models reject the 'think' parameter
         if e.code != 400:
             raise
         body.pop("think")

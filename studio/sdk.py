@@ -4,7 +4,7 @@ MRAID start-up (waiting for ready and for viewability), a fallback object when t
 and `mraid.open` on the CTA click all live in one place. The game module is wrapped in AD.onReady and starts only when MRAID is ready and the ad is viewable."""
 import re
 
-STORE_URL = "https://example.com/store"      # yer tutucu: gerçek reklamda config.store_url ile değiştirilir (profil denetimi yer tutucuyu raporlar)
+STORE_URL = "https://example.com/store"      # placeholder: replaced with `config.store_url` in real ad (profile audit reports placeholder)
 
 import re as _re
 
@@ -12,7 +12,7 @@ _STORE_RE = _re.compile(r"^(https://[^\s'\"<>\\]{4,280}|(market|itms-apps|itms-a
 
 
 def check_store_url(v: str) -> str:
-    """Boş (yer tutucu kullan) ya da güvenli bir mağaza adresi: https, market:// ya da itms-apps://. Tırnak, boşluk, <, >, \\ yok (JS metnine gömülür). Hata fırlatır."""
+    """Empty (use placeholder) or a safe store address: https, market:// or itms-apps://. No quotes, spaces, <, >, \\ (embedded in JS string). Throws error."""
     v = (v or "").strip()
     if v and not _STORE_RE.match(v):
         raise ValueError("store_url must be empty or an https://, market:// or itms-apps:// address (no spaces, quotes, < > or backslashes, at most ~280 characters)")
@@ -20,9 +20,9 @@ def check_store_url(v: str) -> str:
 
 SDK_BLOCK = """<script id="ad-sdk">
 (function(){
-  /* ---- Sanal saat: reklam görünmez olunca (MRAID viewableChange=false) oyun DURUR, görünür olunca kaldığı yerden sürer (Unity şartnamesi).
-     Zamanlayıcılar, requestAnimationFrame, performance.now, Date.now ve Web Audio sarılır; duraklarken donar, süre atlaması olmaz. Duraklamadığı sürece şeffaftır.
-     NOT: Bu blok Python metin biçimlendirmesiyle üretilir: JS içinde yüzde işareti kullanma (gerekirse ikiye katla). */
+  /* ---- Virtual clock: when the ad is not viewable (MRAID viewableChange=false) the game STOPS, and resumes where it left off once viewable (Unity spec).
+     Timers, requestAnimationFrame, performance.now, Date.now and Web Audio are wrapped; they freeze while paused, with no time jump. Transparent while not paused.
+     NOTE: this block is produced with Python string formatting: do not use the percent sign inside the JS (double it if you must). */
   var rn = performance.now.bind(performance), rd = Date.now, rST = window.setTimeout.bind(window), rCT = window.clearTimeout.bind(window), rRAF = window.requestAnimationFrame.bind(window), rCAF = window.cancelAnimationFrame.bind(window);
   var paused = false, p0 = 0, e0 = 0, shift = 0, tid = 1e9, rid = 1e9, T = {}, R = {}, acs = [];
   performance.now = function(){ return (paused ? p0 : rn()) - shift; };
@@ -52,7 +52,7 @@ SDK_BLOCK = """<script id="ad-sdk">
   }
   window.__adPause = pause; window.__adResume = resume;
 
-  /* ---- MRAID: hazır + görünür olunca başla; görünürlük kaybolunca dur */
+  /* ---- MRAID: start when ready + viewable; stop when no longer viewable */
   var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
   function viewable(){ try{ return typeof m.isViewable !== 'function' || !!m.isViewable(); }catch(e){ return true; } }
   var ready = false, queue = [];
@@ -80,7 +80,7 @@ SDK_BLOCK = """<script id="ad-sdk">
 
 
 def inject(html):
-    """SDK bloğunu <head> açılışından hemen sonra ekler (yoksa belgenin başına)."""
+    """Adds the SDK block immediately after the <head> opening (otherwise at the beginning of the document)."""
     m = re.search(r"<head[^>]*>", html, re.I)
     if m:
         return html[:m.end()] + "\n" + SDK_BLOCK + html[m.end():]

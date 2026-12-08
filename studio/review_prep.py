@@ -22,7 +22,7 @@ from .render import render_html
 URL = "http://localhost:11434"
 DEFAULT_MODEL = "qwen3-vl:32b-instruct"
 
-# Donmuş prompt (experiments/007-golden-set/run_judge_hookmulti_noclause.py). Değiştirirsen yeni deney sayılır.
+# Frozen prompt (experiments/007-golden-set/run_judge_hookmulti_noclause.py). Changing it counts as a new experiment.
 PROMPT = """These are 4 frames, in time order, from one mobile game ad. Frame 1 is the first frame; frames 2-4 were captured while an automatic tester tapped or dragged on the screen (so you can see what happens when the player interacts).
 Game: {game}
 Title shown in the ad: {title}
@@ -49,7 +49,7 @@ CANDS = """() => { const out=[], seen=new Set(), cta=document.getElementById('ct
 
 
 def brand_hits(texts: dict, rules: list[str]) -> list[dict]:
-    """Yasaklı ifade (büyük/küçük harf duyarsız, kelime sınırlı) hangi metin alanında geçiyor."""
+    """In which text field the forbidden expression (case-insensitive, word-bounded) occurs."""
     hits = []
     for rule in rules:
         pat = re.compile(r"\b" + re.escape(rule.lower()) + r"\b")
@@ -85,7 +85,7 @@ def _play_round(page, module: str, rnd: int) -> None:
 
 
 def capture_frames(browser, html_path: Path, module: str, out_dir: Path, stem: str) -> list[Path]:
-    """Kare 0 = ilk kare, 1-3 = otomatik test oyuncusuyla 3 tur etkileşim sonrası."""
+    """Frame 0 = first frame, 1-3 = after 3 rounds of interaction with the automated test player."""
     out_dir.mkdir(parents=True, exist_ok=True)
     page, _errs, _, closer = gates.make_page_factory(browser)(390, 844)
     paths = []
@@ -126,7 +126,7 @@ def judge_hook(frames: list[Path], game: str, title: str, hook: str, model: str 
 
 
 def rerender(run_dir: Path) -> list[str]:
-    """index.html ve varyant HTML'lerini kayıtlı config'lerden GÜNCEL şablonla yeniden yazar (config değişmez). Yeniden yazılan dosyaları döndürür."""
+    """Rewrites index.html and variant HTMLs with the registered config using the UPDATED template (config does not change). Returns rewritten files."""
     run_dir = Path(run_dir)
     man = json.loads((run_dir / "manifest.json").read_text())
     rules = (man.get("brief") or {}).get("brand_rules", [])
@@ -150,20 +150,20 @@ def rerender(run_dir: Path) -> list[str]:
 
 
 def prepare(run_dir: Path, judge: bool = True, model: str = DEFAULT_MODEL, only: set | None = None, resume: bool = False) -> dict:
-    """resume=True: önceki (yarım kalmış) review.json'daki hakemi BAŞARILI ve güncel varyantlar yeniden yargılanmaz; her varyanttan sonra ilerleme diske yazılır (complete=false)."""
+    """resume=True: variants judged successfully in the previous (incomplete) review.json are not judged again; progress is written to disk after each variant (complete=false)."""
     run_dir = Path(run_dir)
     man = json.loads((run_dir / "manifest.json").read_text())
     rules = man["brief"].get("brand_rules", [])
     game = man["brief"].get("game_name", "")
     variants = []
     old = {}
-    if only is not None and (run_dir / "review" / "review.json").exists():  # yalnız belirtilen varyantlar işlenir, diğerlerinin hazırlığı korunur
+    if only is not None and (run_dir / "review" / "review.json").exists():  # only specified variants are processed, preparation for others is maintained
         old = {v["id"]: v for v in json.loads((run_dir / "review" / "review.json").read_text())["variants"]}
     done = {}
     rp = run_dir / "review" / "review.json"
     if resume and rp.exists():
         prev = json.loads(rp.read_text())
-        if prev.get("judge_model") == (model if judge else None):          # farklı hakem modeliyle yapılmış sonuçlar yeniden kullanılmaz
+        if prev.get("judge_model") == (model if judge else None):          # results made with a different judge model are not reused
             done = {v["id"]: v for v in prev["variants"] if (not judge or (v.get("judge") and "error" not in v["judge"])) and not v.get("stale")}
     browser_ctx = None
     if judge:
@@ -268,7 +268,7 @@ def prepare(run_dir: Path, judge: bool = True, model: str = DEFAULT_MODEL, only:
                     row["judge"] = {"error": repr(e)[:200]}
                 print(f"  {v['id']} hook_match={row['judge'].get('hook_match')} brand_hits={len(row['brand_hits'])} {time.time() - t:.0f} sn", flush=True)
             variants.append(row)
-            (run_dir / "review").mkdir(exist_ok=True)                     # ilerleme: çökerse işlenenler kaybolmaz
+            (run_dir / "review").mkdir(exist_ok=True)                     # progress: processed items are not lost if it crashes
             rp.write_text(json.dumps({"prepared": time.strftime("%Y-%m-%dT%H:%M:%S"), "judge_model": model if judge else None, "complete": False, "variants": variants}, indent=1, ensure_ascii=False))
     finally:
         if browser_ctx:

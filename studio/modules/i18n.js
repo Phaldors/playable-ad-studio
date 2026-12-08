@@ -1,5 +1,5 @@
-/* Oyun içi sistem yazıları (övgü, kayıp mesajları, kombo vb.) için yerelleştirme. Anahtar = İngilizce metnin kendisi (çeviri yoksa o gösterilir).
-   Dil: cfg.language (en | tr | es | de). {n} yer tutucusu sayı için. Başlık/hook/win/CTA bunun dışında: onlar config.texts'ten gelir. */
+/* Localization for in-game system text (praise, loss messages, combo, etc.). Key = the English text itself (shown if no translation exists).
+   Language: cfg.language (en | tr | es | de). {n} placeholder for numbers. Titles/hooks/win/CTA are separate: they come from config.texts. */
 var I18n = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), lang = cfg.language || 'en';
   var T = {

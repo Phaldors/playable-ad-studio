@@ -41,7 +41,7 @@ ROLE_HELP = {"character": "Maskot/oyuncu. Etiket: idle, happy, sad, wow (ifade)"
 
 
 class AssetError(ValueError):
-    """Kullanıcıya gösterilebilir doğrulama hatası."""
+    """Validation error that can be shown to the user."""
 
 
 def _dir(pack_id: str) -> Path:
@@ -84,7 +84,7 @@ def _clean_label(label) -> str:
     return re.sub(r"[\x00-\x1f<>\"']", "", label)
 
 
-# ---------------------------------------------------------------- paket yönetimi
+# ---------------------------------------------------------------- pack management
 def create_pack(name: str, owner: str, rights_confirmed: bool, note: str = "") -> dict:
     name, owner = str(name or "").strip()[:60], str(owner or "").strip()[:60]
     if not name or not owner:
@@ -142,12 +142,12 @@ def _check_budget(p: dict, add_bytes: int) -> None:
 
 
 MAX_FRAMES = 48
-MAX_STRIP_PX = 16000        # WebP en çok 16383 piksel genişlik taşır
+MAX_STRIP_PX = 16000        # WebP carries a maximum of 16383 pixel width
 
 
 def add_image(pack_id: str, data: bytes, role: str, tags=None, label: str = "", frames: int = 1, fps: int = 12) -> dict:
-    """frames > 1: görsel YATAY ŞERİT (eşit genişlikte `frames` kare yan yana). Kareler oyunda sırayla oynar (ilk dokunuştan sonra; boşta animasyon yok kuralı).
-    Şeridin genişliği `frames`e tam bölünmeli; kare boyutu rol sınırını aşarsa şerit orantılı küçültülür. Animasyonlu GIF desteklenmez (yalnız ilk kare)."""
+    """frames > 1: visual HORIZONTAL STRIP (`frames` squares of equal width side by side). Squares play sequentially in game (after first touch; no idle animation rule).
+    Strip width must be perfectly divisible by `frames`; if square size exceeds role limit, strip is proportionally shrunk. Animated GIF is not supported (only first frame)."""
     from PIL import Image, ImageOps
     if not isinstance(frames, int) or isinstance(frames, bool) or not 1 <= frames <= MAX_FRAMES:
         raise AssetError(f"kare sayısı 1-{MAX_FRAMES} olmalı")
@@ -189,7 +189,7 @@ def add_image(pack_id: str, data: bytes, role: str, tags=None, label: str = "", 
     else:
         im.thumbnail((mx, mx), Image.LANCZOS)
     out = io.BytesIO()
-    im.save(out, "WEBP", quality=88, method=4)                          # yeniden kodlama: metadata ve gömülü içerik atılır
+    im.save(out, "WEBP", quality=88, method=4)                          # re-encode: discard metadata and embedded content
     raw = out.getvalue()
     _check_budget(p, len(raw))
     aid = uuid.uuid4().hex[:10]
@@ -197,7 +197,7 @@ def add_image(pack_id: str, data: bytes, role: str, tags=None, label: str = "", 
     a = {"id": aid, "kind": "image", "file": f"{aid}.webp", "mime": "image/webp", "role": role, "tags": tags, "label": _clean_label(label), "w": im.width, "h": im.height,
          "bytes": len(raw), "sha": hashlib.sha256(raw).hexdigest()[:16], "alpha": has_alpha}
     if frames > 1:
-        a.update(frames=frames, fps=fps, fw=im.width // frames)      # w = şerit genişliği, fw = kare genişliği
+        a.update(frames=frames, fps=fps, fw=im.width // frames)      # w = strip width, fw = square width
     p["assets"].append(a)
     _write(pack_id, p)
     return a
@@ -447,17 +447,17 @@ def asset_path(pack_id: str, aid: str) -> tuple[Path, str]:
     return _dir(pack_id) / a["file"], a["mime"]
 
 
-# ---------------------------------------------------------------- üretimde kullanım
+# ---------------------------------------------------------------- use in production
 def pack_sha(pack_id: str) -> str:
-    """Paket içeriği + etiketlerinin özeti: üretim sonrası değişirse G17 (config'ten birebir yeniden üretim) bunu yakalar."""
+    """Summary of package content + tags: if it changes after production, G17 (exact reproduction from config) catches this."""
     p = _read(pack_id)
-    # kare sayısı/fps yalnız animasyonlu varlıkta özete girer: eski (statik) paketlerin özeti, dolayısıyla G17 ve kayıtlı run'lar DEĞİŞMEZ
+    # frame count/fps only enters summary for animated assets: summary of old (static) packages, therefore G17 and recorded runs DO NOT CHANGE
     items = sorted((a["id"], a["sha"], a["role"], tuple(a["tags"]), a["label"]) + ((a["frames"], a["fps"]) if a.get("frames", 1) > 1 else ()) for a in p["assets"])
     return hashlib.sha256(json.dumps(items).encode()).hexdigest()[:12]
 
 
 def _avg_hex(path: Path, centre: bool = False) -> str:
-    """Opak piksellerin ortalama rengi (#rrggbb). centre=True: yalnız orta %40 (panel/düğme plakasının yazı zemini)."""
+    """Average color of opaque pixels (#rrggbb). centre=True: only middle 40% (panel/button plate text background)."""
     from PIL import Image
     im = Image.open(path).convert("RGBA")
     if centre:
@@ -469,7 +469,7 @@ def _avg_hex(path: Path, centre: bool = False) -> str:
 
 
 def load_for_render(pack_id: str) -> dict:
-    """Playable'a gömülecek veri: {"images": {rol: [{label, tags, src}]}, "audio": {olay: [src]}, "meta": {...}}. Bütçeyi aşarsa AssetError."""
+    """Data to be embedded in Playable: {"images": {rol: [{label, tags, src}]}, "audio": {olay: [src]}, "meta": {...}}. AssetError if budget is exceeded."""
     p = _read(pack_id)
     images: dict = {}
     audio: dict = {}
@@ -484,7 +484,7 @@ def load_for_render(pack_id: str) -> dict:
         if a["kind"] == "image":
             row = {"label": a["label"], "tags": a["tags"], "src": src, "w": a.get("w"), "h": a.get("h")}
             if a["role"] == "tile" or (a["role"] == "item" and a["tags"][:1] in (["header"], ["cta"])):
-                row["avg"] = _avg_hex(_dir(pack_id) / a["file"], centre=a["role"] == "item")     # ortalama renk: kapak/rozet gibi süsler sıvının gerçek rengini alsın
+                row["avg"] = _avg_hex(_dir(pack_id) / a["file"], centre=a["role"] == "item")     # average color: decorations like cover/badge should take the real color of the liquid
             if a.get("frames", 1) > 1:
                 row.update(frames=a["frames"], fps=a["fps"])
             images.setdefault(a["role"], []).append(row)
@@ -498,7 +498,7 @@ def load_for_render(pack_id: str) -> dict:
 
 
 def summary(pack_id: str) -> dict:
-    """Paketin rol başına sayıları ve LLM için kısa metin."""
+    """Counts per role in the package and short text for LLM."""
     p = _read(pack_id)
     imgs: dict = {}
     auds: dict = {}
@@ -511,7 +511,7 @@ def summary(pack_id: str) -> dict:
             ". The pack art and sounds replace the built-in symbols automatically; keep emoji fields valid as fallbacks."}
 
 
-# modülün paketten beklediği roller: modül -> fonksiyon(params) -> {rol: gereken en az sayı}
+# roles expected by the module from the package: module -> function(params) -> {role: minimum required number}
 NEEDS = {
     "tap_score": lambda p: {"item": 1}, "memory": lambda p: {"tile": p.get("pairs", 6)}, "catch": lambda p: {"item": 1, "hazard": 1}, "sort": lambda p: {"tile": 2},
     "runner": lambda p: {"obstacle": 1}, "drag_drop": lambda p: {"tile": p.get("count", 4)}, "match3": lambda p: {"tile": len(p.get("kinds", [1, 2, 3, 4]))}, "bottle_sort": lambda p: {},
@@ -519,7 +519,7 @@ NEEDS = {
 
 
 def coverage(pack_id: str, module: str, params: dict) -> dict:
-    """Paket bu modülü ne kadar karşılıyor? {"used": [rol…], "missing": [(rol, gereken, var)…]}: eksik roller yerleşik emoji/çizimle doldurulur."""
+    """How well does the package meet this module? {"used": [role...], "missing": [(role, required, exists)...]}: missing roles are filled with built-in emoji/drawings."""
     sm = summary(pack_id)
     need = NEEDS.get(module, lambda p: {})(params)
     used = [r for r, n in need.items() if sm["images"].get(r, 0) >= n]

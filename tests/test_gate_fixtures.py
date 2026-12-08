@@ -1,4 +1,4 @@
-"""Kapı denetleyicisinin kendi doğrulaması: iyi fixture geçmeli, her bozuk fixture beklenen kapıda kalmalı."""
+"""The gate checker's own validation: must pass good fixtures, every broken fixture must fail at the expected gate."""
 import pytest
 from playwright.sync_api import sync_playwright
 
@@ -15,7 +15,7 @@ def browser():
 
 
 def _hit(expect, failed):
-    base, _, suf = expect.partition("[")  # "G5[l]" -> G5 ile başlayıp [l] ile biten; "G7" -> G7 ile başlayan
+    base, _, suf = expect.partition("[")  # "G5[l]" -> starts with G5 and ends with [l]; "G7" -> starts with G7
     return any(f.startswith(base) and (not suf or f.endswith("[" + suf)) for f in failed)
 
 
@@ -34,7 +34,7 @@ def test_fixture_fails_exactly_where_expected(browser, tmp_path, name):
 
 
 def test_mute_button_is_not_counted_as_game_reaction(browser, tmp_path):
-    """Regresyon (2026-11-05): ses düğmesi (#mute) tıklanabilir aday sayılıyor, ikonu değiştiği için durgun oyun 'tepki veriyor' görünüyordu (Gp kapısı ve playtest işaretleri)."""
+    """Regression (2026-11-05): the mute button (#mute) is counted as a clickable candidate, making the idle game appear to be 'responding' because the icon changed (Gp gate and playtest marks)."""
     from studio.config import validate_config
     from studio.example import EXAMPLES
     from studio.render import render_html

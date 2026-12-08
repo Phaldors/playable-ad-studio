@@ -1,5 +1,5 @@
-"""Altın set, ikinci deney: hook–oyun uyumu (tek soru). Yargıç, insanın gördüğüyle aynı girdiyi görür: ilk kare + oyun adı + başlık + hook.
-Görmediği: brief mekaniği, marka kuralları, kaynak türü, insan etiketi. Tek frozen koşu. Çıktı: data/judge_hook__<model>.json"""
+"""Gold set, second experiment: hook–game alignment (single question). Judge sees the same input as a human: first frame + game name + title + hook.
+Does not see: brief mechanic, brand rules, source type, human label. Single frozen run. Output: data/judge_hook__<model>.json"""
 import base64, json, sys, time, urllib.request
 from pathlib import Path
 

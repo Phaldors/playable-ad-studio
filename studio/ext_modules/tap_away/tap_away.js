@@ -4,10 +4,10 @@
   document.getElementById('title').textContent = cfg.texts.title; hookEl.textContent = cfg.texts.hook; cta.textContent = cfg.texts.cta;
   var seed = cfg.seed >>> 0;
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
-  var C = P.cols, R = P.rows, DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]];      // yön: 0 yukarı, 1 aşağı, 2 sol, 3 sağ  ([dx, dy])
+  var C = P.cols, R = P.rows, DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]];      // direction: 0 up, 1 down, 2 left, 3 right ([dx, dy])
   var COLS = [['#ff5d8f', '#c01a50'], ['#3a86ff', '#1b4fc4'], ['#ffbe0b', '#d18700'], ['#2ecc71', '#1a8f4a']];
 
-  // ---- seviye: gerçek park yeri sıkışıklığı. Arabalar 2-3 hücre uzunlukta; yalnızca baktıkları yönde ilerler ve önleri boşsa çıkar.
+  // ---- level: real parking congestion. Cars are 2-3 cells long; they only move in the direction they face and exit if the front is clear.
   function makeOcc(){ var o = []; for(var r = 0; r < R; r++){ o.push([]); for(var c = 0; c < C; c++){ o[r].push(-1); } } return o; }
   function freeCar(occ, car){ var d = DIRS[car.d], x = car.front[1] + d[0], y = car.front[0] + d[1]; while(x >= 0 && x < C && y >= 0 && y < R){ if(occ[y][x] >= 0){ return false; } x += d[0]; y += d[1]; } return true; }
   function removeCar(occ, car){ car.cells.forEach(function(p){ occ[p[0]][p[1]] = -1; }); }
@@ -49,19 +49,19 @@
   var board = document.createElement('div'); board.className = 'ta-board'; board.style.cssText = 'left:' + ((fw - bw) / 2) + 'px;top:26px;width:' + bw + 'px;height:' + bh + 'px'; field.appendChild(board);
   var lv = document.createElement('div'); lv.className = 'ta-lives'; document.getElementById('hud').appendChild(lv);
   function hearts(){ var h = ''; for(var i = 0; i < P.lives; i++){ h += '<svg viewBox="0 0 24 24" class="ta-h' + (i < lives ? '' : ' off') + '"><path d="M12 21s-7-4.6-9.3-9.1C1.1 8.5 3 5 6.3 5c2 0 3.2 1 3.9 2.2h3.6C14.5 6 15.7 5 17.7 5 21 5 22.9 8.5 21.3 11.9 19 16.4 12 21 12 21z" fill="#ff4b6e" stroke="#7a1030" stroke-width="1.6" stroke-linejoin="round"/></svg>'; } lv.innerHTML = h; }
-  // üstten görünüşlü araba (ön = yukarı), yöne göre döndürülür. Gövde, ön/arka cam, tavan, farlar, stoplar, tekerlekler, kaput oku.
+  // top-view car (front = up), rotated according to direction. Body, windshield, roof, headlights, taillights, wheels, hood arrow.
   function carSvg(cr){
     var L = cr.len * 100, W = 100, col = COLS[cr.k % COLS.length], id = 'cg' + cr.id, glass = 'url(#' + id + 'g)';
     var bus = cr.len === 3, o = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + col[0] + '"/><stop offset="1" stop-color="' + col[1] + '"/></linearGradient><linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset="1" stop-color="#2a6aa8"/></linearGradient></defs>';
     [[0.14, 0], [0.14, 1], [0.8, 0], [0.8, 1]].forEach(function(w){ o += '<rect x="' + (w[1] ? 88 : 2) + '" y="' + (w[0] * L) + '" width="10" height="' + (bus ? 22 : 24) + '" rx="4" fill="#1b1b2a"/>'; });
     o += '<rect class="o" x="9" y="5" width="82" height="' + (L - 10) + '" rx="22" fill="url(#' + id + ')"/>';
-    o += '<rect x="21" y="' + (L * 0.2) + '" width="58" height="' + (L * 0.13) + '" rx="8" fill="' + glass + '"/>';                                   // ön cam
-    o += '<rect x="21" y="' + (L - L * 0.3) + '" width="58" height="' + (L * 0.1) + '" rx="8" fill="' + glass + '"/>';                                // arka cam
-    o += '<rect x="21" y="' + (L * 0.36) + '" width="58" height="' + (L * (bus ? 0.4 : 0.26)) + '" rx="10" fill="rgba(255,255,255,.26)"/>';           // tavan
+    o += '<rect x="21" y="' + (L * 0.2) + '" width="58" height="' + (L * 0.13) + '" rx="8" fill="' + glass + '"/>';                                   // windshield
+    o += '<rect x="21" y="' + (L - L * 0.3) + '" width="58" height="' + (L * 0.1) + '" rx="8" fill="' + glass + '"/>';                                // rear window
+    o += '<rect x="21" y="' + (L * 0.36) + '" width="58" height="' + (L * (bus ? 0.4 : 0.26)) + '" rx="10" fill="rgba(255,255,255,.26)"/>';           // roof
     if(bus){ o += '<g fill="' + glass + '" opacity=".85"><rect x="12" y="' + (L * 0.4) + '" width="9" height="' + (L * 0.08) + '" rx="3"/><rect x="79" y="' + (L * 0.4) + '" width="9" height="' + (L * 0.08) + '" rx="3"/><rect x="12" y="' + (L * 0.55) + '" width="9" height="' + (L * 0.08) + '" rx="3"/><rect x="79" y="' + (L * 0.55) + '" width="9" height="' + (L * 0.08) + '" rx="3"/></g>'; }
-    o += '<circle cx="24" cy="15" r="7" fill="#fff6a8" stroke="#8a6a00" stroke-width="2"/><circle cx="76" cy="15" r="7" fill="#fff6a8" stroke="#8a6a00" stroke-width="2"/>';        // farlar (ön)
-    o += '<rect x="16" y="' + (L - 15) + '" width="16" height="7" rx="3" fill="#ff3b4a"/><rect x="68" y="' + (L - 15) + '" width="16" height="7" rx="3" fill="#ff3b4a"/>';           // stoplar (arka)
-    var ay0 = L * (bus ? 0.17 : 0.2), ay1 = L * (bus ? 0.45 : 0.5), ay2 = L * (bus ? 0.83 : 0.8);       // büyük yön oku: tavanın üstünde, tüm gövdeyi boydan boya gösterir
+    o += '<circle cx="24" cy="15" r="7" fill="#fff6a8" stroke="#8a6a00" stroke-width="2"/><circle cx="76" cy="15" r="7" fill="#fff6a8" stroke="#8a6a00" stroke-width="2"/>';        // headlights (front)
+    o += '<rect x="16" y="' + (L - 15) + '" width="16" height="7" rx="3" fill="#ff3b4a"/><rect x="68" y="' + (L - 15) + '" width="16" height="7" rx="3" fill="#ff3b4a"/>';           // tail lights (rear)
+    var ay0 = L * (bus ? 0.17 : 0.2), ay1 = L * (bus ? 0.45 : 0.5), ay2 = L * (bus ? 0.83 : 0.8);       // large direction arrow: on the roof, spanning the length of the body
     o += '<path d="M50 ' + ay0 + ' L84 ' + ay1 + ' H62 V' + ay2 + ' H38 V' + ay1 + ' H16z" fill="#fff" stroke="rgba(14,14,40,.9)" stroke-width="7" stroke-linejoin="round"/>';
     o += '<ellipse cx="34" cy="' + (L * 0.12) + '" rx="10" ry="4" fill="#fff" opacity=".4"/>';
     var vb, tf = '';

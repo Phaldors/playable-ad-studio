@@ -22,7 +22,7 @@
     basket.style.left = (bx - bw / 2) + 'px';
   }
   var score = 0, started = false, won = false, over = false, items = [], last = 0, t0 = 0, acc = 0, lives = P.lives || 0;
-  var lv = null;   // lives > 0: kötü nesne puan düşürmez, can götürür; canlar bitince kayıp
+  var lv = null;   // lives > 0: bad object does not reduce score, takes lives; loss when lives run out
   if(lives > 0){ lv = document.createElement('div'); lv.className = 'ct-lives'; document.getElementById('hud').appendChild(lv); }
   function hearts(){ if(!lv){ return; } var h = ''; for(var i = 0; i < (P.lives || 0); i++){ h += '<svg viewBox="0 0 24 24" class="ct-h' + (i < lives ? '' : ' off') + '"><path d="M12 21s-7-4.6-9.3-9.1C1.1 8.5 3 5 6.3 5c2 0 3.2 1 3.9 2.2h3.6C14.5 6 15.7 5 17.7 5 21 5 22.9 8.5 21.3 11.9 19 16.4 12 21 12 21z" fill="#ff4b6e" stroke="#7a1030" stroke-width="1.6" stroke-linejoin="round"/></svg>'; } lv.innerHTML = h; }
   hearts();
@@ -40,7 +40,7 @@
   }
   function spawn(p){
     var size = p.size_vmin * vmin, bad = rnd() * 100 < p.bad_pct, list = bad ? P.bad : P.good;
-    var gold = !bad && (P.golden || 0) > 0 && rnd() * 100 < P.golden;   // altın yıldız: +3, daha hızlı düşer
+    var gold = !bad && (P.golden || 0) > 0 && rnd() * 100 < P.golden;   // gold star: +3, falls faster
     var el = document.createElement('div'); el.className = 'item' + (gold ? ' gold' : '');
     el.style.width = el.style.height = size + 'px'; el.style.fontSize = size * 0.8 + 'px'; el.style.lineHeight = size + 'px';
     var li = Math.floor(rnd() * list.length); if(gold){ Assets.set(el, 'item', 0, '\u2B50'); } else { Assets.set(el, bad ? 'hazard' : 'item', li, list[li]); }

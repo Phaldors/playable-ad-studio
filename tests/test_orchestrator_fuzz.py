@@ -1,5 +1,5 @@
-"""Orkestratör dayanıklılığı: LLM saçma/bozuk çıktı verirse ÇÖKMEMELİ; her durumda tanımlı bir durumla ve manifest'le bitmeli.
-Sahte LLM, tohumlu rastgele bozulmuş config'ler döndürür (tür değişimi, eksik/null alan, dev metin, garip unicode, kök türü yanlış)."""
+"""Orchestrator resilience: MUST NOT CRASH if LLM gives nonsense/corrupted output; must end with a defined state and manifest in all cases.
+Mock LLM returns seeded randomly corrupted configs (type change, missing/null fields, huge text, weird unicode, wrong root type)."""
 import copy
 import json
 import random

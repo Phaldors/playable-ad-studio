@@ -1,4 +1,4 @@
-/* Ortak efekt motoru: canvas parçacıkları, konfeti, uçan yazı. Tohumlu rastgele (deterministik tekrar oynatma). Yalnızca parçacık varken çizer (boşta ekran değişmez). */
+/* Common effect engine: canvas particles, confetti, flying text. Seeded randomness (deterministic replay). Only draws when particles exist (screen does not change while idle). */
 var Art = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent);
   var cv = document.getElementById('fx'), cx = cv.getContext('2d'), P = [], running = false, last = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -6,8 +6,8 @@ var Art = (function(){
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   function size(){ cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); }
   size(); window.addEventListener('resize', size);
-  /* Yön/boyut değişimi (telefon yan çevrildi, önizlemede tablet yatay seçildi): oyunlar yerleşimi yüklenirken hesaplar; boyut belirgin değiştiyse sahneyi yeniden kur (tohumlu: aynı başlangıç).
-     Bitiş ekranında (CTA ortada) yeniden yükleme yok: orada CSS zaten ortalar. */
+  /* Orientation/size change (phone rotated, tablet landscape selected in preview): games calculate layout during loading; if size changed significantly, rebuild the scene (seeded: same start).
+     No reload on end screen (CTA centered): CSS already centers it there. */
   (function(){ var w0 = innerWidth, h0 = innerHeight, tm = 0;
     window.addEventListener('resize', function(){ clearTimeout(tm); tm = setTimeout(function(){
       var w = innerWidth, h = innerHeight; if(document.body.classList.contains('ended')){ return; }
@@ -49,7 +49,7 @@ var Art = (function(){
     var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, c = [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)];
     return '#' + c.map(function(x){ var n = Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16); return n.length < 2 ? '0' + n : n; }).join(''); }
   function shade(hex, dl, ds){ var a = h2l(hex); return l2h(a[0], Math.max(0, Math.min(1, a[1] + (ds || 0))), Math.max(0, Math.min(1, a[2] + dl))); }
-  // Çizilmiş mücevher/şekil. polished: yontulmuş facet'ler (ışık sol üstten), chunky: kalın konturlu tombul şekil + parlama noktası.
+  // Drawn jewel/shape. polished: carved facets (light from top-left), chunky: thick outlined chubby shape + highlight point.
   var CHUNKY = document.body.classList.contains('st-chunky'), JELLY = document.body.classList.contains('st-jelly');
   function poly(pts, fill, stroke, sw){ return '<polygon points="' + pts.map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"' : '') + '/>'; }
   function ngon(n, r, rot){ var o = []; for(var i = 0; i < n; i++){ var a = rot + i * 2 * Math.PI / n; o.push([50 + r * Math.cos(a), 50 + r * Math.sin(a)]); } return o; }
@@ -85,18 +85,18 @@ var Art = (function(){
     return '<svg viewBox="0 0 100 100" width="' + px + '" height="' + px + '" style="display:block;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))">' + out + '</svg>';
   }
   function pick(a){ return a[Math.floor(rnd() * a.length)]; }
-  /* kaybedince üzgün maskot (ağlayan): çizili karakter -> paket 'sad' görseli -> varsayılan blob */
+  /* sad mascot on loss (crying): drawn character -> 'sad' asset package -> default blob */
   (function(){ if(!window.MutationObserver){ return; }
     new MutationObserver(function(){
       if(!document.body.classList.contains('ended') || !document.body.classList.contains('lost') || document.body.classList.contains('has-mascot') || document.getElementById('hero')){ return; }
       var h = document.createElement('div'); h.id = 'hero'; h.className = 'sad'; var nm = cfg.character && cfg.character !== 'none' && cfg.character !== 'pack' ? cfg.character : 'blob', html = '';
       if(cfg.character !== 'none' && window.Assets && Assets.has('character')){ var sad = Assets.byTag('character', 'sad'); html = Assets.img((sad[0] || Assets.pick('character', 0)), '100%'); }
       else if(window.Chars){ html = Chars.svg(nm, 'sad', '100%', false); }
-      var noMascot = nm === 'blob' && !(cfg.character !== 'none' && window.Assets && Assets.has('character'));   /* sarı blob yedek yüz: kötü duruyor, yerine Try again kartı */
-      if(document.body.classList.contains('pk-flat') || noMascot){ h.className = 'sad tryagain'; h.innerHTML = '<div class="ta-card"><i class="ta-ic"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M18.4 8.2A7.4 7.4 0 1 0 19.4 13" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M19.2 3.6v5.4h-5.4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>' + I18n.t('Try again') + '</b></div>'; }   /* hyper-casual: yüz yok, düz "Try again" yazısı */
+      var noMascot = nm === 'blob' && !(cfg.character !== 'none' && window.Assets && Assets.has('character'));   /* yellow blob fallback face: looks bad, use Try again card instead */
+      if(document.body.classList.contains('pk-flat') || noMascot){ h.className = 'sad tryagain'; h.innerHTML = '<div class="ta-card"><i class="ta-ic"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M18.4 8.2A7.4 7.4 0 1 0 19.4 13" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M19.2 3.6v5.4h-5.4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>' + I18n.t('Try again') + '</b></div>'; }   /* hyper-casual: no face, plain "Try again" text */
       else { h.innerHTML = html + '<i class="tear t1"></i><i class="tear t2"></i>'; }
       document.body.appendChild(h);
-      var tc = h.querySelector('.ta-card'); if(tc){ tc.addEventListener('click', function(e){ e.stopPropagation(); if(window.Sound){ Sound.play('tap'); } if(window.AD && AD.openStore){ AD.openStore(); } }); }   /* "Try again" kartı CTA ile aynı yere gider: mağaza sayfası (yalnız dokunuşla) */
+      var tc = h.querySelector('.ta-card'); if(tc){ tc.addEventListener('click', function(e){ e.stopPropagation(); if(window.Sound){ Sound.play('tap'); } if(window.AD && AD.openStore){ AD.openStore(); } }); }   /* "Try again" card goes to the same place as CTA: shop page (single touch) */
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); })();
   (function(){ var sc = document.getElementById('score'); if(sc && window.MutationObserver){ var lastTxt = sc.textContent; new MutationObserver(function(){ if(sc.textContent !== lastTxt){ lastTxt = sc.textContent; sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop'); } }).observe(sc, { childList: true, characterData: true, subtree: true }); } })();
   return {
@@ -107,7 +107,7 @@ var Art = (function(){
       o = o || {}; var n = o.count || 14, cols = o.colors || PAL, sp = o.speed || 220;
       var fv = o.flavor ? (JELLY ? 'jelly' : CHUNKY ? 'chunky' : 'royal') : '';
       if(fv){ n = Math.round(n * 1.5); }
-      if(document.body.classList.contains('lite')){ n = Math.ceil(n * 0.4); }   // zayıf cihazda parçacık sayısı düşer   // opt-in: jelly drops, royal gold glints, chunky outlined confetti
+      if(document.body.classList.contains('lite')){ n = Math.ceil(n * 0.4); }   // particle count decreases on weak devices   // opt-in: jelly drops, royal gold glints, chunky outlined confetti
       for(var i = 0; i < n; i++){ var a = rnd() * 6.2832, s = sp * (0.4 + rnd() * 0.8);
         var kd = fv === 'jelly' ? 'drop' : fv === 'chunky' ? 'rect' : fv === 'royal' ? (rnd() < 0.6 ? 'glint' : 'dot') : (rnd() < 0.35 ? 'star' : 'dot');
         add({ kind: kd, outline: fv === 'chunky', x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, g: fv === 'jelly' ? 700 : 520, t: 0, life: (fv === 'jelly' ? 0.6 : 0.45) + rnd() * 0.35, size: (o.size || 5) * (fv === 'jelly' ? 2.1 : fv === 'royal' ? 1.7 : fv === 'chunky' ? 1.5 : 1) * (0.6 + rnd() * 0.8), color: pick(cols), rot: rnd() * 6, vr: (rnd() - 0.5) * 12 }); }
@@ -117,11 +117,11 @@ var Art = (function(){
     confetti: function(){
       for(var i = 0; i < 70; i++){ add({ kind: rnd() < 0.5 ? 'rect' : 'star', x: rnd() * innerWidth, y: -10 - rnd() * 80, vx: (rnd() - 0.5) * 160, vy: 40 + rnd() * 140, g: 260, t: 0, life: 1.6 + rnd() * 0.9, size: 4 + rnd() * 5, color: pick(PAL.concat(['#ff5d8f', '#ffd23f', '#4cc9f0'])), rot: rnd() * 6, vr: (rnd() - 0.5) * 14 }); }
     },
-    /* kaybetme: üzgün/ağlayan maskot + doğrudan bitiş ekranı (CTA ortada). Mağaza kendiliğinden AÇILMAZ: yalnız dokunuşla (ağ politikası + G10). */
+    /* loss: sad/crying mascot + direct end screen (CTA in center). Store does NOT open automatically: only via touch (ad policy + G10). */
     lose: function(msg){
       if(document.body.classList.contains('ended')){ return; }
       document.body.classList.add('lost'); var h = document.getElementById('hook'), sc = document.getElementById('score'), m = sc && /(\d+)\s*\/\s*(\d+)/.exec(sc.textContent);
-      if(m && +m[2] > 0 && +m[1] / +m[2] >= 0.6 && +m[1] < +m[2]){ msg = I18n.t('So close! {n} more to go', +m[2] - +m[1]); }      // "az kalsın": hedefin %60+ yapıldıysa özel mesaj
+      if(m && +m[2] > 0 && +m[1] / +m[2] >= 0.6 && +m[1] < +m[2]){ msg = I18n.t('So close! {n} more to go', +m[2] - +m[1]); }      // "almost": special message if target is 60%+
       if(h && msg){ h.textContent = I18n.t(msg); }
       document.getElementById('cta').classList.add('pulse');
     },
@@ -129,7 +129,7 @@ var Art = (function(){
     pop: function(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   };
 })();
-/* Lite mod: ilk saniyelerde kare süresi uzunsa (zayıf telefon, düşük GPU) ağır efektler (filtre, karışım, parçacık) kapanır; ?lite=1 zorlar, ?lite=0 kapatır. Oyun mantığına dokunmaz. */
+/* Lite mode: if frame time is long in the first seconds (weak phone, low GPU), heavy effects (filter, blend, particles) are turned off; ?lite=1 forces it, ?lite=0 disables it. Does not affect game logic. */
 (function(){
   var q = /[?&]lite=([01])/.exec(location.search || ''); if(q && q[1] === '0'){ return; }
   function on(){ document.body.classList.add('lite'); }
@@ -139,7 +139,7 @@ var Art = (function(){
   function f(t){ if(last){ ds.push(t - last); } last = t; if(++n < 30){ requestAnimationFrame(f); return; } ds.sort(function(a, b){ return a - b; }); if(ds[ds.length >> 1] > 26){ on(); } }
   setTimeout(function(){ requestAnimationFrame(f); }, 900);
 })();
-/* ?perf=1: telefonda ölçüm için küçük bir gösterge (fps, dokunuştan sonraki kareye kadar geçen süre, uzun görevler, lite). Yalnız bu parametreyle çalışır. */
+/* ?perf=1: small indicator for mobile measurement (fps, time to next frame after touch, long tasks, lite). Works only with this parameter. */
 (function(){
   if(!/[?&]perf=1/.test(location.search || '')){ return; }
   var box = document.createElement('div'); box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:2147483647;padding:4px 6px;border-radius:6px;background:rgba(0,0,0,.75);color:#7CFC9A;font:11px/1.3 monospace;pointer-events:none;white-space:pre';

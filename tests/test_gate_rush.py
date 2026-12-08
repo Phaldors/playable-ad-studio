@@ -1,4 +1,4 @@
-"""Gate Rush: şema, tohumlu plan, simülasyonla zorluk (en iyi yol yener, rastgele yolla kazanma sınırlı), oynanış, kayıp yolları, i18n, varyantlar."""
+"""Gate Rush: schema, seeded plan, difficulty via simulation (best path wins, random path winning is limited), gameplay, losing paths, i18n, variants."""
 import copy
 import itertools
 
@@ -58,7 +58,7 @@ def test_schema_rules():
         raw = copy.deepcopy(base); raw["params"].update(bad)
         assert validate_config(raw)[0] is None, bad
     raw = copy.deepcopy(base); del raw["params"]["boss_emoji"]
-    assert validate_config(raw)[0].params["boss_emoji"] == ["🐻"]                                # isteğe bağlı, varsayılan ayı
+    assert validate_config(raw)[0].params["boss_emoji"] == ["🐻"]                                # optional, defaults to the bear
 
 
 def test_plan_is_deterministic_and_difficulty_is_simulated(browser):
@@ -66,7 +66,7 @@ def test_plan_is_deterministic_and_difficulty_is_simulated(browser):
     pa, pb = a.evaluate("window.__ad.plan()"), b.evaluate("window.__ad.plan()")
     assert pa == pb
     fin = all_finals(pa, 8)
-    assert max(fin.values()) == pa["opt"] and pa["boss"] < pa["opt"]                          # en iyi yol patronu yener
+    assert max(fin.values()) == pa["opt"] and pa["boss"] < pa["opt"]                          # the best path beats the boss
     assert sum(1 for v in fin.values() if v > pa["boss"]) / len(fin) == pytest.approx(pa["rate"])
     assert pa["rate"] <= 0.5
     for p in (a, b):
@@ -88,7 +88,7 @@ def test_generator_meets_the_half_rule_for_most_seeds(browser):
         pg = page(browser, seed=seed, rows=4, boss=0.75)
         ok += pg.evaluate("window.__ad.plan().rate") <= 0.5
         pg.close()
-    assert ok >= 18, ok                                                                         # 400 denemede çoğu tohum ≤ %50 sağlar; kaçan olursa açıkça görünür
+    assert ok >= 18, ok                                                                         # most seeds provide ≤ 50% in 400 attempts; if any are missed, it is clearly visible
 
 
 def test_best_path_wins_and_ui_reaches_the_boss(browser):
@@ -111,7 +111,7 @@ def test_worst_path_loses_to_the_boss(browser):
         tap(pg, k, 800)
     pg.wait_for_timeout(1500)
     assert not pg.evaluate("window.__ad.solved()") and pg.evaluate("document.body.classList.contains('lost')")
-    assert pg.evaluate("document.getElementById('hook').textContent") != EXAMPLES["gate_rush"]["texts"]["win"]          # kayıp mesajı, kazanma metni değil
+    assert pg.evaluate("document.getElementById('hook').textContent") != EXAMPLES["gate_rush"]["texts"]["win"]          # loss message, not winning text
     pg.close()
 
 
@@ -132,7 +132,7 @@ def test_crowd_wiped_out_loses_immediately(browser):
 def test_taps_are_ignored_while_a_row_transitions(browser):
     pg = page(browser)
     r = pg.evaluate("window.__ad.rect(0)"); pg.mouse.click(r["x"], r["y"]); pg.wait_for_timeout(60)
-    pg.evaluate("window.__ad.tap(1)")                                                           # geçiş sürerken ikinci seçim sayılmaz
+    pg.evaluate("window.__ad.tap(1)")                                                           # second selection does not count during transition
     assert pg.evaluate("window.__ad.row()") == 1
     pg.close()
 
@@ -140,7 +140,7 @@ def test_taps_are_ignored_while_a_row_transitions(browser):
 def test_boss_icon_is_a_drawn_icon_not_the_fallback(browser):
     pg = page(browser)
     icons = pg.evaluate("Object.keys(JSON.parse(document.getElementById('ad-icons').textContent))")
-    assert "🐻" in icons and "🐱" in icons                                                       # kalabalık ve patron çizili simgeleri gömülü
+    assert "🐻" in icons and "🐱" in icons                                                       # crowd and boss drawn icons are embedded
     pg.close()
 
 

@@ -1,7 +1,7 @@
-"""Tüm modüllerin varyantlarını üretir, kapılardan geçirir ve tek dosyalık oynanabilir galeri yazar.
+"""Generates variants for all modules, passes them through gates, and writes a single-file playable gallery.
 
-Kullanım: python scripts/build_gallery.py [varyant_sayısı=15] [seed=3]
-Çıktı: runs/gallery/index.html (kendi içinde tam; tarayıcıda açılır), runs/gallery/<modül>/vNN.html, runs/gallery/results.json
+Usage: python scripts/build_gallery.py [variant_count=15] [seed=3]
+Output: runs/gallery/index.html (self-contained; opens in browser), runs/gallery/<module>/vNN.html, runs/gallery/results.json
 """
 import html
 import json

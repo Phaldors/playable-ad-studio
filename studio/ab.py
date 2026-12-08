@@ -32,7 +32,7 @@ HYPOTHESES = {
 
 
 def make_ab_variants(base: dict, axes: list[str] | None = None, seed: int = 0, brand_rules: list[str] | None = None, lock: set[str] | None = None, language: str = "en", skipped: list | None = None) -> list[dict]:
-    """[{id, axis, hypothesis, diff, config}] — ilk eleman 'control'. Kilitli ya da config'i değiştirmeyen / geçersiz kılan eksenler atlanır."""
+    """[{id, axis, hypothesis, diff, config}] — first element is 'control'. Locked axes or those that do not change/invalidate config are skipped."""
     cfg0, err = validate_config(base, brand_rules)
     if err:
         raise ValueError(f"ana config geçersiz: {err}")
@@ -52,7 +52,7 @@ def make_ab_variants(base: dict, axes: list[str] | None = None, seed: int = 0, b
             if skipped is not None:
                 skipped.append({"axis": ax, "reason": "sound is off"})
             continue
-        for _ in range(40):                                    # eksen bazen aynı değeri üretir ya da kuralı bozar: yeniden dene
+        for _ in range(40):                                    # axis sometimes produces same value or breaks rule: retry
             cand = copy.deepcopy(base)
             _apply(cand, ax, rng, lang)
             d = diff(base, cand)
@@ -67,7 +67,7 @@ def make_ab_variants(base: dict, axes: list[str] | None = None, seed: int = 0, b
 
 def export_ab(base: dict, out_zip: Path | str, *, axes: list[str] | None = None, seed: int = 0, brand_rules: list[str] | None = None,
               lock: set[str] | None = None, browser=None, language: str = "en") -> dict:
-    """Zip yazar ve manifest sözlüğünü döndürür. `browser` (playwright) verilirse her dosya tüm kapılardan geçirilir."""
+    """Writes zip and returns manifest dictionary. If `browser` (playwright) is provided, every file goes through all gates."""
     skipped: list[dict] = []
     variants = make_ab_variants(base, axes, seed, brand_rules, lock, language, skipped)
     rows, files = [], {}

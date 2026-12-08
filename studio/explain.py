@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 
-# kapı öneki -> (neden, düzeltme). Önek, anahtarın "_" öncesi kısmı (G6, G2s, Gp ...) ya da tam ad.
+# gate prefix -> (cause, fix). Prefix is the part of the key before "_" (G6, G2s, Gp ...) or the full name.
 RULES: dict[str, tuple[str, str]] = {
     "G1": ("The HTML file is larger than the network limit (5 MB).",
            "Remove or shrink embedded images and fonts; use fewer asset-pack images or a smaller font set."),
@@ -66,7 +66,7 @@ def _prefix(key: str) -> str:
 
 
 def explain(key: str, detail: str = "") -> dict:
-    """Tek kapı için {gate, orientation, cause, fix, detail}. Bilinmeyen kapıda genel bir yanıt döner (uydurma açıklama yok)."""
+    """Single gate {gate, orientation, cause, fix, detail}. Returns a general response for unknown gates (no hallucinated explanation)."""
     m = re.search(r"\[(\w)\]$", key)
     orient = _ORIENT.get(m.group(1)) if m else None
     cause, fix = RULES.get(_prefix(key), ("No explanation is registered for this check.", "See the gate's detail text."))
@@ -82,7 +82,7 @@ def explain(key: str, detail: str = "") -> dict:
 
 
 def explain_failures(failed: list[str], details: dict | None = None) -> list[dict]:
-    """Başarısız kapı anahtarları -> açıklamalar (aynı kapı iki yönelimde düşerse birleştirilir)."""
+    """Failed gate keys -> descriptions (if the same gate fails in two orientations, they are merged)."""
     details = details or {}
     merged: dict[str, dict] = {}
     for k in failed:

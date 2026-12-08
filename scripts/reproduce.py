@@ -1,11 +1,11 @@
-"""Sonuçları yeniden üret: `python scripts/reproduce.py [fast|browser|all]` -> reproduce_report.md
+"""Reproduce results: `python scripts/reproduce.py [fast|browser|all]` -> reproduce_report.md
 
-  fast     Chrome/Ollama gerektirmez: çevrimdışı testler (config, orkestratör sahte LLM, revizyon, varyant, A/B, marka kiti, dil tabloları)
-           + deney 010 veri seti ve eğitim (pandas/scikit-learn olan bir ortam varsa; yoksa ATLANIR, nedeni raporda)
-  browser  Chrome gerekir: tüm testler paralel (pytest-xdist, -n 8)
-  all      ikisi birden
-Ollama gerektiren deneyler (002–009, 011) bilerek burada YOK: uzun sürer ve model sürümüne bağlıdır; her deneyin README'sinde komutu yazılı.
-Rapor, her adımın komutunu, süresini ve geçti/kaldı/atlandı durumunu içerir; geçmeyen adım gizlenmez."""
+  fast     Does not require Chrome/Ollama: offline tests (config, orchestrator fake LLM, revision, variant, A/B, brand kit, language tables)
+           + experiment 010 dataset and training (if environment with pandas/scikit-learn exists; otherwise SKIPPED, reason in report)
+  browser  Requires Chrome: all tests in parallel (pytest-xdist, -n 8)
+  all      both
+Experiments requiring Ollama (002–009, 011) are intentionally NOT here: takes too long and depends on model version; command is written in each experiment's README.
+Report includes the command, duration, and pass/fail/skipped status for each step; failed steps are not hidden."""
 import importlib.util
 import subprocess
 import sys
@@ -35,7 +35,7 @@ def have(mod):
 
 
 def _ml_python():
-    """pandas + scikit-learn olan bir Python: PA_ML_PYTHON, bu yorumlayıcı ya da ~/pa_ml/venv."""
+    """A Python with pandas + scikit-learn: PA_ML_PYTHON, this interpreter or ~/pa_ml/venv."""
     import os
     cands = [os.environ.get("PA_ML_PYTHON"), PY, str(Path.home() / "pa_ml/venv/bin/python")]
     for c in [c for c in cands if c and Path(c).exists()]:

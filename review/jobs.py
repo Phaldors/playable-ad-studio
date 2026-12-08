@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL_RE = re.compile(r"^[A-Za-z0-9_.:/-]{1,80}$")
-RUN_LINE = re.compile(r"Rapor:\s*(.+)/report\.md")      # run kimliği = rapor klasörünün adı (üst klasör adı serbest)
+RUN_LINE = re.compile(r"Rapor:\s*(.+)/report\.md")      # run identity = report folder name (parent folder name is free)
 JOB_RE = re.compile(r"^[a-f0-9]{10}$")
 
 
@@ -64,16 +64,16 @@ class JobManager:
         self.dir = self.runs / "_jobs"
         self.dir.mkdir(parents=True, exist_ok=True)
         self.cv = threading.Condition()
-        self.wlock = threading.RLock()            # job.json okuma-değiştirme-yazma tek kilit altında
+        self.wlock = threading.RLock()            # job.json read-modify-write under a single lock
         self.queue: list[str] = []
         self.current: str | None = None
         self.proc: subprocess.Popen | None = None
-        for j in self.list():                      # sunucu yeniden başladıysa yarım kalanlar: kesildi
+        for j in self.list():                      # if server restarted, unfinished ones: interrupted
             if j["status"] in ("queued", "running"):
                 self._update(j["id"], status="interrupted", finished=time.time(), error="sunucu yeniden başlatıldı")
         threading.Thread(target=self._worker, daemon=True).start()
 
-    # ---- depolama
+    # ---- storage
     def _path(self, jid):
         return self.dir / jid / "job.json"
 
@@ -86,7 +86,7 @@ class JobManager:
         return None
 
     def _write(self, jid, data):
-        """Atomik yazım: yarım dosya hiç görünmez."""
+        """Atomic writing: half a file is never visible."""
         p = self._path(jid)
         tmp = p.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -95,7 +95,7 @@ class JobManager:
     def _update(self, jid, **kw):
         with self.wlock:
             j = self._read(jid)
-            if j is None:                         # var olmayan işi yarım kayıtla yaratma
+            if j is None:                         # do not create a missing job with a partial record
                 return {}
             j.update(kw)
             self._write(jid, j)
@@ -151,7 +151,7 @@ class JobManager:
         return job
 
     def submit_revise(self, run_id: str, model: str | None = None) -> dict:
-        """Bekleyen revizyon isteklerini uygulayan iş (python -m studio.revise runs/<run>); aynı kuyrukta sırayla çalışır."""
+        """Job applying pending revision requests (python -m studio.revise runs/<run>); runs sequentially in the same queue."""
         if model and not MODEL_RE.match(model):
             raise ValueError("geçersiz model adı")
         jid = uuid.uuid4().hex[:10]
@@ -167,7 +167,7 @@ class JobManager:
 
     def submit_artgen(self, pack_id: str, subjects: dict[str, str], style: str = "royal2d", bg_hex: str | None = None, seeds: int = 3,
                       replace: str | None = None, seed_base: int = 0) -> dict:
-        """Yerel AI sprite/sahne üretimi (python -m studio.artgen); tek GPU kuyruğunda sırayla çalışır."""
+        """Local AI sprite/scene generation (python -m studio.artgen); runs sequentially in a single GPU queue."""
         if not subjects or not isinstance(subjects, dict) or len(subjects) > 12:
             raise ValueError("1–12 arası geçerli rol/konu çifti gerekli")
         if style not in ("raw", "royal2d", "jelly2d", "2d", "3d"):
@@ -231,7 +231,7 @@ class JobManager:
     def busy(self) -> dict:
         return {"running": self.current, "queued": len(self.queue)}
 
-    # ---- işçi
+    # ---- worker
     def _worker(self):
         while True:
             with self.cv:
@@ -297,7 +297,7 @@ class JobManager:
                 errs = (json.loads(man.read_text(encoding="utf-8")).get("errors") or []) if man.exists() else []
             except Exception:  # noqa: BLE001
                 st, errs = "ok", []
-            if st != "ok":          # hat hata koduyla çıkmasa da üretim başarısızsa iş 'done' sayılmaz (arayüz hata gösterir)
+            if st != "ok":          # even if it doesn't exit with error code, if generation fails, job is not 'done' (interface shows error)
                 self._update(jid, status="failed", run_id=rid, finished=time.time(), exit_code=code, error=f"{st}: " + ("; ".join(errs)[:240] or "no playable was produced; see the log"))
             else:
                 self._update(jid, status="done", run_id=rid, finished=time.time(), exit_code=code)

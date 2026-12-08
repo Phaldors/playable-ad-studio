@@ -281,7 +281,7 @@ function fit(ph){
 }
 function setDev(k){ DEV = k; try { localStorage.setItem('pas_dev', k); } catch(e){} document.querySelectorAll('.phone').forEach(fit); }
 function devOptions(){ var s = document.getElementById('dev'); s.innerHTML = ['pp', 'pl', 'tp', 'tl'].map(function(k){ return '<option value="' + k + '">' + t('dev_' + k) + '</option>'; }).join(''); s.value = DEV; }
-/* Playable önizlemesi: metni alıp srcdoc'a yazarız (iframe sandbox="allow-scripts", same-origin YOK). Sunucunun CSP başlığı yalnız doğrudan erişimi korur; src ile yüklenen sandbox'lı iframe bu başlıkla boş kalıyordu. */
+/* Playable preview: we take the text and write it to srcdoc (iframe sandbox="allow-scripts", no same-origin). The server's CSP header only protects direct access; sandboxed iframes loaded via src would be empty with this header. */
 function setFrame(f, url){ if(!f){ return; } fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : Promise.reject(r.status); }).then(function(t){ f.srcdoc = t; }).catch(function(){ f.srcdoc = '<body style="margin:0;background:#000;color:#fff;font:14px sans-serif;display:grid;place-items:center;height:100vh">preview unavailable</body>'; }); }
 function mount(id){
   var ph = document.getElementById('ph-' + id);
@@ -309,7 +309,7 @@ function save(id){
   if(!c){ alert(t('pick')); return; }
   var rq = document.getElementById('r-' + id), nt = document.getElementById('n-' + id), req = '';
   if(c.value === 'revize'){
-    req = rq.value.trim() || nt.value.trim();                     // istek kutusu boşsa ama Not doluysa not istek sayılır (yanlış kutuya yazılmış olabilir)
+    req = rq.value.trim() || nt.value.trim();                     // if the request box is empty but Note is filled, the note counts as the request (may have been typed in the wrong box)
     if(!req){ document.getElementById('re-' + id).textContent = t('err_req'); rq.focus(); return; }
     rq.value = req; document.getElementById('re-' + id).textContent = '';
   }
@@ -321,7 +321,7 @@ function save(id){
     var v = RUN.variants.find(function(x){return x.id === id}); v.decision = {decision: c.value, ts: new Date().toISOString()};
     document.getElementById('sv-' + id).textContent = t('saved'); progress();
     var go = document.getElementById('revgo');
-    if(!go || !go.disabled){ api('/api/run/' + RUN.id).then(function(x){ RUN.pending_revisions = x.pending_revisions; document.getElementById('revwrap').innerHTML = revBoxHtml(); }); }     // "Revizyonları uygula" kutusu hemen güncellenir
+    if(!go || !go.disabled){ api('/api/run/' + RUN.id).then(function(x){ RUN.pending_revisions = x.pending_revisions; document.getElementById('revwrap').innerHTML = revBoxHtml(); }); }     // the "apply revisions" box updates immediately
   });
 }
 init();

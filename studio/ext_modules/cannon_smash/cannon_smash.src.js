@@ -11,13 +11,13 @@
   var field = document.getElementById('field'), scoreEl = document.getElementById('score'), hookEl = document.getElementById('hook'), cta = document.getElementById('cta');
   document.getElementById('title').textContent = cfg.texts.title; hookEl.textContent = cfg.texts.hook; cta.textContent = cfg.texts.cta;
   var COL = ['#ffcf3f', '#ff5d6c', '#4f9bff', '#ff9a3c', '#58d68d', '#b57cff'];
-  var rnd = CSLogic.rngOf((cfg.seed >>> 0) ^ 0x9e3779b9);                       // yalnız görsel rastgelelik (kırıntı yönleri); oyun sonucunu etkilemez
-  // ======== MANTIK: cannon_smash.logic.js (dizilim + Matter.js fizik); burada yalnız kullanılıyor ========
+  var rnd = CSLogic.rngOf((cfg.seed >>> 0) ^ 0x9e3779b9);                       // visual randomness only (crumb directions); does not affect game outcome
+  // ======== LOGIC: cannon_smash.logic.js (arrangement + Matter.js physics); used only here ========
   var layout = CSLogic.makeLayout(P, CSLogic.rngOf(cfg.seed)), world = new CSLogic.World(layout), blocks = layout.blocks;
   var TW = layout.TW, CW = layout.CW, RH = layout.RH, GAP = layout.GAP, TOTAL = layout.TOTAL, PLATC = CSLogic.PLATC;
   var shots = P.shots, need = Math.max(1, Math.ceil(TOTAL * P.goal / 100));
 
-  // ======== 3D SAHNE ========
+  // ======== 3D SCENE ========
   var CELLU = 0.92, PLAT = 0.0;
   var fw = field.clientWidth, fh = field.clientHeight;
   var renderer;
@@ -31,7 +31,7 @@
   var cv = renderer.domElement; cv.className = 'cs-cv'; field.appendChild(cv);
   var scene = new THREE.Scene(); scene.fog = new THREE.Fog(SNOW ? 0xeaf6ff : 0xd9f1ff, 38, 90);
   var camera = new THREE.PerspectiveCamera(38, fw / fh, 0.1, 80);
-  var SNOW = (P.env | 0) === 1;   // 0 çayır, 1 karlı buz
+  var SNOW = (P.env | 0) === 1;   // 0 meadow, 1 snowy ice
   scene.add(new THREE.HemisphereLight(0xffffff, 0x7fa86a, 0.7));
   var sun = new THREE.DirectionalLight(0xfff2d6, 1.05); sun.position.set(-5, 9, 7); scene.add(sun);
 
@@ -42,7 +42,7 @@
     else { var off = TWW + 1.7; TX.push(ti === 0 ? -off : (ti === 1 ? 0 : off)); TZ.push(ti === 1 ? 1.4 : -1.6); }
   }
   var minX = Math.min.apply(null, TX) - TWW / 2 - 0.6, maxX = Math.max.apply(null, TX) + TWW / 2 + 0.6, spanX = maxX - minX, topY = RH * CELLU + 0.9;
-  // güvenli alan: başlık/skor üstte, CTA altta (dikey) ya da sağda (yatay) yer kaplar; kamera sahneyi kalan dikdörtgene sığdırır (setViewOffset), böylece her ekran oranında kuleler ve top görünür
+  // safe area: title/score at top, CTA at bottom (vertical) or right (horizontal); camera fits the scene into the remaining rectangle (setViewOffset), so towers and ball are visible in every aspect ratio
   var camBase = new THREE.Vector3(), camD = 8, midY = 3, prog = null, cannon = null;
   function insets(){
     var top = 0; ['title', 'hook', 'score'].forEach(function(id){ var e = document.getElementById(id), q = e && e.getBoundingClientRect(); if(q && q.height > 0){ top = Math.max(top, q.bottom); } });
@@ -64,28 +64,28 @@
   }
   frameCamera();
 
-  // zemin: çim düzlemi + kule altında kumlu daire; sis ufku gökle karıştırır
+  // ground: grass plane + sandy circle under tower; fog horizon blends with sky
   var ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshLambertMaterial({ color: SNOW ? 0xf4fbff : 0x62c25a })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; scene.add(ground);
   function tex(w, h, draw){ var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); var t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
-  // yapay zekâ ile üretilmiş çizimler: asset paketinde item/<etiket> varsa o kullanılır, yoksa aşağıdaki kanvas yer tutucusu (placeholder)
+  // AI-generated drawings: if item/<tag> exists in asset pack it is used, otherwise the canvas placeholder below
   var texLoader = new THREE.TextureLoader();
   function aiTex(tag, fallback){ var a = window.Assets && Assets.byTag && Assets.byTag('item', tag)[0]; if(!a){ return fallback(); }
     var t = texLoader.load(a.src, function(){ t.anisotropy = 4; if(window.__csRender){ window.__csRender(); } }); return t; }
-  var gT = tex(256, 256, function(g, w, h){   // çayır: biçilmiş şeritler; kar: ince benekler
+  var gT = tex(256, 256, function(g, w, h){   // meadow: mown strips; snow: fine speckles
     if(SNOW){ g.fillStyle = '#f4fbff'; g.fillRect(0, 0, w, h); for(var i = 0; i < 380; i++){ g.fillStyle = 'rgba(160,205,240,' + (0.12 + (i % 5) * 0.04) + ')'; g.fillRect((i * 97) % w, (i * 53) % h, 3 + i % 4, 2); } }
     else { g.fillStyle = '#66c75c'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#58b650'; g.fillRect(0, h / 2, w, h / 2); for(var j = 0; j < 500; j++){ g.fillStyle = 'rgba(' + (j % 2 ? '255,255,255' : '20,90,30') + ',.07)'; g.fillRect((j * 131) % w, (j * 71) % h, 2, 5); } } });
   gT.wrapS = gT.wrapT = THREE.RepeatWrapping; gT.repeat.set(SNOW ? 24 : 1, SNOW ? 24 : 16); ground.material.map = gT; ground.material.color.set(0xffffff);
   if(!SNOW && window.Assets && Assets.byTag && Assets.byTag('item', 'cs_ground')[0]){
     var gA = texLoader.load(Assets.byTag('item', 'cs_ground')[0].src, function(){ if(window.__csRender){ window.__csRender(); } });
-    gA.wrapS = gA.wrapT = THREE.MirroredRepeatWrapping; gA.repeat.set(34, 34); gA.anisotropy = 8; ground.material.map = gA; ground.material.needsUpdate = true; ground.material.color.setRGB(.69, .69, .69);   /* the two lights add up to about 1.46 on a flat floor and wash a texture out */   // aynalı tekrar: dikiş izi olmaz
+    gA.wrapS = gA.wrapT = THREE.MirroredRepeatWrapping; gA.repeat.set(34, 34); gA.anisotropy = 8; ground.material.map = gA; ground.material.needsUpdate = true; ground.material.color.setRGB(.69, .69, .69);   /* the two lights add up to about 1.46 on a flat floor and wash a texture out */   // mirrored repeat: no seam
   }
-  if(SNOW){   // donmuş göl: ayna gibi parlak buz + çatlaklar
+  if(SNOW){   // frozen lake: shiny ice like a mirror + cracks
     var iceT = tex(512, 512, function(g, w, h){ g.fillStyle = '#7fd3ff'; g.fillRect(0, 0, w, h); var gr = g.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
       g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2; for(var i = 0; i < 16; i++){ var x = (i * 173) % w, y = (i * 97) % h; g.beginPath(); g.moveTo(x, y); for(var k = 0; k < 5; k++){ x += ((i * 37 + k * 59) % 90) - 30; y += ((i * 53 + k * 41) % 70) - 25; g.lineTo(x, y); } g.stroke(); } });
     var ice = new THREE.Mesh(new THREE.CircleGeometry(15, 48), new THREE.MeshPhongMaterial({ map: iceT, shininess: 140, specular: 0xffffff })); ice.rotation.x = -Math.PI / 2; ice.scale.set(1.45, 1, 1); ice.position.set(0, 0.004, -2); scene.add(ice); }
   var sandT = tex(256, 256, function(g, w, h){ var gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(236,196,108,1)'); gr.addColorStop(.72, 'rgba(226,180,90,.95)'); gr.addColorStop(1, 'rgba(226,180,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   var shadowT = tex(128, 128, function(g, w, h){ var gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-  // gündüz gökyüzü: dikey degrade + bulutlar (alfa kanvas yerine opak arka plan)
+  // daytime sky: vertical gradient + clouds (opaque background instead of alpha canvas)
   scene.background = tex(8, 256, function(g, w, h){ var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, SNOW ? '#3a9af0' : '#2d8fe8'); gr.addColorStop(.55, SNOW ? '#9fdcff' : '#8fd0ff'); gr.addColorStop(.62, SNOW ? '#eaf6ff' : '#d9f1ff'); gr.addColorStop(1, SNOW ? '#eaf6ff' : '#d9f1ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }); scene.fog.color.set(SNOW ? 0xeaf6ff : 0xd9f1ff);
   /* a themed pack brings its own sky (cs_sky: top to horizon); the white cartoon clouds belong to the default day sky only */
   var skyA = window.Assets && Assets.byTag && Assets.byTag('item', 'cs_sky')[0];
@@ -95,7 +95,7 @@
     var d = g.getImageData(0, 0, 1, 1).data; scene.fog.color.setRGB(d[0] / 255, d[1] / 255, d[2] / 255);
     if(window.__csRender){ window.__csRender(); } }); }
   (skyA ? [] : [[-7, 9, -30, 4], [6, 11, -32, 5], [14, 7.5, -28, 3.5], [-15, 6.5, -27, 3.2]]).forEach(function(c){ var cg = new THREE.Group(); [[0, 0, 1], [1.1, -.15, .8], [-1.1, -.2, .75], [.4, .45, .7]].forEach(function(q){ var m = new THREE.Mesh(new THREE.SphereGeometry(q[2] * c[3] * .5, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false })); m.position.set(q[0] * c[3] * .6, q[1] * c[3] * .5, 0); m.scale.y = .7; cg.add(m); }); cg.position.set(c[0], c[1], c[2]); scene.add(cg); });
-  // uzak tepeler ve ağaçlar (derinlik ipucu)
+  // distant hills and trees (depth cue)
   var treeM = !SNOW && [0, 1].map(function(i){ var a = window.Assets && Assets.byTag && Assets.byTag('item', 'cs_tree' + i)[0]; if(!a){ return null; }
     var m = new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.05 }), list = []; m.map = new THREE.TextureLoader().load(a.src, function(tx){ list.forEach(function(sp){ sp.scale.set(sp.userData.h * tx.image.width / tx.image.height, sp.userData.h, 1); sp.visible = true; }); if(window.__csRender){ window.__csRender(); } });
     return { m: m, list: list }; });
@@ -107,7 +107,7 @@
     else { var cr = new THREE.Mesh(new THREE.SphereGeometry(.7 * s, 14, 12), new THREE.MeshLambertMaterial({ color: 0x3fae4f })); cr.position.y = 1.3 * s; g.add(cr); } g.position.set(x, 0, z); scene.add(g); }
   [[-9, -7, 1.5], [8.5, -8, 1.7], [-13, -2, 1.3], [12.5, -3, 1.4], [-5.5, -12, 1.8], [4.5, -13, 1.6], [-16, -10, 1.7], [15, -11, 1.5]].forEach(function(p){ tree(p[0], p[1], p[2]); });
 
-  // arka plan manzarası: kanvasla çizilmiş katmanlı tepeler, ağaç sırası, yel değirmeni, köy evleri, sıcak hava balonu
+  // background scenery: layered hills drawn with canvas, tree row, windmill, village houses, hot air balloon
   var bgT = aiTex('cs_backdrop', function(){ return tex(2048, 420, function(g, w, h){
     function hill(y0, amp, col, ph, f2){ g.fillStyle = col; g.beginPath(); g.moveTo(0, h); for(var x = 0; x <= w; x += 16){ g.lineTo(x, y0 - Math.sin(x / w * Math.PI * f2 + ph) * amp - Math.sin(x / w * Math.PI * f2 * 2.3 + ph * 2) * amp * .35); } g.lineTo(w, h); g.closePath(); g.fill(); }
     if(SNOW){ hill(250, 70, '#cfe6fb', 0.3, 3); hill(290, 52, '#e3f1fd', 1.2, 4); hill(335, 38, '#f7fbff', 2.1, 5); } else { hill(250, 70, '#9ccbe8', 0.3, 3); hill(290, 52, '#7fbf8e', 1.2, 4); hill(335, 38, '#5db36a', 2.1, 5); }
@@ -116,23 +116,23 @@
     function house(x, y, wd, ht, wall, roof){ g.fillStyle = wall; g.fillRect(x, y - ht, wd, ht); g.fillStyle = roof; g.beginPath(); g.moveTo(x - 6, y - ht); g.lineTo(x + wd / 2, y - ht - wd * .5); g.lineTo(x + wd + 6, y - ht); g.closePath(); g.fill(); g.fillStyle = '#fff6d8'; g.fillRect(x + wd * .2, y - ht * .65, wd * .22, ht * .3); g.fillRect(x + wd * .58, y - ht * .65, wd * .22, ht * .3); g.fillStyle = '#7a4b22'; g.fillRect(x + wd * .42, y - ht * .4, wd * .16, ht * .4); }
     house(1170, 345, 70, 44, '#ffe3b0', '#d8503c'); house(1090, 345, 58, 38, '#cfe8ff', '#3c78d8'); house(1240, 345, 64, 46, '#ffd1d9', '#7b4bd8');
     house(900, 345, 66, 42, '#fff0b0', '#e07a2a'); house(960, 345, 60, 36, '#d8f5c8', '#3c78d8');
-    // yel değirmeni
+    // windmill
     var mx = 845, my = 340; g.fillStyle = '#f4ead2'; g.beginPath(); g.moveTo(mx - 26, my); g.lineTo(mx - 15, my - 90); g.lineTo(mx + 15, my - 90); g.lineTo(mx + 26, my); g.closePath(); g.fill(); g.fillStyle = '#d8503c'; g.beginPath(); g.moveTo(mx - 20, my - 88); g.lineTo(mx, my - 112); g.lineTo(mx + 20, my - 88); g.closePath(); g.fill();
     g.save(); g.translate(mx, my - 84); for(var k = 0; k < 4; k++){ g.rotate(Math.PI / 2); g.fillStyle = '#c9402c'; g.fillRect(-3, 0, 6, 64); g.fillStyle = '#ffd23f'; g.fillRect(3, 6, 20, 46); } g.restore(); g.fillStyle = '#7a4b22'; g.beginPath(); g.arc(mx, my - 84, 7, 0, 6.3); g.fill();
-    // sıcak hava balonu
+    // hot air balloon
     var bx = 1020, by = 70; g.fillStyle = '#ff5d6c'; g.beginPath(); g.ellipse(bx, by, 34, 42, 0, 0, 6.3); g.fill(); g.fillStyle = '#ffd23f'; g.beginPath(); g.ellipse(bx, by, 14, 42, 0, 0, 6.3); g.fill(); g.strokeStyle = '#7a4b22'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx - 18, by + 36); g.lineTo(bx - 8, by + 62); g.moveTo(bx + 18, by + 36); g.lineTo(bx + 8, by + 62); g.stroke(); g.fillStyle = '#9a5a26'; g.fillRect(bx - 10, by + 62, 20, 12);
   }); });
   var bgM = new THREE.Mesh(new THREE.PlaneGeometry(78, 78 * 420 / 2048), new THREE.MeshBasicMaterial({ map: bgT, transparent: true, fog: false, depthWrite: false })); bgM.position.set(0, 78 * 420 / 2048 / 2 - 0.3, -30); scene.add(bgM);
-  [-1, 1].forEach(function(sd){ var bc = bgM.clone(); bc.position.x = sd * 77.9; bc.scale.x = -1; scene.add(bc); });   // geniş ekranlar için yan kopyalar; aynalı: kenarlar birebir eşleşir, dikiş görünmez
+  [-1, 1].forEach(function(sd){ var bc = bgM.clone(); bc.position.x = sd * 77.9; bc.scale.x = -1; scene.add(bc); });   // side copies for wide screens; mirrored: edges match exactly, seam is invisible
 
-  // blok geometrisi: pahlı yuvarlak köşeli kutu (extrude + bevel), boyut başına önbellek
+  // block geometry: beveled rounded corner box (extrude + bevel), cache per size
   var geoC = {};
   function rrShape(w, h, r){ var s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
   function boxGeo(w, h, d, bev){ var key = w.toFixed(2) + 'x' + h.toFixed(2) + 'x' + d.toFixed(2) + bev; if(geoC[key]){ return geoC[key]; }
     var g = new THREE.ExtrudeGeometry(rrShape(w - 2 * bev, h - 2 * bev, 0.1), { depth: d - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 5 }); g.translate(0, 0, -(d - 2 * bev) / 2); return (geoC[key] = g); }
   var PLATY = 1.465;
   var inkM = new THREE.MeshBasicMaterial({ color: 0x1c1030, side: THREE.BackSide });
-  function outline(mesh, th){   // ters kabuk: köşe noktaları normal yönünde itilir, arka yüzleri koyu çizilir
+  function outline(mesh, th){   // inverted shell: corner points pushed in normal direction, back faces drawn dark
     var g = mesh.geometry.clone(), p = g.attributes.position, n = g.attributes.normal;
     for(var i = 0; i < p.count; i++){ p.setXYZ(i, p.getX(i) + n.getX(i) * th, p.getY(i) + n.getY(i) * th, p.getZ(i) + n.getZ(i) * th); }
     mesh.add(new THREE.Mesh(g, inkM)); return mesh;
@@ -140,7 +140,7 @@
   function gloss(color, shin){ return new THREE.MeshPhongMaterial({ color: color, emissive: new THREE.Color(color).multiplyScalar(0.16), specular: 0xbbbbbb, shininess: shin || 90 }); }
   var goldM = gloss(0xf6b51e, 130), blueM = gloss(0x1f52d6, 110), redM = gloss(0xe22a2a, 120), woodM = gloss(0x9a5526, 30), woodD = gloss(0x6e3a1a, 20);
   function part(geo, mat, parent, x, y, z, th){ var m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); if(th){ outline(m, th); } parent.add(m); return m; }
-  // platformlar: topla aynı dil (koyu kontur, altın bilezik, parlak mavi sütun, ahşap tabla). Tabla üstü PLAT yüksekliğinde (fizik oraya oturur)
+  // platforms: match the ball (dark contour, gold bracelet, bright blue column, wooden board). Physics settles on the board at PLAT height
   var prf = function(a){ return a.map(function(q){ return new THREE.Vector2(q[0], q[1]); }); };
   var footG = new THREE.LatheGeometry(prf([[0.001, 0], [0.98, 0], [1.0, 0.12], [0.86, 0.2], [0.8, 0.34], [0.52, 0.42], [0.001, 0.42]]), 36);
   var colG = new THREE.LatheGeometry(prf([[0.001, 0.4], [0.42, 0.4], [0.28, 0.56], [0.22, 0.86], [0.27, 1.14], [0.46, 1.3], [0.001, 1.3]]), 32);
@@ -165,7 +165,7 @@
   var crackT = tex(256, 256, function(g, w, h){ g.strokeStyle = 'rgba(15,20,50,.85)'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(w * .15, h * .1); g.lineTo(w * .45, h * .42); g.lineTo(w * .38, h * .6); g.lineTo(w * .7, h * .9); g.moveTo(w * .45, h * .42); g.lineTo(w * .85, h * .35); g.stroke(); });
   var stripeT = tex(128, 32, function(g, w, h){ for(var i = 0; i < 8; i++){ g.fillStyle = i % 2 ? '#e9ecf5' : '#ff5d6c'; g.fillRect(i * w / 8, 0, w / 8, h); } }); stripeT.wrapS = THREE.RepeatWrapping;
   function asset(tag){ return window.Assets && Assets.byTag && Assets.byTag('item', tag)[0]; }
-  // kavanoz çizimi: kapak ve taban korunur, uzun kavanozda şeker gövdesi tekrarlanır (germe yok)
+  // jar drawing: lid and base are preserved, sugar body repeats in long jar (no stretching)
   var jarC = {};
   function jarTex(a, tall){ var key = a.src.length + ':' + a.src.slice(-24) + tall; if(jarC[key]){ return jarC[key]; }
     var c = document.createElement('canvas'), t = new THREE.CanvasTexture(c), im = new Image(); c.width = 4; c.height = 4; t.anisotropy = 4;
@@ -176,7 +176,7 @@
     im.src = a.src; return jarC[key] = t;
   }
   var faceC = {};
-  // AI yüzü kare çizildi; uzun/geniş bloklarda düz germek yıldızı bozar: köşeler korunur, yıldızsız şerit uzatılır, yıldız kendi oranında ortaya basılır
+  // AI face square drawn; stretching straight in long/wide blocks breaks the star: corners are preserved, starless strips are extended, star is printed in its own ratio
   function aiFace(a, W, H){
     var c = document.createElement('canvas'); c.width = W; c.height = H; var t = new THREE.CanvasTexture(c); t.anisotropy = 4; var im = new Image();
     im.onload = function(){ var g = c.getContext('2d'), s = im.width, m = Math.min(W, H), k = m / s;
@@ -224,7 +224,7 @@
   }
   blocks.forEach(makeMesh);
   var fadeT = {};
-  function syncMeshes(dt){   // fizik gövdelerinin konumu/açısı -> three.js blokları; platformdan düşenler öne (kameraya) doğru kayar ve sönerek kaybolur
+  function syncMeshes(dt){   // physics bodies position/angle -> three.js blocks; those falling from the platform slide toward the front (camera) and fade out
     world.items.forEach(function(it){
       var m = meshes[it.id]; if(!m || it.gone){ return; }
       var c = world.center(it); m.position.set(TX[it.t] - TWW / 2 + c.x * CELLU, PLAT + c.y * CELLU, TZ[it.t] + (c.y < 0.3 ? Math.min(2.4, (0.3 - c.y) * 0.45) : 0)); m.rotation.z = -c.a;
@@ -232,18 +232,18 @@
     });
   }
 
-  // kanon: kameranın önünde, namlu hedefe döner. Çizimlerle aynı dil: parlak mavi namlu, altın bilezik, kırmızı kuyruk, ahşap parmaklıklı tekerlek, koyu kontur
+  // cannon: in front of camera, barrel rotates to target. Same language as drawings: bright blue barrel, gold ring, red tail, wooden spoked wheel, dark outline
   cannon = new THREE.Group();
   var barrel = new THREE.Group(); barrel.position.y = 0.3; cannon.add(barrel);
-  // namlu: döndürülmüş profil (kuyrukta kalın, ağza doğru incelir, ağızda açılır). Profil +y boyunca; -z'ye yatırılır
+  // barrel: rotated profile (thick at tail, tapers towards mouth, opens at mouth). Profile along +y; tilted towards -z
   var prof = [[0.001, -0.5], [0.66, -0.42], [0.72, 0.0], [0.62, 0.7], [0.5, 1.55], [0.52, 1.78], [0.64, 1.98], [0.62, 2.1], [0.4, 2.1], [0.38, 1.7]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
   var tube = part(new THREE.LatheGeometry(prof, 36), blueM, barrel, 0, 0, 0, 0.045); tube.rotation.x = -Math.PI / 2;
-  part(new THREE.CircleGeometry(0.4, 28), new THREE.MeshBasicMaterial({ color: 0x14081f, side: THREE.DoubleSide }), barrel, 0, 0, -1.76);   // ağız boşluğu
+  part(new THREE.CircleGeometry(0.4, 28), new THREE.MeshBasicMaterial({ color: 0x14081f, side: THREE.DoubleSide }), barrel, 0, 0, -1.76);   // mouth cavity
   [[2.04, 0.61, 0.11], [1.52, 0.52, 0.07], [0.12, 0.72, 0.09], [-0.34, 0.7, 0.085]].forEach(function(r){ part(new THREE.TorusGeometry(r[1], r[2], 14, 36), goldM, barrel, 0, 0, -r[0], 0.03); });
   var cap = part(new THREE.SphereGeometry(0.56, 30, 18), redM, barrel, 0, 0, 0.42, 0.04); cap.scale.set(1, 1, 0.55);
   part(new THREE.SphereGeometry(0.16, 18, 14), goldM, barrel, 0, 0, 0.78, 0.03);
   [-1, 1].forEach(function(s){
-    var wg = new THREE.Group(); wg.position.set(s * 1.16, -0.08, 0.05); wg.rotation.y = Math.PI / 2 - s * 0.62; cannon.add(wg);   // kameraya hafif döner: parmaklıklar görünsün
+    var wg = new THREE.Group(); wg.position.set(s * 1.16, -0.08, 0.05); wg.rotation.y = Math.PI / 2 - s * 0.62; cannon.add(wg);   // turns slightly to camera: so railings are visible
     part(new THREE.TorusGeometry(0.66, 0.17, 16, 36), woodM, wg, 0, 0, 0, 0.045);
     part(new THREE.TorusGeometry(0.66, 0.055, 10, 36), goldM, wg, 0, 0, 0.15); part(new THREE.TorusGeometry(0.66, 0.055, 10, 36), goldM, wg, 0, 0, -0.15);
     for(var k = 0; k < 4; k++){ var sp = part(new THREE.CylinderGeometry(0.075, 0.075, 1.18, 10), woodD, wg, 0, 0, 0, 0.025); sp.rotation.z = k * Math.PI / 4 + 0.2; }
@@ -255,14 +255,14 @@
   var shd = part(new THREE.PlaneGeometry(4.4, 3.2), new THREE.MeshBasicMaterial({ map: shT, transparent: true, depthWrite: false }), cannon, 0, -0.86, 0); shd.rotation.x = -Math.PI / 2;
   barrel.rotation.x = 0.4;
   cannon.scale.setScalar(0.74);
-  scene.add(cannon); frameCamera();   // kanon güvenli alanın alt-ortasında, zeminde
+  scene.add(cannon); frameCamera();   // cannon is at bottom-center of safe area, on the ground
   var BARREL_TIP = function(){ var v = new THREE.Vector3(0, 0, -2.2); barrel.localToWorld(v); return v; };
 
-  // yardımcılar
+  // helpers
   var ray = new THREE.Raycaster();
   function toScreen(v){ var p = v.clone().project(camera); return { x: (p.x + 1) / 2 * fw, y: (1 - p.y) / 2 * fh }; }
   function cellPoint(gx, gy, t){ var lx = gx - t * (CW + GAP); return new THREE.Vector3(TX[t] - TWW / 2 + lx * CELLU, PLAT + gy * CELLU, TZ[t] + CELLU * 0.46); }
-  function pickTarget(sx, sy){   // ışın -> her kule düzlemi; en yakın canlı bloğa kenetlenir (hoşgörülü nişan)
+  function pickTarget(sx, sy){   // ray -> each tower plane; snaps to nearest living block (forgiving aim)
     ray.setFromCamera({ x: sx / fw * 2 - 1, y: -(sy / fh) * 2 + 1 }, camera); var best = null;
     for(var t = 0; t < TW; t++){
       var plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -(TZ[t] + CELLU * 0.46)), hit = new THREE.Vector3();
@@ -277,18 +277,18 @@
     return best;
   }
 
-  // animasyon döngüsü: yalnız etkileşim sürerken çalışır (boşta animasyon yok)
-  var physOn = false, phAcc = 0, phMin = 0, anims = [], rafOn = false, last = 0, shakeT = 0, shakeA = 1, tsT = 0, tsK = 1;   // tsT/tsK: vuruş duraklaması ve ağır çekim
+  // animation loop: runs only while interaction continues (no idle animation)
+  var physOn = false, phAcc = 0, phMin = 0, anims = [], rafOn = false, last = 0, shakeT = 0, shakeA = 1, tsT = 0, tsK = 1;   // tsT/tsK: hit pause and slow motion
   function slowmo(sec, k){ tsT = sec; tsK = k; kick(); }
   function frame(now){
     var dt = Math.min(0.05, (now - last) / 1000); last = now; if(tsT > 0){ tsT -= dt; dt *= tsK; if(tsT <= 0){ tsK = 1; } }
-    var cur = anims; anims = []; cur.forEach(function(a){ if(a(dt)){ anims.push(a); } });   // animasyon çalışırken eklenenler (çarpma→enkaz→çöküş) kaybolmasın
+    var cur = anims; anims = []; cur.forEach(function(a){ if(a(dt)){ anims.push(a); } });   // ensure items added during animation (collision -> debris -> collapse) do not disappear
     if(shakeT > 0){ shakeT -= dt; var k = Math.max(0, shakeT) / 0.3; camera.position.set(camBase.x + (Math.random() - .5) * .22 * k * shakeA, camBase.y + (Math.random() - .5) * .16 * k * shakeA, camBase.z); if(shakeT <= 0){ camera.position.copy(camBase); } }
     if(physOn){ phAcc += dt; var ns = 0; while(phAcc >= 1 / 60 && ns < 5){ world.step(); phAcc -= 1 / 60; ns++; handleEv(); if(world.atRest() && world.steps > phMin){ physOn = false; break; } } syncMeshes(dt); score();
-      // atış, fiziğin tamamen durmasını beklemez: ~2 sn sonra yeniden ateş edilir, bloklar arkada düşmeye devam eder (son mermide sonucu açıklamadan önce daha uzun beklenir)
+      // shot does not wait for physics to fully stop: re-fired after ~2 sec, blocks continue falling in background (longer wait before explaining result on last bullet)
       var age = world.steps - phMin; if(physOn && age > 540){ physOn = false; }
       if(!over && (busy && !flying) && (!physOn || age > (shots > 0 ? 90 : 300) || world.cleared() >= need)){ resolve(); }
-      else if(!over && !busy && world.cleared() >= need){ win(); } }   // atış değerlendirildikten SONRA düşen bloklar da hedefi tamamlayabilir
+      else if(!over && !busy && world.cleared() >= need){ win(); } }   // blocks falling AFTER the shot is evaluated can also complete the target
     renderer.render(scene, camera);
     if(anims.length || shakeT > 0 || physOn){ requestAnimationFrame(frame); } else { rafOn = false; }
   }
@@ -297,11 +297,11 @@
   window.__csRender = function(){ renderer.render(scene, camera); };
   renderer.render(scene, camera);
 
-  // ======== OYUN ========
+  // ======== GAME ========
   var hud = document.createElement('div'); hud.className = 'cs-shots'; field.appendChild(hud);
   prog = document.createElement('div'); prog.className = 'cs-prog'; prog.innerHTML = '<i class="cs-pf"></i><b style="left:50%">\u2605</b><b style="left:75%">\u2605</b><b style="left:100%">\u2605</b>'; field.appendChild(prog); var pf = prog.firstChild; frameCamera();
   function drawHud(){ hud.innerHTML = '<i class="cs-dot"></i><b>' + shots + '</b>'; hud.classList.toggle('empty', shots <= 0); hud.setAttribute('aria-label', shots + ' shots left'); }
-  // rozet topun hemen solunda durur (her ekran oranında): sol üstte başlığın altında kalıyordu
+  // badge stays immediately left of the ball (on every aspect ratio): it used to stay under the title at top left
   function placeHud(){ var v = cannon.position.clone(); v.x -= 1.45; v.y += 0.15; var q = toScreen(v); hud.style.left = Math.max(34, Math.min(fw - 34, q.x - 30)) + 'px'; hud.style.top = q.y + 'px'; }
   drawHud(); placeHud();
   var ret = document.createElement('div'); ret.className = 'cs-ret'; field.appendChild(ret);
@@ -322,7 +322,7 @@
   }
   function burst(v, n, cols){ var s = toScreen(v); Art.burst(s.x, s.y, { colors: cols, count: n, size: 5, ring: 0 }); }
   var lastSnap = 0;
-  function handleEv(){   // fizik olayları: kavanoz kırıldı -> cam parçaları; blok platformdan düştü -> hafif ses
+  function handleEv(){   // physics events: jar broken -> glass pieces; block fell from platform -> slight sound
     world.ev.forEach(function(e){
       if(e.type === 'shatter'){ var m = meshes[e.id], it = world.byId(e.id); if(!m || !it){ return; } scene.remove(m); delete meshes[e.id]; var o = m.position.clone(), cl = COL[it.c % COL.length], cols = [cl, '#ffffff'];
         for(var q = 0; q < 9; q++){ (function(){ var sh = new THREE.Mesh(new THREE.TetrahedronGeometry(0.13 + rnd() * 0.12), new THREE.MeshPhongMaterial({ color: new THREE.Color(cols[q % 2]), transparent: true, opacity: .9, shininess: 120 })); sh.position.copy(o); scene.add(sh);
@@ -353,7 +353,7 @@
     Sound.play('bomb'); if(window.Juice){ Juice.impact(n > 2 ? 3 : 2); } shakeT = 0.3; shakeA = 0.7 + Math.min(1.6, n * 0.3); slowmo(n >= 4 ? 0.45 : 0.09, n >= 4 ? 0.35 : 0.12);
     burst(at, 12, ['#ffffff', '#ffd23f']);
     world.items.forEach(function(it){ var m = meshes[it.id]; if(!m || it.gone || it.k !== 's'){ return; } var ck = m.getObjectByName('crack'); if(ck){ ck.visible = it.hp < it.hp0; } });
-    handleEv(); phAcc = 0; phMin = world.steps + 24; physOn = true; kick();       // fizik gerçek zamanlı akar; durulunca resolve()
+    handleEv(); phAcc = 0; phMin = world.steps + 24; physOn = true; kick();       // physics flows in real time; resolve() when settled
   }
   function resolve(){
     busy = false; score();
@@ -363,7 +363,7 @@
     if(shots <= 0){ over = true; Art.lose(world.cleared() >= need * 0.6 ? 'So close!' : 'Out of shots!'); }
   }
   function win(){ over = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); Sound.play('win'); winShow(); }
-  function winShow(){   // kazanış: konfeti yağmuru, kanon sıçraması, yazı
+  function winShow(){   // winning: confetti rain, cannon jump, text
     var w = fw, cols = ['#ffd23f', '#ff5d6c', '#4f9bff', '#58d68d', '#ffffff'];
     for(var i = 0; i < 5; i++){ (function(i){ setTimeout(function(){ Art.burst(w * (0.15 + 0.175 * i), fh * 0.25, { colors: cols, count: 22, size: 6, ring: 0 }); }, i * 120); })(i); }
     Art.text(fw / 2, fh * 0.36, 'SMASHED!', '#ffd23f', 38, 'cs-win'); if(window.Juice){ Juice.impact(3); }

@@ -28,7 +28,7 @@ def _ollama_digest(name: str) -> str | None:
 
 
 def build_report(run_dir: Path, lang: str = "tr") -> str:
-    """manifest.json + review/review.json + pipeline.json -> okunur Markdown rapor (lang: 'tr' | 'en')."""
+    """manifest.json + review/review.json + pipeline.json -> readable Markdown report (lang: 'tr' | 'en')."""
     en = lang == "en"
 
     def T(tr: str, e: str) -> str:
@@ -93,7 +93,7 @@ def build_report(run_dir: Path, lang: str = "tr") -> str:
         if j.get("hook_match") in ("partly", "no"):
             L.append(f"- {v['id']} {T('hakem gerekçesi', 'judge reasoning')}: {j.get('reason', '')[:300]}")
     fails = sorted({k for v in vs if not v["ok"] for k in v["failed"]} | set(g.get("failed", [])))
-    if fails:                                                     # başarısız kapılar: olası neden + düzeltme (studio/explain.py, kural tablosu; açıklamalar İngilizce)
+    if fails:                                                     # failed gates: possible reason + correction (studio/explain.py, rule table; explanations in English)
         from .explain import as_markdown, explain_failures
         L += ["", f"## {T('Neden düştü?', 'Why did it fail?')}", as_markdown(explain_failures(fails))]
     L += ["", f"## {T('Nasıl okunur', 'How to read this')}", T("- Kapılar (G1–G17) deterministik kontrollerdir: geçmeyen varyant yayınlanamaz.", "- The gates (G1–G17) are deterministic checks: a variant that fails cannot ship."),
@@ -115,7 +115,7 @@ def run_pipeline(brief: Brief, llm, out_root: Path | str = ROOT / "runs", *, jud
     t0 = time.time()
     out = Path(out_root) / _slug(brief)
     resumed = False
-    if resume and (out / "manifest.json").exists():                    # yalnız inceleme hazırlığı sürdürülür (orkestratör ~10 sn; hakem dakikalar: asıl kayıp orada)
+    if resume and (out / "manifest.json").exists():                    # redo only the review preparation (orchestrator ~10s; the judge takes minutes: the real loss is there)
         man = json.loads((out / "manifest.json").read_text())
         resumed = True
         log("[hat] resume: orkestratör atlandı, mevcut çıktı kullanılıyor")

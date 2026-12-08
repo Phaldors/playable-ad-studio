@@ -1,6 +1,6 @@
-"""Kaydedilmiş HTML'lere sabit SDK bloğunu sonradan ekleyip kapıları yeniden çalıştırır (üretim yok).
-Kullanım: python sdk_posthoc.py <model_klasörü_adı>  ->  out/<ad>_sdkposthoc/ (HTML + results.json)
-Not: model kendi MRAID kodunu da yazmışsa çift çağrı olur; info_G3d_tek_cagri bunu gösterir."""
+"""Adds a fixed SDK block to saved HTMLs later and reruns the gates (no generation).
+Usage: python sdk_posthoc.py <model_folder_name>  ->  out/<name>_sdkposthoc/ (HTML + results.json)
+Note: if the model wrote its own MRAID code, it results in a double call; info_G3d_tek_cagri indicates this."""
 import json
 import sys
 from pathlib import Path

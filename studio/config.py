@@ -8,26 +8,26 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
-ModuleName = str  # yerleşik + studio/ext_modules/ eklentileri; geçerlilik AdConfig doğrulamasında (IMPLEMENTED) denetlenir
-FontName = Literal["rounded", "chunky", "fantasy", "scifi", "comic"]  # gömülü OFL fontlar (studio/assets/fonts); rounded=Fredoka, chunky=Lilita One, fantasy=Cinzel, scifi=Orbitron, comic=Bangers
-SceneName = Literal["none", "candy", "space", "forest", "ocean", "desert", "castle", "city"]  # arka plan sahnesi (studio/modules/scenes.js); none = yumuşak ışık zemini
+ModuleName = str  # built-in + studio/ext_modules/ plugins; validity checked in AdConfig validation (IMPLEMENTED)
+FontName = Literal["rounded", "chunky", "fantasy", "scifi", "comic"]  # embedded OFL fonts (studio/assets/fonts); rounded=Fredoka, chunky=Lilita One, fantasy=Cinzel, scifi=Orbitron, comic=Bangers
+SceneName = Literal["none", "candy", "space", "forest", "ocean", "desert", "castle", "city"]  # background scene (studio/modules/scenes.js); none = soft light floor
 MusicMode = Literal["major", "minor", "dorian", "lydian", "phrygian", "harmonic_minor", "major_pent", "minor_pent", "blues"]
 MusicVoice = Literal["pluck", "bell", "sine", "triangle", "square", "saw"]
 MusicGroove = Literal["straight", "swing", "syncopated", "sparse", "driving"]
 
 
 class MusicSpec(BaseModel):
-    """Üretilen fon müziğinin tarifi (hazır parça yok): motor bunu çalarken sentezler; aynı tarif + tohum = aynı müzik."""
-    mood: str = Field(max_length=40, default="")                 # kısa serbest etiket (ör. "calm ocean"); yalnızca insan okuması için
+    """Recipe for generated background music (no ready track): engine synthesizes while playing; same recipe + seed = same music."""
+    mood: str = Field(max_length=40, default="")                 # short free tag (e.g. "calm ocean"); for human reading only
     tempo: int = Field(ge=60, le=160, default=110)                # BPM
     mode: MusicMode = "major_pent"
-    root: int = Field(ge=0, le=11, default=0)                     # ana ses (yarım ton, C=0)
-    lead: MusicVoice = "triangle"                                 # melodi sesi
+    root: int = Field(ge=0, le=11, default=0)                     # root note (semitones, C=0)
+    lead: MusicVoice = "triangle"                                 # melody voice
     bass: Literal["triangle", "sine", "square", "saw"] = "triangle"
-    groove: MusicGroove = "straight"                              # ritim kalıbı
-    melody_density: float = Field(ge=0.0, le=1.0, default=0.6)    # melodi notalarının sıklığı
-    drums: float = Field(ge=0.0, le=1.0, default=0.5)             # davul enerjisi (0 = davul yok)
-    progression: list[int] = Field(default_factory=lambda: [0, 3, 4, 2], min_length=4, max_length=4)   # 4 ölçülük akor dereceleri (0-6)
+    groove: MusicGroove = "straight"                              # rhythm pattern
+    melody_density: float = Field(ge=0.0, le=1.0, default=0.6)    # frequency of melody notes
+    drums: float = Field(ge=0.0, le=1.0, default=0.5)             # drum energy (0 = no drums)
+    progression: list[int] = Field(default_factory=lambda: [0, 3, 4, 2], min_length=4, max_length=4)   # chord degrees for 4 bars (0-6)
 
     @field_validator("progression")
     @classmethod
@@ -37,17 +37,17 @@ class MusicSpec(BaseModel):
         return v
 
 
-MusicName = Literal["auto", "pack", "off", "royal_harp", "cozy_ukulele", "dungeon_tension", "arcade_rush"] | MusicSpec   # auto = sahneden ve tohumdan üretilir; pack = varlık paketindeki music; off = müzik yok; hazır tema presetleri veya açık tarif
-DecorName = Literal["full", "minimal"]   # arka plan süsleri: minimal = güneş/ay/gezegen/bulut/baloncuk yok
-SfxName = Literal["arcade", "soft", "retro", "bubble"]   # ses efekti seti (studio/modules/sound.js)
-CharacterName = Literal["none", "blob", "cat", "bear", "fox", "robot", "alien", "knight", "pack"]  # pack = sanatçı paketindeki karakter görselleri  # özgün maskot (studio/modules/characters.js)
-StyleName = Literal["polished", "chunky", "jelly"]  # görsel dil: polished = zengin/parlak mücevher, chunky = kalın konturlu/tombul (stiller kelimelerle tarif edilir, şirket IP'si kullanılmaz)
-IMPLEMENTED = {"tap_score", "memory", "catch", "sort", "runner", "drag_drop", "match3", "bottle_sort"}  # kapılardan geçen modüller; yenisi eklenince buraya
+MusicName = Literal["auto", "pack", "off", "royal_harp", "cozy_ukulele", "dungeon_tension", "arcade_rush"] | MusicSpec   # auto = generated from scene and seed; pack = music in asset pack; off = no music; ready theme presets or explicit recipe
+DecorName = Literal["full", "minimal"]   # background decorations: minimal = no sun/moon/planet/cloud/bubble
+SfxName = Literal["arcade", "soft", "retro", "bubble"]   # sound effect set (studio/modules/sound.js)
+CharacterName = Literal["none", "blob", "cat", "bear", "fox", "robot", "alien", "knight", "pack"]  # pack = character visuals in the artist pack  # original mascot (studio/modules/characters.js)
+StyleName = Literal["polished", "chunky", "jelly"]  # visual language: polished = rich/bright jewel, chunky = thick outlines/bold (styles described with words, no company IP used)
+IMPLEMENTED = {"tap_score", "memory", "catch", "sort", "runner", "drag_drop", "match3", "bottle_sort"}  # modules that pass the gates; add here when new ones are added
 
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
-MIN_TEXT_CONTRAST = 4.5  # CTA yazısı / CTA zemini
-MIN_CTA_BG_CONTRAST = 3.0  # CTA zemini / sayfa zemini (kapıların sıkı 3:1 görünümü)
-MIN_TARGET_VMIN = 11  # ~43 px @ 390 px: parmakla vurulabilir alt sınır
+MIN_TEXT_CONTRAST = 4.5  # CTA text / CTA background
+MIN_CTA_BG_CONTRAST = 3.0  # CTA background / page background (the gates' strict 3:1 view)
+MIN_TARGET_VMIN = 11  # ~43 px @ 390 px: finger-tappable lower limit
 MIN_LIFETIME_MS = 700
 
 
@@ -68,8 +68,8 @@ def contrast(a: str, b: str) -> float:
 
 class Theme(BaseModel):
     bg: str
-    fg: str  # metin
-    accent: str  # hedefler
+    fg: str  # text
+    accent: str  # targets
     cta_bg: str
     cta_fg: str
 
@@ -112,7 +112,7 @@ def _check_emojis(v):
 
 
 class Keyframe(BaseModel):  # tap_score
-    t: int = Field(ge=0, le=30)  # ilk dokunuştan sonra saniye
+    t: int = Field(ge=0, le=30)  # seconds after first touch
     spawn_ms: int = Field(ge=300, le=2000)
     lifetime_ms: int = Field(ge=MIN_LIFETIME_MS, le=4000)
     size_vmin: int = Field(ge=MIN_TARGET_VMIN, le=24)
@@ -121,19 +121,19 @@ class Keyframe(BaseModel):  # tap_score
 class CatchKeyframe(BaseModel):
     t: int = Field(ge=0, le=30)
     spawn_ms: int = Field(ge=400, le=2000)
-    fall_ms: int = Field(ge=1200, le=5000)  # alandan düşme süresi: 1,2 sn altı insan için fazla hızlı
-    bad_pct: int = Field(ge=0, le=40)  # kötü nesne yüzdesi
+    fall_ms: int = Field(ge=1200, le=5000)  # time to fall through the field: under 1.2 s is too fast for a person
+    bad_pct: int = Field(ge=0, le=40)  # bad object percentage
     size_vmin: int = Field(ge=8, le=20)
 
 
 class TapScoreParams(BaseModel):
     goal: int = Field(ge=5, le=50)
     emojis: list[str] = Field(min_length=1, max_length=6)
-    bombs: int = Field(default=0, ge=0, le=35)      # bomba hedefi yüzdesi: dokunan can kaybeder
+    bombs: int = Field(default=0, ge=0, le=35)      # bomb target percentage: touching loses health
     bomb: str = "💣"
-    golden: int = Field(default=0, ge=0, le=20)     # altın hedef yüzdesi: +3 puan, kısa ömürlü
-    drift: int = Field(default=0, ge=0, le=30)      # hedeflerin sürüklenme hızı (vmin/sn); 0 = durağan
-    lives: int = Field(default=3, ge=1, le=5)       # yalnız bombalar varsa anlamlı
+    golden: int = Field(default=0, ge=0, le=20)     # gold target percentage: +3 points, short-lived
+    drift: int = Field(default=0, ge=0, le=30)      # target drift speed (vmin/s); 0 = stationary
+    lives: int = Field(default=3, ge=1, le=5)       # only meaningful if there are bombs
     _e = field_validator("emojis")(lambda cls, v: _check_emojis(v))
     _b = field_validator("bomb")(lambda cls, v: _check_emojis([v])[0])
 
@@ -142,8 +142,8 @@ class MemoryParams(BaseModel):
     pairs: int = Field(ge=3, le=8)
     flip_back_ms: int = Field(ge=500, le=1500)
     emojis: list[str] = Field(min_length=3, max_length=8)
-    moves: int = Field(default=0, ge=0, le=40)       # 0 = sınırsız; yoksa her iki kart çevirme 1 hamle, bitince kayıp
-    peek_ms: int = Field(default=0, ge=0, le=3000)   # oyun başında kartlar kısa süre açık kalır
+    moves: int = Field(default=0, ge=0, le=40)       # 0 = unlimited; otherwise each card flip is 1 move, loss when finished
+    peek_ms: int = Field(default=0, ge=0, le=3000)   # cards stay open for a short time at the start of the game
     _e = field_validator("emojis")(lambda cls, v: _check_emojis(v))
 
     @model_validator(mode="after")
@@ -161,8 +161,8 @@ class CatchParams(BaseModel):
     bad: list[str] = Field(min_length=1, max_length=2)
     basket: str
     basket_vmin: int = Field(ge=14, le=36)
-    lives: int = Field(default=0, ge=0, le=5)       # >0: kötü nesne can götürür (puan düşürmez); canlar bitince kayıp. 0: eski davranış (-1 puan)
-    golden: int = Field(default=0, ge=0, le=20)     # altın yıldız yüzdesi: +3 puan, daha hızlı düşer
+    lives: int = Field(default=0, ge=0, le=5)       # >0: bad object takes health (does not reduce score); loss when health ends. 0: old behavior (-1 score)
+    golden: int = Field(default=0, ge=0, le=20)     # gold star percentage: +3 points, falls faster
     _g = field_validator("good", "bad")(lambda cls, v: _check_emojis(v))
     _b = field_validator("basket")(lambda cls, v: _check_emojis([v])[0])
 
@@ -170,9 +170,10 @@ RUNNER_MIN_TOLERANCE_MS = 100
 
 
 def runner_jump_tolerance_ms(jump_ms: int, size_vmin: float, cross_ms: int, max_size_vmin: float) -> float:
-    """runner.js fiziğinin aynası (2026-11-05): zıplamanın engel yüksekliğinin üstünde kaldığı süre - çarpışma penceresi, en kötü durumda (dar/portre ekran).
-    Zıplama yüksekliği H = max(2.2 * en büyük engel, 1.6 * oyuncu) ; çarpışma kutusu engelin ve oyuncunun ortadaki %60'ı ; oyuncu 12 vmin ; portre alan genişliği 100 vmin.
-    Sonuç: oyuncunun zıplamayı zamanlayabileceği toplam pencere (ms)."""
+    """Mirror of runner.js physics (2026-11-05): time the jump stays above the obstacle minus the collision window, worst case (narrow/portrait screen).
+    Jump height H = max(2.2 * largest obstacle, 1.6 * player) ; collision box is middle 60% of obstacle and player ; player 12 vmin ; portrait field width 100 vmin.
+    Result: total window (ms) in which the player can time the jump.
+"""
     import math
     h = max(max_size_vmin * 2.2, 12 * 1.6)
     air = (jump_ms / 1000) * math.sqrt(max(0.0, 1 - 0.6 * size_vmin / h))
@@ -182,17 +183,17 @@ def runner_jump_tolerance_ms(jump_ms: int, size_vmin: float, cross_ms: int, max_
 
 
 class BottleSortParams(BaseModel):
-    """Şişe/tüp ayıklama puzzle'ı (magic sort / water sort tarzı). Renkler modülün sabit paletlerinden gelir (scheme), LLM renk seçmez:
-    katmanların ayırt edilebilirliği ve zemine karşı görünürlüğü şablonda garanti edilir. Çözülebilirlik JS'te tohumdan üretim + çözücüyle garanti edilir."""
-    colors: int = Field(ge=3, le=5)      # farklı renk sayısı = dolu tüp sayısı
-    capacity: int = Field(ge=3, le=4)    # tüp başına katman
-    empty: int = Field(ge=1, le=2)       # başlangıçta boş tüp (az boş tüp = zor)
-    scheme: int = Field(ge=0, le=3)      # renk paleti (bottle_sort.js ile aynı sıra)
+    """Bottle/tube sorting puzzle (magic sort / water sort style). Colors come from module's fixed palettes (scheme), LLM does not select colors:
+    layer distinguishability and visibility against background is guaranteed in template. Solvability is guaranteed in JS via seed-based generation + solver."""
+    colors: int = Field(ge=3, le=5)      # different number of colors = number of full tubes
+    capacity: int = Field(ge=3, le=4)    # layer per tube
+    empty: int = Field(ge=1, le=2)       # empty tube at start (few empty tubes = harder)
+    scheme: int = Field(ge=0, le=3)      # color palette (same order as bottle_sort.js)
 
 
 class RunnerKeyframe(BaseModel):
     t: int = Field(ge=0, le=30)
-    cross_ms: int = Field(ge=1200, le=4000)  # engelin ekranı geçme süresi
+    cross_ms: int = Field(ge=1200, le=4000)  # time for obstacle to cross the screen
     spawn_ms: int = Field(ge=800, le=2500)
     size_vmin: int = Field(ge=8, le=14)
 
@@ -203,8 +204,8 @@ class SortParams(BaseModel):
     a_emojis: list[str] = Field(min_length=1, max_length=4)
     b_label: str = Field(min_length=1, max_length=10)
     b_emojis: list[str] = Field(min_length=1, max_length=4)
-    lives: int = Field(default=0, ge=0, le=5)        # >0: yanlış kutu can götürür, bitince kayıp (0: serbest)
-    timer: int = Field(default=0, ge=0, le=60)       # saniye; ilk dokunuşta başlar, bitince kayıp
+    lives: int = Field(default=0, ge=0, le=5)        # >0: wrong box takes health, loss when ends (0: free)
+    timer: int = Field(default=0, ge=0, le=60)       # seconds; starts on first touch, loss when finished
     _a = field_validator("a_emojis", "b_emojis")(lambda cls, v: _check_emojis(v))
 
     @model_validator(mode="after")
@@ -217,9 +218,9 @@ class SortParams(BaseModel):
 class DragDropParams(BaseModel):
     count: int = Field(ge=2, le=5)
     emojis: list[str] = Field(min_length=2, max_length=8)
-    timer: int = Field(default=0, ge=0, le=60)      # saniye; 0 = süresiz. İlk parçaya dokununca başlar, yanlış bırakma -2 sn, bitince kayıp
-    moving: int = Field(default=0, ge=0, le=10)     # yuvaların yatay salınım şiddeti (0 = sabit)
-    decoys: int = Field(default=0, ge=0, le=3)      # hiçbir yuvaya uymayan fazladan parça sayısı
+    timer: int = Field(default=0, ge=0, le=60)      # seconds; 0 = indefinite. starts when first piece is touched, wrong release -2 sec, loss when finished
+    moving: int = Field(default=0, ge=0, le=10)     # horizontal oscillation intensity of slots (0 = fixed)
+    decoys: int = Field(default=0, ge=0, le=3)      # number of extra pieces that do not fit any slot
     _e = field_validator("emojis")(lambda cls, v: _check_emojis(v))
 
     @model_validator(mode="after")
@@ -234,10 +235,10 @@ class RunnerParams(BaseModel):
     player: str
     obstacles: list[str] = Field(min_length=1, max_length=3)
     jump_ms: int = Field(ge=500, le=900)
-    coins: int = Field(default=0, ge=0, le=60)        # engelin üstünde altın çıkma yüzdesi: doğru zıplamayla toplanır (+1)
-    flyers: int = Field(default=0, ge=0, le=40)       # uçan engel yüzdesi: yerdeyken geçer, havadayken çarpar (zıplama!)
+    coins: int = Field(default=0, ge=0, le=60)        # percentage of gold appearing above obstacle: collected with correct jump (+1)
+    flyers: int = Field(default=0, ge=0, le=40)       # flying obstacle percentage: valid when on ground, hits when in air (jump!)
     flyer: str = "🚁"
-    double_jump: bool = False                         # havada ikinci dokunuş = ikinci zıplama
+    double_jump: bool = False                         # second touch in mid-air = second jump
     _p = field_validator("player")(lambda cls, v: _check_emojis([v])[0])
     _o = field_validator("obstacles")(lambda cls, v: _check_emojis(v))
     _f = field_validator("flyer")(lambda cls, v: _check_emojis([v])[0])
@@ -247,10 +248,10 @@ class Match3Params(BaseModel):
     kinds: list[str] = Field(min_length=3, max_length=5)
     moves: int = Field(ge=5, le=20)
     goal: int = Field(ge=90, le=600)
-    ice: int = Field(default=0, ge=0, le=12)        # buzlu kare sayısı: hepsi kırılmadan oyun kazanılmaz
-    size: int = Field(default=5, ge=5, le=6)        # ızgara boyutu (5x5 veya 6x6)
-    crates: int = Field(default=0, ge=0, le=8)      # çift katmanlı ahşap sandık engeli (2 vuruşta kırılır)
-    boosters: bool = True                           # 4'lü = satır/sütun, 5'li = renk bombası, L/T = 3x3 bomba
+    ice: int = Field(default=0, ge=0, le=12)        # number of icy cells: game cannot be won until all are broken
+    size: int = Field(default=5, ge=5, le=6)        # grid size (5x5 or 6x6)
+    crates: int = Field(default=0, ge=0, le=8)      # double-layered wooden chest obstacle (breaks in 2 hits)
+    boosters: bool = True                           # 4-tuple = row/column, 5-tuple = color bomb, L/T = 3x3 bomb
     _k = field_validator("kinds")(lambda cls, v: _check_emojis(v))
 
     @model_validator(mode="after")
@@ -266,7 +267,7 @@ class Match3Params(BaseModel):
         return self
 
 
-MODULES = {  # modül -> (params sınıfı, anahtar kare sınıfı | None)
+MODULES = {  # module -> (params class, key frame class | None)
     "tap_score": (TapScoreParams, Keyframe),
     "memory": (MemoryParams, None),
     "catch": (CatchParams, CatchKeyframe),
@@ -283,31 +284,31 @@ def _msgs(prefix, e: ValidationError):
 
 
 class JuiceSpec(BaseModel):
-    """Ortak "his" katmanı (studio/modules/juice.js): öğretici el, combo/övgü, yükselen perde."""
-    hand: bool = True                                           # öğretici el (doğru hamleyi gösterir)
-    hand_delay_ms: int = Field(ge=600, le=4000, default=1400)   # ilk dokunuştan önce elin görünme gecikmesi
-    combo: bool = True                                          # art arda başarıda combo sayacı + yükselen ses perdesi
+    """Common "feel" layer (studio/modules/juice.js): tutorial hand, combo/praise, rising pitch."""
+    hand: bool = True                                           # tutorial hand (shows correct move)
+    hand_delay_ms: int = Field(ge=600, le=4000, default=1400)   # hand visibility delay before first touch
+    combo: bool = True                                          # combo counter + rising pitch on consecutive success
     combo_window_ms: int = Field(ge=1000, le=5000, default=2200)
-    praise: bool = True                                         # "Nice!/Great!/Awesome!" yazıları
-    impact: bool = True                                         # combo>=4: sahne sarsıntısı + kenar parlaması; hedefin %80'inde "Almost there!"
-    stars: bool = True                                          # kazanınca CTA üstünde 3 yıldız
-    rewards: bool = True                                        # puan artınca madeni para sayacı (+10) ve yarı yolda "Halfway!"
-    endcard: bool = True                                        # bitiş ekranında oyun ikonu + adı (sanatçı paketinde logo varsa o gösterilir, bu kart çıkmaz)
-    haptics: bool = True                                        # titreşim (navigator.vibrate): puan, combo darbesi, kazanma/kaybetme
+    praise: bool = True                                         # "Nice!/Great!/Awesome!" texts
+    impact: bool = True                                         # combo>=4: screen shake + edge glow; "Almost there!" at 80% of target
+    stars: bool = True                                          # 3 stars on CTA when winning
+    rewards: bool = True                                        # when score increases, coin counter (+10) and halfway "Halfway!"
+    endcard: bool = True                                        # game icon + name on end screen (if logo exists in artist pack, show that, this card does not appear)
+    haptics: bool = True                                        # vibration (navigator.vibrate): score, combo hit, win/loss
 
 
 class AdConfig(BaseModel):
     module: ModuleName
-    store_url: str = ""                                          # mağaza adresi (boşsa yer tutucu; CTA mraid.open ile bunu açar). studio/sdk.py check_store_url
-    language: Literal["en", "tr", "es", "de"] = "en"            # oyun içi sistem yazılarının dili (studio/modules/i18n.js); title/hook/win/cta zaten texts içinde
+    store_url: str = ""                                          # store address (placeholder if empty; CTA opens this with mraid.open). studio/sdk.py check_store_url
+    language: Literal["en", "tr", "es", "de"] = "en"            # language of in-game system texts (studio/modules/i18n.js); title/hook/win/cta are already in texts
     seed: int = Field(ge=0, lt=2**31)
     style: StyleName = "polished"
     font: FontName = "rounded"
     scene: SceneName = "none"
     character: CharacterName = "none"
-    asset_pack: str = ""   # sanatçı varlık paketi kimliği (assets/<id>/); boş = yerleşik emoji/çizim
-    asset_sha: str = ""    # üretim anındaki paket özeti: paket sonradan değişirse G17 yakalar
-    sound: bool = True  # sentezlenen ses efektleri (Web Audio); false = tamamen sessiz
+    asset_pack: str = ""   # artist asset pack id (assets/<id>/); empty = built-in emoji/drawing
+    asset_sha: str = ""    # package summary at generation: if package changes later, G17 catches it
+    sound: bool = True  # synthesized sound effects (Web Audio); false = completely silent
     music: MusicName = "auto"
     sfx: SfxName = "arcade"
     decor: DecorName = "full"
@@ -369,7 +370,7 @@ _CHARSETS = {}
 
 
 def font_charset(name: str) -> set:
-    """Gömülü fontun karşıladığı kod noktaları (scripts/build_fonts.py üretir)."""
+    """Code points covered by the embedded font (generated by scripts/build_fonts.py)."""
     if not _CHARSETS:
         import json
         from pathlib import Path
@@ -378,7 +379,7 @@ def font_charset(name: str) -> set:
 
 
 def validate_config(raw: dict, brand_rules: list[str] | None = None) -> tuple[AdConfig | None, list[str]]:
-    """(config, hatalar). Hatalar kısa ve düzeltilebilir; orkestratöre geri beslenir."""
+    """(config, errors). Errors are short and fixable; fed back to the orchestrator."""
     try:
         cfg = AdConfig.model_validate(raw)
     except ValidationError as e:
@@ -409,7 +410,7 @@ def validate_config(raw: dict, brand_rules: list[str] | None = None) -> tuple[Ad
     return (None, errors) if errors else (cfg, [])
 
 
-# ---- harici modül eklentileri (studio/registry.py, docs/ADDING_A_MODULE.md): yerleşik tabloların SONUNDA yüklenir
+# ---- external module plugins (studio/registry.py, docs/ADDING_A_MODULE.md): loaded at the END of built-in tables
 from . import registry as _registry  # noqa: E402
 
 EXTERNAL = _registry.load_external(set(MODULES))
@@ -422,8 +423,8 @@ _EXT_SIG: tuple = ()
 
 
 def reload_external() -> dict:
-    """Eklenti modülleri sunucuyu yeniden başlatmadan yeniden yükler (yeni, değişen, silinen). Yerleşik tablolara dokunmaz; sözlükler yerinde güncellenir, böylece
-    `from .config import EXTERNAL, MODULES` ile bağlanan her modül yeni içeriği görür. Hatalı eklenti atlanır ve `errors` içinde döner."""
+    """Plugin modules reload without restarting the server (new, changed, deleted). Does not touch built-in tables; dictionaries are updated in place, so
+    every module connected via `from .config import EXTERNAL, MODULES` sees the new content. Faulty plugins are skipped and returned in `errors`."""
     global _EXT_SIG
     builtin = set(MODULES) - set(EXTERNAL)
     _registry.LOAD_ERRORS.clear()
@@ -442,12 +443,12 @@ def reload_external() -> dict:
 
 
 def reload_if_changed() -> bool:
-    """İmza değiştiyse yeniden yükler; dönüş: yüklendi mi. Ucuz (yalnız dosya zamanları), menü ve şablon isteklerinde çağrılır."""
+    """Reloads if signature changed; returns: whether loaded. Cheap (only file times), called in menu and template requests."""
     if _registry.ext_signature() == _EXT_SIG:
         return False
     reload_external()
     from . import example, llm, variants
-    for n, sp in EXTERNAL.items():                       # başka tabloların eklenti kopyaları
+    for n, sp in EXTERNAL.items():                       # plugin copies of other tables
         variants.HOOKS[n] = list(sp.hooks) or ["Tap to play!", "Can you win?", "Give it a try!"]
         if sp.example:
             example.EXAMPLES[n] = sp.example

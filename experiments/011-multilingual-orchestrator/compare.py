@@ -1,4 +1,4 @@
-"""Model karşılaştırması (yalnız İngilizce): out/results.json (gemma4:26b), results_<model>.json -> compare.md. Her model YALNIZ ortak brief altkümesinde de karşılaştırılır."""
+"""Model comparison (English only): out/results.json (gemma4:26b), results_<model>.json -> compare.md. Each model is compared ONLY on the common brief subset."""
 import json
 import math
 from pathlib import Path

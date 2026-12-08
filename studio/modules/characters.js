@@ -1,5 +1,5 @@
-/* Özgün maskot karakterler (SVG, kendi tasarımımız): blob, cat, bear, fox, robot, alien, knight. Ifadeler: idle, happy, sad, wow.
-   Gövde renkleri karaktere özgü, aksesuarlar temanın vurgu renginden. polished: gradyan + parlama, chunky: kalın kontur + düz. Idle animasyon yok. */
+/* Original mascot characters (SVG, our own design): blob, cat, bear, fox, robot, alien, knight. Expressions: idle, happy, sad, wow.
+   Body colors are character-specific, accessories are from the theme's accent color. polished: gradient + shine, chunky: thick outline + flat. No idle animation. */
 var Chars = (function(){
   var K = Art.chunky, uid = 0;
   var BASE = { blob: null, cat: '#f4a261', bear: '#b9825b', fox: '#f08a3c', robot: '#9fb3c8', alien: '#7ddf64', knight: '#b8c2cc' };
@@ -82,7 +82,7 @@ var Chars = (function(){
   return { svg: svg, names: NAMES, sprite: function(n){ if(n === 'pack'){ return Assets.has('character'); } var sp = sprites(); return !!(sp && D[n] && sp.idle); } };
 })();
 
-/* Maskot: başlık kutusunda rozet (skor artınca mutlu/şaşkın, azalınca üzgün), oyun bitince CTA üstünde büyük kutlama. Skor metnini genel olarak izler: modüllere özel kod gerekmez. */
+/* Mascot: badge in title box (happy/surprised when score increases, sad when it decreases), large celebration above CTA when game ends. Generally follows score text: no module-specific code required. */
 var Mascot = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), name = cfg.character, noop = { mood: function(){}, name: 'none' };
   if(name === 'pack' && !Assets.has('character')){ name = 'fox'; }
@@ -91,7 +91,7 @@ var Mascot = (function(){
   document.body.classList.add('has-mascot');
   var spr = Chars.sprite(name); if(spr){ document.body.classList.add('has-sprite'); }
   var av = document.createElement('div'); av.id = 'mascot'; if(spr){ av.className = 'sprm' } av.innerHTML = Chars.svg(name, 'idle', '100%', true);
-  // Maskot başlık kutusunda değil: oyun alanının altında, CTA'nın üst kenarında ayakta durur (büyük, tepki veren karakter); başlık kutusu sade kalır.
+  // Mascot not in header box: stands below the game area, at the top edge of the CTA (large, responsive character); header box remains simple.
   document.body.appendChild(av); document.body.classList.add('mascot-out');
   var ctaEl = document.getElementById('cta');
   function place(){ if(!ctaEl){ return; } var r = ctaEl.getBoundingClientRect(); if(r.height){ av.style.bottom = Math.max(0, Math.round(window.innerHeight - r.top - 2)) + 'px'; } }
@@ -108,7 +108,7 @@ var Mascot = (function(){
   var hero = null;
   new MutationObserver(function(){
     if(document.body.classList.contains('ended') && !hero && !document.getElementById('hero')){
-      var lost = document.body.classList.contains('lost');      // kaybetme: üzgün/ağlayan maskot (gözyaşı damlaları CSS), kazanma: mutlu
+      var lost = document.body.classList.contains('lost');      // losing: sad/crying mascot (tear drops CSS), winning: happy
       hero = document.createElement('div'); hero.id = 'hero'; if(lost){ hero.className = 'sad'; }
       hero.innerHTML = Chars.svg(name, lost ? 'sad' : 'happy', '100%', false) + (lost ? '<i class="tear t1"></i><i class="tear t2"></i>' : ''); document.body.appendChild(hero); set(lost ? 'sad' : 'happy');
     }

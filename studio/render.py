@@ -13,16 +13,16 @@ FONTS = Path(__file__).parent / "assets" / "fonts"
 
 
 def font_face_css(name: str) -> str:
-    """Seçilen fontu (OFL, küçültülmüş, bkz. scripts/build_fonts.py) data: URI olarak gömer: tek dosya, harici istek yok."""
+    """Embeds selected font (OFL, minified, see `scripts/build_fonts.py`) as data: URI: single file, no external requests."""
     b64 = base64.b64encode((FONTS / f"{name}.woff2").read_bytes()).decode()
     return '@font-face{font-family:"AdFont";font-weight:700;font-style:normal;font-display:block;src:url(data:font/woff2;base64,' + b64 + ') format("woff2")}'
 
 
 def render_html(cfg: AdConfig) -> str:
     base = (HERE / "base.html").read_text()
-    mdir = EXTERNAL[cfg.module].dir if cfg.module in EXTERNAL else HERE       # eklenti modüller kendi klasöründen okunur
+    mdir = EXTERNAL[cfg.module].dir if cfg.module in EXTERNAL else HERE       # plugin modules are read from their own folder
     module = (mdir / f"{cfg.module}.js").read_text()
-    # Oyun, MRAID hazır VE reklam görünür olunca başlar (Unity şartnamesi); MRAID yoksa hemen. Modüller kendi IIFE'lerini taşır, sarmak davranışı değiştirmez.
+    # Game starts when MRAID is ready AND ad is visible (Unity specification); immediately if no MRAID. Modules carry their own IIFE, wrapping does not change behavior.
     module = "window.AD.onReady(function(){\n" + module + "\n});"
     css_file = mdir / f"{cfg.module}.css"
     module_css = css_file.read_text() if css_file.exists() else ""

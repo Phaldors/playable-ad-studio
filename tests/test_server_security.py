@@ -1,4 +1,4 @@
-"""Stüdyo sunucusunun güvenliği: Host/Origin (CSRF, DNS rebinding), yol geçişi, playable izolasyonu, sınırlar. Tarayıcı gerekmez."""
+"""Studio server security: Host/Origin (CSRF, DNS rebinding), path traversal, playable isolation, boundaries. No browser required."""
 import http.client
 import importlib.util
 import json
@@ -59,9 +59,9 @@ def test_cross_origin_post_is_refused_and_has_no_side_effect(srv):
     body = json.dumps({"name": "Evil", "owner": "Evil", "rights_confirmed": True})
     st, _, _ = req(port, "POST", "/api/packs", {"Origin": "http://evil.example", "Content-Type": "text/plain", "Content-Length": str(len(body))}, body)
     assert st == 403
-    assert not (tmp / "assets").exists() or not list((tmp / "assets").iterdir())                 # paket oluşmadı
+    assert not (tmp / "assets").exists() or not list((tmp / "assets").iterdir())                 # pack was not created
     st, _, _ = req(port, "POST", "/api/packs", {"Origin": f"http://127.0.0.1:{port}", "Content-Type": "application/json", "Content-Length": str(len(body))}, body)
-    assert st == 200                                                                               # aynı kaynak çalışır
+    assert st == 200                                                                               # same origin works
 
 
 def test_post_without_origin_works_like_curl_but_sec_fetch_cross_site_is_refused(srv):
@@ -69,7 +69,7 @@ def test_post_without_origin_works_like_curl_but_sec_fetch_cross_site_is_refused
     body = json.dumps({"primary": "#1b2a49"})
     assert req(port, "POST", "/api/brandkit", {"Content-Length": str(len(body))}, body)[0] == 200
     assert req(port, "POST", "/api/brandkit", {"Sec-Fetch-Site": "cross-site", "Content-Length": str(len(body))}, body)[0] == 403
-    assert req(port, "GET", "/api/runs", {"Sec-Fetch-Site": "cross-site"})[0] == 200               # bağlantıyla gelen GET gezinmesi engellenmez
+    assert req(port, "GET", "/api/runs", {"Sec-Fetch-Site": "cross-site"})[0] == 200               # GET navigation from a link is not blocked
 
 
 @pytest.mark.parametrize("path", ["/run/..%2f..%2fetc%2fpasswd/index.html", "/run/../manifest.json", "/run/%2e%2e/variants/v00.html", "/asset/../../x", "/api/pack/../../etc",
@@ -87,7 +87,7 @@ def test_playables_are_served_sandboxed_without_same_origin(srv):
     for path in (f"/run/{rid}/variants/v00.html", f"/run/{rid}/index.html"):
         st, h, _ = req(port, "GET", path)
         csp = {k.lower(): v for k, v in h.items()}.get("content-security-policy", "")
-        assert st == 200 and csp == "sandbox allow-scripts", (path, csp)                          # allow-same-origin yok
+        assert st == 200 and csp == "sandbox allow-scripts", (path, csp)                          # no allow-same-origin
     assert {k.lower(): v for k, v in req(port, "GET", "/")[1].items()}.get("x-content-type-options") == "nosniff"
 
 
@@ -96,8 +96,8 @@ def test_ui_iframes_do_not_combine_scripts_and_same_origin_and_load_via_srcdoc()
     for f in ("home.html", "ui.html"):
         s = (ROOT / "review" / f).read_text() + ((ROOT / "review" / "static" / "home.js").read_text() if f == "home.html" else "")
         assert "allow-same-origin" not in s, f
-        assert "function setFrame(" in s and "f.srcdoc = t" in s, f                                 # CSP başlıklı yanıt src ile sandbox'lı iframe'de boş kalıyordu
-        assert not re.search(r"<iframe[^>]*\bsrc=", s), f                                          # önizleme iframe'lerinde doğrudan src yok
+        assert "function setFrame(" in s and "f.srcdoc = t" in s, f                                 # A response with a CSP header was empty in sandbox iframe with src
+        assert not re.search(r"<iframe[^>]*\bsrc=", s), f                                          # no direct src in preview iframes
 
 
 def test_bad_job_offset_is_a_400_not_a_crash(srv):
@@ -108,7 +108,7 @@ def test_bad_job_offset_is_a_400_not_a_crash(srv):
 
 def test_oversized_and_malformed_bodies_are_rejected(srv):
     port, _, _ = srv
-    assert req(port, "POST", "/api/brandkit", {"Content-Length": "5000"}, "x" * 5000)[0] == 400       # 4000 baytı aşar
+    assert req(port, "POST", "/api/brandkit", {"Content-Length": "5000"}, "x" * 5000)[0] == 400       # exceeds 4000 bytes
     assert req(port, "POST", "/api/brandkit", {"Content-Length": "7"}, "{not js")[0] == 400
     assert req(port, "POST", "/api/generate", {"Content-Length": "2"}, "[]")[0] == 400
 

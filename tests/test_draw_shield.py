@@ -1,4 +1,4 @@
-"""Draw Shield: şema, tohumlu plan, fizik (çizmeyen kaybeder, çatı çizen kazanır, düz çatı kısmen), mürekkep bütçesi, gerçek işaretçiyle çizim, boşta durağanlık, i18n, varyantlar."""
+"""Draw Shield: schema, seeded plan, physics (no drawing loses, drawing a roof wins, flat roof partially), ink budget, drawing with real pointer, idle stillness, i18n, variants."""
 import copy
 
 import pytest
@@ -49,7 +49,7 @@ def test_plan_is_deterministic(browser):
     a, b = page(browser, seed=3), page(browser, seed=3)
     for p in (a, b):
         p.evaluate("window.__ad.stroke([[5,5]]); window.__ad.sim(4000)")
-    assert a.evaluate("window.__ad.hazards()") == b.evaluate("window.__ad.hazards()")             # aynı tohum, aynı yörünge
+    assert a.evaluate("window.__ad.hazards()") == b.evaluate("window.__ad.hazards()")             # same seed, same trajectory
     c = page(browser, seed=4); c.evaluate("window.__ad.stroke([[5,5]]); window.__ad.sim(4000)")
     assert c.evaluate("window.__ad.hazards()") != a.evaluate("window.__ad.hazards()")
     for p in (a, b, c):
@@ -59,7 +59,7 @@ def test_plan_is_deterministic(browser):
 @pytest.mark.parametrize("seed", range(8))
 def test_drawing_nothing_always_loses(browser, seed):
     pg = page(browser, seed=seed)
-    pg.evaluate("window.__ad.stroke([[5, 5]]); window.__ad.sim(14000)")                           # köşede küçük bir nokta: kalkan yok
+    pg.evaluate("window.__ad.stroke([[5, 5]]); window.__ad.sim(14000)")                           # small dot in the corner: no shield
     assert pg.evaluate("window.__ad.over()") and not pg.evaluate("window.__ad.solved()")
     pg.close()
 
@@ -80,14 +80,14 @@ def test_a_poor_shield_is_not_always_enough(browser):
         pg.evaluate(f"window.__ad.stroke({[[h['x'] - W * 0.3, h['y'] - H * 0.2], [h['x'] + W * 0.3, h['y'] - H * 0.2]]}); window.__ad.sim(14000)")
         wins += pg.evaluate("window.__ad.solved()")
         pg.close()
-    assert 0 < wins < 8, wins                                                                     # düz çatı bazen yeter bazen yetmez: beceri gerekir
+    assert 0 < wins < 8, wins                                                                     # flat roof sometimes enough sometimes not: requires skill
 
 
 def test_ink_budget_is_enforced(browser):
     pg = page(browser, ink=100)
     total = pg.evaluate("window.__ad.inkLeft()")
     assert total == pytest.approx(390, abs=1)
-    pg.evaluate("window.__ad.stroke([[0, 300], [390, 300], [0, 330], [390, 330], [0, 360], [390, 360]])")   # ~2300 px istek
+    pg.evaluate("window.__ad.stroke([[0, 300], [390, 300], [0, 330], [390, 330], [0, 360], [390, 360]])")   # ~2300 px requested
     assert pg.evaluate("window.__ad.inkLeft()") < 1
     pg.close()
 
@@ -108,17 +108,17 @@ def test_real_pointer_drawing_works_and_starts_the_fall(browser):
     for a, b in zip(pts, pts[1:]):
         for t in range(1, 11):
             pg.mouse.move(box[0] + a[0] + (b[0] - a[0]) * t / 10, box[1] + a[1] + (b[1] - a[1]) * t / 10)
-    assert not pg.evaluate("window.__ad.started()")                                                # parmak kalkana kadar başlamaz
+    assert not pg.evaluate("window.__ad.started()")                                                # does not start until finger is lifted
     pg.mouse.up(); pg.wait_for_timeout(300)
     assert pg.evaluate("window.__ad.started()") and pg.evaluate("window.__ad.inkLeft()") < 858 - 200
-    pg.wait_for_timeout(9000)                                                                       # gerçek zamanlı döngü de çatıyla kazanır
+    pg.wait_for_timeout(9000)                                                                       # real-time loop also wins with the roof
     assert pg.evaluate("window.__ad.solved()")
     pg.close()
 
 
 def test_canvas_blocks_browser_scrolling_for_touch_drawing(browser):
     pg = page(browser)
-    assert pg.evaluate("getComputedStyle(document.querySelector('.ds-ink')).touchAction") == "none"        # gerçek telefonda sayfa kaymasın
+    assert pg.evaluate("getComputedStyle(document.querySelector('.ds-ink')).touchAction") == "none"        # page should not scroll on a real phone
     pg.close()
 
 

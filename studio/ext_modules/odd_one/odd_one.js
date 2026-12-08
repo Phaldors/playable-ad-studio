@@ -6,7 +6,7 @@
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   var found = 0, lives = P.lives, round = 0, busy = false, over = false, won = false, board = null, cells = [], odd = [0, 0], side = P.start;
 
-  // ---- tur planı: tohumdan önceden üretilir (aynı config = aynı oyun, G17 buna dayanır)
+  // ---- round plan: pre-generated from seed (same config = same game, G17 depends on this)
   var PLAN = [];
   for(var r = 0; r < P.rounds; r++){
     var s = Math.min(P.max_side, P.start + Math.floor(r / 2)), pi = (r + Math.floor(rnd() * P.pairs.length)) % P.pairs.length, flip = rnd() < 0.5;
@@ -20,7 +20,7 @@
     var pl = PLAN[round]; side = pl.side; odd = [Math.floor(pl.at / side), pl.at % side];
     if(board && board.parentNode){ board.parentNode.removeChild(board); }
     var fw = field.clientWidth, fh = field.clientHeight, gap = 6, pad = 8, bd = 4, cell = Math.floor(Math.min((fw - 2 * (pad + bd) - gap * (side - 1)) / side, (fh - 2 * (pad + bd) - gap * (side - 1) - 12) / side));
-    var inner = cell * side + gap * (side - 1), outer = inner + 2 * (pad + bd);       // dış ölçü = iç + dolgu + kenarlık (taşma olmasın)
+    var inner = cell * side + gap * (side - 1), outer = inner + 2 * (pad + bd);       // outer dimension = inner + padding + border (no overflow)
     board = document.createElement('div'); board.className = 'od-board';
     board.style.cssText = 'left:' + Math.round((fw - outer) / 2) + 'px;top:' + Math.max(6, Math.round((fh - outer) / 2)) + 'px;width:' + inner + 'px;height:' + inner + 'px;grid-template-columns:repeat(' + side + ',' + cell + 'px);grid-template-rows:repeat(' + side + ',' + cell + 'px)';
     cells = [];

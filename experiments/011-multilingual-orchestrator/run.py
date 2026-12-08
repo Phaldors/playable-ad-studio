@@ -1,5 +1,5 @@
-"""Çok dilli orkestratör deneyi: 20 brief x dil. Kullanım: python run.py [model] [dil ...]   (yeniden başlatılabilir)
-Varsayılan: gemma4:26b, 4 dil -> out/results.json. Başka model: out/results_<model>.json (örn. python run.py gpt-oss:20b en --n=10)."""
+"""Multilingual orchestrator experiment: 20 briefs x lang. Usage: python run.py [model] [lang ...]   (restartable)
+Default: gemma4:26b, 4 langs -> out/results.json. Other model: out/results_<model>.json (e.g. python run.py gpt-oss:20b en --n=10)."""
 import json
 import sys
 import time
@@ -18,15 +18,15 @@ OUT = HERE / "out"
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "gemma4:26b"
 args = [a for a in sys.argv[2:] if not a.startswith("--n=")]
 LANGS = args or ["en", "tr", "es", "de"]
-N = next((int(a[4:]) for a in sys.argv[2:] if a.startswith("--n=")), None)     # yalnız ilk N brief (yavaş modeller için)
+N = next((int(a[4:]) for a in sys.argv[2:] if a.startswith("--n=")), None)     # only the first N briefs (for slow models)
 briefs = json.loads((ROOT / "experiments/004-orchestrator/briefs.json").read_text())[:N]
 import os  # noqa: E402
-TAG = os.environ.get("STUDIO_DRAFT_TOKENS")        # artırılmış token sınırıyla koşu: ayrı sonuç dosyası
+TAG = os.environ.get("STUDIO_DRAFT_TOKENS")        # run with increased token limit: separate result file
 res_p = OUT / ("results.json" if MODEL == "gemma4:26b" and not TAG else f"results_{MODEL.replace(':', '_').replace('/', '_')}{'_' + TAG + 'tok' if TAG else ''}.json")
 OUT.mkdir(exist_ok=True)
 results = json.loads(res_p.read_text()) if res_p.exists() else {}
 llm = OllamaLLM(MODEL)
-ok_checker = lambda path, module, brand: {"ok": True, "failed": []}   # noqa: E731  (kapılar dilden bağımsız; burada ölçülen LLM)
+ok_checker = lambda path, module, brand: {"ok": True, "failed": []}   # noqa: E731  (gates are language independent; LLM is measured here)
 
 for lang in LANGS:
     for b in briefs:

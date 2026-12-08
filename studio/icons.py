@@ -124,7 +124,7 @@ def ball(name, hi, lo, deco):
     deco(b); b.gl(35, 30, 12, 6); return b
 
 
-# ---------------- meyveler ----------------
+# ---------------- fruit ----------------
 def apple():
     b = B("apple"); f = b.g("a", "#ff8a80", "#d8232a")
     b.p("M50,30 C34,18 10,28 12,54 C14,78 34,92 50,86 C66,92 86,78 88,54 C90,28 66,18 50,30z", f)
@@ -182,7 +182,7 @@ def kiwi():
     b.gl(34, 32, 9, 4, -35, .5); return b
 
 
-# ---------------- tatlılar / yiyecek ----------------
+# ---------------- sweets / food ----------------
 def candy():
     b = B("candy"); b.p("M6,34 L28,46 L28,54 L6,66 C10,56 10,44 6,34z", "#ff7bbf"); b.p("M94,34 L72,46 L72,54 L94,66 C90,56 90,44 94,34z", "#ff7bbf")
     b.e(50, 50, 28, 22, b.g("a", "#ffc2e2", "#ee3f9a"))
@@ -228,7 +228,7 @@ def fries():
     b.p("M16,48 H84 L76,92 H24z", b.lg("a", "#ff6a5c", "#cc2b2b")); b.raw('<rect x="38" y="58" width="24" height="18" rx="6" fill="#fff" opacity=".85"/>'); return b
 
 
-# ---------------- mücevher / şekil ----------------
+# ---------------- jewel / shape ----------------
 def diamond():
     b = B("diamond"); f = b.lg("a", "#b6f3ff", "#1fa3e0")
     b.p("M26,16 H74 L94,40 L50,90 L6,40z", f); b.p("M6,40 H94 M26,16 L38,40 L50,16 L62,40 L74,16 M38,40 L50,90 L62,40", "none", False); b.l("M6,40 H94 M26,16 L38,40 L50,16 L62,40 L74,16 M38,40 L50,90 L62,40", "#e9fbff", 2.5)
@@ -297,7 +297,7 @@ def card():
     b = B("card"); b.r(20, 8, 60, 84, 9, b.lg("a", "#ffffff", "#e2e6f0")); b.raw('<path d="M50,30 L56,46 L72,47 L60,57 L64,73 L50,64 L36,73 L40,57 L28,47 L44,46z" fill="#ff5c7a"/>'); return b
 
 
-# ---------------- toplar ----------------
+# ---------------- balls ----------------
 def _soccer(b):
     b.raw('<path d="M50,36 L63,45 L58,60 H42 L37,45z" fill="#222" /><path d="M50,36 V22 M63,45 L76,40 M58,60 L66,72 M42,60 L34,72 M37,45 L24,40" stroke="#222" stroke-width="3" fill="none"/>')
 
@@ -314,7 +314,7 @@ def pingpong():
     b = B("pingpong"); b.r(44, 56, 12, 36, 5, "#c9893f"); b.c(50, 34, 28, b.g("a", "#ff7b6b", "#c9372b")); b.gl(38, 22, 10, 5, -35, .6); b.c(78, 78, 9, b.g("b", "#fff", "#dfe3ee")); return b
 
 
-# ---------------- hayvan yüzleri ----------------
+# ---------------- animal faces ----------------
 def _face(name, hi, lo, ears, eyes="#1b1b2a", muzzle=None, nose="#2a1a1a", extra=None, behind=None):
     b = B(name)
     if behind: behind(b)
@@ -381,7 +381,7 @@ def caterpillar():
     b.c(18, 56, 20, b.g("h", "#d6ff8a", "#5cc02a")); b.c(12, 52, 4, "#1b1b2a", False); b.c(26, 52, 4, "#1b1b2a", False); b.l("M10,64 Q18,70 26,64", "#1b1b2a", 2.6); b.l("M10,36 Q6,26 12,22 M24,36 Q28,26 22,20", "#1b1b2a", 2.6); return b
 
 
-# ---------------- doğa / uzay ----------------
+# ---------------- nature / space ----------------
 def tree():
     b = B("tree"); b.r(43, 62, 14, 32, 3, "#8a5a2b"); g = b.g("a", "#7fe06a", "#2f9e3a"); b.c(50, 34, 26, g); b.c(30, 52, 22, g); b.c(70, 52, 22, g); b.gl(40, 26, 8, 4, -30, .5); return b
 
@@ -437,7 +437,7 @@ def rocket():
     b = B("rocket"); b.p("M50,4 C72,20 74,50 68,74 H32 C26,50 28,20 50,4z", b.lg("a", "#ffffff", "#c9d2e6")); b.p("M30,60 L10,82 L32,76z", "#e0263f"); b.p("M70,60 L90,82 L68,76z", "#e0263f"); b.c(50, 40, 10, b.g("w", "#bfe9ff", "#2a7de1")); b.p("M38,74 H62 L50,98z", "#ffb300", False); b.p("M50,74 L46,74 L50,88 L54,74z", "#fff3a0", False); return b
 
 
-# ---------------- araçlar ----------------
+# ---------------- tools ----------------
 def car():
     b = B("car"); b.p("M8,64 L14,46 C16,40 22,38 28,38 H60 C66,38 70,42 74,48 L88,52 C92,54 94,58 94,64z", b.lg("a", "#ff7b6b", "#c9372b")); b.p("M30,42 H58 L66,52 H24z", "#bfe9ff", False); b.c(28, 68, 10, "#2b2f3a"); b.c(28, 68, 4, "#9aa3b2", False); b.c(74, 68, 10, "#2b2f3a"); b.c(74, 68, 4, "#9aa3b2", False); b.gl(34, 54, 10, 3, -5, .4); return b
 
@@ -535,7 +535,7 @@ def icon_name(e: str) -> str | None:
 
 
 def icons_for(strings) -> dict:
-    """Config'te geçen emoji dizeleri -> {emoji: svg}. Yalnız kullanılanlar gömülür."""
+    """Emoji strings in Config -> {emoji: svg}. Only those used are embedded."""
     out = {}
     for s in strings:
         n = icon_name(s)

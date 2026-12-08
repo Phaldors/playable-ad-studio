@@ -1,4 +1,4 @@
-"""LangGraph orkestratörü: sahte LLM ile (Ollama'sız) yollar ve araçlar."""
+"""LangGraph orchestrator: paths and tools with a fake LLM (without Ollama)."""
 import copy
 import json
 
@@ -54,10 +54,10 @@ def test_happy_path_writes_all_outputs(tmp_path):
 
 
 def test_contrast_violation_is_auto_fixed_without_a_repair_round(tmp_path):
-    """2026-11-05: kontrast ihlali LLM'e geri döngü yerine deterministik düzeltilir (model CTA zemini/yazısı arasında döngüye giriyordu)."""
+    """2026-11-05: contrast violation is fixed deterministically instead of feedback loop to LLM (model was looping between CTA background/text)."""
     from studio.config import contrast
     bad = good()
-    bad["theme"]["cta_fg"] = "#2ecc70"  # CTA zemini #2ecc71 ile neredeyse aynı
+    bad["theme"]["cta_fg"] = "#2ecc70"  # CTA background is almost the same as #2ecc71
     llm = FakeLLM([bad])
     m = run_with(tmp_path, llm)
     assert m["status"] == "ok" and [a["ok"] for a in m["attempts"]] == [True]
@@ -75,7 +75,7 @@ def test_repair_loop_still_feeds_back_non_fixable_errors(tmp_path):
 
 def test_gives_up_after_max_repairs(tmp_path):
     bad = good()
-    bad["texts"]["hook"] = "Win at gambling"          # düzeltilemez ihlal: yasaklı ifade
+    bad["texts"]["hook"] = "Win at gambling"          # unfixable violation: prohibited expression
     m = run_with(tmp_path, FakeLLM([bad]), max_repairs=2)
     assert m["status"] == "config_failed" and len(m["attempts"]) == 3 and m["variants"] == []
 
@@ -116,7 +116,7 @@ def test_unparseable_json_counts_as_attempt(tmp_path):
     assert m["status"] == "ok" and "JSON" in m["attempts"][0]["errors"][0]
 
 
-# ---- araçlar ----
+# ---- tools ----
 @pytest.mark.parametrize("color,against,minimum", [("#2ecc70", "#2ecc71", 4.5), ("#888888", "#1b2a49", 4.5), ("#ffb703", "#fff4e0", 3.0)])
 def test_adjust_for_contrast_reaches_minimum(color, against, minimum):
     assert contrast(adjust_for_contrast(color, against, minimum), against) >= minimum
@@ -132,7 +132,7 @@ def test_contrast_feedback_ignores_invalid_theme():
     assert contrast_feedback({"bg": "red"}) == [] and contrast_feedback(None) == []
 
 
-# ---- gerçek kapılarla (Ollama'sız) ----
+# ---- with real gates (without Ollama) ----
 def test_real_gates_end_to_end_with_fake_llm(tmp_path):
     brief = BRIEF.model_copy(update={"max_variants": 2})
     m = run(brief, FakeLLM([good()]), tmp_path, log=lambda *_: None)
@@ -141,9 +141,9 @@ def test_real_gates_end_to_end_with_fake_llm(tmp_path):
 
 
 def test_client_preferences_override_llm_and_lock_variant_axes(tmp_path):
-    """Menüden kilitlenen alanlar LLM seçimini ezer; kilitli eksen varyantlarda değişmez; tercih edilen modül için LLM modül seçimi atlanır."""
+    """Areas locked from the menu override LLM selection; locked axis does not change in variants; LLM module selection is skipped for the preferred module."""
     brief = BRIEF.model_copy(update={"preferred_module": "memory", "preferred_style": "chunky", "preferred_scene": "space", "preferred_font": "fantasy", "preferred_character": "knight", "sound": False, "max_variants": 8})
-    llm = FakeLLM([good()], module="sort")                    # LLM sort seçerdi: tercih memory
+    llm = FakeLLM([good()], module="sort")                    # If LLM sort chose: prefer memory
     m = run(brief, llm, tmp_path, checker=ok_checker, log=lambda *_: None)
     assert m["status"] == "ok" and m["module"] == "memory"
     cfg = m["config"]
@@ -156,18 +156,18 @@ def test_client_preferences_override_llm_and_lock_variant_axes(tmp_path):
 
 
 def test_g6_cta_contrast_failure_is_retried_with_other_cta_tones(tmp_path):
-    """Regresyon (2026-11-05): CTA rengi sahneyle karışınca (G6_kontrast) üretim 'gates_failed' ile bitiyordu. Şimdi ton değişimleri denenir; geçen ilk renk kullanılır."""
+    """Regression (2026-11-05): when CTA color blended with scene (G6_contrast), production ended with 'gates_failed'. Now tone shifts are tested; the first passing color is used."""
     calls = []
 
     def checker(path, module, brand):
         import re as _r
         html = path.read_text()
         calls.append(_r.search(r"--cta-bg:(#[0-9a-fA-F]{6})", html).group(1).lower())
-        ok = len(calls) >= 3                                              # ilk iki ton yetmez, üçüncü geçer
+        ok = len(calls) >= 3                                              # first two tones are not enough, third passes
         return {"ok": ok, "failed": [] if ok else ["G6_kontrast[p]", "G6_kontrast[l]"]}
     m = run_with(tmp_path, FakeLLM([good()]), checker=checker)
     assert m["status"] == "ok" and len(set(calls)) >= 3 and m["gates"]["ok"]
-    assert m["config"]["theme"]["cta_bg"].lower() == calls[-1]                  # kullanılan config = geçen ton
+    assert m["config"]["theme"]["cta_bg"].lower() == calls[-1]                  # config used = previous tone
 
 
 def test_other_gate_failures_are_not_retried(tmp_path):
@@ -186,7 +186,7 @@ def test_manifest_records_stage_timing_and_tokens_and_report_shows_them(tmp_path
     from studio.pipeline import build_report
     m = run_with(tmp_path, FakeLLM([good()]))
     assert set(m["timing"]) >= {"pick_module", "draft", "render_check", "variants"} and all(v >= 0 for v in m["timing"].values())
-    assert m["tokens"] == 1                                            # FakeLLM her taslak için 1 token bildirir
+    assert m["tokens"] == 1                                            # FakeLLM reports 1 token for each draft
     man = json.loads((Path(m["out"]) / "manifest.json").read_text())
     assert man["timing"] == m["timing"]
     rep = build_report(Path(m["out"]), "en")

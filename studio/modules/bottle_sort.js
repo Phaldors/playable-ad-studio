@@ -8,7 +8,7 @@
   var seed = cfg.seed >>> 0;
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 
-  // Renk paletleri (config.py: scheme 0-3 ile aynı sıra). Katmanlar koyu iç çizgiyle ve ayırt edici sembolle çizilir: her zeminde ve renk körlüğünde okunur.
+  // Color palettes (config.py: same order as scheme 0-3). Layers are drawn with dark inner lines and distinctive symbols: readable on any background and in color blindness.
   var SCHEMES = [
     ['#e63946', '#2ecc71', '#3a86ff', '#ffbe0b', '#9b5de5'],
     ['#ff5d8f', '#00bbf9', '#fee440', '#00f5d4', '#b388eb'],
@@ -17,11 +17,11 @@
   ];
   var GLYPHS = ['●', '▲', '■', '◆', '★'];
   var COLORS = SCHEMES[P.scheme], N = P.colors, CAP = P.capacity, TUBES = N + P.empty;
-  var GLASS = window.Assets && Assets.byTag('item', 'bottle')[0], STOP = window.Assets && Assets.byTag('item', 'cap')[0];   // paket cam şişe ve tıpa görseli verdiyse tüp/kapak onlardır
+  var GLASS = window.Assets && Assets.byTag('item', 'bottle')[0], STOP = window.Assets && Assets.byTag('item', 'cap')[0];   // if package gave glass bottle and stopper visual, they are the tube/cap
   if(GLASS){ document.body.classList.add('bs-glass'); }
-  var USEP = !!window.Assets && Assets.count('tile') >= N;   // paket her renk için bir sıvı görseli verdiyse katmanlar paket görselidir (şekil işareti renk körlüğü için kalır)
+  var USEP = !!window.Assets && Assets.count('tile') >= N;   // if package gave a liquid visual for each color, layers are the package visual (shape icon remains for color blindness)
 
-  // ---- kurallar: döküm = üstteki aynı renkli bloğu, hedefte yer oldukça taşır
+  // ---- rules: pour = carries the same colored block above to the target if space is available
   function top(t){ return t.length ? t[t.length - 1] : -1; }
   function run(t){ var c = top(t), n = 0; for(var i = t.length - 1; i >= 0 && t[i] === c; i--){ n++; } return n; }
   function canPour(ts, i, j){ return i !== j && ts[i].length > 0 && ts[j].length < CAP && (ts[j].length === 0 || top(ts[j]) === top(ts[i])); }
@@ -32,7 +32,7 @@
   function clone(ts){ return ts.map(function(t){ return t.slice(); }); }
   function key(ts){ return ts.map(function(t){ return t.join(''); }).sort().join('|'); }
 
-  // ---- çözücü: derinlik öncelikli, ziyaret kümesi + düğüm bütçesi. Üreticiyle ve testlerle kullanılır.
+  // ---- solver: depth-first, visited set + node budget. Used by the generator and tests.
   function solve(start, budget){
     var seen = {}, nodes = 0, path = [];
     function moves(ts){
@@ -42,11 +42,11 @@
         var uniform = run(ts[i]) === ts[i].length;
         for(var j = 0; j < ts.length; j++){
           if(!canPour(ts, i, j)){ continue; }
-          if(uniform && ts[j].length === 0){ continue; }          // tek renkli tüpü boş tüpe taşımak anlamsız
+          if(uniform && ts[j].length === 0){ continue; }          // moving a single-color tube to an empty tube is meaningless
           out.push([i, j, ts[j].length ? 0 : 1]);
         }
       }
-      out.sort(function(a, b){ return a[2] - b[2]; });           // önce aynı renge dök, sonra boş tüpe
+      out.sort(function(a, b){ return a[2] - b[2]; });           // pour into same color first, then into empty tube
       return out;
     }
     function dfs(ts){
@@ -62,12 +62,12 @@
       return false;
     }
     var found = dfs(clone(start));
-    solve.exhausted = !found && nodes <= budget;                  // bütçe dolmadan bittiyse: kanıtlanmış çözümsüz
+    solve.exhausted = !found && nodes <= budget;                  // if finished before budget is exhausted: proven unsolvable
     return found ? path.slice() : null;
   }
   function deadlocked(ts){ if(solved(ts)){ return false; } var p = solve(ts, 60000); return p === null && solve.exhausted === true; }
 
-  // ---- üretim: tohumdan karıştır, çözülebilir (bütçe içinde çözücü çözer) ve başlangıçta bitmemiş/kolay olmayan bir durum seç
+  // ---- production: shuffle from seed, select a solvable (solver solves within budget) and initially unfinished/not easy state
   function generate(){
     var best = null;
     for(var attempt = 0; attempt < 60; attempt++){
@@ -77,7 +77,7 @@
       var ts = [];
       for(i = 0; i < N; i++){ ts.push(units.slice(i * CAP, (i + 1) * CAP)); }
       for(i = 0; i < P.empty; i++){ ts.push([]); }
-      if(ts.some(complete)){ continue; }                            // hazır tamamlanmış tüp: fazla kolay
+      if(ts.some(complete)){ continue; }                            // ready completed tube: too easy
       best = best || ts;
       if(solve(ts, 40000)){ return ts; }
     }
@@ -85,7 +85,7 @@
   }
 
   var tubes = generate(), sel = -1, moves = 0, won = false, els = [], ls = 0, hist = [], busy = false;
-  // ---- yerleşim: üstte 32px görsel hedef HUD, altında 1 veya 2 sıra tüp
+  // ---- layout: 32px visual target HUD on top, 1 or 2 rows of tubes below
   var hudTop = 34, fw = field.clientWidth, fh = field.clientHeight - hudTop, rows = 1, bestLs = 0;
   for(var r = 1; r <= 2; r++){
     var cols = Math.ceil(TUBES / r), l = Math.min(fw / cols * 0.62, fh / r * 0.84 / CAP);
@@ -97,7 +97,7 @@
   var bsCnt = document.createElement('span'); bsCnt.className = 'bs-cnt';
   bsHud.appendChild(bsDots); bsHud.appendChild(bsCnt); field.appendChild(bsHud);
   var caps = [];
-  var cols = Math.ceil(TUBES / rows), th = ls * CAP + 10, tw = (GLASS && GLASS.w && GLASS.h) ? Math.round(th * GLASS.w / GLASS.h) : Math.floor(ls * 1.25);   // cam görseli varsa tüp onun oranında (gerilmez)
+  var cols = Math.ceil(TUBES / rows), th = ls * CAP + 10, tw = (GLASS && GLASS.w && GLASS.h) ? Math.round(th * GLASS.w / GLASS.h) : Math.floor(ls * 1.25);   // if there is a glass visual, the tube is in that proportion (not stretched)
   for(var t = 0; t < TUBES; t++){
     var rr = Math.floor(t / cols), cc = t % cols, inRow = rr === rows - 1 ? TUBES - cols * (rows - 1) : cols;
     var el = document.createElement('div'); el.className = 'btube';
@@ -106,9 +106,9 @@
     el.style.top = (hudTop + fh / rows * rr + (fh / rows - th) / 2) + 'px';
     (function(idx){ el.addEventListener('click', function(){ tap(idx); }); })(t);
     field.appendChild(el); els.push(el);
-    var cap = document.createElement('div'); cap.className = 'bcap';        // tamamlanan tüpün ağzına düşen kapak/tıpa
+    var cap = document.createElement('div'); cap.className = 'bcap';        // cap/plug falling into the mouth of the completed tube
     var capH = Math.max(10, Math.round(tw * 0.34)), capW = tw + Math.round(tw * 0.14);
-    if(GLASS && !STOP){ capW = tw; capH = Math.max(8, Math.round(tw * 0.17)); cap.classList.add('pkcap'); }   // cam şişeyle uyumlu ince kapak
+    if(GLASS && !STOP){ capW = tw; capH = Math.max(8, Math.round(tw * 0.17)); cap.classList.add('pkcap'); }   // thin lid compatible with glass bottle
     if(STOP){ capW = Math.round(tw * 0.8); capH = Math.round(capW * ((STOP.w && STOP.h) ? STOP.h / STOP.w : 2)); cap.classList.add('pkc'); cap.innerHTML = '<img alt="" draggable="false" src="' + STOP.src + '">'; }
     cap.style.width = capW + 'px'; cap.style.height = capH + 'px';
     cap.style.left = (parseFloat(el.style.left) - (capW - tw) / 2) + 'px'; cap.style.top = (parseFloat(el.style.top) - capH * (STOP ? 0.4 : (GLASS ? 0.25 : 0.62))) + 'px';
@@ -165,7 +165,7 @@
     scoreEl.textContent = d + ' / ' + N;
     if(ub){ ub.classList.toggle('off', !hist.length || won || busy); }
   }
-  /* geri al + çıkmaz tespiti: çözücü çözümsüzlüğü kanıtlarsa oyun kaybedilir (üzgün maskot + CTA) */
+  /* undo + unsolvable detection: if solver proves unsolvability, game is lost (sad mascot + CTA) */
   var ub = document.createElement('button'); ub.id = 'undo'; ub.type = 'button'; ub.setAttribute('aria-label', 'undo');
   function undo(){ if(won || busy || !hist.length){ return; } tubes = hist.pop(); moves = Math.max(0, moves - 1); sel = -1; draw(); Sound.play('tap'); }
   ub.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M9 7L4 12l5 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h9a5 5 0 0 1 0 10h-3" transform="translate(0 -5)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';

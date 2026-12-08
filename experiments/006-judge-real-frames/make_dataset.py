@@ -1,8 +1,8 @@
-"""Spike 006 veri seti: gerçek üretilmiş playable ekran görüntüleri; etiketler yapıdan gelir.
+"""Spike 006 dataset: real produced playable screenshots; labels come from structure.
 
-İyi kare: 7 modül × 6 varyant × 2 yönelim (hepsi G1-G17'den geçmiş playable'ların ilk karesi).
-Kusurlu kare: aynı playable'lara CSS ile enjekte edilen 5 kusur türü (modül başına 6 örnek/tür). Etiket = enjekte edilen kusur.
-Kullanım: python make_dataset.py   Çıktı: data/images/*.png, data/html/*.html, data/truth.json (data/ git'e girmez)
+Good frame: 7 modules × 6 variants × 2 orientations (all first frames of playables that passed G1-G17).
+Flawed frame: 5 types of flaws injected into the same playables via CSS (6 examples/type per module). Label = injected flaw.
+Usage: python make_dataset.py   Output: data/images/*.png, data/html/*.html, data/truth.json (data/ is not in git)
 """
 import json
 import random

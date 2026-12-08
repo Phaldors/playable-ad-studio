@@ -8,8 +8,8 @@ def _mix(c: str, target: str, t: float) -> str:
 
 
 def adjust_for_contrast(color: str, against: str, minimum: float) -> str:
-    """`color`'ı, `against` rengine karşı en az `minimum` kontrasta ulaşana dek beyaza veya siyaha doğru (daha çok kontrast
-    veren yönde) karıştırır; tonu mümkün olduğunca korur."""
+    """Mixes `color` towards white or black (in the direction that provides more contrast)
+    against `against` color until it reaches at least `minimum` contrast; preserves hue as much as possible."""
     target = max(("#ffffff", "#000000"), key=lambda t: contrast(t, against))
     for step in range(0, 21):
         cand = _mix(color, target, step / 20)
@@ -19,7 +19,7 @@ def adjust_for_contrast(color: str, against: str, minimum: float) -> str:
 
 
 def contrast_feedback(theme: dict) -> list[str]:
-    """Tema sözlüğündeki tüm kontrast ihlallerini ölçülmüş değer ve düzeltme önerisiyle listeler (geçerli hex gerekir)."""
+    """Lists all contrast violations in the theme dictionary with measured values and correction suggestions (requires valid hex)."""
     keys = ("bg", "fg", "cta_bg", "cta_fg")
     if not isinstance(theme, dict) or not all(isinstance(theme.get(k), str) and HEX.match(theme[k]) for k in keys):
         return []
@@ -46,9 +46,9 @@ def contrast_feedback(theme: dict) -> list[str]:
 
 
 def auto_fix_theme(theme: dict) -> tuple[dict, list[str]]:
-    """Kontrast ihlallerini deterministik düzeltir (LLM'e bırakılınca CTA zemini/yazısı arasında döngüye giriyordu).
-    fg: sayfa zeminine karşı >=4.5; CTA zemini: sayfaya karşı >=3.1 ve siyah ya da beyaz yazıyla >=4.6 (tonu en az değiştiren aday); CTA yazısı: siyah/beyaz (en iyi).
-    Dönüş: (yeni tema, yapılan düzeltmelerin kısa açıklaması). Geçersiz hex varsa dokunmaz."""
+    """Deterministically fixes contrast violations (when left to the LLM, it would loop between CTA background/text).
+    fg: >=4.5 against page background; CTA background: >=3.1 against page and >=4.6 with black or white text (candidate that changes tone the least); CTA text: black/white (best).
+    Returns: (new theme, short description of corrections made). Does not touch if there is an invalid hex."""
     keys = ("bg", "fg", "cta_bg", "cta_fg")
     if not isinstance(theme, dict) or not all(isinstance(theme.get(k), str) and HEX.match(theme[k]) for k in keys):
         return theme, []
@@ -69,7 +69,7 @@ def auto_fix_theme(theme: dict) -> tuple[dict, list[str]]:
                     cands.append((step, c)); break
         if cands:
             new_bg = min(cands)[1]
-        else:                                           # hiçbir ton tutmuyorsa: sayfaya en çok kontrast veren siyah/beyaz
+        else:                                           # if no tone matches: black/white providing most contrast to the page
             new_bg = max(("#ffffff", "#000000"), key=lambda x: contrast(x, t["bg"]))
         if new_bg != t["cta_bg"]:
             fixes.append(f"cta_bg {t['cta_bg']} -> {new_bg}")

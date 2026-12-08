@@ -1,4 +1,4 @@
-"""A/B sonuç analizi: bilinen istatistik değerleri ve dürüstlük kuralları (örneklem yetersizse hüküm yok)."""
+"""A/B result analysis: known statistical values and honesty rules (no verdict if sample is insufficient)."""
 import math
 
 import pytest
@@ -7,7 +7,7 @@ from studio.abresults import analyze, load_csv, required_n_per_arm, to_markdown,
 
 
 def test_two_prop_z_known_value():
-    z, p = two_prop_z(100, 1000, 130, 1000)          # elle: havuz .115, SE .014266, z 2.103, p .0354
+    z, p = two_prop_z(100, 1000, 130, 1000)          # by hand: pooled .115, SE .014266, z 2.103, p .0354
     assert z == pytest.approx(2.103, abs=0.002) and p == pytest.approx(0.0354, abs=0.001)
 
 
@@ -23,7 +23,7 @@ def test_wilson_known_value():
 
 
 def test_required_n_textbook():
-    assert 3800 < required_n_per_arm(0.10, 0.20) < 4000       # %10 -> %12, 0.8 güç, alfa .05: ~3841 (ders kitabı değeri)
+    assert 3800 < required_n_per_arm(0.10, 0.20) < 4000       # %10 -> %12, 0.8 power, alpha .05: ~3841 (textbook value)
 
 
 ROWS = {"control": {"impressions": 10000, "clicks": 1000}, "cta": {"impressions": 10000, "clicks": 1200}, "hook": {"impressions": 10000, "clicks": 1010}}
@@ -44,7 +44,7 @@ def test_bonferroni_is_applied():
 def test_small_sample_gives_no_verdict():
     rows = {"control": {"impressions": 400, "clicks": 40}, "cta": {"impressions": 400, "clicks": 80}}
     a = analyze(rows)["arms"][1]
-    assert a["verdict"] == "insufficient sample"                      # fark büyük görünse bile hüküm yok
+    assert a["verdict"] == "insufficient sample"                      # no judgment even if the difference appears large
 
 
 def test_too_few_successes_gives_no_verdict():
@@ -54,13 +54,13 @@ def test_too_few_successes_gives_no_verdict():
 
 def test_validation_errors():
     with pytest.raises(ValueError):
-        analyze({"cta": {"impressions": 10, "clicks": 1}})            # control yok
+        analyze({"cta": {"impressions": 10, "clicks": 1}})            # no control arm
     with pytest.raises(ValueError):
-        analyze({"control": {"impressions": 10, "clicks": 20}, "a": {"impressions": 10, "clicks": 1}})   # tık > gösterim
+        analyze({"control": {"impressions": 10, "clicks": 20}, "a": {"impressions": 10, "clicks": 1}})   # click > impression
     with pytest.raises(ValueError):
         analyze(ROWS, metric="nope")
     with pytest.raises(ValueError):
-        analyze({"control": {"impressions": 10}, "a": {"impressions": 10}})                              # sütun eksik
+        analyze({"control": {"impressions": 10}, "a": {"impressions": 10}})                              # column missing
 
 
 def test_csv_and_markdown(tmp_path):

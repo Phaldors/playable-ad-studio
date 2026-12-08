@@ -1,4 +1,4 @@
-"""MRAID görünürlüğü (Unity şartnamesi): görünmezken oyun durur, görünür olunca kaldığı yerden sürer, görünür olmadan başlamaz. Sanal saat şeffaf olmalı."""
+"""MRAID visibility (Unity specification): game pauses when invisible, resumes from where it left off when visible, does not start before becoming visible. Virtual clock must be transparent."""
 import copy
 
 import pytest
@@ -42,7 +42,7 @@ def test_clock_is_transparent_when_not_paused(browser):
         const t0 = performance.now(), d0 = Date.now();
         setTimeout(() => res({ ...out, rafTsNumber: typeof ts === 'number', dt: performance.now() - t0, dd: Date.now() - d0, idType: typeof id }), 120); })""")
     assert r["args"] == ["x", 7] and r["ticks"] == 3 and "bad" not in r and "badRaf" not in r and r["rafTsNumber"] and r["idType"] == "number"
-    assert 100 < r["dt"] < 400 and abs(r["dt"] - r["dd"]) < 30                                     # performance.now ve Date.now birlikte ilerler
+    assert 100 < r["dt"] < 400 and abs(r["dt"] - r["dd"]) < 30                                     # performance.now and Date.now advance together
     ctx.close()
 
 
@@ -55,7 +55,7 @@ def test_string_timers_still_work_and_do_not_recurse(browser):
 
 
 def test_pause_freezes_timers_raf_and_both_clocks_then_resumes_without_a_jump(browser):
-    pg, ctx = new_page(browser, "memory")                                                          # kendi kendine ilerlemeyen oyun: sayaçları biz kurarız
+    pg, ctx = new_page(browser, "memory")                                                          # non-self-progressing game: we set the counters
     pg.evaluate("""window.__c = { t: 0, r: 0, iv: 0, fired: false, stamps: [] };
         (function loop(){ window.__c.r++; requestAnimationFrame(loop); })();
         setInterval(() => { window.__c.iv++; }, 25);
@@ -65,16 +65,16 @@ def test_pause_freezes_timers_raf_and_both_clocks_then_resumes_without_a_jump(br
     snap = pg.evaluate("({ c: JSON.parse(JSON.stringify(window.__c)), p: performance.now(), d: Date.now() })")
     pg.wait_for_timeout(1000)
     after = pg.evaluate("({ c: JSON.parse(JSON.stringify(window.__c)), p: performance.now(), d: Date.now() })")
-    assert after["c"] == snap["c"] and after["p"] == snap["p"] and after["d"] == snap["d"], (snap, after)   # her şey dondu
+    assert after["c"] == snap["c"] and after["p"] == snap["p"] and after["d"] == snap["d"], (snap, after)   # everything froze
     assert pg.evaluate("document.body.classList.contains('ad-paused')")
     fire(pg, True)
     pg.wait_for_timeout(120)
     mid = pg.evaluate("({ c: window.__c, p: performance.now() })")
-    assert mid["p"] - snap["p"] < 250, mid["p"] - snap["p"]                                       # 1 sn'lik duraklama saate yansımadı (atlama yok)
-    assert mid["c"]["r"] > snap["c"]["r"] and mid["c"]["iv"] > snap["c"]["iv"]                     # sürdü
-    assert not mid["c"]["fired"]                                                                    # 600 ms'lik zamanlayıcının kalanı bekliyor (duraklarken ilerlemedi)
+    assert mid["p"] - snap["p"] < 250, mid["p"] - snap["p"]                                       # 1 sec pause not reflected in time (no skip)
+    assert mid["c"]["r"] > snap["c"]["r"] and mid["c"]["iv"] > snap["c"]["iv"]                     # continued
+    assert not mid["c"]["fired"]                                                                    # Remainder of 600 ms timer is waiting (did not progress while paused)
     pg.wait_for_timeout(600)
-    assert pg.evaluate("window.__c.fired")                                                          # kalan süre dolunca tetiklendi
+    assert pg.evaluate("window.__c.fired")                                                          # triggered when remaining time expired
     assert not pg.evaluate("document.body.classList.contains('ad-paused')")
     ctx.close()
 
@@ -85,17 +85,17 @@ def test_raf_timestamp_is_continuous_across_a_pause(browser):
     pg.wait_for_timeout(200); fire(pg, False); pg.wait_for_timeout(800); fire(pg, True); pg.wait_for_timeout(200)
     ts = pg.evaluate("window.__ts")
     gaps = [b - a for a, b in zip(ts[1:], ts[2:])]
-    assert max(gaps) < 150, max(gaps)                                                               # oyun dongüsü büyük bir dt görmez
+    assert max(gaps) < 150, max(gaps)                                                               # game loop does not see a large dt
     ctx.close()
 
 
 def test_game_does_not_start_until_the_ad_is_viewable(browser):
     pg, ctx = new_page(browser, "tap_score", viewable=False)
     pg.wait_for_timeout(700)
-    assert pg.evaluate("typeof window.__ad === 'undefined'")                                        # oyun başlamadı
+    assert pg.evaluate("typeof window.__ad === 'undefined'")                                        # game has not started
     assert pg.evaluate("document.querySelectorAll('#field *').length") == 0
     fire(pg, True); pg.wait_for_timeout(500)
-    assert pg.evaluate("typeof window.__ad === 'object'")                                           # görünür olunca başladı
+    assert pg.evaluate("typeof window.__ad === 'object'")                                           # started when visible
     assert not pg.evaluate("document.body.classList.contains('ad-paused')")
     ctx.close()
 
@@ -131,11 +131,11 @@ def mutations_during(pg, ms):
 @pytest.mark.parametrize("module", ["tap_score", "catch", "runner", "sort", "drag_drop", "memory", "match3", "bottle_sort", "block_blast", "merge_up", "pin_pull", "tap_away", "odd_one", "gate_rush", "draw_shield", "cannon_smash"])
 def test_every_game_stops_changing_while_hidden(browser, module):
     pg, ctx = new_page(browser, module)
-    for k in range(4):                                                                              # ilk etkileşim: zamanlı oyunlar başlasın
+    for k in range(4):                                                                              # first interaction: timed games should start
         pg.touchscreen.tap(120 + 40 * k, 300 + 30 * k); pg.wait_for_timeout(120)
     pg.wait_for_timeout(300)
     fire(pg, False); pg.wait_for_timeout(150)
-    assert mutations_during(pg, 1300) == 0, module                                                  # görünmezken DOM'da hiçbir değişiklik yok
+    assert mutations_during(pg, 1300) == 0, module                                                  # no changes in DOM when invisible
     fire(pg, True)
     ctx.close()
 
@@ -144,12 +144,12 @@ def test_time_driven_games_do_change_when_visible_so_the_pause_test_is_meaningfu
     for module in ("tap_score", "catch", "runner"):
         pg, ctx = new_page(browser, module)
         pg.touchscreen.tap(200, 400); pg.wait_for_timeout(300)
-        assert mutations_during(pg, 1000) > 0, module                                               # kontrol: görünürken değişiyor
+        assert mutations_during(pg, 1000) > 0, module                                               # check: changes while visible
         ctx.close()
 
 
 def test_resuming_after_a_long_pause_does_not_lose_a_timed_game(browser):
-    pg, ctx = new_page(browser, "sort")                                                             # sort: süre sınırlı (25 sn), süre duraklamada işlememeli
+    pg, ctx = new_page(browser, "sort")                                                             # sort: limited duration (25 sec), duration should not process during pause
     pg.touchscreen.tap(200, 300); pg.wait_for_timeout(300)
     fire(pg, False); pg.wait_for_timeout(2500); fire(pg, True); pg.wait_for_timeout(300)
     assert not pg.evaluate("document.body.classList.contains('ended')") and pg.evaluate("window.__ad.lives()") == 3

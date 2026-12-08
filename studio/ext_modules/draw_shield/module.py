@@ -1,5 +1,5 @@
-"""Draw Shield (kalkan çiz): tehlikeler yukarıdan kahramana doğru düşer. Parmağınla çizgi çiz: tehlikeler çizgiden sekip kayar. İlk çizgiyi bitirince tehlikeler başlar. Hepsi kahramanı ıskalarsa kazanırsın.
-Fizik sabit adımlıdır ve tohumludur (aynı config = aynı oyun). Hiçbir şey çizmeden oynayan HER ZAMAN kaybeder: tehlikeler kahramana nişanlıdır."""
+"""Draw Shield: hazards fall from above toward the hero. Draw a line with your finger: hazards bounce and slide off the line. Hazards start once the first line is finished. You win if they all miss the hero.
+Physics is discrete-step and seeded (same config = same game). Playing WITHOUT drawing ANYTHING ALWAYS results in a loss: hazards are aimed at the hero."""
 from pydantic import BaseModel, Field, field_validator
 
 from studio.config import _check_emojis
@@ -7,11 +7,11 @@ from studio.registry import ModuleSpec
 
 
 class Params(BaseModel):
-    count: int = Field(ge=3, le=10)                         # kaç tehlike düşecek (hepsi kahramana nişanlı)
-    gap_ms: int = Field(ge=450, le=1400)                    # iki tehlike arası süre (düşük = daha zor)
-    ink: int = Field(ge=100, le=300)                        # toplam çizgi uzunluğu bütçesi, alan genişliğinin yüzdesi (düşük = daha zor)
-    hero: list[str] = Field(min_length=1, max_length=1)     # korunacak kahraman (tek emoji)
-    hazard: list[str] = Field(min_length=1, max_length=1)   # düşen tehlike (tek emoji)
+    count: int = Field(ge=3, le=10)                         # how many hazards will fall (all aimed at the hero)
+    gap_ms: int = Field(ge=450, le=1400)                    # duration between two hazards (low = harder)
+    ink: int = Field(ge=100, le=300)                        # total line length budget, percentage of area width (low = harder)
+    hero: list[str] = Field(min_length=1, max_length=1)     # hero to protect (single emoji)
+    hazard: list[str] = Field(min_length=1, max_length=1)   # falling hazard (single emoji)
     _e = field_validator("hero", "hazard")(lambda cls, v: _check_emojis(v))
 
 

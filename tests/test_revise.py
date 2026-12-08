@@ -1,4 +1,4 @@
-"""M4 revizyon döngüsü: insan isteği -> LLM (sahte) -> doğrulama/onarım -> kapılar -> yeni varyant. Ollama ve tarayıcı gerekmez."""
+"""M4 revision loop: human request -> LLM (fake) -> validation/repair -> gates -> new variant. Ollama and browser not required."""
 import copy
 import json
 
@@ -69,11 +69,11 @@ def man(d):
 
 def test_only_revize_with_request_is_pending(run):
     decide(run, "v00", "kabul")
-    decide(run, "v01", "revize", "")                       # istek boş: işlenmez
+    decide(run, "v01", "revize", "")                       # empty request: not processed
     assert pending(run) == []
     decide(run, "v01", "revize", "hook'u daha kısa yap", ts="2026-11-05T10:05:00")
     assert [p["variant"] for p in pending(run)] == ["v01"]
-    decide(run, "v01", "kabul", ts="2026-11-05T10:06:00")   # son karar kabul: artık bekleyen yok
+    decide(run, "v01", "kabul", ts="2026-11-05T10:06:00")   # final decision accepted: nothing pending anymore
     assert pending(run) == []
 
 
@@ -86,7 +86,7 @@ def test_successful_revision_adds_child_variant(run):
     assert v["id"] == "v02" and v["parent"] == "v01" and v["round"] == 1 and v["request"] == "hook'u değiştir" and v["diff"]["texts.hook"][1] == "Find the pairs!"
     assert json.loads((run / "variants/v02.config.json").read_text())["texts"]["hook"] == "Find the pairs!"
     assert "Find the pairs!" in (run / "variants/v02.html").read_text()
-    assert pending(run) == []                                # aynı istek ikinci kez işlenmez
+    assert pending(run) == []                                # same request is not processed a second time
     assert revise_run(run, FakeLLM([]), checker=ok_checker, log=lambda *_: None) == []
     assert depth(man(run)["variants"], "v02") == 1
 
@@ -100,7 +100,7 @@ def test_unsupported_creates_no_variant_but_is_logged(run):
 
 def test_invalid_draft_is_repaired_with_feedback(run):
     decide(run, "v00", "revize", "metni değiştir")
-    bad = changed(hook="Gambling made fun!")                  # yasaklı ifade: reddedilmeli
+    bad = changed(hook="Gambling made fun!")                  # forbidden expression: should be rejected
     llm = FakeLLM([{"raw": bad}, {"raw": changed(hook="Pair them up!")}])
     res = revise_run(run, llm, checker=ok_checker, log=lambda *_: None)
     assert res[0]["status"] == "ok" and res[0]["attempts"] == 2
@@ -117,7 +117,7 @@ def test_unrepairable_and_no_change_and_gate_failure(run):
     assert revise_run(run, FakeLLM([{"raw": same}]), checker=ok_checker, log=lambda *_: None)[0]["status"] == "no_change"
     decide(run, "v00", "revize", "d", ts="t4")
     res = revise_run(run, FakeLLM([{"raw": changed(hook="New hook!")}]), checker=lambda p, m, b: {"ok": False, "failed": ["G7_boyut[p]"]}, log=lambda *_: None)
-    assert res[0]["status"] == "gates_failed" and len(man(run)["variants"]) == 2 and not list((run / "variants").glob("v02*"))  # kapıdan geçmeyen dosya bırakılmaz
+    assert res[0]["status"] == "gates_failed" and len(man(run)["variants"]) == 2 and not list((run / "variants").glob("v02*"))  # no file is left without passing the gates
 
 
 def test_round_limit(run):
@@ -135,7 +135,7 @@ def test_round_limit(run):
 
 
 def test_request_referencing_another_variant_passes_its_config_to_the_model(run):
-    """"v00'da v01'deki sesi kullan": v01'in config'i modele verilir; model music/sfx'i kopyalar, yeni varyant o sesle çıkar."""
+    """"use v01's audio in v00": v01's config is passed to the model; model copies music/sfx, new variant is produced with that audio."""
     cfg1 = base_cfg(); cfg1["music"] = {"tempo": 90, "mode": "dorian", "lead": "bell"}; cfg1["sfx"] = "retro"
     (run / "variants" / "v01.config.json").write_text(json.dumps(cfg1))
     decide(run, "v00", "revize", "v01'deki sesi kullan")
@@ -156,7 +156,7 @@ def test_request_without_variant_reference_passes_no_others(run):
 
 
 def test_g6_only_failure_is_retried_with_other_cta_colors_and_then_succeeds(run):
-    """Gerçek bulgu (2026-11-06): sıcak turuncu tema isteği yeşil CTA'nın kontrastını (G6) bozdu ve revizyon pes etti; artık CTA renkleri yeniden denenir."""
+    """Real finding (2026-11-06): request for warm orange theme broke the contrast (G6) of the green CTA and revision gave up; now CTA colors are retried."""
     decide(run, "v01", "revize", "daha sıcak renkler")
     calls = {"n": 0}
 

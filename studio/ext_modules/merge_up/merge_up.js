@@ -6,12 +6,12 @@
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   var C = P.cols, R = P.rows, T = P.target, CELLS = C * R, LCOL = ['#7dd3fc', '#ff8fab', '#ffd23f', '#7ee08a', '#c79bff', '#ff9a4d'];
 
-  // ---- tahta: sabit sayıda öğe; düzey 1-2 ağırlıklı; her birleştirme sonrası yeni düzey-1 doğar
+  // ---- board: fixed number of items; level 1-2 weighted; a new level-1 is born after each merge
   function newBoard(){ var cells = []; for(var i = 0; i < CELLS; i++){ cells.push(i); } for(i = CELLS - 1; i > 0; i--){ var j = Math.floor(rnd() * (i + 1)), t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
     var b = []; for(i = 0; i < CELLS; i++){ b.push(0); } for(i = 0; i < P.items; i++){ b[cells[i]] = rnd() < 0.62 ? 1 : (rnd() < 0.75 ? 2 : 3); } return b; }
   function pairOf(b){ var best = null; for(var i = 0; i < CELLS; i++){ if(!b[i] || b[i] >= T){ continue; } for(var j = i + 1; j < CELLS; j++){ if(b[j] === b[i] && (!best || b[i] > best[2])){ best = [i, j, b[i]]; } } } return best; }
   function empties(b){ var e = []; for(var i = 0; i < CELLS; i++){ if(!b[i]){ e.push(i); } } return e; }
-  // EN İYİ çözüm: tahta yalnız düzey sayıları (c[1..T-1]) olarak modellenir (birleştirme: c[l]-=2, c[l+1]++, yeni düzey-1 doğar); BFS ile hedefe en az kaç birleştirme gerekir?
+  // BEST solution: board modeled only as level numbers (c[1..T-1]) (merging: c[l]-=2, c[l+1]++, new level-1 is born); how many merges minimum required to target with BFS?
   function counts(b){ var c = []; for(var l = 0; l <= T; l++){ c.push(0); } b.forEach(function(v){ if(v > 0 && v < T){ c[v]++; } }); return c; }
   function optPath(b){
     var c0 = counts(b), key = function(c){ return c.join(','); }, seen = {}, q = [{ c: c0, d: 0, first: -1 }]; seen[key(c0)] = 1;
@@ -22,9 +22,9 @@
     return { moves: Infinity, first: -1 };
   }
   function optPair(b){ var o = optPath(b); if(o.first < 0){ return null; } var idx = []; for(var i = 0; i < CELLS; i++){ if(b[i] === o.first){ idx.push(i); } } return idx.length >= 2 ? [idx[0], idx[1], o.first] : null; }
-  // bot (en yüksek düzeyli çifti birleştirir) kaç hamlede hedefe varır? hamle limiti = bot + slack. Öğe sayısı >= hedef+1 olduğundan çift hep vardır.
+  // bot (merges highest level pairs) reaches target in how many moves? move limit = bot + slack. Since item count >= target+1, a pair always exists.
   function botMoves(b0){ var save = seed, b = b0.slice(), m = 0; while(m < 400){ var mx = 0; for(var i = 0; i < CELLS; i++){ if(b[i] > mx){ mx = b[i]; } } if(mx >= T){ break; } var p = pairOf(b); if(!p){ m = 9999; break; } b[p[0]] = 0; b[p[1]] = p[2] + 1; var e = empties(b); if(e.length){ b[e[Math.floor(rnd() * e.length)]] = 1; } m++; } seed = save; return m; }
-  // rastgele oynayan (geçerli bir çifti rastgele birleştiren) hamle sınırı içinde hedefe varabiliyor mu? Çok kolaysa sınır sıkılaştırılır.
+  // can random player (randomly combining a valid pair) reach the target within move limit? If too easy, tighten the limit.
   function randomWin(b0, limit, runs){
     var won = 0; for(var t = 0; t < runs; t++){ var b = b0.slice(), m = limit, top0 = 0;
       while(m > 0){ var prs = []; for(var i = 0; i < CELLS; i++){ if(!b[i] || b[i] >= T){ continue; } for(var j = i + 1; j < CELLS; j++){ if(b[j] === b[i]){ prs.push([i, j]); } } }
@@ -34,16 +34,16 @@
     return won / runs;
   }
   var board = newBoard(), need = optPath(board).moves;
-  for(var tries = 0; (need > 40 || need < 6) && tries < 60; tries++){ board = newBoard(); need = optPath(board).moves; }     // çok kısa (kolay) ya da imkânsız tahtalar atılır
+  for(var tries = 0; (need > 40 || need < 6) && tries < 60; tries++){ board = newBoard(); need = optPath(board).moves; }     // very short (easy) or impossible boards are discarded
   var slack = P.slack, rw = randomWin(board, need + slack, 60);
-  while(rw > 0.2 && slack > 0){ slack--; rw = randomWin(board, need + slack, 60); }                 // rastgele oynayan %20'den fazla kazanıyorsa fazladan hamleyi azalt
-  // hamle sınırı = EN İYİ çözüm + slack: ilk bakışta 'en yüksek çifti birleştir' yetmeyebilir, plan gerekir
+  while(rw > 0.2 && slack > 0){ slack--; rw = randomWin(board, need + slack, 60); }                 // if random player wins more than 20%, reduce extra moves
+  // move limit = BEST solution + slack: 'merge highest pair' may not be enough, a plan is required
   var movesLeft = need + slack, sel = -1, busy = false, over = false, top = 0;
   board.forEach(function(v){ if(v > top){ top = v; } });
 
   var fw = field.clientWidth, fh = field.clientHeight, gap = 7, cell = Math.floor(Math.min((fw - gap * (C + 1)) / C, (fh - gap * (R + 1) - 30) / R)), bw = C * cell + (C + 1) * gap, bh = R * cell + (R + 1) * gap;
   var bd = document.createElement('div'); bd.className = 'mu-board'; bd.style.cssText = 'left:' + ((fw - bw) / 2) + 'px;top:30px;width:' + bw + 'px;height:' + bh + 'px'; field.appendChild(bd);
-  var CELL = window.Assets && Assets.byTag('item', 'cell')[0], FRAME = window.Assets && Assets.byTag('item', 'frame')[0];   // paket saksı hücresi ve sarmaşık çerçevesi verdiyse tahta onlarla çizilir
+  var CELL = window.Assets && Assets.byTag('item', 'cell')[0], FRAME = window.Assets && Assets.byTag('item', 'frame')[0];   // if package gave pot cell and ivy frame, board is drawn with them
   if(FRAME){ bd.classList.add('pkb'); bd.style.setProperty('--frame', 'url(' + FRAME.src + ')'); }
   var info = document.createElement('div'); info.className = 'mu-info'; info.style.cssText = 'left:' + ((fw - bw) / 2) + 'px;width:' + bw + 'px'; field.appendChild(info);
   var els = [];

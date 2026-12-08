@@ -1,4 +1,4 @@
-// atış + durulma sonrası: uyuyan gövdeleri zorla uyandır; yeri değişen blok = havada/desteksiz kalmıştı
+// after shot + settling: force wake sleeping bodies; block with changed position = was in air/unsupported
 const fs = require('fs'), D = process.argv[2];
 eval(fs.readFileSync(D + '/matter.min.js', 'utf8').replace(/^/, 'var module = {exports:{}}, exports = module.exports;\n') + '\nglobalThis.Matter = module.exports;');
 eval(fs.readFileSync(D + '/cannon_smash.logic.js', 'utf8') + '\nglobalThis.CSLogic = CSLogic;');

@@ -1,7 +1,7 @@
-"""Altın set: anlamsal yargıç (qwen3-vl:32b-instruct) etiketli örneklerde. Kullanım: python run_judge.py [model]
-Yargıç, insan etiketleyicinin gördüğü şeyi görür: ilk kare + brief kartı + reklam metinleri + soru ölçekleri.
-Görmediği: kaynak türü (natural/tone_swap/...), modül adı, insan etiketleri. Tek frozen koşu; prompt sonuçlara göre ayarlanmaz.
-Çıktı: data/judge__<model>.json (artımlı)"""
+"""Gold set: semantic judge (qwen3-vl:32b-instruct) in labeled examples. Usage: python run_judge.py [model]
+The judge sees what the human labeler sees: first frame + brief card + ad texts + question scales.
+Does not see: source type (natural/tone_swap/...), module name, human labels. Single frozen run; prompt is not adjusted based on results.
+Output: data/judge__<model>.json (incremental)"""
 import base64
 import json
 import sys

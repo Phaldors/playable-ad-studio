@@ -1,4 +1,4 @@
-"""Marka kiti, dil desteği ve metin taşma kapısı (G18, bilgi)."""
+"""Brand kit, language support, and text overflow gate (G18, info)."""
 import copy
 import hashlib
 import json
@@ -26,13 +26,13 @@ def test_theme_from_colors_always_passes_contrast():
 def test_brand_primary_becomes_background_when_it_already_works():
     theme, fixes = theme_from_colors({"colors": ["#1b2a49", "#ffb703", "#2ecc71"]})
     assert theme["bg"] == "#1b2a49" and theme["accent"] == "#ffb703" and theme["cta_bg"] == "#2ecc71"
-    assert fixes == []                                                   # marka renkleri değiştirilmedi
+    assert fixes == []                                                   # brand colors not changed
 
 
 def test_low_contrast_kit_is_adjusted_and_reported():
     kit = {"primary": "#888888", "text": "#8a8a8a", "colors": ["#888888", "#898989"]}
     fields = to_brief_fields(kit)
-    assert fields["adjusted"]                                            # okunabilirlik için sapma var ve söylendi
+    assert fields["adjusted"]                                            # deviation exists for readability and is stated
 
 
 def test_short_hex_and_bad_inputs():
@@ -49,7 +49,7 @@ def test_apply_to_brief_precedence_and_palette_lock():
     kit = {"colors": ["#1b2a49", "#ffb703"], "forbidden": ["casino"], "font": "chunky", "tone": "bold", "language": "tr"}
     b = apply_to_brief({**BRIEF, "brand_rules": ["free money"]}, kit)
     assert b.brand_theme and b.preferred_font == "chunky" and b.language == "tr"
-    assert b.tone == "playful"                                           # brief'te açık yazılan alan kitten önce
+    assert b.tone == "playful"                                           # a field written in the brief wins over the kit
     assert sorted(b.brand_rules) == ["casino", "free money"]
     assert "palette" in locked_axes(b)
 
@@ -93,14 +93,14 @@ def test_variants_use_only_target_language_texts(lang):
     hooks = {v["config"]["texts"]["hook"] for v in vs}; ctas = {v["config"]["texts"]["cta"] for v in vs}
     assert len(hooks) > 1
     assert hooks <= set(I18N[lang]["hooks"]["memory"]) and ctas <= set(I18N[lang]["cta"])
-    make_variants(base, 3, language="en")                                # durum sızmaz: sonraki İngilizce çağrı İngilizce
+    make_variants(base, 3, language="en")                                # state leak: next English call is English
 
 
 def test_sort_emoji_axis_not_used_for_other_languages():
     base = copy.deepcopy(EXAMPLES["sort"]); base["texts"]["hook"] = I18N["tr"]["hooks"]["sort"][0]; base["texts"]["cta"] = I18N["tr"]["cta"][0]
     base["font"] = "comic"
     for v in make_variants(base, 12, seed=1, language="tr"):
-        assert v["config"]["params"]["a_label"] == base["params"]["a_label"]      # İngilizce kutu etiketi karışmadı
+        assert v["config"]["params"]["a_label"] == base["params"]["a_label"]      # English box label not mixed
 
 
 def test_unknown_language_falls_back_to_english():
@@ -122,7 +122,7 @@ def test_preferred_font_is_not_overridden_by_autofix():
     b = Brief.model_validate({**BRIEF, "game_name": "Yıldız Şöleni", "preferred_font": "rounded", "cta_text": "OYNA"})
     raw = copy.deepcopy(EXAMPLES["tap_score"]); raw["font"] = "rounded"; raw["texts"] = {"title": "Yıldız Şöleni", "hook": "Hızlı ol!", "win": "Süper!", "cta": "OYNA"}
     apply_autofix(b, raw)
-    assert raw["font"] == "rounded"                                       # müşteri tercihi korunur; doğrulama hatası açıkça döner
+    assert raw["font"] == "rounded"                                       # customer preference is preserved; validation error is returned explicitly
     assert validate_draft(b, "tap_score", raw)[0] is None
 
 
@@ -180,7 +180,7 @@ def test_logo_needs_explicit_rights_and_owner(kitdir):
     with pytest.raises(BrandKitError, match="rights_confirmed"):
         apply_to_brief(BRIEF, kit, kitdir)
     with pytest.raises(BrandKitError, match="rights_confirmed"):
-        apply_to_brief(BRIEF, {**kit, "owner": "Acme", "rights_confirmed": "yes"}, kitdir)       # yalnız gerçek true
+        apply_to_brief(BRIEF, {**kit, "owner": "Acme", "rights_confirmed": "yes"}, kitdir)       # only real true
 
 
 def test_logo_goes_into_its_own_pack_with_logo_role(kitdir):
@@ -189,7 +189,7 @@ def test_logo_goes_into_its_own_pack_with_logo_role(kitdir):
     b = apply_to_brief(BRIEF, kit, kitdir)
     assert b.asset_pack and assets.summary(b.asset_pack)["images"].get("logo") == 1
     from studio.brief import pack_locked_axes
-    assert "emojis" not in pack_locked_axes(b)                       # yalnız logo içeren paket emoji eksenini kilitlemez
+    assert "emojis" not in pack_locked_axes(b)                       # only package containing logo does not lock emoji axis
 
 
 def test_logo_path_must_stay_inside_kit_dir(kitdir, tmp_path):
@@ -221,4 +221,4 @@ def test_brand_theme_must_be_a_complete_valid_theme():
         with pytest.raises(Exception):
             Brief.model_validate({**BRIEF, "brand_theme": bad})
     extra = Brief.model_validate({**BRIEF, "brand_theme": {**good, "extra": "<script>"}}).brand_theme
-    assert set(extra) == set(good)                                              # bilinmeyen anahtar saklanmaz
+    assert set(extra) == set(good)                                              # unknown keys are not stored

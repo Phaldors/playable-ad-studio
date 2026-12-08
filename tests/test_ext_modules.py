@@ -1,4 +1,4 @@
-"""Harici modül eklentileri: iskelet üretimi, keşif, hatalı eklenti yalıtımı, tam entegrasyon (örnek config -> render -> kapılar). Çekirdek kod geçici klasörle (STUDIO_EXT_DIR) izole edilir."""
+"""External module plugins: skeleton generation, discovery, faulty plugin isolation, full integration (example config -> render -> gates). Core code is isolated with a temporary folder (STUDIO_EXT_DIR)."""
 import json
 import os
 import subprocess
@@ -48,7 +48,7 @@ def test_broken_extensions_are_isolated_and_reported(tmp_path):
 
 
 def test_external_module_full_integration(tmp_path):
-    """İskelet modül: kayıtlı, brief'te kilitlenebilir, örnek config geçerli, render olur, 15 varyant üretilir, LLM kataloğunda ve menüde görünür, kapılardan geçer."""
+    """Skeleton module: registered, can be locked in brief, sample config valid, renders, 15 variants produced, visible in LLM catalog and menu, passes through gates."""
     scaffold("tap_counter", "Sayaç", tmp_path)
     code = '''
 import json

@@ -1,4 +1,4 @@
-"""Varlık paketi üretimde: gömme, modüllerin paket görsellerini kullanması, karakter ifadeleri, arka plan, ses, G17 sapması, eksik rol yedeği, orkestratör kilitleri, rapor."""
+"""In asset pack production: embedding, modules using pack images, character expressions, background, audio, G17 bias, missing role fallback, orchestrator locks, report."""
 import copy
 import io
 import json
@@ -99,8 +99,8 @@ def test_embedding_credit_and_g17(tmp_path):
     html = render_html(cfg_for("tap_score", pid))
     assert 'id="ad-assets"' in html and "Acme Games" in html and "rights declared by the uploader" in html and html.count("data:image/webp;base64,") >= 10
     assert check_g17(html)[0]
-    assets.update_asset(pid, assets.get_pack(pid)["assets"][0]["id"], tags=["wow"])           # paket üretimden sonra değişti
-    assert not check_g17(html)[0]                                                              # G17: HTML artık config+paketten birebir üretilemez
+    assets.update_asset(pid, assets.get_pack(pid)["assets"][0]["id"], tags=["wow"])           # pack changed after production
+    assert not check_g17(html)[0]                                                              # G17: HTML can no longer be produced exactly from config+package
     raw = copy.deepcopy(EXAMPLES["tap_score"]); raw.update(asset_pack=pid, asset_sha="eski", character="pack")
     cfg, err = validate_config(raw)
     assert cfg is None and any("changed after" in e for e in err)
@@ -109,7 +109,7 @@ def test_embedding_credit_and_g17(tmp_path):
 def test_validation_of_pack_fields():
     raw = copy.deepcopy(EXAMPLES["tap_score"])
     assert validate_config({**raw, "asset_pack": "yok-var-mi"})[0] is None
-    assert validate_config({**raw, "character": "pack"})[0] is None                            # paket olmadan 'pack' karakteri
+    assert validate_config({**raw, "character": "pack"})[0] is None                            # 'pack' character without a pack
     pid = assets.create_pack("Bos", "X", True)["id"]
     cfg, err = validate_config({**raw, "asset_pack": pid, "character": "pack"})
     assert cfg is None and any("character" in e for e in err)
@@ -154,11 +154,11 @@ def test_background_logo_and_character_moods(browser, tmp_path):
     page.evaluate("document.querySelector('.target').click()")
     page.wait_for_timeout(250)
     happy_src = page.evaluate("document.querySelector('#mascot img').src")
-    assert happy_src != idle_src                                                           # skor artınca 'happy' etiketli görsel
+    assert happy_src != idle_src                                                           # visual with 'happy' tag when score increases
     page.wait_for_timeout(1200)
-    assert page.evaluate("document.querySelector('#mascot img').src") == idle_src          # sonra idle'a döner
+    assert page.evaluate("document.querySelector('#mascot img').src") == idle_src          # then returns to idle
     page.context.close()
-    # kazanma: logo ve kahraman
+    # win: logo and hero
     page, errs, _ = open_page(browser, tmp_path, cfg_for("bottle_sort", pid), "bs")
     for i, j in page.evaluate("window.__ad.solve()"):
         for t in (i, j):
@@ -171,9 +171,9 @@ def test_background_logo_and_character_moods(browser, tmp_path):
 def test_pack_audio_replaces_synthesized_sound_and_falls_back(browser, tmp_path):
     pid = full_pack()
     page, errs, _ = open_page(browser, tmp_path, cfg_for("tap_score", pid))
-    page.evaluate("document.querySelector('.target').click()")                                                  # ilk hareket sesi açar, paket sesleri çözülür
+    page.evaluate("document.querySelector('.target').click()")                                                  # first movement opens sound, packet sounds are resolved
     page.wait_for_timeout(600)
-    assert page.evaluate("window.__aud.dec") >= 3                                         # pop, win, music çözüldü
+    assert page.evaluate("window.__aud.dec") >= 3                                         # pop, win, music resolved
     osc0 = page.evaluate("window.__aud.osc")
     page.evaluate("Sound.play('pop')"); page.wait_for_timeout(150)
     assert page.evaluate("window.__aud.osc") == osc0, "paketteki 'pop' sesi varken sentez çalmamalı"
@@ -186,7 +186,7 @@ def test_pack_audio_replaces_synthesized_sound_and_falls_back(browser, tmp_path)
 def test_missing_roles_fall_back_to_drawn_icons_and_report_warns(browser, tmp_path):
     p = assets.create_pack("Az Tile", "X", True)
     pid = p["id"]
-    assets.add_image(pid, png((1, 2, 3, 255)), "tile")                                    # memory 6 çift ister, yalnız 1 tile
+    assets.add_image(pid, png((1, 2, 3, 255)), "tile")                                    # memory requires 6 pairs, only 1 tile
     page, errs, _ = open_page(browser, tmp_path, cfg_for("memory", pid, character="none") if False else validate_config({**copy.deepcopy(EXAMPLES["memory"]), "asset_pack": pid, "asset_sha": assets.pack_sha(pid)})[0], "mem")
     assert page.evaluate("document.querySelectorAll('.card .cfr img').length") == 0 and page.evaluate("document.querySelectorAll('.card .cfr svg.ic').length") > 0 and not errs
     page.context.close()

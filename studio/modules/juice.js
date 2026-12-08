@@ -1,11 +1,11 @@
-/* Ortak "his" katmanı (tüm modüller): öğretici el, combo/övgü yazıları, yükselen ses perdesi, ilk başarıda ödül.
-   Modüller yalnız Juice.hint(fn) çağırır: fn() -> { from: element, then?: element, to?: element, kind?: 'tap'|'drag' } | null (şu an doğru hamle). Skor rozeti (#score) otomatik izlenir.
-   Boşta animasyon kuralı: el yalnız ilk dokunuştan ÖNCE (gecikmeden sonra) ve uzun beklemede görünür; dokunuşta kaybolur. cfg.juice ile kapatılır/ayarlanır. */
+/* Common "feel" layer (all modules): tutorial hand, combo/praise text, rising pitch, reward on first success.
+   Modules only call Juice.hint(fn): fn() -> { from: element, then?: element, to?: element, kind?: 'tap'|'drag' } | null (current correct move). Score badge (#score) is automatically tracked.
+   Idle animation rule: hand appears only BEFORE the first touch (after delay) and during long waits; disappears on touch. Turned off/adjusted via cfg.juice. */
 var Juice = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), J = cfg.juice || {};
   var handOn = J.hand !== false, delay = J.hand_delay_ms || 1400, comboOn = J.combo !== false, win = J.combo_window_ms || 2200, praiseOn = J.praise !== false, impactOn = J.impact !== false, starsOn = J.stars !== false, hapticOn = J.haptics !== false, endcardOn = J.endcard !== false, rewardsOn = J.rewards !== false, coins = 0, halfDone = false, nearDone = false;
   var hintFn = null, hand = null, timer = 0, cycle = 0, touched = false, ended = false, combo = 0, comboT = 0, last = null, firstDone = false;
-  function buzz(pat){ if(hapticOn && touched && navigator.vibrate){ try{ navigator.vibrate(pat); }catch(e){} } }   // titreşim: yalnız ilk dokunuştan sonra (öncesinde Chrome konsola uyarı yazar, G4 hata sayar)
+  function buzz(pat){ if(hapticOn && touched && navigator.vibrate){ try{ navigator.vibrate(pat); }catch(e){} } }   // vibration: only after first touch (before that Chrome writes warning to console, G4 counts as error)
   var PRAISE = [[2, 'Nice!', 1], [3, 'Great!', 2], [4, 'Awesome!', 3], [6, 'Amazing!', 4], [8, 'Unstoppable!', 5]];
   function centre(el){ if(!el){ return null; } if(typeof el.x === 'number'){ return el; } var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   function makeHand(){
@@ -46,22 +46,22 @@ var Juice = (function(){
     } else if(n < last){ combo = 0; }
     last = n; near(); half();
   }
-  /* kısa sahne sarsıntısı + kenar parlaması (yalnız combo>=4; pointer-events yok, kapıları etkilemez) */
+  /* short screen shake + edge glow (only for combo>=4; no pointer-events, does not affect the gates) */
   function impact(c){ buzz([18, 30, 18]);
     var f = document.getElementById('field'); if(f){ f.classList.remove('jx-shake'); void f.offsetWidth; f.classList.add('jx-shake'); }
     var v = document.getElementById('jx-flash'); if(!v){ v = document.createElement('div'); v.id = 'jx-flash'; document.body.appendChild(v); }
     v.classList.remove('on'); void v.offsetWidth; v.classList.add('on');
   }
-  /* hedefin %80'ine gelince bir kez "Almost there!" + skor rozetinde vurgu (puan "n / m" biçimindeyse) */
+  /* when reaching 80% of target, once "Almost there!" + emphasis on score badge (if score is in "n / m" format) */
   function near(){
     if(!impactOn || nearDone || ended){ return; }
     var sc = document.getElementById('score'), m = sc && /(\d+)\s*\/\s*(\d+)/.exec(sc.textContent || ''); if(!m){ return; }
     var a = +m[1], b = +m[2]; if(b > 0 && a < b && a / b >= 0.8 && a / b > 0){ nearDone = true; say('Almost there!', 32, 3); sc.classList.add('jx-near'); }
   }
-  /* kazanınca CTA üstünde 3 yıldız (sırayla belirir) */
+  /* 3 stars above CTA on win (appear sequentially) */
   function stars(){
     if(!starsOn || document.getElementById('jx-stars')){ return; }
-    // kavisli 3 yıldız (ortadaki daha büyük ve yüksekte): sırayla fırlayıp oturur, her birinde kıvılcım patlar
+    // curved 3 stars (middle one larger and higher): launch and settle in sequence, sparks burst on each
     var d = document.createElement('div'), st = '', ARC = [{ r: -14, y: 1.6, s: 1 }, { r: 0, y: -2.2, s: 1.28 }, { r: 14, y: 1.6, s: 1 }]; d.id = 'jx-stars';
     for(var i = 0; i < 3; i++){ var a = ARC[i], gid = 'jxg' + i;
       st += '<svg viewBox="0 0 24 24" style="--r:' + a.r + 'deg;--y:' + a.y + 'vmin;--s:' + a.s + ';animation-delay:' + (0.5 + i * 0.32) + 's"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#f2a100"/></linearGradient></defs><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="url(#' + gid + ')" stroke="#a15c00" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.4 8.2l1.5-3.1" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".75"/></svg>'; }
@@ -70,7 +70,7 @@ var Juice = (function(){
       setTimeout(function(){ if(!window.Art || !Art.burst){ return; } var q = Art.at(el); Art.burst(q.x, q.y, { colors: ['#ffd23f', '#ffffff', '#ffb400'], count: i === 2 ? 18 : 12, size: 4, ring: q.w * 0.9 }); }, (0.5 + i * 0.32) * 1000 + 260);
     });
   }
-  /* bitiş kartı: oyunun kendi ikonu (ilk sembolün çizimi, yoksa baş harf) + adı; CTA'nın altında, tıklamayı engellemez. Sanatçı logosu varsa onun yerini almaz (assets.js #brandlogo gösterir). */
+  /* end card: game's own icon (drawing of first symbol, otherwise initial) + name; under CTA, does not block clicks. Does not replace artist logo if present (assets.js #brandlogo shows it). */
   function endcard(){
     if(!endcardOn || document.getElementById('jx-end') || (window.Assets && Assets.has('logo'))){ return; }
     var g = '', t = (cfg.texts && cfg.texts.title) || '';
@@ -80,14 +80,14 @@ var Juice = (function(){
     var n = document.createElement('div'); n.className = 'jx-name'; n.textContent = t;
     d.appendChild(i); d.appendChild(n); document.body.appendChild(d);
   }
-  /* ödül katmanı: puan artınca para sayacı (+10) ve yarı yolda "Halfway!" (yalnız "n / m" biçimli puanda, bir kez). Sayaç ilk puandan sonra belirir: boşta ekran değişmez. */
+  /* reward layer: when score increases, money counter (+10) and halfway "Halfway!" (only at score in "n / m" format, once). Counter appears after the first score: screen does not change when idle. */
   function coinChip(){ var c = document.getElementById('jx-coins'); if(c){ return c; } var h = document.getElementById('hud'); if(!h){ return null; }
     c = document.createElement('div'); c.id = 'jx-coins'; c.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#a15c00" stroke-width="2"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#e0a100" stroke-width="2"/></svg><b>0</b>'; h.appendChild(c); return c; }
   function earn(d){ if(!rewardsOn){ return; } var c = coinChip(); if(!c){ return; } coins += 10 * Math.min(d, 5); var b = c.querySelector('b'); b.textContent = coins; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
   function half(){ if(!rewardsOn || halfDone || ended){ return; } var sc = document.getElementById('score'), m = sc && /(\d+)\s*\/\s*(\d+)/.exec(sc.textContent || ''); if(!m){ return; } var a = +m[1], b = +m[2]; if(b >= 4 && a / b >= 0.5 && a / b < 0.8){ halfDone = true; say('Halfway!', 28, 3); } }
   function num(t){ var m = /\d+/.exec(t || ''); return m ? parseInt(m[0], 10) : 0; }
   (function(){ var sc = document.getElementById('score'); if(!sc || !window.MutationObserver){ return; } var cur = num(sc.textContent); last = cur; new MutationObserver(function(){ var n = num(sc.textContent); if(n !== last){ onScore(n); } }).observe(sc, { childList: true, characterData: true, subtree: true }); })();
-  ['pointerdown', 'touchstart', 'keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ touched = true; if(!document.body.classList.contains('jx-touched')){ document.body.classList.add('jx-touched'); }   /* aynı sınıfı yeniden eklemek bile DOM mutasyonu üretir: Gp kapısı ölü oyunu 'tepki veriyor' sanır */ hide(); arm(5200); }, { passive: true, capture: true }); });
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ touched = true; if(!document.body.classList.contains('jx-touched')){ document.body.classList.add('jx-touched'); }   /* even re-adding the same class produces DOM mutation: Gp gate thinks the dead game is 'responding' */ hide(); arm(5200); }, { passive: true, capture: true }); });
   new MutationObserver(function(){ if(document.body.classList.contains('ended')){ stop(); endcard(); if(!document.body.classList.contains('lost')){ stars(); buzz([30, 40, 30, 40, 70]); } else { buzz(90); } } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   return { hint: function(fn){ hintFn = fn; if(!touched){ arm(delay); } }, stop: stop, combo: function(){ return combo; }, say: say, impact: impact, buzz: buzz };
 })();

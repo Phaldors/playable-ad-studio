@@ -1,7 +1,7 @@
-"""Etiket denetim turu kümesi: kural tabanlı çelişkiler + hakem-işaretli adaylar + rastgele kontroller -> labels/audit_set.json (özel; arayüze yalnız karışık sıra verilir).
-Kural tabanlı (hakem çıktısına BAKILMADAN): marka ihlali var ama karar kabul; hook_clear=evet ama hook_match=hayır; karar ret ama dört özellik en iyi.
-Hakem-işaretli (hakem çıktısı görüldükten sonra): 3 koşunun hepsinde insandan farklı diyen hook_match öğeleri; bunlar `post_judge` diye işaretlenir.
-Kontroller: kalanlardan tohumlu rastgele 9 öğe (etiketleme gürültüsü ölçümü)."""
+"""Label audit round set: rule-based contradictions + judge-flagged candidates + random checks -> labels/audit_set.json (private; the UI only gets shuffled order).
+Rule-based (WITHOUT LOOKING at judge output): brand violation exists but decision is accepted; hook_clear=yes but hook_match=no; decision is reject but four features are best.
+Judge-flagged (after judge output is seen): hook_match items that differ from humans in all 3 conditions; these are marked as `post_judge`.
+Checks: seeded random 9 items from the remainder (label noise measurement)."""
 import json, random
 from pathlib import Path
 HERE = Path(__file__).parent; D = HERE / "data"

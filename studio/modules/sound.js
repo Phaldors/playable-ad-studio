@@ -1,5 +1,5 @@
-/* Ses: Web Audio ile sentezlenen efektler (ses dosyası yok, boyut ~3 KB). Tarayıcı kuralı gereği ses ilk kullanıcı hareketiyle açılır.
-   Başlık kutusunda ses aç/kapat düğmesi. cfg.sound === false ise tümü sessizdir. API: Sound.play('pop'|'tap'|'coin'|'match'|'flip'|'error'|'win'|'jump'|'land'|'whoosh'|'pour'|'snap'|'bomb'|'cta'|'lose'|'combo') */
+/* Sound: effects synthesized with Web Audio (no sound file, size ~3 KB). Per browser rules, sound starts with the first user interaction.
+   On/off sound button in the title box. If cfg.sound === false, all are silent. API: Sound.play('pop'|'tap'|'coin'|'match'|'flip'|'error'|'win'|'jump'|'land'|'whoosh'|'pour'|'snap'|'bomb'|'cta'|'lose'|'combo') */
 var Sound = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), on = cfg.sound !== false, muted = false, ctx = null, master = null, played = 0, last = {};
   if(!on){ return { play: function(){}, muted: function(){ return true; }, count: function(){ return 0; }, music: function(){ return false; }, musicSpec: function(){ return null; }, enabled: false }; }
@@ -10,12 +10,12 @@ var Sound = (function(){
   }
   var BUF = {}, musicSrc = null;
   function b64buf(uri){ var b = atob(uri.split(',')[1]), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++){ u[i] = b.charCodeAt(i); } return u.buffer; }
-  function loadPack(){      // paket sesleri (varsa) bir kez çözülür; çözülemeyen olay sentez sese döner
+  function loadPack(){      // package sounds (if any) are resolved once; unresolved events revert to synthesized sound
     if(!ctx || BUF.__loaded){ return; } BUF.__loaded = true;
     Object.keys(Assets.audio).forEach(function(ev){ BUF[ev] = []; Assets.audio[ev].forEach(function(uri){ try{ ctx.decodeAudioData(b64buf(uri), function(buf){ BUF[ev].push(buf); if(ev === 'music'){ startMusic(); } }, function(){}); }catch(e){} }); });
   }
-  /* ---- üretilen fon müziği: hazır parça yok. cfg.music = 'auto' (sahne + tohumdan üretilir) | 'off' | tarif nesnesi {tempo, mode, root, lead, bass, groove, melody_density, drums, progression}.
-     Aynı tarif + tohum = aynı müzik (tohumlu rastgelelik). Paket müziği ('music' ses olayı) varsa o çalar. ---- */
+  /* ---- generated background music: no ready-made track. cfg.music = 'auto' (generated from scene + seed) | 'off' | recipe object {tempo, mode, root, lead, bass, groove, melody_density, drums, progression}.
+     Same recipe + seed = same music (seeded randomness). If package music ('music' sound event) exists, it plays. ---- */
   var MODES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], lydian: [0, 2, 4, 6, 7, 9, 11], phrygian: [0, 1, 3, 5, 7, 8, 10],
     harmonic_minor: [0, 2, 3, 5, 7, 8, 11], major_pent: [0, 2, 4, 7, 9], minor_pent: [0, 3, 5, 7, 10], blues: [0, 3, 5, 6, 7, 10] };
   var SCENE_MUSIC = { candy: [[108, 128], ['major', 'lydian', 'major_pent'], ['pluck', 'bell', 'triangle'], ['swing', 'straight']], ocean: [[82, 100], ['lydian', 'dorian', 'major_pent'], ['sine', 'bell'], ['sparse', 'straight']],
@@ -68,7 +68,7 @@ var Sound = (function(){
         var bar = Math.floor(pos / 16) % 4, k = pos % 16, cd = prog[bar], at = nextT + ((groove === 'swing' && k % 4 === 2) ? step * 0.34 : 0);
         if(BASS.indexOf(k) >= 0){ voice(sp.bass || 'triangle', hz(pitch(cd, -1)), step * (groove === 'driving' ? 1.6 : 3.2), k === 0 ? 0.2 : 0.14, nextT); }
         if(drm > 0.12){ if(KICK.indexOf(k) >= 0){ kick(nextT, 0.08 + 0.26 * drm); } if(HAT.indexOf(k) >= 0){ hat(at, 0.03 + 0.08 * drm); } }
-        if(k === 0){ [0, 2, 4].forEach(function(o){ voice(sp.lead === 'square' || sp.lead === 'saw' ? 'sine' : 'sine', hz(pitch(cd + o, 0)), step * 15, 0.04, nextT); }); }      // pad: akor
+        if(k === 0){ [0, 2, 4].forEach(function(o){ voice(sp.lead === 'square' || sp.lead === 'saw' ? 'sine' : 'sine', hz(pitch(cd + o, 0)), step * 15, 0.04, nextT); }); }      // pad: chord
         var m = mel[bar][k]; if(m !== undefined){ voice(sp.lead || 'triangle', hz(pitch(m + cd, 1)), step * (groove === 'sparse' ? 3 : 1.9), (sp.lead === 'square' ? 0.05 : 0.08), at); }
         nextT += step; pos++;
       }
@@ -81,17 +81,17 @@ var Sound = (function(){
     if(muted || !ctx){ return; }
     var wantPack = (cfg.music === 'pack' || cfg.music === 'auto' || !cfg.music);
     if(wantPack && BUF.music && BUF.music.length){ if(musicSrc){ return; } stopSynth(); var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = BUF.music[0]; s.loop = true; g.gain.value = 0.22; s.connect(g); g.connect(master); s.start(); musicSrc = s; return; }
-    if(!(wantPack && Assets.audio && Assets.audio.music && Assets.audio.music.length)){ if(cfg.music !== 'pack'){ startSynth(); } }   // paket müziği çözülene kadar bekle
+    if(!(wantPack && Assets.audio && Assets.audio.music && Assets.audio.music.length)){ if(cfg.music !== 'pack'){ startSynth(); } }   // wait until package music is resolved
   }
   function stopMusic(){ if(musicSrc){ try{ musicSrc.stop(); }catch(e){} musicSrc = null; } stopSynth(); }
-  function needCheck(){ if(!btn){ return; } if(ctx && ctx.state !== 'running' && !muted && gestured){ btn.classList.add('need'); } else { btn.classList.remove('need'); } }   // iOS Safari: kaydırma ses kilidini açmaz; hoparlör düğmesi "Sound?" diye uyarır, bir dokunuş açar
-  var gestured = false;   // ilk gerçek kullanıcı dokunuşuna kadar HİÇ ses yok (tarayıcı ve reklam ağı kuralı; G12). Sound.play() kendi başına kilidi açmaz.
-  function unlock(){ if(!gestured){ return; } init(); if(ctx && ctx.state !== 'running'){ try{ var rp = ctx.resume(); if(rp && rp.then){ rp.then(function(){ startMusic(); }, function(){}); } }catch(e){} try{ var sb = ctx.createBufferSource(); sb.buffer = ctx.createBuffer(1, 1, 22050); sb.connect(ctx.destination); sb.start(0); }catch(e){} } loadPack(); startMusic(); if(ctx){ setTimeout(needCheck, 400); } }   // iOS Safari: sessiz tampon + resume, dokunuşun içinde (touchend/pointerup); 'suspended' dışındaki durumlar da (interrupted) denenir
+  function needCheck(){ if(!btn){ return; } if(ctx && ctx.state !== 'running' && !muted && gestured){ btn.classList.add('need'); } else { btn.classList.remove('need'); } }   // iOS Safari: scrolling does not unlock sound; speaker button warns "Sound?", one touch unlocks
+  var gestured = false;   // NO sound until first real user touch (browser and ad network rule; G12). Sound.play() does not unlock on its own.
+  function unlock(){ if(!gestured){ return; } init(); if(ctx && ctx.state !== 'running'){ try{ var rp = ctx.resume(); if(rp && rp.then){ rp.then(function(){ startMusic(); }, function(){}); } }catch(e){} try{ var sb = ctx.createBufferSource(); sb.buffer = ctx.createBuffer(1, 1, 22050); sb.connect(ctx.destination); sb.start(0); }catch(e){} } loadPack(); startMusic(); if(ctx){ setTimeout(needCheck, 400); } }   // iOS Safari: silent buffer + resume, inside the touch (touchend/pointerup); states other than 'suspended' (interrupted) are also tried
   ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'keydown', 'mousedown', 'mouseup', 'click'].forEach(function(ev){ window.addEventListener(ev, function(){ gestured = true; unlock(); }, { passive: true, capture: true }); });
-  /* efekt setleri (cfg.sfx): dalga biçimi, perde çarpanı, ses seviyesi, süre çarpanı. arcade = varsayılan */
+  /* effect sets (cfg.sfx): waveform, pitch multiplier, volume level, duration multiplier. arcade = default */
   var SFX_SETS = { arcade: { wave: null, f: 1, v: 1, d: 1 }, soft: { wave: 'sine', f: 0.8, v: 0.75, d: 1.25 }, retro: { wave: 'square', f: 1.25, v: 0.7, d: 0.75 }, bubble: { wave: 'sine', f: 1.5, v: 0.9, d: 0.9, bend: 1.5 } };
   var SS = SFX_SETS[cfg.sfx] || SFX_SETS.arcade;
-  var PM = 1;     // oyun içi perde çarpanı (combo ile yükselir): Sound.play(ad, { step: yarım ton })
+  var PM = 1;     // in-game pitch multiplier (rises with the combo): Sound.play(name, { step: semitones })
   function tone(f, d, type, vol, at, to){
     f *= SS.f * PM; d *= SS.d; vol = (vol || 0.3) * SS.v; if(to){ to *= SS.f * PM * (SS.bend || 1); }
     var t = ctx.currentTime + (at || 0), o = ctx.createOscillator(), g = ctx.createGain();
@@ -127,7 +127,7 @@ var Sound = (function(){
     if(muted || !FX[name]){ return; }
     PM = (opt && opt.step) ? Math.pow(2, opt.step / 12) : 1;
     unlock(); if(!ctx || ctx.state !== 'running'){ return; }
-    var now = performance.now(); if(last[name] && now - last[name] < 45){ return; } last[name] = now;   // aşırı üst üste binmeyi sınırla
+    var now = performance.now(); if(last[name] && now - last[name] < 45){ return; } last[name] = now;   // limit excessive overlapping
     var pk = BUF[name];
     if(pk && pk.length){ try{ var src = ctx.createBufferSource(); src.buffer = pk[Math.floor(Math.random() * pk.length)]; src.playbackRate.value = PM; src.connect(master); src.start(); played++; return; }catch(e){} }
     try{ FX[name](); played++; }catch(e){}
@@ -135,8 +135,8 @@ var Sound = (function(){
   var btn = document.createElement('button'); btn.id = 'mute'; btn.setAttribute('aria-label', 'sound');
   function icon(){ btn.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#fff"/>' + (muted ? '<path d="M15 9l6 6M21 9l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>' : '<path d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>') + '</svg>'; }
   icon();
-  ['pointerdown', 'click', 'touchstart'].forEach(function(ev){ btn.addEventListener(ev, function(e){ e.stopPropagation(); }); });   // oyun girdilerini tetiklemesin
-  btn.addEventListener('click', function(){ if(!muted && ctx && ctx.state !== 'running'){ try{ ctx.resume().then(function(){ startMusic(); needCheck(); }, function(){}); }catch(e){} startMusic(); play('tap'); needCheck(); return; }   // ses engelliyse bu dokunuş kapatmaz, açar
+  ['pointerdown', 'click', 'touchstart'].forEach(function(ev){ btn.addEventListener(ev, function(e){ e.stopPropagation(); }); });   // do not trigger game inputs
+  btn.addEventListener('click', function(){ if(!muted && ctx && ctx.state !== 'running'){ try{ ctx.resume().then(function(){ startMusic(); needCheck(); }, function(){}); }catch(e){} startMusic(); play('tap'); needCheck(); return; }   // if sound is muted, this touch unmutes it, not mutes it
     muted = !muted; icon(); if(muted){ stopMusic(); } else { startMusic(); play('tap'); } });
   document.getElementById('hud').appendChild(btn);
   return { play: play, muted: function(){ return muted; }, count: function(){ return played; }, music: function(){ return !!(synth || musicSrc); }, musicSpec: function(){ return synth ? synth.spec : null; }, enabled: true };

@@ -1,5 +1,5 @@
-"""Pin-pull v2: üst üste odalar; pim çekilince oda içeriği açık tabanlardan düşer. Altın toplanır, ATEŞ kahramanı öldürür ama BUZ (kalkan) bir ateşi söndürür.
-Sıra her şeydir: buzu ateşten ÖNCE ulaştır, ateşi kapalı bir tabana park et. Seviye tohumdan üretilir, çözücü çözülebilirliği ve "aşağıdan yukarı / yukarıdan aşağı çekmek kazandırmaz" kuralını doğrular (JS)."""
+"""Pin-pull v2: stacked rooms; when pin is pulled, room content falls from open bases. Gold is collected, FIRE kills hero but ICE (shield) extinguishes fire.
+Order is everything: deliver ice BEFORE fire, park fire on a closed base. Level is generated from seed, verifies solver solubility and "pulling bottom-up / top-down does not win" rule (JS)."""
 from pydantic import BaseModel, Field, field_validator
 
 from studio.config import _check_emojis
@@ -7,12 +7,12 @@ from studio.registry import ModuleSpec
 
 
 class Params(BaseModel):
-    chambers: int = Field(ge=5, le=7)                       # üst üste odalar (her odanın tabanında bir pim)
-    coin_rooms: int = Field(ge=2, le=4)                     # toplam altın sayısı (odalara rastgele dağılır)
-    hazards: int = Field(ge=1, le=3)                        # ateş + buz çifti sayısı (her ateş için bir buz)
-    coin: str                                               # altın simgesi (çizilmiş ikon seti)
-    danger: str                                             # tehlike simgesi (ateş/böcek)
-    helper: str                                             # tehlikeyi etkisiz kılan simge (buz/kurbağa)
+    chambers: int = Field(ge=5, le=7)                       # stacked rooms (one pin at the bottom of each room)
+    coin_rooms: int = Field(ge=2, le=4)                     # total gold count (distributed randomly to rooms)
+    hazards: int = Field(ge=1, le=3)                        # fire + ice pair count (one ice for each fire)
+    coin: str                                               # gold icon (drawn icon set)
+    danger: str                                             # danger icon (fire/bug)
+    helper: str                                             # icon that neutralizes danger (ice/frog)
     _c = field_validator("coin")(lambda cls, v: _check_emojis([v])[0])
     _d = field_validator("danger")(lambda cls, v: _check_emojis([v])[0])
     _h = field_validator("helper")(lambda cls, v: _check_emojis([v])[0])

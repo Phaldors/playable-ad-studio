@@ -17,7 +17,7 @@ from PIL import Image
 MRAID_STUB = """
 (function(){
   var L={}, state='loading'; window.__mraid={calls:[]}; var viewable=(window.__viewableInit!==false);
-  window.__audioStarts=0;   // G12: ilk dokunuştan önce başlatılan Web Audio kaynakları (osilatör / tampon kaynağı)
+  window.__audioStarts=0;   // G12: Web Audio sources started before the first touch (oscillator / buffer source)
   try{ var _st=AudioScheduledSourceNode.prototype.start; AudioScheduledSourceNode.prototype.start=function(){ window.__audioStarts++; return _st.apply(this,arguments); }; }catch(e){}
   window.__mut=0; try{ new MutationObserver(function(l){window.__mut+=l.length;}).observe(document,{subtree:true,childList:true,attributes:true,characterData:true}); }catch(e){}
   window.mraid={
@@ -29,7 +29,7 @@ MRAID_STUB = """
     setExpandProperties:function(){}, getScreenSize:function(){return {width:innerWidth,height:innerHeight};},
     getMaxSize:function(){return {width:innerWidth,height:innerHeight};}
   };
-  window.__mraid.fire=function(e){var a=Array.prototype.slice.call(arguments,1); if(e==='viewableChange'){viewable=!!a[0];} (L[e]||[]).slice().forEach(function(f){try{f.apply(null,a);}catch(x){}});};   // testler: görünürlük olayı tetikler
+  window.__mraid.fire=function(e){var a=Array.prototype.slice.call(arguments,1); if(e==='viewableChange'){viewable=!!a[0];} (L[e]||[]).slice().forEach(function(f){try{f.apply(null,a);}catch(x){}});};   // tests: fires the visibility event
   setTimeout(function(){state='default';(L.ready||[]).forEach(function(f){try{f();}catch(e){}});},150);
 })();
 """
@@ -53,8 +53,8 @@ def contrast(a, b):
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
-# Renk körlüğü benzetimi (Machado, Oliveira, Fernandes 2009, şiddet 1.0; doğrusal RGB üzerinde). Sınır: yalnız dikkat edilen renklerin YOĞUNLUK karşıtlığını ölçer;
-# tonla ayrılan ama aynı parlaklıktaki renkler zaten G6'da düşer, burada eklenen asıl bilgi kırmızı/mavi tonların parlaklığının kaybolması (ör. koyu zeminde kırmızı CTA).
+# Color blindness simulation (Machado, Oliveira, Fernandes 2009, severity 1.0; on linear RGB). Limit: measures only the LUMINANCE contrast of the simulated colors;
+# colors separated by tone but with same brightness already drop in G6, the actual info added here is the loss of brightness in red/blue tones (e.g. red CTA on dark background).
 CVD = {
     "protan": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
     "deutan": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
@@ -72,7 +72,7 @@ def simulate_cvd(rgb, kind):
 
 
 def cvd_contrasts(fill, surround, text):
-    """{tür: (düğme/çevre, yazı/düğme)} üç renk körlüğü türü için."""
+    """{type: (button/environment, text/button)} for three types of color blindness."""
     return {k: (contrast(simulate_cvd(fill, k), simulate_cvd(surround, k)), contrast(simulate_cvd(text, k), simulate_cvd(fill, k))) for k in CVD}
 
 
@@ -105,11 +105,11 @@ def static_gates(html):
     size = len(html.encode())
     g["G1_boyut"] = (size <= MAX_BYTES, f"{size} bayt")
     cleaned = re.sub(r"https?://example\.com/store", "", html)
-    cleaned = re.sub(r"https?://www\.w3\.org/\d+/\w+", "", cleaned)  # svg/xlink ad alanları
+    cleaned = re.sub(r"https?://www\.w3\.org/\d+/\w+", "", cleaned)  # svg/xlink namespaces
     ext = re.findall(r"""(?:src|href)\s*=\s*["']\s*https?://[^"']+|url\(\s*["']?https?://|@import\s+["']?https?://|(?:fetch|XMLHttpRequest|WebSocket|import)\s*\(\s*["']https?://""", cleaned)
     g["G2s_harici_kaynak_yok"] = (not ext, f"{len(ext)} harici referans" if ext else "")
-    # takma ad (m = window.mraid; m.open(...)) kullanılabilir: yalnızca mraid'e atıf + bir .open( çağrısı ara;
-    # yetkili kapı dinamik olan G3d (tıklamada gerçek mraid.open çağrısı gözlenir)
+    # alias (m = window.mraid; m.open(...)) can be used: only mraid reference + search for one .open( call;
+    # the authoritative gate is dynamic G3d (real mraid.open call observed on click)
     g["G3s_mraid_open"] = (bool(re.search(r"\bmraid\b", html) and re.search(r"\.open\(", html)), "")
     g["G3s_ready_bekliyor"] = (bool(re.search(r"getState\(\)|addEventListener\(\s*['\"]ready", html)), "")
     uses_webgl = bool(re.search(r"webgl|WebGLRenderingContext", html, re.I))
@@ -157,30 +157,30 @@ def dynamic_gates(page_factory, html_path, orient):
         fill_for_text = bgcol if (bgcol and bga > 0.9) else fill
         c1 = contrast(fill, surround) if fill and surround else 0
         c2 = contrast(tcol, fill_for_text) if tcol and fill_for_text else 0
-        # eşik: WCAG büyük yazı ve arayüz bileşeni için 3:1 (CTA yazısı büyük/kalın). Başta yazı için 4.5 kullanmıştım;
-        # pilot sonuçlarını görünce 3.0'a çektim (not: eşik pilot verisine bakarak ayarlandı, README'de belirtilecek)
-        # G6 (net kusur): spike 002'de "düşük kontrast" sınıfının üst sınırı (buton/çevre <= 1.6) ve yazı/buton < 2.0.
-        # info_G6_siki: sıkı 3:1 (buton/çevre ve yazı/buton). Pilot koşudan sonra ikiye bölündü: 1.6-3.0 arası belirsiz
-        # bölge (spike 002'de de dışarıda bırakılmıştı); iki görünüm de raporlanır, eşiğe sonuçlara bakıp karar verilmez.
+        # threshold: 3:1 for WCAG large text and UI components (CTA text is large/bold). I initially used 4.5 for text;
+        # reduced to 3.0 after seeing pilot results (note: threshold set based on pilot data, will be specified in README)
+        # G6 (net defect): upper limit of "low contrast" class in spike 002 (button/surroundings <= 1.6) and text/button < 2.0.
+        # info_G6_siki: strict 3:1 (button/border and text/button). Split into two after pilot run: 1.6-3.0 is uncertain
+        # region (was also excluded in spike 002); both views are reported, decision is not made by looking at threshold results.
         res["G6_kontrast"] = (c1 >= 1.6 and c2 >= 2.0, f"buton/çevre {c1:.1f}, yazı/buton {c2:.1f}")
         res["info_G6_siki_3to1"] = (c1 >= 3.0 and c2 >= 3.0, "")
-        # G20 (bilgi): üç renk körlüğü türünde de CTA zemini çevresinden ve CTA yazısı zemininden ayırt edilebiliyor mu (G6'nın net-kusur eşikleriyle: 1.6 / 2.0)
+        # G20 (info): can the CTA background be distinguished from its surroundings and the CTA text from its background in all three types of color blindness (with G6 net-defect thresholds: 1.6 / 2.0)
         if fill and surround and tcol and fill_for_text:
             cv = cvd_contrasts(fill, surround, tcol) if fill_for_text == fill else {k: (a, contrast(simulate_cvd(tcol, k), simulate_cvd(fill_for_text, k))) for k, (a, _) in cvd_contrasts(fill, surround, tcol).items()}
             worst = min(cv.items(), key=lambda kv: min(kv[1][0] / 1.6, kv[1][1] / 2.0))
             res["info_G20_renk_koru"] = (all(a >= 1.6 and b >= 2.0 for a, b in cv.values()), f"en zayıf {worst[0]}: buton/çevre {worst[1][0]:.1f}, yazı/buton {worst[1][1]:.1f}")
         else:
             res["info_G20_renk_koru"] = (False, "renk ölçülemedi")
-        # G18 (bilgi): başlık/hook/CTA/skor metni kutusuna sığıyor mu ve ekran dışına taşmıyor mu (uzun çeviriler için)
+        # G18 (info): does title/hook/CTA/score text fit in the box and not overflow the screen (for long translations)
         over = page.evaluate("""() => { const bad=[]; for (const id of ['title','hook','cta','score']) { const e=document.getElementById(id); if(!e) continue;
             const r=e.getBoundingClientRect(); if (r.width<1) continue; if (e.scrollWidth > e.clientWidth+2 || e.scrollHeight > e.clientHeight+2 || r.left < -1 || r.right > innerWidth+1) bad.push(id); } return bad; }""")
         res["info_G18_metin_tasmiyor"] = (not over, ",".join(over))
 
-        # G12 (ses): ilk dokunuştan ÖNCE hiçbir Web Audio kaynağı başlamamalı ve oynayan ses/video öğesi olmamalı (eskiden yalnız medya öğesine bakılıyordu; oyunlar Web Audio kullanır)
+        # G12 (audio): no Web Audio source should start and no audio/video element should be playing BEFORE the first touch (previously only media elements were checked; games use Web Audio)
         aud0 = page.evaluate("window.__audioStarts||0")
         media0 = page.evaluate("Array.from(document.querySelectorAll('audio,video')).some(m=>!m.paused)")
         res["G12_ses_ilk_etkilesimde_sessiz"] = (aud0 == 0 and not media0, f"dokunuştan önce başlayan ses kaynağı={aud0}, oynayan medya öğesi={media0}")
-        # G10: ilk dokunuş CTA dışında bir yere; mağaza açılmamalı
+        # G10: first touch is somewhere other than CTA; store should not open
         tx, ty = vw * 0.5, min(vh * 0.3, y - 10) if y > 30 else vh * 0.3
         page.evaluate("window.__mraid.calls.length=0")
         url0 = page.url
@@ -188,9 +188,9 @@ def dynamic_gates(page_factory, html_path, orient):
         page.wait_for_timeout(350)
         n_open = page.evaluate("window.__mraid.calls.length")
         res["G10_ilk_dokunus"] = (n_open == 0 and page.url == url0, f"open={n_open}")
-        # oynanabilirlik (Gp, v2): boşta (dokunmadan) değişim tabanı ölç; sonra DOM'daki tıklanabilir öğelere ve
-        # ızgara noktalarına dokun (iki tur, sıralı oyunlar için). Girdiye tepki: DOM mutasyonu veya piksel değişimi
-        # boşta tabanını açıkça aşmalı. Otomatik animasyonlu oyunlar (runner) boşta da değiştiği için tabanla kıyaslanır.
+        # playability (Gp, v2): measure the change baseline when idle (without touching), then clickable elements in DOM and
+        # touch grid points (two turns, for sequential games). Input response: DOM mutation or pixel change
+        # must explicitly exceed the idle baseline. Since auto-animated games (runner) change when idle, they are compared with the baseline.
         small = lambda im: im.resize((max(vw // 2, 1), max(vh // 2, 1)))
         m0 = page.evaluate("window.__mut||0")
         i0 = small(Image.open(io.BytesIO(page.screenshot())))
@@ -206,7 +206,7 @@ def dynamic_gates(page_factory, html_path, orient):
               const s=getComputedStyle(e); if (s.pointerEvents==='none' || (e.closest && e.closest('#mute'))) continue; if (s.visibility==='hidden'||s.display==='none') continue;
               const tag=e.tagName.toLowerCase();
               const clickable = ['button','a','input','select','summary','canvas'].includes(tag) || e.getAttribute('role')==='button'
-                                || e.hasAttribute('onclick') || typeof e.onclick==='function' || s.cursor==='pointer' || s.cursor==='grab';  // grab: sürüklenen öğeler (2026-11-04)
+                                || e.hasAttribute('onclick') || typeof e.onclick==='function' || s.cursor==='pointer' || s.cursor==='grab';  // grab: draggable elements (2026-11-04)
               if (!clickable) continue;
               const key=Math.round(cx/8)+','+Math.round(cy/8); if (seen.has(key)) continue; seen.add(key);
               out.push([cx,cy]); if (out.length>=30) break; }
@@ -214,7 +214,7 @@ def dynamic_gates(page_factory, html_path, orient):
         grid = [(vw * gx, max(min(vh * gy, y - 8) if y > 20 else vh * gy, 5)) for gx in (0.2, 0.5, 0.8) for gy in (0.25, 0.4, 0.55)]
         pts = [tuple(c) for c in cands] + grid
         p_idle = page.evaluate(PTOP_JS)
-        ptop = [] if p_idle is not None else None            # otomatik animasyonlu oyun (runner): oyuncu dikeyde hareket ediyor mu? (boşta zeminde sabit)
+        ptop = [] if p_idle is not None else None            # auto-animated game (runner): is the player moving vertically? (stationary on ground when idle)
         m1 = page.evaluate("window.__mut||0")
         score0 = page.evaluate("(document.getElementById('score')||{}).textContent")
         t0 = time.time()
@@ -233,14 +233,14 @@ def dynamic_gates(page_factory, html_path, orient):
         expected_mut = idle_mut / 0.8 * dur
         reacts = (tap_mut > 1.5 * expected_mut + 3) or (tap_diff > 0.005 and tap_diff > 1.5 * idle_diff)
         if not reacts and page.evaluate("(document.getElementById('score')||{}).textContent") != score0:
-            reacts = True                                    # sürekli hareketli oyunlar (hedefler sürüklenir): dokunuş skoru değiştirdi = açık tepki
+            reacts = True                                    # continuous moving games (targets drift): touch changed score = clear response
         if not reacts and ptop:
-            reacts = (max(ptop + [p_idle]) - min(ptop + [p_idle])) > 6   # fiziksel tepki: dokunuşla oyuncu zıpladı
+            reacts = (max(ptop + [p_idle]) - min(ptop + [p_idle])) > 6   # physical response: player jumped with touch
         res["Gp_oynanabilir"] = (reacts, f"{len(cands)} öğe+9 ızgara; boşta mut={idle_mut} piksel=%{idle_diff * 100:.2f}; "
                                           f"dokunuşla mut={tap_mut} (beklenen {expected_mut:.0f}) piksel=%{tap_diff * 100:.2f}")
-        # G3 dinamik: CTA'ya dokununca mraid.open çağrılmalı
+        # G3 dynamic: mraid.open should be called when CTA is touched
         page.evaluate("window.__mraid.calls.length=0")
-        # oyun biterken CTA yer değiştirebilir (ortaya taşınır): dokunmadan hemen önce yeniden ölç (2026-11-04)
+        # CTA may move when the game ends (moved to center): re-measure just before touch (2026-11-04)
         page.wait_for_timeout(1200)
         cb = page.evaluate("() => { const r=document.getElementById('cta').getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]; }")
         page.touchscreen.tap(min(max(cb[0], 1), vw - 1), min(max(cb[1], 1), vh - 1))
@@ -254,14 +254,14 @@ def dynamic_gates(page_factory, html_path, orient):
     return res
 
 
-EXTRA_VIEWPORTS = [(320, 568), (768, 1024), (667, 375)]   # en küçük/eski telefon, tablet dikey, küçük yatay (maliyet: her boyut bir sayfa yükleme; 6 boyutta paket 2x yavaşladı)
+EXTRA_VIEWPORTS = [(320, 568), (768, 1024), (667, 375)]   # smallest/oldest phone, tablet vertical, small horizontal (cost: each size is a page load; the suite got 2x slower in 6 sizes)
 
 
 def viewport_gate(page_factory, html_path):
-    """G19 (bilgi): ana iki yönelim dışındaki ekran boyutlarında CTA çerçevede, örtülmemiş ve yeterince büyük mü; başlık/hook/CTA metni taşmıyor ve sayfa yatay kaydırılmıyor mu.
-    (ok, ayrıntı): ayrıntı başarısız boyutları ve nedenlerini söyler. TEK sayfa yeniden kullanılır (boyut değişir, yeniden yüklenir): bağlam açma maliyeti yok.
-    Çentik/güvenli alan SINANMAZ: sayfa `viewport-fit=cover` kullanmıyor, bu durumda tarayıcı/WebView içeriği güvenli alanın içine yerleştirir (taşma olmaz). Reklam SDK'sı
-    sayfayı `cover` ile zorlarsa bu kural değişir; o zaman `env(safe-area-inset-*)` boşlukları eklenmeli (bilinen sınır, gerçek cihazda doğrulanmadı)."""
+    """G19 (info): in screen sizes other than the two main orientations, is the CTA in frame, not obscured and large enough; does the title/hook/CTA text not overflow and is the page not horizontally scrollable.
+    (ok, detail): detail states failed sizes and reasons. SINGLE page is reused (size changes, reloads): no context opening cost.
+    Notch/safe area is NOT TESTED: the page does not use `viewport-fit=cover`, in which case the browser/WebView places content inside the safe area (no overflow). If the Ad SDK
+    forces the page with `cover`, this rule changes; in that case, `env(safe-area-inset-*)` paddings should be added (known limit, not verified on real device)."""
     bad = []
     page, errors, blocked, closer = page_factory(*EXTRA_VIEWPORTS[0])
     try:
@@ -328,5 +328,5 @@ def check_file(browser, html_path):
     out["flat"] = {k: bool(v[0]) for k, v in flat.items()}
     out["details"] = {k: v[1] for k, v in flat.items()}
     out["all_pass"] = all(v for k, v in out["flat"].items() if not k.startswith("info_"))
-    out["all_pass_strict"] = all(out["flat"].values())  # info_G6_siki_3to1 dahil
+    out["all_pass_strict"] = all(out["flat"].values())  # including info_G6_siki_3to1
     return out

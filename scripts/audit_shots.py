@@ -1,5 +1,5 @@
-"""Denetim: her oyun için dikey (başlangıç + birkaç dokunuştan sonra) ve yatay ekran görüntüsü, modül başına tek kontak sayfası.
-Kullanım: python scripts/audit_shots.py [stil]   Çıktı: runs/audit/<modül>.png"""
+"""Audit: vertical (start + after a few touches) and horizontal screenshot for each game, one contact page per module.
+Usage: python scripts/audit_shots.py [style]   Output: runs/audit/<module>.png"""
 import copy, sys
 from pathlib import Path
 from PIL import Image

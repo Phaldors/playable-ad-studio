@@ -1,4 +1,4 @@
-"""results.json -> results.md (tablolar + Wilson %95 aralıkları + dil kontrolü)."""
+"""results.json -> results.md (tables + Wilson 95% intervals + language check)."""
 import json
 import math
 import re

@@ -1,4 +1,4 @@
-"""Hook uyumu: yargıç vs insan. Kullanım: python analyze_hook.py [model]"""
+"""Hook alignment: judge vs human. Usage: python analyze_hook.py [model]"""
 import collections, json, math, sys
 from pathlib import Path
 HERE = Path(__file__).parent; DATA = HERE / "data"
@@ -28,7 +28,7 @@ h = [H[i]["hook_match"] for i in ids]; j = [MAP[J[i]["hook_match"]] for i in ids
 ag = sum(x == y for x, y in zip(h, j)); lo, hi = wilson(ag, len(ids)); maj = collections.Counter(h).most_common(1)[0]
 print(f"örnek {len(ids)}\nuyum (3 sınıf): {ag}/{len(ids)} = %{100*ag/len(ids):.0f} (GA %{100*lo:.0f}–%{100*hi:.0f}) | çoğunluk tabanı %{100*maj[1]/len(ids):.0f} ('{maj[0]}') | kappa {kappa(h, j):.2f}")
 print("karışıklık (insan→yargıç):", {f"{a}→{b}": n for (a, b), n in sorted(collections.Counter(zip(h, j)).items())})
-hb = [x != "evet" for x in h]; jb = [x != "evet" for x in j]   # ikili: "uyumsuz/belirsiz" mi
+hb = [x != "evet" for x in h]; jb = [x != "evet" for x in j]   # binary: is it "uyumsuz/belirsiz" (mismatched/unclear)
 tp = sum(a and b for a, b in zip(hb, jb)); fp = sum((not a) and b for a, b in zip(hb, jb)); fn = sum(a and (not b) for a, b in zip(hb, jb)); tn = sum((not a) and (not b) for a, b in zip(hb, jb))
 print(f"ikili (evet dışı = sorunlu): insanın sorunlu bulduğu {tp + fn} öğenin yargıç {tp}'ini yakaladı; yargıcın fazladan işaretlediği {fp}/{fp + tn}; kappa {kappa(hb, jb):.2f}")
 print("\nkaynak türüne göre (insan | yargıç):")

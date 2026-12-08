@@ -1,13 +1,12 @@
-"""Altın set örnekleri: anlamsal etiketleme için 60 örnek (+ ileride 15 tekrar). Kullanım: python build_items.py
+"""Gold set samples: 60 samples for semantic labeling (+ 15 repeats later). Usage: python build_items.py
 
-Her örnek: brief kartı + reklam (ilk kare ekran görüntüsü, oynanabilir HTML) + metinler. Kaynak türleri (etiketleyiciye gösterilmez):
-  natural        (20) spike 004'te gemma'nın yazdığı config, kendi brief'iyle
-  tone_swap      (15) aynı modülden başka brief'in config'i (hook/win/palet/emoji farklı), başlık ve CTA bu brief'inkiyle düzeltilmiş
-  hook_mismatch  (10) kendi config'i, ama hook başka bir modülün mekaniğini anlatıyor
-  brand_violation(10) kendi config'i, ama hook/win marka kuralındaki sözcüğü içeriyor (brand_rules boş olmayan brief'ler)
-  palette_swap   ( 5) kendi config'i, palet rastgele başka bir ön ayar (ton uyumsuzluğu olabilir)
-Çıktı: data/items_private.json (kaynak türleri dahil), data/items_public.json (sunucunun verdiği, kaynak türü yok), data/images/, data/html/
-"""
+Each sample: brief card + ad (first frame screenshot, playable HTML) + texts. Source types (not shown to annotator):
+  natural        (20) config written by gemma in spike 004, with its own brief
+  tone_swap      (15) config of another brief from the same module (hook/win/palette/emoji different), title and CTA corrected with this brief's
+  hook_mismatch  (10) its own config, but hook describes another module's mechanic
+  brand_violation(10) its own config, but hook contains the word from brand rules (briefs where brand_rules is not empty)
+  palette_swap   ( 5) its own config, palette is a random other preset (may have tone mismatch)
+Output: data/items_private.json (including source types), data/items_public.json (provided by server, no source type), data/images/, data/html/"""
 import copy
 import json
 import random
@@ -50,7 +49,7 @@ def add(kind, brief_id, cfg, note=""):
 
 for i in ids:
     add("natural", i, base_cfg(i))
-# tone_swap: aynı modül, başka brief
+# tone_swap: same module, different brief
 by_module = {}
 for i in ids:
     by_module.setdefault(briefs[i]["gold"], []).append(i)
@@ -87,7 +86,7 @@ with sync_playwright() as p:
     for n, it in enumerate(items, 1):
         iid = f"g{n:02d}"
         raw = {**it["cfg"], "seed": 1}
-        cfg, err = validate_config(raw)  # marka kuralı verilmez: ihlalli örnekler de render edilsin
+        cfg, err = validate_config(raw)  # no brand rule provided: produce violating examples as well
         assert not err, (iid, it["kind"], err)
         html = render_html(cfg)
         hp = DATA / "html" / f"{iid}.html"

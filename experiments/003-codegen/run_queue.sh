@@ -1,5 +1,5 @@
 #!/bin/bash
-# Spike 003 ek koşular: VLM test koşusu ve model indirmeleri bitince sırayla çalışır (GPU çakışması olmasın).
+# Spike 003 extra runs: runs sequentially after VLM test run and model downloads are finished (to avoid GPU conflict).
 cd "$(dirname "$0")" || exit 1
 PY=.venv/bin/python
 mkdir -p out
@@ -8,7 +8,7 @@ echo "[$(date +%H:%M)] bekleniyor: VLM test koşusu ve indirmeler"
 while pgrep -f "run_judge.py data test" >/dev/null || pgrep -f "ollama pull" >/dev/null; do sleep 30; done
 echo "[$(date +%H:%M)] başlıyor"
 
-# kimlik kaydı (Thinking/Instruct tuzağını tekrar yaşamamak için)
+# record the model identity (to avoid falling into the Thinking/Instruct trap again)
 for m in qwen3-coder:30b gpt-oss:20b qwen3:30b-a3b; do
   f="out/identity_$(echo "$m" | tr ':/' '__').txt"
   { echo "# $m  $(date)"; ollama list | grep -E "^NAME|^$m"; ollama show "$m"; } > "$f" 2>&1

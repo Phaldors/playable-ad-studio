@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import math
 
-A_FAST, A_TYP = 0.6, 1.0     # saniye / bilinçli eylem (varsayım)
-TARGET_S = 10.0              # ikinci el sektör bulgusu: 0-10 sn kısa playable (doğrulanmadı)
+A_FAST, A_TYP = 0.6, 1.0     # seconds / conscious action (assumption)
+TARGET_S = 10.0              # second-hand industry figure: 0-10 sec short playable (unverified)
 
 
 def _t(actions: float, waits: float) -> tuple[float, float]:
@@ -20,12 +20,12 @@ def _t(actions: float, waits: float) -> tuple[float, float]:
 
 def _tap_score(p, d):
     k = (d or [{}])[0]
-    pace = p["goal"] * k.get("spawn_ms", 1000) / 1000          # hedefler sırayla gelir: hız oyunun temposuyla sınırlı
+    pace = p["goal"] * k.get("spawn_ms", 1000) / 1000          # targets come in order: speed is limited by game tempo
     return (round(max(pace, p["goal"] * A_FAST), 1), round(max(pace, p["goal"] * A_TYP), 1))
 
 
 def _memory(p, d):
-    mism = math.ceil(p["pairs"] / 2)                           # varsayım: iki çiftte bir yanlış eşleşme
+    mism = math.ceil(p["pairs"] / 2)                           # assumption: one mismatch every two pairs
     return _t(2 * p["pairs"] + 2 * mism, p.get("peek_ms", 0) / 1000 + mism * p["flip_back_ms"] / 1000)
 
 
@@ -51,22 +51,22 @@ def _drag_drop(p, d):
 
 
 def _match3(p, d):
-    need = min(p["moves"], math.ceil(p["goal"] / 35))          # varsayım: ~35 puan / hamle
+    need = min(p["moves"], math.ceil(p["goal"] / 35))          # assumption: ~35 points / move
     return _t(need, 0.9 * need)
 
 
 def _bottle_sort(p, d):
-    moves = 2 * p["colors"] + 2                                 # varsayım: iyi oyuncu ~2 hamle / renk + 2
-    return _t(moves * 1.6, 0.6 * moves)                         # hamle = seç + dök (1.6 eylem)
+    moves = 2 * p["colors"] + 2                                 # assumption: good player ~2 moves / color + 2
+    return _t(moves * 1.6, 0.6 * moves)                         # move = select + pour (1.6 action)
 
 
 def _block_blast(p, d):
-    pieces = math.ceil(p["goal_lines"] * 2.2)                   # varsayım: satır başına ~2.2 parça
+    pieces = math.ceil(p["goal_lines"] * 2.2)                   # assumption: ~2.2 pieces per row
     return _t(pieces * 1.3, 0.6 * pieces)
 
 
 def _merge_up(p, d):
-    merges = max(2, 2 ** (p["target"] - 2))                     # varsayım: hedef seviyeye ~2^(hedef-2) birleştirme
+    merges = max(2, 2 ** (p["target"] - 2))                     # assumption: ~2^(target-2) merges to target level
     return _t(merges * 1.5, 0.4 * merges)
 
 
@@ -80,15 +80,15 @@ def _tap_away(p, d):
 
 
 def _odd_one(p, d):
-    return _t(p["rounds"] * 1.5, 0.5 * p["rounds"])             # 1.5 eylem: arama + dokunma; tur geçişi 0.5 sn
+    return _t(p["rounds"] * 1.5, 0.5 * p["rounds"])             # 1.5 action: search + touch; turn transition 0.5 sec
 
 
 def _gate_rush(p, d):
-    return _t(p["rows"], 0.5 * p["rows"] + 1.3)                 # satır geçişi + patron karşılaşması
+    return _t(p["rows"], 0.5 * p["rows"] + 1.3)                 # row transition + boss encounter
 
 
 def _draw_shield(p, d):
-    return _t(2, (p["count"] - 1) * p["gap_ms"] / 1000 + 0.35 + 2.4)   # çizim + tehlikelerin düşme programı; 2.4 sn = son tehlikenin düşüp kayması (gerçek botla ölçülerek düzeltildi: 1.6 sn 0.8 sn eksik kalıyordu)
+    return _t(2, (p["count"] - 1) * p["gap_ms"] / 1000 + 0.35 + 2.4)   # drawing + hazard fall schedule; 2.4 sec = last hazard falling and sliding (corrected by measuring with real bot: 1.6 sec was missing 0.8 sec)
 
 
 MODELS = {"tap_score": _tap_score, "memory": _memory, "catch": _catch, "sort": _sort, "runner": _runner, "drag_drop": _drag_drop, "match3": _match3, "bottle_sort": _bottle_sort,
@@ -96,7 +96,7 @@ MODELS = {"tap_score": _tap_score, "memory": _memory, "catch": _catch, "sort": _
 
 
 def estimate(cfg: dict) -> dict:
-    """{module, fast_s, typical_s, within_target (hızlı tahmin <= TARGET_S), note}. Model yoksa (yeni modül) None değerleri ve açık not."""
+    """{module, fast_s, typical_s, within_target (fast prediction <= TARGET_S), note}. If no model (new module), None values and an explicit note."""
     m = cfg["module"]
     f = MODELS.get(m)
     if f is None:

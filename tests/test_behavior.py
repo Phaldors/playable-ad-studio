@@ -1,4 +1,4 @@
-"""Oyun mantığı testleri (kapıların ölçmediği şeyler): gerçek dokunmatik sürükleme (G15), match-3 kuralları, sort, runner, catch."""
+"""Game logic tests (things gates do not measure): real touch drag (G15), match-3 rules, sort, runner, catch."""
 import pytest
 from playwright.sync_api import sync_playwright
 
@@ -65,7 +65,7 @@ def _g15_mutant(browser, tmp_path, module, old, new):
 
 
 def test_g15_catches_missing_touch_action(browser, tmp_path):
-    """Emülasyon bunu yakalamaz; gerçek telefonda sürükleme iptal olur. Hesaplanmış stil denetlenir."""
+    """Emulation does not catch this; dragging is canceled on a real phone. Calculated style is checked."""
     res = _g15_mutant(browser, tmp_path, "drag_drop", "touch-action:none;cursor:grab", "cursor:grab")
     assert not any(ok for ok, _ in res.values()) and "touch-action" in res["G15_touch_drag[p]"][1], res
 
@@ -198,18 +198,18 @@ def test_runner_tap_starts_game_and_jump_leaves_ground(open_ad):
 
 
 def test_tap_score_untouched_targets_expire(open_ad):
-    """Regresyon (2026-11-04): ilk 4 bekleyen hedef ilk dokunuştan sonra da sonsuza kadar kalıyordu; oyun fazla kolaydı."""
+    """Regression (2026-11-04): first 4 pending targets remained forever even after first touch; game was too easy."""
     page = open_ad("tap_score")[0]
-    page.evaluate("document.querySelector('.target').click()")      # hedefler sürükleniyor: Playwright "stable" bekleyip zaman aşımına uğrar
+    page.evaluate("document.querySelector('.target').click()")      # targets are dragging: Playwright waits for "stable" and times out
     page.wait_for_timeout(5000)
     ages = page.evaluate("[...document.querySelectorAll('.target:not(.pop)')].length")
-    # 5 sn sonra, hiç dokunmadan, hâlâ eski 4 hedef + yenileri olmamalı (yaşam 2 sn → en çok 2-3 hedef)
+    # after 5 sec, without any touch, there should still be no old 4 targets + new ones (life 2 sec → max 2-3 targets)
     assert ages <= 3, f"{ages} hedef ekranda kaldı"
 
 
 @pytest.mark.parametrize("module", list(EXAMPLES))
 def test_cta_stays_centered_in_frame_after_end(open_ad, module):
-    """Regresyon (2026-11-04): sort.css'in `shake` keyframes'i bitiş animasyonunu ezdi, CTA ekran dışına kaydı. Kapılar bitişten önce ölçtüğü için yakalamadı."""
+    """Regression (2026-11-04): sort.css `shake` keyframes overrode the end animation, CTA shifted off-screen. Not caught because the gates measured before the end."""
     page = open_ad(module, 262, 567)[0]
     page.evaluate("document.getElementById('cta').classList.add('pulse')")
     page.wait_for_timeout(1500)
@@ -219,10 +219,10 @@ def test_cta_stays_centered_in_frame_after_end(open_ad, module):
 
 @pytest.mark.parametrize("y_frac", [0.05, 0.80])
 def test_runner_jumps_when_tapping_outside_field(open_ad, y_frac):
-    """Regresyon (2026-11-05): zıplama yalnız #field'a dokunulunca çalışıyordu; ekranın alt (CTA çevresi) ve üst bölgesi zıplatmıyordu."""
+    """Regression (2026-11-05): jumping only worked when touching the #field; the bottom (around CTA) and top areas of the screen did not trigger jumps."""
     page, errors, _ = open_ad("runner")
-    page.touchscreen.tap(200, 300)           # oyunu başlat
-    page.wait_for_timeout(1300)               # inişi bekle
+    page.touchscreen.tap(200, 300)           # start the game
+    page.wait_for_timeout(1300)               # wait for descent
     base = page.evaluate("document.getElementById('rplayer').getBoundingClientRect().top")
     page.touchscreen.tap(195, 844 * y_frac)
     page.wait_for_timeout(250)
@@ -243,7 +243,7 @@ def test_runner_cta_tap_does_not_jump(open_ad):
 
 
 def test_runner_player_faces_right(open_ad):
-    """Oyuncu sağa koşar. Çizilmiş koşucu ikonu zaten sağa bakar (2026-11-05: emoji sola baktığı için çevriliyordu); yatay çevirme olmamalı (matrix a = +1), zıplarken de."""
+    """Player runs right. Drawn runner icon already faces right (2026-11-05: was flipped because emoji faced left); there should be no horizontal flip (matrix a = +1), even when jumping."""
     page, _, _ = open_ad("runner")
     def a():
         t = page.evaluate("getComputedStyle(document.getElementById('rplayer')).transform")
@@ -255,7 +255,7 @@ def test_runner_player_faces_right(open_ad):
 
 
 def _runner_apex_px(page):
-    """Zıpla ve en yüksek noktayı (zeminden px) ölç."""
+    """Jump and measure the highest point (px from ground)."""
     ground = page.evaluate("document.getElementById('rplayer').getBoundingClientRect().top")
     page.touchscreen.tap(195, 300)
     best = 0
@@ -266,7 +266,7 @@ def _runner_apex_px(page):
 
 
 def test_runner_jump_height_is_proportional_to_obstacles(open_ad):
-    """Regresyon (2026-11-05): zıplama alan yüksekliğinin %45'iydi (engelin ~4.7 katı, 'çok yukarı zıplıyor'). Şimdi engelin ~2.2 katı."""
+    """Regression (2026-11-05): jump height was 45% (approx. 4.7x the obstacle, 'jumps too high'). Now it is approx. 2.2x the obstacle."""
     page, _, cfg = open_ad("runner")
     vmin = page.evaluate("Math.min(innerWidth, innerHeight) / 100")
     biggest = max(k["size_vmin"] for k in cfg.model_dump()["difficulty"]) * vmin
@@ -275,8 +275,8 @@ def test_runner_jump_height_is_proportional_to_obstacles(open_ad):
 
 
 def test_runner_is_beatable_by_a_timing_bot_and_hitbox_is_tight(open_ad):
-    """Doğru zamanlı bot (engelin merkezi oyuncu merkezine jump_ms/2 kala zıplar: çarpışma penceresinin ortası zıplamanın tepesine denk gelir) tüm engelleri aşıp hedefe ulaşır.
-    Bot 15 ms'lik örneklemeyle çalıştığı için yüklü makinede zamanlaması kayabilir: sayfa yenilenip en çok 3 deneme yapılır (oyun kuralı değil, ölçüm gürültüsü)."""
+    """Timely bot (jumps when obstacle center is jump_ms/2 from player center: middle of collision window coincides with top of jump) clears all obstacles and reaches the target.
+    Since the bot runs with a 15 ms sampling, timing may drift on loaded machines: page is refreshed and up to 3 attempts are made (not a game rule, measurement noise)."""
     import time
     page, errors, cfg = open_ad("runner")
     m = cfg.model_dump()
@@ -286,7 +286,7 @@ def test_runner_is_beatable_by_a_timing_bot_and_hitbox_is_tight(open_ad):
         return {pc: (p.left + p.right) / 2, oc: o ? (o.left + o.right) / 2 : null, s: document.getElementById('score').textContent}; }"""
 
     def play():
-        page.touchscreen.tap(195, 300)           # başlat (ilk zıplama)
+        page.touchscreen.tap(195, 300)           # start (first jump)
         page.wait_for_timeout(1200)
         t_end = time.time() + 60
         while time.time() < t_end:
@@ -294,7 +294,7 @@ def test_runner_is_beatable_by_a_timing_bot_and_hitbox_is_tight(open_ad):
             if int(a["s"].split("/")[0]) >= goal:
                 break
             if page.evaluate("document.body.classList.contains('ended')"):
-                break                            # çarpıldı: bu deneme bitti
+                break                            # hit: this attempt is over
             if a["oc"] is None:
                 page.wait_for_timeout(15)
                 continue
@@ -321,11 +321,11 @@ def test_runner_is_beatable_by_a_timing_bot_and_hitbox_is_tight(open_ad):
 def test_runner_idle_player_gets_hit(open_ad):
     page, _, cfg = open_ad("runner")
     page.touchscreen.tap(195, 300)
-    page.wait_for_timeout(9000)               # bir daha zıplamadan engellerin geçmesini bekle
+    page.wait_for_timeout(9000)               # wait for obstacles to pass before jumping again
     assert page.evaluate("document.getElementById('score').textContent").startswith("0 /"), "zıplamayan oyuncu puan almamalı"
 
 
-# ---- bottle_sort (şişe/tüp ayıklama, magic sort tarzı) ----
+# ---- bottle_sort (bottle/tube sorting, magic sort style) ----
 def _bs_tap(page, i):
     r = page.evaluate(f"window.__ad.rect({i})")
     page.touchscreen.tap(r["x"], r["y"])
@@ -334,7 +334,7 @@ def _bs_tap(page, i):
 
 @pytest.mark.parametrize("vw,vh", [(390, 844), (844, 390)])
 def test_bottle_sort_solver_bot_wins_with_real_taps(open_ad, vw, vh):
-    """Çözücünün hamleleri gerçek dokunuşlarla oynanır: oyun kazanılır, CTA öne çıkar (bitiş efekti), puan N/N."""
+    """Solver moves are played with real touches: game won, CTA highlighted (end effect), score N/N."""
     page, errors, cfg = open_ad("bottle_sort", vw, vh)
     moves = page.evaluate("window.__ad.solve()")
     assert moves, "çözücü çözüm bulamadı"
@@ -352,7 +352,7 @@ def test_bottle_sort_solver_bot_wins_with_real_taps(open_ad, vw, vh):
 
 @pytest.mark.parametrize("colors,capacity,empty", [(3, 3, 1), (4, 4, 1), (5, 4, 1), (5, 4, 2), (3, 4, 2), (5, 3, 1)])
 def test_bottle_sort_generated_puzzles_are_solvable_and_deterministic(browser, tmp_path, colors, capacity, empty):
-    """Tohumdan üretilen her puzzle çözülebilir (çözücü bütçe içinde çözer), başlangıçta bitmemiş ve aynı tohum = aynı durum."""
+    """Every puzzle generated from a seed is solvable (solver solves within budget), initially unfinished, and same seed = same state."""
     import copy
     for seed in range(12):
         raw = copy.deepcopy(EXAMPLES["bottle_sort"])
@@ -377,23 +377,23 @@ def test_bottle_sort_generated_puzzles_are_solvable_and_deterministic(browser, t
 def test_bottle_sort_illegal_pour_and_selection(open_ad):
     page, errors, _ = open_ad("bottle_sort")
     tubes = page.evaluate("window.__ad.tubes()")
-    # üstleri farklı renkte iki dolu tüp bul: dökülemez
+    # find two full tubes with different colored tops: cannot be poured
     pair = next((i, j) for i in range(len(tubes)) for j in range(len(tubes)) if i != j and tubes[i] and tubes[j] and tubes[i][-1] != tubes[j][-1] and len(tubes[j]) == 4)
     _bs_tap(page, pair[0])
     assert page.evaluate("document.querySelectorAll('.btube.sel').length") == 1
     _bs_tap(page, pair[1])
     assert page.evaluate("window.__ad.tubes()") == tubes, "geçersiz hamle durumu değiştirdi"
     assert page.evaluate("window.__ad.moves()") == 0
-    _bs_tap(page, pair[1])  # seçim yeni tüpe geçmişti: aynı tüpe tekrar dokunmak seçimi kaldırır
+    _bs_tap(page, pair[1])  # selection moved to new tube: touching the same tube again removes selection
     assert page.evaluate("document.querySelectorAll('.btube.sel').length") == 0
     empty = next(i for i, t in enumerate(tubes) if not t)
-    _bs_tap(page, empty)    # boş tüp seçilemez
+    _bs_tap(page, empty)    # empty tube cannot be selected
     assert page.evaluate("document.querySelectorAll('.btube.sel').length") == 0
     assert not errors, errors
 
 
 def test_bottle_sort_deadlock_is_a_loss_with_crying_mascot_and_direct_cta_and_undo_works(browser, tmp_path):
-    """Çözümsüz duruma düşünce oyun kaybedilir: ağlayan üzgün maskot + CTA doğrudan bitiş ekranında (mağaza kendiliğinden açılmaz). Geri al düğmesi çıkmazdan önce çalışır."""
+    """The game is lost once the state is unsolvable: crying sad mascot + CTA directly on end screen (store does not open automatically). Undo button works before the dead end."""
     import copy
     raw = copy.deepcopy(EXAMPLES["bottle_sort"])
     raw["params"].update(colors=4, capacity=4, empty=1)
@@ -405,7 +405,7 @@ def test_bottle_sort_deadlock_is_a_loss_with_crying_mascot_and_direct_cta_and_un
     page.goto("file://" + str(f))
     b, p_, y, t = 0, 1, 2, 3
     s0 = [[b, b], [b, b, p_], [y, p_, p_], [t, t, t, t], [y, y, y, p_]]
-    # önce el ile geri al (çıkmaz olmayan hamle)
+    # first undo by hand (a move that is not a dead end)
     s2 = [[b, b], [b, b], [y, p_, p_, p_], [t, t, t, t], [y, y, y, p_]]
     page.evaluate("s => window.__ad.load(s)", s2)
     for i in (0, 1):
@@ -414,7 +414,7 @@ def test_bottle_sort_deadlock_is_a_loss_with_crying_mascot_and_direct_cta_and_un
     assert page.evaluate("window.__ad.tubes()") != s2
     page.click("#undo"); page.wait_for_timeout(100)
     assert page.evaluate("window.__ad.tubes()") == s2
-    # çıkmaz: kaybet
+    # dead end: loss
     page.evaluate("s => window.__ad.load(s)", s0)
     assert page.evaluate("window.__ad.solve()") is not None and not page.evaluate("window.__ad.deadlocked()")
     for i in (4, 2):
@@ -424,12 +424,12 @@ def test_bottle_sort_deadlock_is_a_loss_with_crying_mascot_and_direct_cta_and_un
     assert page.evaluate("document.body.classList.contains('lost') && document.body.classList.contains('ended')")
     assert page.evaluate("!!document.querySelector('#hero.sad.tryagain .ta-card')") and "No moves left" in page.evaluate("document.getElementById('hook').textContent")
     box = page.evaluate("(() => { const r = document.getElementById('cta').getBoundingClientRect(); return [r.top, r.height, innerHeight]; })()")
-    assert 0.3 * box[2] < box[0] + box[1] / 2 < 0.7 * box[2]                      # CTA ortada, doğrudan
+    assert 0.3 * box[2] < box[0] + box[1] / 2 < 0.7 * box[2]                      # CTA in center, direct
     c = page.evaluate("window.__ad.rect(0)")
     before = page.evaluate("window.__ad.tubes()")
     page.mouse.click(c["x"], c["y"]); page.wait_for_timeout(150)
-    assert page.evaluate("window.__ad.tubes()") == before                         # kaybettikten sonra tahta kilitli
-    assert page.evaluate("window.__mraid ? window.__mraid.calls.length : 0") == 0 if page.evaluate("!!window.__mraid") else True   # mağaza kendiliğinden açılmadı
+    assert page.evaluate("window.__ad.tubes()") == before                         # board locked after losing
+    assert page.evaluate("window.__mraid ? window.__mraid.calls.length : 0") == 0 if page.evaluate("!!window.__mraid") else True   # store did not open automatically
     page.close()
 
 

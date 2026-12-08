@@ -56,7 +56,7 @@ EXAMPLES = {
 }
 EXAMPLE = EXAMPLES["tap_score"]
 
-from .config import EXTERNAL as _EXTERNAL  # noqa: E402  (eklenti modüllerin örnekleri kapı testlerine otomatik girer)
+from .config import EXTERNAL as _EXTERNAL  # noqa: E402  (plugin module examples automatically enter gate tests)
 
 for _n, _sp in _EXTERNAL.items():
     if _sp.example:

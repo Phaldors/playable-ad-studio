@@ -1,4 +1,4 @@
-"""Üç koşu yan yana: tek kare / çok kare+cümle / çok kare cümlesiz. Aynı 42 öğe, aynı insan etiketi (hook_match)."""
+"""Three runs side-by-side: single frame / multi-frame+sentence / multi-frame without sentence. Same 42 items, same human label (hook_match)."""
 import collections, json, math
 from pathlib import Path
 HERE = Path(__file__).parent; DATA = HERE / "data"; M = "qwen3-vl_32b-instruct"

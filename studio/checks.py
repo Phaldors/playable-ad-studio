@@ -16,7 +16,7 @@ G15_MODULES = {"drag_drop", "catch"}
 
 
 def touch_drag(page, x0, y0, x1, y1, steps=8):
-    """Gerçek dokunma olayları (CDP): touchStart -> touchMove... -> touchEnd."""
+    """Real touch events (CDP): touchStart -> touchMove... -> touchEnd."""
     cdp = page.context.new_cdp_session(page)
     cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x0, "y": y0}]})
     for i in range(1, steps + 1):
@@ -27,7 +27,7 @@ def touch_drag(page, x0, y0, x1, y1, steps=8):
 
 
 def _touch_action_none(page, selector):
-    """Gerçek telefonda tarayıcı kaydırmayı devralıp sürüklemeyi iptal eder; emülasyon bunu yakalamaz, bu yüzden stil denetlenir."""
+    """On real phones, the browser takes over scrolling and cancels dragging; emulation does not catch this, so style is checked."""
     bad = page.evaluate("(sel) => Array.from(document.querySelectorAll(sel)).filter(e => getComputedStyle(e).touchAction !== 'none').length", selector)
     return bad == 0
 
@@ -36,13 +36,13 @@ def _g15_drag_drop(page):
     if not _touch_action_none(page, ".dpiece"):
         return False, "sürüklenen parçalarda touch-action:none yok (gerçek cihazda sürükleme iptal olur)"
     n = page.evaluate("window.__ad.n")
-    total = page.evaluate("window.__ad.total || window.__ad.n")      # yem parçalar (decoys) dahil toplam parça
+    total = page.evaluate("window.__ad.total || window.__ad.n")      # total pieces including decoys
     for i in range(total):
         sym = page.evaluate(f"window.__ad.sym({i})")
         j = next((k for k in range(n) if page.evaluate(f"window.__ad.slotSym({k})") == sym), None)
         if j is None:
             if total > n:
-                continue                                              # yem parça: hiçbir yuvaya uymaması beklenir
+                continue                                              # decoy piece: expected not to fit any slot
             return False, f"parça {i} için yuva yok"
         a, b = page.evaluate(f"window.__ad.rect({i})"), page.evaluate(f"window.__ad.slotRect({j})")
         touch_drag(page, a["x"], a["y"], b["x"], b["y"])
@@ -65,7 +65,7 @@ def _g15_catch(page):
 
 
 def check_g15(browser, html_path, module):
-    """{'G15_touch_drag[p]': (ok, detay), 'G15_touch_drag[l]': ...}; uygulanamayan modüllerde boş sözlük."""
+    """{'G15_touch_drag[p]': (ok, detail), 'G15_touch_drag[l]': ...}; empty dictionary for inapplicable modules."""
     if module not in G15_MODULES:
         return {}
     fn = {"drag_drop": _g15_drag_drop, "catch": _g15_catch}[module]
@@ -90,10 +90,10 @@ CONFIG_RE = re.compile(r'<script type="application/json" id="ad-config">(.*?)</s
 
 
 def check_g17(html, brand_rules=None):
-    """G17 config: gömülü config şemadan ve render öncesi kurallardan geçiyor, HTML config'ten birebir yeniden üretiliyor.
+    """G17 config: passes embedded config schema and pre-render rules, is reproduced exactly from HTML config.
 
-    Son koşul, HTML'in config dışında elle değiştirilmediğini (sürüklenme yok) ve config'in gerçekten oynanan oyunu
-    tanımladığını garanti eder. (ok, detay).
+    The last condition ensures that the HTML has not been manually modified outside of the config (no drift) and that the config truly defines the game being played.
+    (ok, detail).
     """
     m = CONFIG_RE.search(html)
     if not m:
@@ -111,14 +111,14 @@ def check_g17(html, brand_rules=None):
 
 
 def check_playable(browser, html_path, module, brand_rules=None):
-    """G1-G14 + G16 (CTA tıklamasında tam bir mraid.open) + G17 (config) + (varsa) G15. {'flat', 'details', 'ok', 'failed'}"""
+    """G1-G14 + G16 (full mraid.open on CTA click) + G17 (config) + (if any) G15. {'flat', 'details', 'ok', 'failed'}"""
     c = gates.check_file(browser, html_path)
     flat, details = {}, {}
     for k, v in c["flat"].items():
-        nk = k.replace("info_G3d_tek_cagri", "G16_tek_cagri")  # bilgi kapısı zorunlu kapıya yükseltildi
+        nk = k.replace("info_G3d_tek_cagri", "G16_tek_cagri")  # info gate promoted to a blocking gate
         flat[nk], details[nk] = v, c["details"].get(k)
     for k, (ok, detail) in check_g15(browser, html_path, module).items():
         flat[k], details[k] = ok, detail
     flat["G17_config"], details["G17_config"] = check_g17(Path(html_path).read_text(), brand_rules)
-    failed = [k for k, v in flat.items() if not v and not k.startswith("info_")]   # info_* bilgi kapısıdır (ör. sıkı 3:1 kontrast): rapora girer, üretimi durdurmaz
+    failed = [k for k, v in flat.items() if not v and not k.startswith("info_")]   # info_* is an info gate (e.g. tight 3:1 contrast): enters report, does not stop production
     return {"flat": flat, "details": details, "failed": failed, "ok": not failed}

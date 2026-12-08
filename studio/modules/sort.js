@@ -29,7 +29,7 @@
   field.appendChild(itemsBox); field.appendChild(binsBox);
   var order = []; for(var i = 0; i < P.count; i++){ order.push(i % 2); }
   for(var j = order.length - 1; j > 0; j--){ var k = Math.floor(rnd() * (j + 1)); var tmp = order[j]; order[j] = order[k]; order[k] = tmp; }
-  var size = Math.min(15 * vmin, 70);   // en büyük boyut: parçalar üst alana (yükseklik %56) satır satır sığmalı
+  var size = Math.min(15 * vmin, 70);   // largest size: parts must fit row by row in the upper area (height %56)
   (function(){ var fw0 = field.clientWidth, fh0 = field.clientHeight, g8 = 8, n0 = order.length;
     for(var z = Math.min(22 * vmin, 96); z > size; z -= 2){ var per = Math.max(1, Math.floor((fw0 * 0.92 + g8) / (z + g8))), rows = Math.ceil(n0 / per);
       if(rows * (z + g8) * 1.18 <= fh0 * 0.5){ size = z; break; } } })();

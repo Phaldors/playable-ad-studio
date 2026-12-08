@@ -1,4 +1,4 @@
-"""Stüdyo menüsü: üretim işleri (kuyruk, iptal, hata), brief doğrulaması, uçlar. Sahte hat kullanır (model/tarayıcı yok)."""
+"""Studio menu: production jobs (queue, cancel, error), brief validation, endpoints. Uses fake error (no model/browser)."""
 import importlib.util
 import json
 import shlex
@@ -65,9 +65,9 @@ def test_pages_and_static_endpoints(app):
     assert b"fonts.googleapis" not in urllib.request.urlopen(base + "/").read()
     o = get(base + "/api/options")
     assert set(o) == {"module", "visual_styles", "style", "scene", "font", "character"}
-    assert [m["id"] for m in o["module"]][:2] == ["tap_score", "memory"] and all(m["mechanic"] for m in o["module"])   # kayıt sisteminden: etiket + varsayılan mekanik
+    assert [m["id"] for m in o["module"]][:2] == ["tap_score", "memory"] and all(m["mechanic"] for m in o["module"])   # from the registry: tag + default mechanic
     assert len(o["visual_styles"]) >= 6 and all(v["words"] and "locks" in v for v in o["visual_styles"])
-    assert len(get(base + "/api/presets")) >= 12                                              # yerleşik örnekler; yerel eklenti modülleri sayıyı artırabilir
+    assert len(get(base + "/api/presets")) >= 12                                              # built-in examples; local plugin modules may increase the count
     s = get(base + "/api/status")
     assert {"ollama", "need", "running", "queued"} <= set(s)
 
@@ -89,7 +89,7 @@ def test_generate_runs_job_and_run_appears_with_config_summary(app):
     assert runs[0]["module"] == "bottle_sort" and runs[0]["style"] == "chunky" and runs[0]["scene"] == "space" and runs[0]["variants"] == 3 and runs[0]["passed"] == 3
     assert b"Rapor" in urllib.request.urlopen(f"{base}/run/{j['run_id']}/report.md").read()
     assert get(f"{base}/api/run/{j['run_id']}/brief")["game_name"] == "Test Game"
-    assert not any(x["id"] == "_jobs" for x in runs)                     # iş klasörü run sayılmaz
+    assert not any(x["id"] == "_jobs" for x in runs)                     # work folder does not count as run
 
 
 def test_invalid_brief_is_rejected_with_details(app):
@@ -101,7 +101,7 @@ def test_invalid_brief_is_rejected_with_details(app):
     code, r = post(base + "/api/generate", {"brief": {**BRIEF, "max_variants": 99}})
     assert code == 400
     code, r = post(base + "/api/generate", {"brief": BRIEF, "options": {"model": "x; rm -rf /"}})
-    assert code == 400 and "model" in r["error"]                          # komut enjeksiyonu engellenir
+    assert code == 400 and "model" in r["error"]                          # command injection is blocked
     assert get(base + "/api/jobs") == []
 
 
@@ -120,10 +120,10 @@ def test_queue_runs_one_at_a_time_and_cancel_works(app):
     j = get(f"{base}/api/job/{q1['id']}")
     assert j["status"] == "queued" and j["position"] == 1
     assert get(base + "/api/status")["queued"] == 1
-    assert post(base + f"/api/job/{q1['id']}/cancel")[1]["ok"] and get(f"{base}/api/job/{q1['id']}")["status"] == "cancelled"   # sıradaki iptal
-    assert post(base + f"/api/job/{slow['id']}/cancel")[1]["ok"]                                                                   # çalışan iptal (süreç öldürülür)
+    assert post(base + f"/api/job/{q1['id']}/cancel")[1]["ok"] and get(f"{base}/api/job/{q1['id']}")["status"] == "cancelled"   # cancel the queued one
+    assert post(base + f"/api/job/{slow['id']}/cancel")[1]["ok"]                                                                   # working cancellation (process is killed)
     assert wait(base, slow["id"], {"cancelled"})["status"] == "cancelled"
-    _, nxt = post(base + "/api/generate", {"brief": BRIEF})                                                                         # iptal sonrası hat serbest
+    _, nxt = post(base + "/api/generate", {"brief": BRIEF})                                                                         # queue is free after cancellation
     assert wait(base, nxt["id"], {"done"})["status"] == "done"
 
 
@@ -150,7 +150,7 @@ def test_interrupted_jobs_are_marked_on_restart(app, tmp_path):
 
 
 def test_concurrent_first_requests_create_a_single_manager_and_never_break(app):
-    """Regresyon (2026-11-05): sayfa açılışında /api/status ve /api/jobs eşzamanlı gelince iki iş yöneticisi doğuyor, yarım job.json ve KeyError('created') çıkıyordu."""
+    """Regression (2026-11-05): when /api/status and /api/jobs arrive simultaneously at page load, two job managers are born, resulting in half a job.json and KeyError('created')."""
     base, mod = app
     mod._MANAGER = None
     seen = []
@@ -161,7 +161,7 @@ def test_concurrent_first_requests_create_a_single_manager_and_never_break(app):
     _, r = post(base + "/api/generate", {"brief": {**BRIEF, "max_variants": 5}})
     bad = []
     t0 = time.time()
-    while time.time() - t0 < 4:                                            # iş çalışırken sürekli sorgula
+    while time.time() - t0 < 4:                                            # query continuously while job is running
         for u in (f"{base}/api/jobs", f"{base}/api/job/{r['id']}", f"{base}/api/status"):
             try:
                 json.load(urllib.request.urlopen(u))
@@ -174,11 +174,11 @@ def test_concurrent_first_requests_create_a_single_manager_and_never_break(app):
 
 
 def test_run_id_is_parsed_regardless_of_output_directory_name(tmp_path, monkeypatch):
-    """Regresyon (2026-11-05): run kimliği çıktı klasörünün 'runs' adında olmasına bağlıydı; başka adla başlatılan sunucuda başarılı iş 'hata' görünüyordu."""
+    """Regression (2026-11-05): run identity depended on the output folder being named 'runs'; successful jobs appeared as 'error' on servers started with another name."""
     monkeypatch.setenv("STUDIO_PIPELINE_CMD", FAKE)
     sys.path.insert(0, str(ROOT / "review"))
     import jobs
-    out = tmp_path / "benim klasörüm"                       # boşluklu ve 'runs' olmayan ad
+    out = tmp_path / "benim klasörüm"                       # name is empty or does not contain 'runs'
     out.mkdir()
     m = jobs.JobManager(out)
     j = m.submit(BRIEF, {})
@@ -199,7 +199,7 @@ def test_favicon_is_silent_and_final_log_is_complete(app):
     assert "Rapor:" in full["log"] and "[varyant] v02" in full["log"]
 
 
-# ---- varlık kütüphanesi uçları ----
+# ---- asset library endpoints ----
 def _raw_post(url, body: bytes):
     req = urllib.request.Request(url, body, {"Content-Type": "application/octet-stream"})
     try:
@@ -217,7 +217,7 @@ def test_asset_library_api_end_to_end(app, tmp_path, monkeypatch):
     roles = get(base + "/api/asset-roles")
     assert "character" in [r["id"] for r in roles["image_roles"]] and "win" in roles["audio_events"] and roles["moods"] == ["idle", "happy", "sad", "wow"]
     code, r = post(base + "/api/packs", {"name": "Acme Art", "owner": "Acme", "rights_confirmed": False})
-    assert code == 400 and "onaylamalısın" in r["error"]                       # haklar beyanı olmadan paket açılmaz
+    assert code == 400 and "onaylamalısın" in r["error"]                       # package is not opened without rights statement
     code, pk = post(base + "/api/packs", {"name": "Acme Art", "owner": "Acme", "rights_confirmed": True})
     assert code == 200
     b = io.BytesIO(); Image.new("RGBA", (50, 50), (255, 0, 0, 255)).save(b, "PNG")
@@ -244,7 +244,7 @@ def test_asset_library_api_end_to_end(app, tmp_path, monkeypatch):
 
 
 def test_home_ui_module_lock_style_describe_own_assets_and_loading_screen(app, tmp_path, monkeypatch):
-    """Arayüz: modül yalnız kilitli seçim (ya da kendin tarif et), görsel stil hazırları + kendin tarif et, paket yükleme/etiketleme, yükleme ekranı."""
+    """Interface: module is a locked choice only (or describe yourself), visual style presets + describe yourself, package loading/labeling, loading screen."""
     from PIL import Image
     from playwright.sync_api import sync_playwright
     from studio import assets as A
@@ -256,21 +256,21 @@ def test_home_ui_module_lock_style_describe_own_assets_and_loading_screen(app, t
         pg = b.new_page(viewport={"width": 1280, "height": 1100})
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "/?lang=tr#gen")                                                                     # Create sekmesi artık açılış sekmesi değil
+        pg.goto(base + "/?lang=tr#gen")                                                                     # Create tab is no longer the opening tab
         pg.wait_for_selector("#module option >> nth=1", state="attached")
         pg.click("#m-brief")                                                                                # Create opens in template mode; these checks are about the brief form
-        pg.wait_for_function("document.getElementById('modhint').innerText.includes('kilitli')")   # seçenekler yüklendikten sonra onModule() çalışır
-        assert not pg.is_visible("#core_mechanic")                                                # Studio v2: "kendin tarif et" seçeneği yok, form ilk modülle açılır
+        pg.wait_for_function("document.getElementById('modhint').innerText.includes('kilitli')")   # onModule() runs after options are loaded
+        assert not pg.is_visible("#core_mechanic")                                                # Studio v2: "describe yourself" option is missing, form opens with the first module
         assert pg.input_value("#module") == "tap_score"
         pg.select_option("#module", "match3")
         assert not pg.is_visible("#core_mechanic") and "kilitli" in pg.inner_text("#modhint")
-        setstyle = lambda v: pg.evaluate("v => { document.getElementById('vstyle').value = v; onStyle(); }", v)   # noqa: E731  (stil seçici Studio v2'de gizli kapsayıcıda)
+        setstyle = lambda v: pg.evaluate("v => { document.getElementById('vstyle').value = v; onStyle(); }", v)   # noqa: E731  (style selector is in hidden container in Studio v2)
         setstyle("candy")
         assert pg.evaluate("document.getElementById('vsWrap').style.display") == "none" and pg.input_value("#preferred_scene") == "candy" and pg.input_value("#preferred_font") == "rounded"
         setstyle("")
         assert pg.evaluate("document.getElementById('vsWrap').style.display") != "none"
         pg.evaluate("document.getElementById('visual_style').value = 'my own cozy look'")
-        # paket oluştur + yükle + etiketle
+        # create + load + tag pack
         pg.click("#t-assets")
         pg.click("#newpack summary")
         pg.fill("#np_name", "UI Pack"); pg.fill("#np_owner", "Acme")
@@ -284,11 +284,11 @@ def test_home_ui_module_lock_style_describe_own_assets_and_loading_screen(app, t
         assert pg.eval_on_selector_all(".asset select", "e => e.map(x => x.value)") == ["character"]
         pack = A.list_packs()[0]
         assert A.get_pack(pack["id"])["assets"][0]["tags"] == ["happy", "idle"]
-        # üret: gönderilen brief ve yükleme ekranı
+        # generate: provided brief and loading screen
         pg.click("#t-gen")
         for k, v in (("game_name", "UI Game"), ("cta_text", "GO"), ("genre", "puzzle"), ("audience", "all"), ("tone", "calm")):
             pg.fill("#" + k, v)
-        pg.evaluate("v => { document.getElementById('asset_pack').value = v; onPack(); }", pack["id"])   # Studio v2: paket seçici gizli kapsayıcıda
+        pg.evaluate("v => { document.getElementById('asset_pack').value = v; onPack(); }", pack["id"])   # Studio v2: package selector is in a hidden container
         pg.click("#go"); pg.wait_for_timeout(500)
         assert pg.is_visible("#loading") and "üretiliyor" in pg.inner_text("#ltitle")
         pg.wait_for_selector("#lbox.done", timeout=30000)
@@ -301,7 +301,7 @@ def test_home_ui_module_lock_style_describe_own_assets_and_loading_screen(app, t
 
 
 def test_home_ui_english_default_toggle_and_no_emoji(app):
-    """Site varsayılan İngilizce; EN/TR düğmesi dili değiştirir ve hatırlar; arayüzde emoji yok (tek ikon seti kararı); logo + favicon."""
+    """Site defaults to English; EN/TR button changes and remembers language; no emojis in UI (single icon set decision); logo + favicon."""
     from playwright.sync_api import sync_playwright
     base, _ = app
     with sync_playwright() as p:
@@ -317,13 +317,13 @@ def test_home_ui_english_default_toggle_and_no_emoji(app):
         assert not any("🔒" in o for o in opts) and any(o.strip() == "Match-3" for o in opts) and any(o.strip() == "Tube sort" for o in opts)
         pg.select_option("#module", "match3")
         assert "locked" in pg.inner_text("#modhint") and pg.inner_text("#modem") == ""
-        assert pg.eval_on_selector("header .brand svg.lg", "e => e.getBoundingClientRect().width > 0")                  # logo yüklendi
+        assert pg.eval_on_selector("header .brand svg.lg", "e => e.getBoundingClientRect().width > 0")                  # logo loaded
         assert base and pg.evaluate("fetch('/logo.svg').then(r => r.headers.get('content-type'))") == "image/svg+xml"
         pg.click("#l-tr")
         assert pg.inner_text("#t-gen") == "Üret" and "kilitli" in pg.inner_text("#modhint")
         assert any("Kilitli".lower() not in o.lower() and "Eşleştir" in o or "Match-3" in o for o in pg.eval_on_selector_all("#module option", "e => e.map(x => x.textContent)"))
         pg.reload(); pg.wait_for_selector("#module option >> nth=1", state="attached")
-        assert pg.inner_text("#t-gen") == "Üret"                                                   # tercih hatırlandı
+        assert pg.inner_text("#t-gen") == "Üret"                                                   # preference remembered
         pg.click("#l-en")
         assert pg.inner_text("#t-gen") == "Create"
         assert not errs, errs
@@ -331,7 +331,7 @@ def test_home_ui_english_default_toggle_and_no_emoji(app):
 
 
 def test_delete_run_moves_to_trash_and_disappears_from_lists(app):
-    """Eski üretimler listede üst üste yığılmasın: sil -> runs/_trash'e taşınır (kalıcı silme yok), listeden ve dışa aktarımdan çıkar."""
+    """Old runs should not pile up in the list: delete -> moved to runs/_trash (no permanent deletion), removed from list and export."""
     base, mod = app
     for rid in ("old-aaa111", "keep-bbb222"):
         d = mod.RUNS / rid
@@ -341,13 +341,13 @@ def test_delete_run_moves_to_trash_and_disappears_from_lists(app):
     code, r = post(base + "/api/run/old-aaa111/delete")
     assert code == 200 and r["ok"] and (mod.RUNS / "_trash" / r["trash"] / "manifest.json").exists()
     assert {x["id"] for x in get(base + "/api/runs")} == {"keep-bbb222"} and not (mod.RUNS / "old-aaa111").exists()
-    assert post(base + "/api/run/old-aaa111/delete")[0] == 404                   # ikinci kez: yok
-    assert post(base + "/api/run/..%2Fx/delete")[0] in (404, 400)                # yol geçişi yok
+    assert post(base + "/api/run/old-aaa111/delete")[0] == 404                   # second time: none
+    assert post(base + "/api/run/..%2Fx/delete")[0] in (404, 400)                # no path traversal
     assert (mod.RUNS / "keep-bbb222" / "manifest.json").exists()
 
 
 def test_preview_handles_run_without_variants_and_has_tablet_landscape_devices(app):
-    """Regresyon (2026-11-05): kapıda duran run'ın önizlemesi 404 veriyordu. Şimdi ana oyunu gösterir + neden; cihaz: telefon/tablet, dikey/yatay."""
+    """Regression (2026-11-05): preview of the run standing at the gate gave 404. Now shows main game + reason; device: phone/tablet, portrait/landscape."""
     from playwright.sync_api import sync_playwright
     base, mod = app
     d = mod.RUNS / "demo-aaa111"
@@ -366,17 +366,17 @@ def test_preview_handles_run_without_variants_and_has_tablet_landscape_devices(a
         assert pg.locator(".run").count() == 0                                                         # demo/test runs are hidden by default
         pg.uncheck("#runHideDemo")
         pg.wait_for_selector(".run")
-        pg.evaluate("preview('demo-aaa111')")                                                          # Studio kartı artık Project Studio'yu açar; önizleme modalı job listesinden ve yükleme ekranından açılır
+        pg.evaluate("preview('demo-aaa111')")                                                          # Studio card now opens Project Studio; preview modal opens from job list and loading screen
         pg.wait_for_selector("#pv")
-        pg.wait_for_function("document.getElementById('pv').srcdoc.includes('hello')")                  # önizleme fetch + srcdoc ile yüklenir (sandbox'lı iframe, src yok)
+        pg.wait_for_function("document.getElementById('pv').srcdoc.includes('hello')")                  # preview loaded with fetch + srcdoc (sandboxed iframe, no src)
         assert pg.get_attribute("#pv", "src") is None and pg.get_attribute("#pv", "sandbox") == "allow-scripts" and "G6_kontrast" in pg.inner_text("#mcontent")
         wh = lambda: pg.evaluate("(()=>{const r=document.getElementById('pwrap').getBoundingClientRect();return [r.width,r.height]})()")  # noqa: E731
-        w, h = wh(); assert h > w                                   # telefon dikey
-        pg.click('.devs button[data-d="pl"]'); pg.wait_for_timeout(450); w, h = wh(); assert w > h * 1.5   # telefon yatay
-        pg.click('.devs button[data-d="tl"]'); pg.wait_for_timeout(450); w, h = wh(); assert w > h        # tablet yatay
-        pg.click('.devs button[data-d="tp"]'); pg.wait_for_timeout(450); w, h = wh(); assert h > w        # tablet dikey
+        w, h = wh(); assert h > w                                   # phone portrait
+        pg.click('.devs button[data-d="pl"]'); pg.wait_for_timeout(450); w, h = wh(); assert w > h * 1.5   # phone landscape
+        pg.click('.devs button[data-d="tl"]'); pg.wait_for_timeout(450); w, h = wh(); assert w > h        # tablet landscape
+        pg.click('.devs button[data-d="tp"]'); pg.wait_for_timeout(450); w, h = wh(); assert h > w        # tablet portrait
         assert pg.evaluate("document.getElementById('pv').style.width") == "768px"
-        # inceleme sayfası: cihaz seçici
+        # review page: device selector
         d2 = mod.RUNS / "demo-aaa111"
         (d2 / "variants").mkdir()
         (d2 / "variants" / "v00.html").write_text("<body>v</body>")
@@ -392,13 +392,13 @@ def test_preview_handles_run_without_variants_and_has_tablet_landscape_devices(a
 
 
 def test_apply_revisions_endpoint_queues_a_revise_job_and_ui_reloads(app, monkeypatch):
-    """Revizyonları uygula: bekleyen revizyon yoksa 400; varsa kuyruğa iş girer, bitince run yeniden yüklenir."""
+    """Apply revisions: 400 if no pending revisions; if present, a job enters the queue, and the run is reloaded once finished."""
     monkeypatch.setenv("STUDIO_REVISE_CMD", f"{shlex.quote(sys.executable)} {shlex.quote(str(ROOT / 'tests' / 'fake_revise.py'))}")
     base, mod = app
     d = mod.RUNS / "rev-aaa111"
     d.mkdir()
     (d / "manifest.json").write_text(json.dumps({"brief": {"game_name": "Rev"}, "variants": [{"id": "v00", "ok": True, "axes": [], "failed": []}], "config": {}, "status": "ok", "module": "memory", "attempts": []}))
-    assert post(base + "/api/run/rev-aaa111/revise")[0] == 400                       # bekleyen yok
+    assert post(base + "/api/run/rev-aaa111/revise")[0] == 400                       # nothing pending
     (d / "decisions.jsonl").write_text(json.dumps({"variant": "v00", "decision": "revize", "revise_request": "v01'deki sesi kullan", "ts": "2026-11-05T10:00:00"}) + "\n")
     code, r = post(base + "/api/run/rev-aaa111/revise")
     assert code == 200 and r["ok"] and r["pending"] == 1
@@ -411,7 +411,7 @@ def test_apply_revisions_endpoint_queues_a_revise_job_and_ui_reloads(app, monkey
 
 
 def test_review_revise_needs_request_and_shows_apply_box_right_after_save(app):
-    """Regresyon (2026-11-05): istek yanlış kutuya (Not) yazılınca revizyon hiç görünmüyordu. Şimdi: istek zorunlu, Not doluysa istek sayılır, kayıttan hemen sonra 'Revizyonları uygula' kutusu çıkar."""
+    """Regression (2026-11-05): when request was written in the wrong box (Note), revision was never visible. Now: request is mandatory, if Note is filled it counts as a request, 'Apply Revisions' box appears immediately after recording."""
     from playwright.sync_api import sync_playwright
     base, mod = app
     d = mod.RUNS / "rv-aaa111"; (d / "variants").mkdir(parents=True)
@@ -423,8 +423,8 @@ def test_review_revise_needs_request_and_shows_apply_box_right_after_save(app):
         pg.click('label:has(input[name="d-v00"][value="revize"]) span')
         assert pg.is_visible("#r-v00")
         pg.click("#sb-v00"); pg.wait_for_timeout(200)
-        assert "first" in pg.inner_text("#re-v00") and not (d / "decisions.jsonl").exists()          # istek yok: kaydedilmez
-        pg.fill("#n-v00", "change the music")                                                          # yanlış kutu: not istek sayılır
+        assert "first" in pg.inner_text("#re-v00") and not (d / "decisions.jsonl").exists()          # no request: not saved
+        pg.fill("#n-v00", "change the music")                                                          # wrong box: the note counts as the request
         pg.click("#sb-v00"); pg.wait_for_selector("#revgo", timeout=5000)
         rec = json.loads((d / "decisions.jsonl").read_text().splitlines()[-1])
         assert rec["decision"] == "revize" and rec["revise_request"] == "change the music" and "1 revision" in pg.inner_text("#revwrap")
@@ -432,7 +432,7 @@ def test_review_revise_needs_request_and_shows_apply_box_right_after_save(app):
 
 
 def test_upload_staging_fills_role_and_tags_from_file_names(app, tmp_path, monkeypatch):
-    """Artist akışı kolaylığı: character__happy.png -> rol character + etiket happy; tile__group-a__cat.png -> tile + group-a, cat; pop.wav -> ses olayı pop."""
+    """Artist workflow ease: character__happy.png -> role character + label happy; tile__group-a__cat.png -> tile + group-a, cat; pop.wav -> sound event pop."""
     from PIL import Image
     from playwright.sync_api import sync_playwright
     from studio import assets as A
@@ -452,7 +452,7 @@ def test_upload_staging_fills_role_and_tags_from_file_names(app, tmp_path, monke
 
 
 def test_job_is_failed_when_the_pipeline_produced_no_playable(app, tmp_path, monkeypatch):
-    """Regresyon (2026-11-05): hat 0 koduyla çıkıp manifest.status=config_failed yazınca iş 'done' görünüyordu (arayüz 'Hazır!' deyip oyun yoktu)."""
+    """Regression (2026-11-05): when exiting with exit code 0 from the pipeline and manifest.status=config_failed, job appeared as 'done' (UI said 'Ready!' but no game existed)."""
     fake = tmp_path / "fail_pipeline.py"
     fake.write_text('''import json, sys
 from pathlib import Path

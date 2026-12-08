@@ -95,7 +95,7 @@ def test_catch_needs_keyframes():
 
 def test_runner_unjumpable_gap_rejected():
     raw = copy.deepcopy(EXAMPLES["runner"])
-    raw["difficulty"][0]["spawn_ms"] = 800  # jump_ms 650 + 200 = 850 gerekir
+    raw["difficulty"][0]["spawn_ms"] = 800  # jump_ms 650 + 200 = 850 is required
     cfg, err = validate_config(raw)
     assert cfg is None and any("cannot be jumped" in e for e in err)
 
@@ -121,7 +121,7 @@ def test_drag_drop_needs_distinct_emojis():
 
 
 def test_runner_rejects_too_narrow_jump_window():
-    """2026-11-05: zıplamanın güvenli penceresi çok dar (jump_ms kısa, engel büyük/yavaş) config'ler reddedilir; eski fizikte bazıları hiç geçilemiyordu."""
+    """2026-11-05: if the safe window for jumping is too narrow (jump_ms short, obstacle large/slow), configs are rejected; some were impossible to pass in old physics."""
     from studio.config import RUNNER_MIN_TOLERANCE_MS, runner_jump_tolerance_ms
     bad = copy.deepcopy(EXAMPLES["runner"])
     bad["params"]["jump_ms"] = 500

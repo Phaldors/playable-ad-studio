@@ -13,10 +13,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-EXT_DIR = Path(os.environ.get("STUDIO_EXT_DIR") or Path(__file__).parent / "ext_modules")   # testler geçici klasör kullanır
+EXT_DIR = Path(os.environ.get("STUDIO_EXT_DIR") or Path(__file__).parent / "ext_modules")   # tests use temporary folder
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{2,24}$")
 
-# yerleşik modüller: (menü etiketi, varsayılan mekanik tarifi: kullanıcı modülü kilitleyince brief'e yazılır)
+# built-in modules: (menu label, default mechanic recipe: written to brief when user module is locked)
 BUILTIN_INFO = {
     "tap_score": ("Dokun ve patlat", "Targets appear on screen and the player taps them to score before they vanish."),
     "memory": ("Hafıza eşleştirme", "Face-down cards; the player flips two at a time to find matching pairs and clear the board."),
@@ -28,7 +28,7 @@ BUILTIN_INFO = {
     "bottle_sort": ("Tüp ayıklama", "Colorful liquids are mixed in glass tubes. Tap a tube and then another tube to pour the top color, until every tube contains a single color."),
 }
 
-# Menü için oyuna uygun emoji ve İngilizce etiket (yerleşik modüller)
+# Game-appropriate emoji and English label for the menu (built-in modules)
 BUILTIN_EMOJI = {"tap_score": "👆", "memory": "🃏", "catch": "🧺", "sort": "🗂️", "runner": "🏃", "drag_drop": "🧩", "match3": "💎", "bottle_sort": "🧪"}
 BUILTIN_LABEL_EN = {"tap_score": "Tap & pop", "memory": "Memory match", "catch": "Catch", "sort": "Sort (two bins)", "runner": "Runner (jump)",
                     "drag_drop": "Drag & drop", "match3": "Match-3", "bottle_sort": "Tube sort"}
@@ -36,29 +36,29 @@ BUILTIN_LABEL_EN = {"tap_score": "Tap & pop", "memory": "Memory match", "catch":
 
 @dataclass
 class ModuleSpec:
-    name: str                                   # snake_case, klasör adıyla aynı
-    label: str                                  # menüde görünen Türkçe ad
-    doc: str                                    # LLM'e modülü anlatan tek cümle (İngilizce): hangi oyun, oyuncu ne yapar
-    default_mechanic: str                       # modül kilitlenince brief'e yazılan mekanik tarifi (İngilizce)
-    params: type                                # pydantic BaseModel: modüle özel parametreler
-    keyframe: type | None = None                # zorluk anahtar karesi modeli (yoksa None, difficulty boş olmalı)
-    example: dict | None = None                 # geçerli, tam AdConfig ham sözlüğü (kapı testleri bunu kullanır)
-    hooks: list = field(default_factory=list)   # varyantlar için kısa hook metinleri
-    rules: str = ""                             # LLM'e verilecek modül kuralları (İngilizce, tek paragraf)
-    variation: Callable | None = None           # (cfg: dict, axis: str, rng) -> bool ; True = ekseni sen uyguladın
-    validate: Callable | None = None            # (params: dict, difficulty: list) -> None ; geçersizse ValueError
+    name: str                                   # snake_case, same as folder name
+    label: str                                  # Turkish name visible in menu
+    doc: str                                    # Single sentence describing the module to the LLM (English): which game, what the player does
+    default_mechanic: str                       # mechanic description written to brief when module locks (English)
+    params: type                                # pydantic BaseModel: module-specific parameters
+    keyframe: type | None = None                # difficulty keyframe model (None if none, difficulty should be empty)
+    example: dict | None = None                 # valid, full AdConfig raw dictionary (gate tests use this)
+    hooks: list = field(default_factory=list)   # short hook texts for variants
+    rules: str = ""                             # Module rules to be given to the LLM (English, single paragraph)
+    variation: Callable | None = None           # (cfg: dict, axis: str, rng) -> bool ; True = you applied the axis
+    validate: Callable | None = None            # (params: dict, difficulty: list) -> None ; ValueError if invalid
     scale: Callable | None = None               # (cfg: dict, s: float) -> None ; template difficulty level: s < 1 easier, 1 unchanged, s > 1 harder
     dir: Path | None = None
-    emoji: str = "🎮"                              # menüde modülün simgesi
-    label_en: str = ""                             # İngilizce menü etiketi (boşsa label)
-    shipped: bool = False                         # projeyle gelen modül (menüde "eklenti" yazmaz)
+    emoji: str = "🎮"                              # module icon in menu
+    label_en: str = ""                             # English menu label (label if empty)
+    shipped: bool = False                         # module coming with the project (does not say "plugin" in the menu)
 
 
 LOAD_ERRORS: dict = {}
 
 
 def load_external(taken: set) -> dict:
-    """studio/ext_modules/*/module.py dosyalarını yükler. Hatalı eklenti sistemi bozmaz: LOAD_ERRORS'a yazılır ve atlanır."""
+    """Loads studio/ext_modules/*/module.py files. Faulty plugins do not break the system: written to LOAD_ERRORS and skipped."""
     specs: dict = {}
     if not EXT_DIR.exists():
         return specs
@@ -86,7 +86,7 @@ def load_external(taken: set) -> dict:
 
 
 def ext_signature() -> tuple:
-    """Eklenti klasörlerinin (module.py, <ad>.js, <ad>.css) değişme zamanları: sunucuyu yeniden başlatmadan yeni/değişen modülü fark etmek için."""
+    """Plugin folder (module.py, <name>.js, <name>.css) modification times: to detect new/changed modules without restarting the server."""
     sig = []
     if EXT_DIR.exists():
         for d in sorted(EXT_DIR.iterdir()):
@@ -100,7 +100,7 @@ def ext_signature() -> tuple:
 
 
 def menu(modules: dict, external: dict) -> list:
-    """Menü için modül listesi: [{id, label, mechanic, builtin}]. Sıra: yerleşikler, sonra eklentiler."""
+    """Module list for menu: [{id, label, mechanic, builtin}]. Order: built-ins, then plugins."""
     out = []
     for name in modules:
         if name in BUILTIN_INFO:

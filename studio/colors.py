@@ -12,18 +12,18 @@ def _hex(r, g, b):
 
 
 def shade(hex_color: str, dl: float, ds: float = 0.0) -> str:
-    """HSL açıklığını dl, doygunluğu ds kadar kaydır (örn. +0.2 daha parlak, -0.2 daha koyu)."""
+    """Shift HSL lightness by dl, saturation by ds (e.g., +0.2 brighter, -0.2 darker)."""
     r, g, b = _rgb(hex_color)
     h, l, s = colorsys.rgb_to_hls(r, g, b)
     return _hex(*colorsys.hls_to_rgb(h, max(0.0, min(1.0, l + dl)), max(0.0, min(1.0, s + ds))))
 
 
 def _jelly_vars(bg_hex: str) -> dict:
-    """`jelly` stili: tek canlı palet, tonu tema arka planından (marka rengi korunur); açık gökyüzü, doygun panel, koyu kontur."""
+    """`jelly` style: one vivid palette, hue from theme background (brand color preserved); light sky, saturated panel, dark contour."""
     import colorsys
     r, g, b = (int(bg_hex[i:i + 2], 16) / 255 for i in (1, 3, 5))
     h, _l, sat = colorsys.rgb_to_hls(r, g, b)
-    if sat < 0.15:                      # gri/siyah tema: yine canlı bir ton (mavi) kullan
+    if sat < 0.15:                      # gray/black theme: use a vibrant tone (blue) again
         h = 0.58
     def hx(hh, ss, ll):
         rr, gg, bb = colorsys.hls_to_rgb(hh % 1.0, ll, ss)
@@ -32,7 +32,7 @@ def _jelly_vars(bg_hex: str) -> dict:
 
 
 def derived_css(theme) -> str:
-    """:root içine eklenecek türetilmiş değişkenler. theme: Theme (bg, fg, accent, cta_bg, cta_fg)."""
+    """:root derived variables to be added. theme: Theme (bg, fg, accent, cta_bg, cta_fg)."""
     t = theme
     v = {
         "bg-hi": shade(t.bg, 0.08), "bg-lo": shade(t.bg, -0.09),
@@ -41,7 +41,7 @@ def derived_css(theme) -> str:
         "fg-lo": shade(t.fg, -0.12),
     }
     r, g, b = _rgb(t.fg)
-    lum = 0.2126 * r + 0.7152 * g + 0.0722 * b                       # açık yazı → koyu kontur, koyu yazı → açık kontur (okunurluk)
+    lum = 0.2126 * r + 0.7152 * g + 0.0722 * b                       # light text → dark contour, dark text → light contour (readability)
     v["title-stroke"] = "rgba(12,12,30,.7)" if lum > 0.5 else "rgba(255,255,255,.9)"
     v.update(_jelly_vars(t.bg))
     return ";".join(f"--{k}:{c}" for k, c in v.items())

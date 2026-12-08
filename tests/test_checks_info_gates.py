@@ -1,4 +1,4 @@
-"""Regresyon (2026-11-05): bilgi kapıları (info_*, ör. sıkı 3:1 kontrast) üretimi durdurmamalı; zorunlu kapılar durdurur."""
+"""Regression (2026-11-05): info gates (info_*, e.g., tight 3:1 contrast) should not stop production; mandatory gates do."""
 from studio import checks
 
 

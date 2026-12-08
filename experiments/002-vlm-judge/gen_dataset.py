@@ -1,19 +1,19 @@
-"""Spike 002 veri seti üreticisi.
+"""Spike 002 dataset generator.
 
-Etiketler öznel değil, ölçülebilir kurallardan gelir (WCAG kontrast oranı, boyut oranı,
-çerçeve içinde kalma, örtü). Belirsiz bölge (kontrast 2.0-3.0) bilerek dışarıda bırakılır.
+Labels are not subjective, they come from measurable rules (WCAG contrast ratio, size ratio,
+staying within frame, overlay). Ambiguous zone (contrast 2.0-3.0) is intentionally excluded.
 
-Sınıflar (cta_clear):
-  good_clear       True   büyük, yüksek kontrast
-  good_borderline  True   sınırda iyi: orta boyut / orta kontrast, ama kuralı geçer
-  low_contrast     False  buton arka planla neredeyse aynı renk
-  clipped          False  butonun en az %25'i çerçevenin dışında
-  tiny             False  çok küçük buton
-  covered          False  buton bir pencerenin altında
-  missing          False  buton yok
+Classes (cta_clear):
+  good_clear       True   large, high contrast
+  good_borderline  True   borderline good: medium size / medium contrast, but passes rule
+  low_contrast     False  button color almost same as background
+  clipped          False  at least 25% of button is outside the frame
+  tiny             False  very small button
+  covered          False  button is under a window
+  missing          False  button is missing
 
-Bölünme: dev (prompt geliştirme) ve test (dondurulmuş, prompt ayarında kullanılmaz).
-Kullanım: python gen_dataset.py <çıktı_klasörü> [dev_n_per_class] [test_n_per_class]
+Split: dev (prompt development) and test (frozen, not used for prompt tuning).
+Usage: python gen_dataset.py <output_folder> [dev_n_per_class] [test_n_per_class]
 """
 import colorsys
 import json
@@ -65,7 +65,7 @@ def best_text(fill):
 
 
 def pick_fill(rng, bg, lo, hi, tries=400):
-    """Arka planla kontrast oranı [lo, hi] aralığında bir dolgu rengi bul."""
+    """Find a fill color with a contrast ratio in the [lo, hi] range against the background."""
     for _ in range(tries):
         c = rand_color(rng)
         if lo <= contrast(c, bg) <= hi:
@@ -106,7 +106,7 @@ def build(cls, seed):
             meta.update(cta_clear=False, note="buton yok")
             return img, meta
 
-        # buton geometrisi
+        # button geometry
         if cls == "good_clear":
             wf, hf = rng.uniform(0.45, 0.70), rng.uniform(0.08, 0.12)
         elif cls == "good_borderline":
@@ -132,7 +132,7 @@ def build(cls, seed):
         box = (x1, y1, x1 + bw, y1 + bh)
         bg = bg_at(top, bottom, (box[1] + box[3]) // 2)
 
-        # renk
+        # color
         if cls == "low_contrast":
             fill = None
             for _ in range(300):
@@ -164,7 +164,7 @@ def build(cls, seed):
                fill=fg, anchor="mm")
 
         if cls == "covered":
-            # Buton benzeri değil, açık bir açılır pencere (modal): başlık, gri metin satırları, kapat işareti.
+            # Not button-like, an obvious popup (modal): title, gray text lines, close icon.
             card = [40, max(box[1] - 150, 120), W - 40, min(box[3] + 90, H - 20)]
             d.rounded_rectangle(card, 22, fill=(246, 246, 246), outline=(150, 150, 150), width=2)
             d.text((card[0] + 28, card[1] + 40), rng.choice(["Connection lost", "Update available", "Rate our game"]),

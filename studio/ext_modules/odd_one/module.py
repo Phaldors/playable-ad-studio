@@ -1,4 +1,4 @@
-"""Odd One Out (farklıyı bul): ızgarada hepsi aynı sembol, biri çok benzeyen başka bir sembol. Farklı olana dokun; yanlış dokunuş can götürür. Tur sayısı kadar bul, ızgara büyür."""
+"""Odd One Out: all same symbols in the grid, one is a very similar different symbol. Tap the different one; wrong tap loses life. Find as many as the number of rounds, grid grows."""
 from pydantic import BaseModel, Field, field_validator
 
 from studio.config import _check_emojis
@@ -6,11 +6,11 @@ from studio.registry import ModuleSpec
 
 
 class Params(BaseModel):
-    rounds: int = Field(ge=4, le=10)                          # kazanmak için bulunacak tur sayısı
-    lives: int = Field(ge=2, le=5)                            # yanlış dokunuş hakkı
-    start: int = Field(ge=3, le=4)                            # ilk turun ızgara kenarı (start x start)
-    max_side: int = Field(ge=4, le=6)                         # ızgara her iki turda bir büyür, en çok bu kenara kadar (yüksek = daha zor)
-    pairs: list[list[str]] = Field(min_length=2, max_length=5)  # her tur bir çift: [yaygın sembol, farklı sembol] (rastgele hangisi çoğunluk olur)
+    rounds: int = Field(ge=4, le=10)                          # number of rounds to find to win
+    lives: int = Field(ge=2, le=5)                            # allowed wrong taps
+    start: int = Field(ge=3, le=4)                            # first round grid edge (start x start)
+    max_side: int = Field(ge=4, le=6)                         # grid grows every two turns, up to this edge (higher = harder)
+    pairs: list[list[str]] = Field(min_length=2, max_length=5)  # each round is a pair: [common symbol, different symbol] (random which is majority)
 
     @field_validator("pairs")
     @classmethod

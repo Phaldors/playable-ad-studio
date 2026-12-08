@@ -1,6 +1,6 @@
-"""Test için sahte üretim hattı: studio.pipeline'ın günlük biçimini ve çıktı yapısını taklit eder (model/tarayıcı yok).
-Kullanım: python tests/fake_pipeline.py <brief.json> --out <runs> [--model M] [--judge-model M] [--no-judge]
-Brief game_name == "FAIL" ise hata verir; "SLOW" ise uzun bekler (iptal testi)."""
+"""Fake pipeline for testing: mimics the log format and output structure of studio.pipeline (no model/browser).
+Usage: python tests/fake_pipeline.py <brief.json> --out <runs> [--model M] [--judge-model M] [--no-judge]
+If Brief game_name == "FAIL" it errors; if "SLOW" it waits long (cancellation test)."""
 import argparse
 import hashlib
 import json

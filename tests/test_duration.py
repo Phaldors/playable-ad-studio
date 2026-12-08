@@ -1,6 +1,6 @@
-"""Süre modeli: her oyunun bir modeli olmalı (yeni oyun eklenince unutulmasın), yön/tutarlılık, ve üç yeni oyunda GERÇEK botla karşılaştırma.
-Bot karşılaştırması neyi doğrular: modelin OYUNUN ZORUNLU BEKLEMELERİNİ (geçişler, tehlike programı) doğru saydığını. İnsanın eylem başına 0.6/1.0 sn harcadığını
-DOĞRULAMAZ: bot aynı varsayımı gecikme olarak kullanır. Bu yüzden çıktı 'tahmin' olarak kalır."""
+"""Duration model: every game must have a model (don't forget when adding new games), direction/consistency, and comparison with REAL bot in three new games.
+What bot comparison validates: that the model correctly counts the GAME'S MANDATORY WAITS (transitions, hazard schedule). Human spends 0.6/1.0 sec per action
+DOES NOT VALIDATE: bot uses the same assumption as latency. Therefore, output remains a 'prediction'."""
 import copy
 import time
 
@@ -15,7 +15,7 @@ from studio.render import render_html
 
 
 def test_every_example_game_has_a_duration_model():
-    missing = sorted((set(EXAMPLES) & set(BUILTIN_INFO)) - set(MODELS))   # yerel (git-ignored) eklenti modülleri kapsam dışı
+    missing = sorted((set(EXAMPLES) & set(BUILTIN_INFO)) - set(MODELS))   # local (git-ignored) plugin modules are out of scope
     assert not missing, f"duration model missing for: {missing} (add one in studio/duration.py)"
 
 

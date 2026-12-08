@@ -1,4 +1,4 @@
-"""Sprite şeritleri (animasyonlu varlık): yükleme doğrulaması, eski paket özetinin değişmemesi, oyunda ilk dokunuştan sonra oynaması, azaltılmış hareket, kapılar."""
+"""Sprite strips (animated entity): loading validation, old package summary remains unchanged, plays after first touch in game, reduced movement, gates."""
 import copy
 import hashlib
 import io
@@ -58,7 +58,7 @@ def test_strip_is_stored_with_frames_and_fps():
                                     ({"frames": 4, "fps": 0}, "fps"), ({"frames": 4, "fps": 31}, "fps")])
 def test_invalid_strip_parameters_are_rejected(kw, msg):
     pid = new_pack()
-    data = strip(4) if kw.get("frames") != 3 else strip(4)               # 256 px / 3 bölünmez
+    data = strip(4) if kw.get("frames") != 3 else strip(4)               # 256 px / 3 indivisible
     with pytest.raises(assets.AssetError, match=msg):
         assets.add_image(pid, data, "item", **kw)
 
@@ -70,7 +70,7 @@ def test_tiny_frames_rejected():
 
 def test_large_strip_is_scaled_down_keeping_frame_divisibility():
     pid = new_pack()
-    a = assets.add_image(pid, strip(10, 600, 300), "item", frames=10)           # item sınırı 512: kare 600x300 -> ~512x256
+    a = assets.add_image(pid, strip(10, 600, 300), "item", frames=10)           # item limit 512: square 600x300 -> ~512x256
     assert a["w"] % 10 == 0 and a["fw"] <= 512 and a["h"] <= 512 and a["w"] // 10 == a["fw"]
 
 
@@ -80,7 +80,7 @@ def test_static_images_unchanged_and_pack_sha_ignores_frames_for_static_packs():
     assert "frames" not in a
     p = assets._read(pid)
     old = hashlib.sha256(json.dumps(sorted((x["id"], x["sha"], x["role"], tuple(x["tags"]), x["label"]) for x in p["assets"])).encode()).hexdigest()[:12]
-    assert assets.pack_sha(pid) == old                                         # eski paketlerin özeti (G17, kayıtlı run'lar) bozulmadı
+    assert assets.pack_sha(pid) == old                                         # summary of old packages (G17, recorded runs) is not corrupted
 
 
 def test_pack_sha_changes_when_frames_or_fps_change():
@@ -90,7 +90,7 @@ def test_pack_sha_changes_when_frames_or_fps_change():
     p = assets._read(pid); p["assets"][0]["fps"] = 12; assets._write(pid, p)
     s2 = assets.pack_sha(pid)
     p["assets"][0]["frames"] = 2; assets._write(pid, p)
-    assert len({s1, s2, assets.pack_sha(pid)}) == 3                          # fps ve kare sayısı özete girer: oyun değişirse G17 yakalar
+    assert len({s1, s2, assets.pack_sha(pid)}) == 3                          # fps and frame count enter the summary: if the game changes, G17 catches it
 
 
 def build_html(frames=4):
@@ -108,7 +108,7 @@ def test_sprites_render_paused_before_first_touch_and_play_after(browser):
     assert n >= 1
     assert pg.evaluate("getComputedStyle(document.querySelector('.spr')).animationPlayState") == "paused"
     a = pg.evaluate("getComputedStyle(document.querySelector('.spr')).backgroundPositionX"); pg.wait_for_timeout(500)
-    assert a == pg.evaluate("getComputedStyle(document.querySelector('.spr')).backgroundPositionX")      # boşta kare değişmiyor
+    assert a == pg.evaluate("getComputedStyle(document.querySelector('.spr')).backgroundPositionX")      # square does not change when idle
     pg.mouse.click(10, 10); pg.wait_for_timeout(200)
     assert pg.evaluate("document.body.classList.contains('jx-touched')")
     seen = set()
@@ -117,7 +117,7 @@ def test_sprites_render_paused_before_first_touch_and_play_after(browser):
         if el:
             seen.add(el)
         pg.wait_for_timeout(45)
-    assert len(seen) >= 2, seen                                                # dokunuştan sonra kareler ilerliyor
+    assert len(seen) >= 2, seen                                                # squares progress after touch
     pg.close()
 
 

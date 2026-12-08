@@ -7,14 +7,14 @@
   var W = field.clientWidth, H = field.clientHeight, U = Math.min(W, H);
   var heroR = U * 0.075, hr = U * 0.038, heroX = W / 2, heroY = H - heroR * 1.5 - 6, G = H * 1.0, E = 0.55, DT = 1 / 120, MAXT = 22;
 
-  // ---- tehlike planı: hepsi kahramana nişanlı (hiç çizmeden oynayan kaybeder); tohumdan önceden üretilir
+  // ---- hazard plan: all aimed at the hero (losing if played without drawing); pre-generated from seed
   var HZ = [];
   for(var i = 0; i < P.count; i++){
     var t0 = 0.35 + i * P.gap_ms / 1000, x0 = W * (0.1 + 0.8 * rnd()), y0 = -hr, off = (rnd() - 0.5) * heroR * 0.9, tf = Math.sqrt(2 * (heroY - y0) / G);
     HZ.push({ t0: t0, x: x0, y: y0, vx: (heroX + off - x0) / tf, vy: 0, st: 'wait', el: null, rot: i * 1.7 });
   }
 
-  // ---- görünüm
+  // ---- view
   var ink = document.createElement('canvas'); ink.className = 'ds-ink'; ink.width = W; ink.height = H; ink.style.touchAction = 'none'; field.appendChild(ink);
   var cx = ink.getContext('2d');
   var gr = document.createElement('div'); gr.className = 'ds-ground'; gr.style.cssText = 'width:' + (heroR * 3.2) + 'px;height:' + (heroR * 0.9) + 'px;left:' + (heroX - heroR * 1.6) + 'px;top:' + (heroY + heroR * 0.55) + 'px'; field.appendChild(gr);
@@ -23,11 +23,11 @@
   setHero('idle'); field.appendChild(hero);
   HZ.forEach(function(h, k){ var e = document.createElement('div'); e.className = 'ds-hz'; e.style.cssText = 'width:' + (hr * 2) + 'px;height:' + (hr * 2) + 'px;left:0;top:0;visibility:hidden'; e.innerHTML = (window.Assets && Assets.has('hazard')) ? Assets.img(Assets.pick('hazard', k)) : Icons.html(P.hazard[0], 10 + k); field.appendChild(e); h.el = e; });
   var bar = document.createElement('div'); bar.className = 'ds-bar'; bar.innerHTML = '<i></i>'; field.appendChild(bar); var barI = bar.firstChild;
-  // öğretici el için görünmez uç noktalar (çatı çizimi): yalnızca ilk çizgiden önce
+  // invisible endpoints for tutorial hand (roof drawing): only before the first line
   function anchor(x, y){ var a = document.createElement('div'); a.style.cssText = 'position:absolute;width:6px;height:6px;pointer-events:none;left:' + (x - 3) + 'px;top:' + (y - 3) + 'px'; field.appendChild(a); return a; }
   var A1 = anchor(heroX - W * 0.27, heroY - H * 0.2), A2 = anchor(heroX + W * 0.27, heroY - H * 0.2);
 
-  // ---- çizim
+  // ---- drawing
   var strokes = [], cur = null, inkLeft = P.ink / 100 * W, started = false, over = false, won = false, simT = 0, safe = 0, raf = 0, acc = 0, last = 0, manual = false;
   function redraw(){
     cx.clearRect(0, 0, W, H); cx.lineCap = 'round'; cx.lineJoin = 'round';
@@ -47,7 +47,7 @@
   function up(){ if(cur === null && !strokes.length){ return; } cur = null; if(!started){ start(); } }
   ink.addEventListener('pointerup', up); ink.addEventListener('pointercancel', up);
 
-  // ---- fizik (sabit adım, tohumlu: aynı config = aynı oyun)
+  // ---- physics (fixed step, seeded: same config = same game)
   function segs(){ var out = []; strokes.forEach(function(st){ for(var j = 1; j < st.length; j++){ out.push([st[j - 1], st[j]]); } if(st.length === 1){ out.push([st[0], [st[0][0] + 0.01, st[0][1]]]); } }); return out; }
   function closest(a, b, p){ var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0; return [a[0] + dx * t, a[1] + dy * t]; }
   function step(){
@@ -61,14 +61,14 @@
         if(d < hr){
           var nx = d ? dx / d : 0, ny = d ? dy / d : -1; h.x = c[0] + nx * hr; h.y = c[1] + ny * hr;
           var vn = h.vx * nx + h.vy * ny; if(vn < 0){ h.vx -= (1 + E) * vn * nx; h.vy -= (1 + E) * vn * ny; }
-          if(Math.abs(h.vx) < 8){ h.vx += (nx >= 0 ? 1 : -1) * 22; }                        // düz çizgide dengede kalmasın: hafif iter
+          if(Math.abs(h.vx) < 8){ h.vx += (nx >= 0 ? 1 : -1) * 22; }                        // do not stay balanced on a straight line: slight push
         }
       }
       if(Math.hypot(h.x - heroX, h.y - heroY) < hr + heroR * 0.85){ h.st = 'hit'; lose(); return; }
       if(h.y > heroY + heroR * 1.6 || h.x < -3 * hr || h.x > W + 3 * hr){ h.st = 'safe'; safe++; scoreEl.textContent = safe + ' / ' + P.count; var q = Art.at(h.el); Art.burst(q.x, q.y, { colors: ['#ffffff', '#ffd23f'], count: 6, size: 4, ring: hr }); h.el.style.visibility = 'hidden'; Sound.play('pop'); }
     });
     if(!over && safe >= P.count){ win(); }
-    else if(!over && simT > MAXT){ safe = P.count; scoreEl.textContent = safe + ' / ' + P.count; win(); }     // süre doldu: kalan tehlikeler çizgide takılı, kahraman sağ
+    else if(!over && simT > MAXT){ safe = P.count; scoreEl.textContent = safe + ' / ' + P.count; win(); }     // time expired: remaining hazards stuck on line, hero safe
   }
   function lose(){ if(over){ return; } over = true; setHero('sad'); hero.classList.add('hit'); Sound.play('error'); Art.shake(hero); setTimeout(function(){ Art.lose('Hero got hit!'); }, 350); }
   function win(){ if(over){ return; } over = true; won = true; setHero('happy'); hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); }

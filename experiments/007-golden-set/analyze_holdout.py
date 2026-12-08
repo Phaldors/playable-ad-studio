@@ -1,4 +1,4 @@
-"""Doğrulama (g43-g60): dondurulmuş çok kareli cümlesiz hakem vs insan hook_match; FREEZE.json'daki ÖNCEDEN YAZILMIŞ ölçütlere karşı."""
+"""Validation (g43-g60): frozen multi-frame judge without the extra sentence vs human hook_match; against PRE-WRITTEN criteria in FREEZE.json."""
 import collections, json, math
 from pathlib import Path
 HERE = Path(__file__).parent; DATA = HERE / "data"; M = "qwen3-vl_32b-instruct"

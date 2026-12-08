@@ -1,4 +1,4 @@
-"""Merge: aynı seviyeli iki öğeyi birleştirip üst seviye öğe üret; hedef seviyeye ulaş. Tahtadaki öğe sayısı sabit kalır (her birleştirmede yeni seviye-1 doğar); hamle limiti çözücü botla doğrulanır (JS)."""
+"""Merge: combine two items of the same level to produce a higher-level item; reach the target level. The number of items on the board remains constant (each merge creates a new level-1); move limit is verified with a solver bot (JS)."""
 from pydantic import BaseModel, Field, field_validator
 
 from studio.config import _check_emojis
@@ -8,10 +8,10 @@ from studio.registry import ModuleSpec
 class Params(BaseModel):
     cols: int = Field(ge=4, le=5)
     rows: int = Field(ge=4, le=5)
-    target: int = Field(ge=4, le=6)                          # ulaşılacak seviye (1 = en küçük)
-    items: int = Field(ge=6, le=10)                          # tahtadaki öğe sayısı (hep sabit)
-    slack: int = Field(ge=0, le=8)                           # botun gereken hamlesinin üstüne ek hamle (düşük = daha zor)
-    chain: list[str] = Field(min_length=4, max_length=6)     # seviye 1..target simgeleri (küçükten büyüğe)
+    target: int = Field(ge=4, le=6)                          # level to reach (1 = smallest)
+    items: int = Field(ge=6, le=10)                          # number of items on board (always constant)
+    slack: int = Field(ge=0, le=8)                           # extra move on top of bot's required move (low = harder)
+    chain: list[str] = Field(min_length=4, max_length=6)     # level 1..target icons (small to large)
     _c = field_validator("chain")(lambda cls, v: _check_emojis(v))
 
 

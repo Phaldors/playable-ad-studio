@@ -1,6 +1,6 @@
-"""Altın set etiketleme sunucusu (yalnız standart kütüphane). Kullanım: python label_server.py [port=8766]
-Etiketler labels/labels.jsonl dosyasına eklenir (aynı örnek için son kayıt geçerli, geçmiş korunur). LABELS_PATH ortam değişkeni yolu değiştirir.
-Faz 1: 60 örnek. Faz 2 (tekrar, test-retest): faz 1 bittikten 7 gün sonra açılır, 15 örnek yeniden sorulur."""
+"""Gold set labeling server (standard library only). Usage: python label_server.py [port=8766]
+Labels are added to labels/labels.jsonl file (last record for the same sample is valid, history is preserved). LABELS_PATH environment variable changes the path.
+Phase 1: 60 samples. Phase 2 (repeat, test-retest): opens 7 days after phase 1 ends, 15 samples are re-asked."""
 import json
 import os
 import random
@@ -16,9 +16,9 @@ DATA = HERE / "data"
 LABELS = Path(os.environ.get("LABELS_PATH", HERE / "labels" / "labels.jsonl"))
 RETEST_DAYS = int(os.environ.get("RETEST_DAYS", "7"))
 RETEST_N = 15
-HM = LABELS.parent / "hook_match.jsonl"   # hook–oyun uyumu: ana şemadan ayrı tek soru (2026-11-05)
+HM = LABELS.parent / "hook_match.jsonl"   # hook–game alignment: single question separate from main schema (2026-11-05)
 HM_ENUM = {"evet", "kismen", "hayir"}
-AUDIT = LABELS.parent / "audit_round.jsonl"   # etiket denetim turu (kör yeniden etiketleme); ana etiketlere dokunmaz
+AUDIT = LABELS.parent / "audit_round.jsonl"   # label audit round (blind relabeling); does not touch main labels
 AUDIT_SET = LABELS.parent / "audit_set.json"
 
 
@@ -47,7 +47,7 @@ ENUMS = {"hook_clear": {"evet", "kismen", "hayir"}, "tone_fit": {"evet", "kismen
 def items():
     pub = json.loads((DATA / "items_public.json").read_text())
     for it in pub:
-        it["ad"].pop("module", None)  # mekanik adı gösterilmez: etiketleyici ekrandan/oynayarak anlamalı
+        it["ad"].pop("module", None)  # mechanic name is not shown: labeler must understand from screen/play
     return pub
 
 
@@ -103,13 +103,13 @@ class H(BaseHTTPRequestHandler):
         if p == "/audit":
             return self._send(200, (HERE / "audit_ui.html").read_bytes(), "text/html")
         if p == "/api/audit/state":
-            order = json.loads(AUDIT_SET.read_text())["order"]   # yalnız karışık sıra; kaynak/neden bilgisi sunulmaz
+            order = json.loads(AUDIT_SET.read_text())["order"]   # only shuffled order; source/reason info is not provided
             return self._send(200, {"order": order, "total": len(order), "labeled": {k: 1 for k in audit_latest()}, "locked": None})
         if p == "/hook":
             return self._send(200, (HERE / "hook_ui.html").read_bytes(), "text/html")
         if p == "/api/hm/state":
             ids = [i for i in latest(read_labels(), 1)]
-            order = random.Random(23).sample(ids, len(ids))  # kaynak türünden bağımsız, sabit karışık sıra
+            order = random.Random(23).sample(ids, len(ids))  # fixed shuffled order, independent of source type
             return self._send(200, {"order": order, "total": len(order), "labeled": {k: 1 for k in hm_latest()}})
         if p == "/api/state":
             phase = int(dict(x.split("=") for x in u.query.split("&") if "=" in x).get("phase", 1))

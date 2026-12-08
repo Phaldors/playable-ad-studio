@@ -1,5 +1,5 @@
-"""Gate Rush (kapı seç): kalabalığın önüne her satırda iki kapı gelir (+, ×, −, ÷). Birini seç, kalabalık değişir. Son satırdan sonra patron çıkar: kalabalık patrondan büyükse kazanırsın.
-Zorluk simülasyonla ayarlanır: tüm 2^rows yol hesaplanır, en iyi yol patronu yener, rastgele seçimle kazanma olasılığı sınırlıdır (bkz. gate_rush.js `gen`)."""
+"""Gate Rush (select gate): two gates appear before the crowd in every row (+, ×, −, ÷). Select one, the crowd changes. After the last row, the boss appears: if the crowd is larger than the boss, you win.
+Difficulty is set via simulation: all 2^rows paths are calculated, the best path defeats the boss, winning probability with random selection is limited (see gate_rush.js `gen`)."""
 from pydantic import BaseModel, Field, field_validator
 
 from studio.config import _check_emojis
@@ -7,12 +7,12 @@ from studio.registry import ModuleSpec
 
 
 class Params(BaseModel):
-    rows: int = Field(ge=3, le=6)                          # kapı satırı sayısı (her satırda 2 kapı)
-    start: int = Field(ge=3, le=30)                        # başlangıç kalabalığı
-    boss: float = Field(ge=0.5, le=0.95)                   # patron gücü: en iyi yolla ulaşılabilecek kalabalığın bu oranı (yüksek = daha zor)
-    mul: bool = True                                       # × ve ÷ kapıları var mı (kapalıysa yalnız + ve −)
-    emoji: list[str] = Field(min_length=1, max_length=1)   # kalabalığı oluşturan sembol (tek emoji)
-    boss_emoji: list[str] = Field(default=["🐻"], min_length=1, max_length=1)   # patron sembolü (tek emoji; çizili ikon seti dışındakiler reddedilir)
+    rows: int = Field(ge=3, le=6)                          # number of gate rows (2 gates per row)
+    start: int = Field(ge=3, le=30)                        # starting crowd
+    boss: float = Field(ge=0.5, le=0.95)                   # boss power: as a ratio of the crowd reachable by the best path (high = harder)
+    mul: bool = True                                       # are there × and ÷ gates (if closed, only + and −)
+    emoji: list[str] = Field(min_length=1, max_length=1)   # symbol creating the crowd (single emoji)
+    boss_emoji: list[str] = Field(default=["🐻"], min_length=1, max_length=1)   # boss symbol (single emoji; those outside the outlined icon set are rejected)
     _e = field_validator("emoji", "boss_emoji")(lambda cls, v: _check_emojis(v))
 
 

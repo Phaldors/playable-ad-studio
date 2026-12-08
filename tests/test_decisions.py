@@ -1,4 +1,4 @@
-"""İnsan kararı raporu: son karar sayılır, aralıklar ve 'yetersiz veri' kuralı."""
+"""Human decision report: near final decision, ranges and 'insufficient data' rule."""
 import json
 
 import pytest
@@ -58,7 +58,7 @@ def test_wilson_known_value_and_empty():
 
 
 def test_real_runs_report_runs(tmp_path):
-    # Gerçek çalışma dizininde de çökmeden çalışır (varsa)
+    # Runs without crashing in the real working directory as well (if any)
     from pathlib import Path
     runs = Path(__file__).resolve().parents[1] / "runs"
     if runs.exists():

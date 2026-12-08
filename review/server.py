@@ -35,7 +35,7 @@ VAR_RE = re.compile(r"^v\d{2,3}$")
 DECISIONS = {"kabul", "revize", "ret"}
 MAX_CONFIG_BYTES = 4_000_000
 STATIC_MODULES = ["tap_score", "memory", "catch", "sort", "runner", "drag_drop", "match3", "bottle_sort"]
-VISUAL_STYLES = [   # görsel stil hazırları: stil kelimeleri (LLM'e) + önerilen kilitler. Şirket adı yok: tarz kelimelerle tarif edilir.
+VISUAL_STYLES = [   # visual style presets: style words (to LLM) + suggested keys. No company name: described with style words.
     {"id": "glossy", "label": "Zengin ve parlak (mücevher, altın çerçeve)", "label_en": "Rich & glossy (jewels, gold trim)", "words": "rich glossy jewels, gold trim, deep gradients, polished and premium",
      "locks": {"preferred_style": "polished", "preferred_font": "fantasy", "preferred_scene": "castle"}},
     {"id": "hypercasual", "label": "Kalın konturlu hyper-casual", "label_en": "Bold-outline hyper-casual", "words": "bold outlined hyper-casual, thick dark outlines, bright and squishy",
@@ -56,7 +56,7 @@ _MLOCK = threading.Lock()
 
 
 def options():
-    """Menü seçenekleri. Modül listesi kayıt sisteminden gelir (yeni eklenen modüller kendiliğinden görünür); venv dışında statik yedek."""
+    """Menu options. Module list comes from the registration system (newly added modules are visible automatically); static backup outside venv."""
     try:
         from studio import registry
         from studio.config import EXTERNAL, MODULES, reload_if_changed
@@ -68,7 +68,7 @@ def options():
 
 
 def manager():
-    """Tek iş yöneticisi (eşzamanlı ilk istekler iki yönetici yaratmasın diye kilitli)."""
+    """Single job manager (locked so concurrent first requests do not create two managers)."""
     global _MANAGER
     with _MLOCK:
         if _MANAGER is None or _MANAGER.runs != RUNS:
@@ -77,7 +77,7 @@ def manager():
 
 
 def validate_brief(raw):
-    """(brief_dict, hatalar). studio.brief varsa tam doğrulama (pydantic), yoksa temel denetim."""
+    """(brief_dict, errors). full validation (pydantic) if studio.brief exists, otherwise basic check."""
     if not isinstance(raw, dict):
         return None, ["brief nesne olmalı"]
     try:
@@ -223,8 +223,8 @@ class H(PackRoutes, BaseHTTPRequestHandler):
     # --- plumbing -------------------------------------------------------------
 
     def _guard(self) -> bool:
-        """Yerel sunucuya başka bir web sitesinin erişmesini engeller (CSRF ve DNS rebinding): Host yalnızca bu sunucunun adresi, Origin varsa aynı kaynak,
-        durum değiştiren isteklerde tarayıcı 'cross-site' diyorsa red. Sunucu yalnız 127.0.0.1'de dinler; bu denetim tarayıcı üzerinden gelen saldırıyı kapatır."""
+        """Prevents other websites from accessing the local server (CSRF and DNS rebinding): Host must be this server's address, Origin must be the same source if present,
+        reject if the browser says 'cross-site' in state-changing requests. Server listens only on 127.0.0.1; this check closes attacks coming via the browser."""
         port = self.server.server_address[1]
         hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
         hosts |= {f"{n.strip().lower()}:{port}" for n in os.environ.get("STUDIO_ALLOWED_HOSTS", "").split(",") if n.strip()}   # Docker: the n8n container calls "studio:8767"
@@ -243,10 +243,10 @@ class H(PackRoutes, BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith("text") or ctype == "application/json" else ""))
         self.send_header("Content-Length", str(len(b)))
         self.send_header("X-Content-Type-Options", "nosniff")
-        if sandbox:                                            # üretilen playable stüdyonun kaynağına erişemez (betik çalışır, aynı kaynak/çerez/API yok)
+        if sandbox:                                            # generated playable cannot access studio source (script runs, no same-origin/cookie/API)
             self.send_header("Content-Security-Policy", "sandbox allow-scripts")
         if ctype in ("text/html", "text/css", "text/javascript"):
-            self.send_header("Cache-Control", "no-store")      # arayüz güncellemeleri hemen görünsün (eski önbellek kalmasın)
+            self.send_header("Cache-Control", "no-store")      # interface updates should be visible immediately (no stale cache)
         self.end_headers()
         self.wfile.write(b)
 
@@ -600,7 +600,7 @@ class H(PackRoutes, BaseHTTPRequestHandler):
         return self._send_file(data, "application/zip", filename=f"{d.name}_approved_{network}.zip")
 
     def _ab_zip(self, rid):
-        """Seçili run'ın ana config'inden tek-eksenli A/B paketi (zip). Kapı denetimi yok (yavaş): isteyen `python -m studio.ab <run> --check` çalıştırır."""
+        """Single-axis A/B package (zip) from the selected run's main config. No gate check (slow): those who want it run `python -m studio.ab <run> --check`."""
         d = run_dir(rid)
         if not d:
             return self._not_found()

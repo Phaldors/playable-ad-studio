@@ -1,4 +1,4 @@
-"""Hat yeniden başlatma: hakem ortada çökerse işlenen varyantlar kaybolmaz; --resume yalnız eksikleri yargılar. Hakem/tarayıcı sahtedir."""
+"""Restart after errors: if the judge crashes in the middle, processed variants are not lost; --resume only judges the missing ones. Judge/browser is mocked."""
 import json
 import sys
 from pathlib import Path
@@ -13,7 +13,7 @@ from studio.orchestrator import run  # noqa: E402
 
 
 class Boom(BaseException):
-    """Süreç ölümünü taklit eder (Exception'ı yakalayan kodun yakalayamayacağı bir şey)."""
+    """Simulates process death (something code catching Exception cannot catch)."""
 
 
 class _Br:
@@ -58,17 +58,17 @@ def _judge(calls, fail_at=None, error_at=None):
 
 def test_progress_is_saved_and_resume_skips_finished_variants(run_dir, monkeypatch):
     calls = []
-    monkeypatch.setattr(review_prep, "judge_hook", _judge(calls, fail_at=2))      # 2. varyantta süreç ölür
+    monkeypatch.setattr(review_prep, "judge_hook", _judge(calls, fail_at=2))      # 2. process dies in variant 2
     with pytest.raises(Boom):
         review_prep.prepare(run_dir, judge=True, model="m")
     part = json.loads((run_dir / "review" / "review.json").read_text())
-    assert part["complete"] is False and len(part["variants"]) == 1               # ilk varyant kaybolmadı
+    assert part["complete"] is False and len(part["variants"]) == 1               # first variant not lost
     calls.clear()
     monkeypatch.setattr(review_prep, "judge_hook", _judge(calls))
     out = review_prep.prepare(run_dir, judge=True, model="m", resume=True)
     n = len(json.loads((run_dir / "manifest.json").read_text())["variants"])
     assert out["complete"] is True and len(out["variants"]) == n
-    assert len(calls) == n - 1                                                    # yalnız eksik olanlar yargılandı
+    assert len(calls) == n - 1                                                    # only missing ones are judged
 
 
 def test_failed_judgements_are_retried_on_resume(run_dir, monkeypatch):
@@ -97,7 +97,7 @@ def test_resume_ignores_results_from_a_different_judge_model(run_dir, monkeypatc
     review_prep.prepare(run_dir, judge=True, model="judge-a")
     n = len(calls); calls.clear()
     review_prep.prepare(run_dir, judge=True, model="judge-b", resume=True)
-    assert len(calls) == n                                                        # farklı model: sonuçlar yeniden üretilir
+    assert len(calls) == n                                                        # different model: results are regenerated
 
 
 def test_pipeline_resume_skips_orchestrator(tmp_path, monkeypatch):
@@ -111,6 +111,6 @@ def test_pipeline_resume_skips_orchestrator(tmp_path, monkeypatch):
     m1 = run_pipeline(BRIEF, llm, tmp_path, judge=True, checker=ok_checker, log=lambda *_: None)
     assert m1["status"] == "ok" and len(llm.calls) == 1
     calls.clear()
-    llm2 = FakeLLM([])                                                            # çağrılırsa patlar: orkestratör atlanmalı
+    llm2 = FakeLLM([])                                                            # crashes if called: orchestrator should be skipped
     m2 = run_pipeline(BRIEF, llm2, tmp_path, judge=True, checker=ok_checker, resume=True, log=lambda *_: None)
-    assert m2["status"] == "ok" and llm2.calls == [] and calls == []              # hakem sonuçları da yeniden kullanıldı
+    assert m2["status"] == "ok" and llm2.calls == [] and calls == []              # judge results are also reused

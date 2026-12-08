@@ -6,9 +6,9 @@
 <title>Alchemist Cellar</title>
 <script id="ad-sdk">
 (function(){
-  /* ---- Sanal saat: reklam görünmez olunca (MRAID viewableChange=false) oyun DURUR, görünür olunca kaldığı yerden sürer (Unity şartnamesi).
-     Zamanlayıcılar, requestAnimationFrame, performance.now, Date.now ve Web Audio sarılır; duraklarken donar, süre atlaması olmaz. Duraklamadığı sürece şeffaftır.
-     NOT: Bu blok Python metin biçimlendirmesiyle üretilir: JS içinde yüzde işareti kullanma (gerekirse ikiye katla). */
+  /* ---- Virtual clock: when the ad is not viewable (MRAID viewableChange=false) the game STOPS, and resumes where it left off once viewable (Unity spec).
+     Timers, requestAnimationFrame, performance.now, Date.now and Web Audio are wrapped; they freeze while paused, with no time jump. Transparent while not paused.
+     NOTE: this block is produced with Python string formatting: do not use the percent sign inside the JS (double it if you must). */
   var rn = performance.now.bind(performance), rd = Date.now, rST = window.setTimeout.bind(window), rCT = window.clearTimeout.bind(window), rRAF = window.requestAnimationFrame.bind(window), rCAF = window.cancelAnimationFrame.bind(window);
   var paused = false, p0 = 0, e0 = 0, shift = 0, tid = 1e9, rid = 1e9, T = {}, R = {}, acs = [];
   performance.now = function(){ return (paused ? p0 : rn()) - shift; };
@@ -38,7 +38,7 @@
   }
   window.__adPause = pause; window.__adResume = resume;
 
-  /* ---- MRAID: hazır + görünür olunca başla; görünürlük kaybolunca dur */
+  /* ---- MRAID: start when ready + viewable; stop when no longer viewable */
   var m = window.mraid || {getState:function(){return 'default';},addEventListener:function(){},removeEventListener:function(){},open:function(){}};
   function viewable(){ try{ return typeof m.isViewable !== 'function' || !!m.isViewable(); }catch(e){ return true; } }
   var ready = false, queue = [];
@@ -77,7 +77,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 #field{touch-action:none}
 #cta{position:fixed;left:50%;bottom:3%;transform:translateX(-50%);width:70%;height:14%;max-height:20vmin;border:0;border-radius:18px;
  background:var(--cta-bg);color:var(--cta-fg);font-size:min(6vmin,32px);font-weight:700}
-/* emoji okunurluğu: içte açık, dışta koyu halka; açık ve koyu zeminde de görünür (2026-11-04) */
+/* emoji readability: light inner ring, dark outer ring; visible on both light and dark backgrounds (2026-11-04) */
 .item,#basket,#rplayer,.robs{
  text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 #cta.pulse{animation:pulse 1s infinite}
@@ -89,7 +89,7 @@ body.ended #cta{bottom:auto;top:50%;width:84%;height:20%;max-height:30vmin;font-
  transform:translate(-50%,-50%) scale(1);transition:top .5s,width .5s,height .5s,font-size .5s;animation:ctashake .9s .5s infinite}
 @keyframes ctashake{0%,100%{transform:translate(-50%,-50%) scale(1.08) rotate(0)}15%{transform:translate(-50%,-50%) scale(1.08) rotate(-3deg)}
  30%{transform:translate(-50%,-50%) scale(1.08) rotate(3deg)}45%{transform:translate(-50%,-50%) scale(1.08) rotate(-2deg)}60%{transform:translate(-50%,-50%) scale(1.08) rotate(2deg)}75%{transform:translate(-50%,-50%) scale(1.08) rotate(0)}}
-/* ---- Ortak sanat kiti: parlak jöle/camsı şeker-mücevher stili. Idle animasyon YOK (yalnız etkileşim ve kazanma efektleri). ---- */
+/* ---- Common art kit: bright jelly/glassy candy-jewel style. NO idle animation (only interaction and winning effects). ---- */
 html,body,button{font-family:"AdFont","Arial Rounded MT Bold","Trebuchet MS",system-ui,-apple-system,Helvetica,sans-serif;font-weight:700}
 #bg{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;
  background:radial-gradient(130% 55% at 50% -8%,var(--bg-hi),transparent 62%),radial-gradient(90% 45% at 50% 112%,var(--bg-lo),transparent 70%),var(--bg)}
@@ -107,7 +107,7 @@ html,body,button{font-family:"AdFont","Arial Rounded MT Bold","Trebuchet MS",sys
  box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.16),0 6px 0 var(--cta-deep),0 12px 18px rgba(0,0,0,.38)}
 #cta::after{content:"";position:absolute;z-index:-1;left:7%;right:7%;top:7%;height:38%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.04))}
 #cta:active{transform:translateX(-50%) translateY(3px)}
-/* jöle: --c taban rengi; parlak yansıma, alt gölge, iç ışık */
+/* jelly: --c base color; bright reflection, bottom shadow, inner light */
 .jelly{position:relative;background:radial-gradient(120% 95% at 30% 18%,var(--hi,#fff) 0%,var(--c) 46%,var(--lo,#000) 100%);
  box-shadow:inset 0 3px 3px rgba(255,255,255,.55),inset 0 -5px 7px rgba(0,0,0,.28),0 4px 0 var(--deep,rgba(0,0,0,.35)),0 8px 12px rgba(0,0,0,.28)}
 .jelly::after{content:"";position:absolute;left:14%;top:8%;width:46%;height:26%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.05));transform:rotate(-12deg);pointer-events:none}
@@ -117,11 +117,11 @@ html,body,button{font-family:"AdFont","Arial Rounded MT Bold","Trebuchet MS",sys
 .nope{animation:anope .3s}
 @keyframes apop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
 @keyframes anope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-/* ---- tahta paneli (match3, ileride diğerleri) ---- */
+/* ---- wooden panel (match3, others later) ---- */
 .board{position:absolute;border-radius:22px;background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.42));border:3px solid var(--acc-hi);
  box-shadow:inset 0 0 22px rgba(0,0,0,.45),0 5px 0 var(--acc-deep),0 12px 18px rgba(0,0,0,.35)}
 .cell{position:absolute;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
-/* ================= CHUNKY (kalın dış çizgi, tombul, sert gölge, temiz parlak) ================= */
+/* ================= CHUNKY (thick outline, chubby, hard shadow, clean bright) ================= */
 body.st-chunky #bg{background:linear-gradient(180deg,var(--bg-hi) 0%,var(--bg) 100%)}
 body.st-chunky #bg::before{background:radial-gradient(rgba(255,255,255,.09) 2.4px,transparent 3px) 0 0/22px 22px}
 body.st-chunky #hud{border:4px solid rgba(12,12,30,.78);border-radius:24px;background:var(--bg-hi);box-shadow:0 6px 0 rgba(12,12,30,.5)}
@@ -137,7 +137,7 @@ body.st-chunky .board{background:rgba(255,255,255,.14);border:4px solid rgba(12,
 body.st-chunky .cell{background:rgba(96,36,112,.3);box-shadow:inset 0 3px 0 rgba(12,12,30,.2)}
 
 
-/* ================= JELLY (tek canlı palet: tonu temadan türer; doygun panel, beyaz kalın çerçeve, koyu kontur, kremsi plaka) ================= */
+/* ================= JELLY (single vibrant palette: tone derived from theme; saturated panel, thick white frame, dark contour, creamy plate) ================= */
 body.st-jelly #bg{background:linear-gradient(180deg,var(--jb1) 0%,var(--jb2) 48%,var(--jb3) 100%)}
 body.st-jelly #bg::before{background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.35) 0 6vmin,transparent 6.6vmin),radial-gradient(circle at 88% 30%,rgba(255,255,255,.28) 0 11vmin,transparent 11.6vmin),
  radial-gradient(circle at 18% 76%,rgba(255,255,255,.22) 0 8vmin,transparent 8.6vmin),radial-gradient(circle at 80% 88%,rgba(255,255,255,.3) 0 5vmin,transparent 5.6vmin),
@@ -160,7 +160,7 @@ body.st-jelly .tile.jelly{box-shadow:inset 0 3px 0 #fff,inset 0 -5px 6px rgba(12
 body.has-scene #bg::before{display:none}
 #bg svg{position:absolute;left:0;top:0}
 
-/* maskot */
+/* mascot */
 #mascot{position:absolute;left:2vmin;top:50%;transform:translateY(-50%);width:12vmin;height:12vmin;max-width:56px;max-height:56px;border-radius:50%;padding:.6vmin;box-sizing:border-box;z-index:4;
  background:radial-gradient(100% 100% at 35% 25%,var(--acc-hi),var(--acc-lo));border:max(2px,.5vmin) solid #fff;box-shadow:0 3px 0 var(--acc-deep),0 6px 10px rgba(0,0,0,.3);overflow:hidden}
 #mascot svg{width:100%;height:100%}
@@ -169,7 +169,7 @@ body.st-chunky #mascot{border-color:rgba(12,12,30,.8);box-shadow:0 4px 0 rgba(12
 #hero{position:fixed;left:50%;top:15%;width:min(34vmin,200px);height:min(34vmin,200px);margin-left:calc(min(34vmin,200px) / -2);z-index:6;pointer-events:none;animation:ahero 1s ease-in-out .4s infinite;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
 @keyframes ahero{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
 
-/* ses düğmesi (başlık kutusunun sağında) */
+/* sound button (to the right of the title box) */
 #mute{position:absolute;right:2vmin;top:50%;transform:translateY(-50%);width:9vmin;height:9vmin;max-width:40px;max-height:40px;border-radius:50%;padding:min(1.6vmin,7px);box-sizing:border-box;pointer-events:auto;cursor:pointer;z-index:4;
  background:radial-gradient(100% 100% at 35% 25%,var(--acc-hi),var(--acc-lo));border:max(2px,.4vmin) solid rgba(255,255,255,.9);box-shadow:0 2px 0 var(--acc-deep),0 4px 8px rgba(0,0,0,.3)}
 #hud{padding-right:min(14vmin,60px)}
@@ -178,7 +178,7 @@ body.st-chunky #mascot{border-color:rgba(12,12,30,.8);box-shadow:0 4px 0 rgba(12
 @keyframes muteneed{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}60%{box-shadow:0 0 0 2.2vmin rgba(255,255,255,0)}}
 body.st-chunky #mute{border-color:rgba(12,12,30,.8);box-shadow:0 3px 0 rgba(12,12,30,.5)}
 
-/* çizilmiş ikonlar (studio/icons.py): dış çizgi stile göre */
+/* drawn icons (studio/icons.py): outer line based on style */
 :root{--ol:rgba(22,14,60,.88);--ow:3.6}
 body.st-chunky{--ol:#0c0c1e;--ow:5}
 .ic{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.15em;overflow:visible;pointer-events:none}
@@ -186,7 +186,7 @@ body.st-chunky{--ol:#0c0c1e;--ow:5}
 .gi .ic,.sbin-e .ic,.dpiece .ic,.dslot .ic,.cf .ic,.tile .ic{width:100%;height:100%;vertical-align:top}
 .gi{display:flex;align-items:center;justify-content:center}
 
-/* kaybetme: üzgün maskot, gözyaşları */
+/* loss: sad mascot, tears */
 #hero.sad{animation:asad 2.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4)) saturate(.8)}
 @keyframes asad{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(6px) rotate(2deg) scale(.985)}}
 #hero.sad .tear{position:absolute;top:47%;width:7%;height:11%;border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;background:linear-gradient(#bfe9ff,#5fb4ff);box-shadow:0 0 0 1.5px rgba(255,255,255,.7);opacity:0;animation:atear 1.3s ease-in infinite}
@@ -194,7 +194,7 @@ body.st-chunky{--ol:#0c0c1e;--ow:5}
 @keyframes atear{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(80%) scale(1)}}
 body.lost #hook{color:#ffd0d0}
 
-/* öğretici el (Juice): dokunmayı/sürüklemeyi gösterir; etkileşimi engellemez */
+/* tutorial hand (Juice): shows touch/drag; does not prevent interaction */
 #hand{position:fixed;left:0;top:0;width:46px;height:46px;z-index:9;pointer-events:none;opacity:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
 #hand.show{animation:hdin .25s ease-out}
 #hand.tap svg{animation:hdtap 1s ease-in-out infinite;transform-origin:30% 10%}
@@ -205,7 +205,7 @@ body.lost #hook{color:#ffd0d0}
 @keyframes hdtap{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-2px,5px) scale(.9)}60%{transform:translate(-2px,5px) scale(.9)}}
 @keyframes hdring{0%,40%{opacity:0;transform:scale(.4)}55%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.5)}}
 
-/* ---- telefon YATAY (kısa ekran): kompakt başlık + CTA sağ kenarda dikey blok => oyun alanı hem yükseklikte hem genişlikte büyür (2026-11-05: "yatayda oyunlar çok küçük") ---- */
+/* ---- phone LANDSCAPE (short screen): compact header + CTA vertical block on right edge => game area grows in both height and width (2026-11-05: "landscape games are too small") ---- */
 @media (orientation:landscape) and (max-height:560px){
  #hud{left:3%;right:3%;top:1.2%;padding:.9vmin 2vmin;display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:2.6vmin;flex-wrap:nowrap;white-space:nowrap}
  #title{font-size:min(5.2vmin,24px)} #hook{font-size:min(3.8vmin,16px);margin-top:0}
@@ -219,14 +219,14 @@ body.lost #hook{color:#ffd0d0}
  #mascot{width:8.4vmin;height:8.4vmin;max-width:34px;max-height:34px}
 }
 
-/* Can çubuğu: sahnede yüzmez, skor rozetinin aynası olarak HUD'a asılır */
+/* Lives bar: does not float in scene, attached to HUD as a mirror of the score badge */
 #hud .ct-lives,#hud .ts-lives,#hud .so-lives,#hud .ta-lives,#hud .od-lives{position:absolute;left:0;right:auto;top:100%;width:auto;height:auto;margin-top:1vmin;padding:.7vmin 1.8vmin;gap:1vmin;align-items:center;justify-content:center;border-radius:99px;background:rgba(8,12,30,.62);border:max(2px,.4vmin) solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.25),0 4px 8px rgba(0,0,0,.28);z-index:5}
 #hud .ct-h,#hud .ts-h,#hud .so-h,#hud .ta-h,#hud .od-h{width:min(5.2vmin,24px);height:min(5.2vmin,24px);filter:drop-shadow(0 1px 0 rgba(0,0,0,.35));transition:transform .25s,opacity .25s}
 #hud .ct-h.off,#hud .ts-h.off,#hud .so-h.off,#hud .ta-h.off,#hud .od-h.off{transform:scale(.8);opacity:.3;filter:grayscale(1)}
 body.st-jelly #hud .ct-lives,body.st-jelly #hud .ts-lives,body.st-jelly #hud .so-lives,body.st-jelly #hud .ta-lives,body.st-jelly #hud .od-lives{background:linear-gradient(180deg,var(--jp1),var(--jp2));border:max(3px,.7vmin) solid #fff}
 @media (orientation:landscape) and (max-height:520px){#hud .ct-lives,#hud .ts-lives,#hud .so-lives,#hud .ta-lives,#hud .od-lives{padding:.4vmin 1.4vmin}}
 
-/* Juice: combo darbesi, hedefe yakınlık, kazanma yıldızları */
+/* Juice: combo hit, proximity to target, winning stars */
 .jx-shake{animation:jxshake .28s ease-out}
 @keyframes jxshake{0%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}100%{transform:translate(0,0)}}
 #jx-flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,224,102,.55) 100%)}
@@ -240,33 +240,33 @@ body.st-jelly #hud .ct-lives,body.st-jelly #hud .ts-lives,body.st-jelly #hud .so
 @keyframes jxstar{to{opacity:1;transform:scale(1) rotate(0)}}
 @media (orientation:landscape){#jx-stars{top:16%;padding:.8vmin 2.4vmin}#jx-stars svg{width:min(10vmin,44px);height:min(10vmin,44px)}}
 
-/* Maskot tepkisi: mutlu zıplar, üzgün titrer (yalnız skor değişince; boşta animasyon yok) */
+/* Mascot reaction: jumps happily, trembles sadly (only when score changes; no idle animation) */
 #mascot.mx-happy{animation:mxhop .5s cubic-bezier(.3,1.6,.5,1)}
 #mascot.mx-sad{animation:mxsad .45s}
 @keyframes mxhop{40%{transform:translateY(-50%) translateY(-1.8vmin) scale(1.12)}}
 @keyframes mxsad{20%,60%{transform:translateY(-50%) translateX(-.7vmin)}40%,80%{transform:translateY(-50%) translateX(.7vmin)}}
 
-/* Bitiş kartı: oyun ikonu + adı, CTA'nın altında (CTA bitişte %36-64 arası; kart %70'ten başlar). Tıklamayı engellemez. */
+/* End card: game icon + name, below CTA (CTA ends between 36-64%; card starts at 70%). Does not prevent clicking. */
 #jx-end{position:fixed;left:50%;top:70%;transform:translateX(-50%);z-index:6;pointer-events:none;display:flex;align-items:center;gap:2.2vmin;max-width:88vw;padding:1.2vmin 3.2vmin 1.2vmin 1.2vmin;border-radius:99px;background:rgba(8,12,30,.62);border:max(2px,.4vmin) solid rgba(255,255,255,.55);color:#fff;animation:jxend .45s cubic-bezier(.3,1.5,.5,1) both}
 #jx-end .jx-ico{flex:none;width:min(11vmin,54px);height:min(11vmin,54px);border-radius:24%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc-hi),var(--accent));box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 2px 0 rgba(0,0,0,.35);font-weight:800;font-size:min(6vmin,28px);color:#fff}
 #jx-end .jx-ico svg{width:72%;height:72%}
 #jx-end .jx-name{min-width:0;font-weight:800;font-size:min(4.6vmin,22px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgba(0,0,0,.35)}
 @keyframes jxend{from{opacity:0;transform:translateX(-50%) scale(.85)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 
-/* Sprite şeridi (sanatçı paketi, kare sayısı > 1): kareler ilk dokunuştan SONRA oynar (boşta animasyon yok kuralı); azaltılmış harekette durur */
+/* Sprite strip (artist package, frame count > 1): frames play AFTER the first touch (no idle animation rule); stops on reduced motion */
 .spr{display:block;background-repeat:no-repeat;background-position:0 0;animation:sprplay calc(var(--n) / var(--fps) * 1s) steps(var(--n), jump-none) infinite;animation-play-state:paused;pointer-events:none}
 body.jx-touched .spr{animation-play-state:running}
 @keyframes sprplay{from{background-position:0 0}to{background-position:100% 0}}
 @media (prefers-reduced-motion:reduce){.spr{animation:none}}
 
-/* Para sayacı (ödül katmanı): HUD'un altında ortada; can ve skor rozetleri arasında. Tıklamayı engellemez. */
+/* Money counter (reward layer): centered below the HUD; between health and score badges. Does not prevent clicking. */
 #jx-coins{position:absolute;left:3vmin;top:100%;transform:none;margin-top:calc(1.8vmin + 6px);display:flex;align-items:center;gap:1vmin;padding:.5vmin 2vmin;border-radius:99px;background:rgba(8,12,30,.62);border:max(2px,.4vmin) solid rgba(255,255,255,.5);color:#fff;font-weight:800;font-size:min(3.8vmin,16px);line-height:1;pointer-events:none;z-index:3}
 #jx-coins svg{width:min(4.8vmin,22px);height:min(4.8vmin,22px)} #jx-coins.pop{animation:jxcoin .35s}
 /* games with a lives row under the HUD (left): the coin chip sits one row lower, under the lives, so the two never overlap */
 @media not all and (orientation:landscape) and (max-height:560px){#hud:has(.ct-lives,.ts-lives,.so-lives,.ta-lives,.od-lives) #jx-coins{margin-top:calc(1.8vmin + 6px + 9vmin)}}
 @keyframes jxcoin{40%{transform:scale(1.18)}}
 
-/* Reklam görünmez (MRAID viewableChange=false): CSS animasyonları da durur */
+/* Ad is invisible (MRAID viewableChange=false): CSS animations also stop */
 body.ad-paused *,body.ad-paused *::before,body.ad-paused *::after{animation-play-state:paused !important}
 
 #mascot.sprm{width:17vmin;height:17vmin;max-width:78px;max-height:78px;left:.6vmin;padding:0;border:0;background:none;box-shadow:none;overflow:visible;filter:drop-shadow(0 3px 0 rgba(12,12,30,.45))}
@@ -274,7 +274,7 @@ body.has-sprite.has-mascot #hud{padding-left:min(19.5vmin,88px)}
 body.has-sprite #hero{filter:drop-shadow(0 7px 0 rgba(12,12,30,.35))}
 @media (orientation:landscape) and (max-height:560px){body.has-sprite.has-mascot #hud{padding-left:min(15vmin,66px)}#mascot.sprm{width:11vmin;height:11vmin;max-width:46px;max-height:46px}}
 
-/* ---- Çizgi film maskot varken: Runner / Sort / Drag&Drop / Tap Score ögeleri de aynı dilde (koyu kontur, düz renk, sert gölge) ---- */
+/* ---- When cartoon mascot is present: Runner / Sort / Drag&Drop / Tap Score elements are in the same style (dark outline, flat color, hard shadow) ---- */
 body.has-sprite.st-chunky #rground{border-top:max(4px,1vmin) solid rgba(12,12,30,.85);background:
  linear-gradient(180deg,var(--acc-lo) 0 24%,rgba(12,12,30,.55) 24% 28%,transparent 28%),
  radial-gradient(rgba(12,12,30,.22) 28%,transparent 30%) 0 0/26px 26px,linear-gradient(180deg,var(--bg-hi),var(--bg-lo));box-shadow:none}
@@ -355,7 +355,7 @@ body.lite *,body.lite *::before,body.lite *::after{filter:none!important;backdro
 body.lite #hud::after{display:none}
 body.lite .m3-glow,body.lite .m3-nebula{display:none}
 
-/* paket panel/düğme plakası (9 dilimli): CSS gradyanı, kenarlık ve parlak bant plakaya yerini bırakır */
+/* package panel/button plate (9-slice): CSS gradient, border, and bright band are replaced by the plate */
 .pk-plate{position:absolute;pointer-events:none;border:solid transparent;border-image-repeat:stretch}
 .pk-plate[data-for=hud]{inset:-13px -6px;z-index:0;border-width:22px;border-image:var(--headerimg) 30% fill / 22px stretch}
 .pk-plate[data-for=cta]{inset:-8px;z-index:-1;border-width:26px;border-image:var(--ctaimg) 30% fill / 26px stretch}
@@ -364,7 +364,7 @@ body.has-hdr #hud::before,body.has-hdr #hud::after{display:none!important}
 body.has-ctap #cta{background:var(--ctaavg,transparent)!important;border-color:transparent!important;box-shadow:none!important;overflow:visible!important}
 body.has-ctap #cta::after{display:none!important}
 
-/* paket çip ve düğme görselleri: skor çipi, hamle/hedef hapları, yuvarlak ses/geri al düğmeleri; geniş HUD çubukları 9 dilimli */
+/* package chip and button assets: score chip, move/target pills, round sound/undo buttons; wide HUD bars are 9-slice */
 body.has-chip #score,body.has-chip .bs-hud,body.has-chip .mu-goal,body.has-chip .mu-mv:not(.low){background:var(--chipimg) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;padding-left:20px;padding-right:20px}
 body.has-chip .bb-hud,body.has-chip .m3-hud{background:none!important;border-color:transparent!important;box-shadow:none!important}
 body.has-chip .bb-hud::before,body.has-chip .m3-hud::before{content:"";position:absolute;inset:-3px;border:14px solid transparent;border-image:var(--chipimg) 38% fill / 14px stretch;z-index:-1;pointer-events:none}
@@ -372,24 +372,24 @@ body.has-btn #mute,body.has-btn #undo{background:var(--btnimg) center/100% 100% 
 body.has-btn #undo>*{filter:brightness(.18) drop-shadow(0 1px 0 rgba(255,255,255,.55))}
 body.has-btn #mute svg{overflow:visible;filter:none}
 body.has-btn #mute svg path[fill="#fff"]{fill:#2b1b05}
-body.has-btn #mute svg path[stroke]{stroke:#2b1b05}   /* altın zeminde koyu ikon */
-body.has-hdr #score{margin-top:calc(1vmin + 14px)!important}   /* plaka 13px aşağı uzadı, skor kutusu çerçeveye değmesin */
+body.has-btn #mute svg path[stroke]{stroke:#2b1b05}   /* dark icon on gold background */
+body.has-hdr #score{margin-top:calc(1vmin + 14px)!important}   /* plate extended 13px down, so score box does not touch the frame */
 
-/* hyper-casual (flat2d) paketler: tahta çerçevesi süssüz, düz ve sakin */
+/* hyper-casual (flat2d) packs: board frame is unadorned, flat and calm */
 body.pk-flat .board,body.pk-flat .bstage{background:rgba(22,30,70,.55)!important;border:2px solid rgba(255,255,255,.16)!important;box-shadow:none!important}
 body.pk-flat .board.m3b~.cell{box-shadow:none!important;background:rgba(255,255,255,.05)!important}
 body.pk-flat .tile.gemtile svg{filter:none}
 body.pk-flat .bb-board{background:rgba(22,30,70,.55)!important;border:3px solid transparent!important;box-shadow:none!important}
-/* hyper-casual: parlak "jelly" kartlar düz, koyu lacivert kartlara; Merge Up tahtası da Block Blast gibi sade */
+/* hyper-casual: bright "jelly" cards on flat, dark navy cards; Merge Up board is also simple like Block Blast */
 body.pk-flat .tile.ptile{background:rgba(24,32,74,.62)!important;box-shadow:0 3px 0 rgba(10,14,40,.4)!important}
-/* Merge Up: seviyeye göre düz renk (--lvc merge_up.js'ten), alt kenarda biraz koyu şerit */
+/* Merge Up: solid color based on level (--from lvc merge_up.js), slightly darker strip at the bottom edge */
 body.pk-flat .mu-slot.has.jelly{background:var(--lvc,#7dd3fc)!important;box-shadow:0 4px 0 color-mix(in srgb,var(--lvc,#7dd3fc) 72%,#10183c)!important}
 body.pk-flat .mu-slot.has .mu-ic img{filter:drop-shadow(0 2px 0 rgba(16,24,60,.45))}
 body.pk-flat .jelly::before,body.pk-flat .jelly::after{display:none!important}
 body.pk-flat .mu-board.pkb::after{display:none!important}
 body.pk-flat .mu-board{background:rgba(22,30,70,.55)!important;border:3px solid transparent!important;box-shadow:none!important}
 
-/* Maskot HUD'dan çıktı: CTA'nın üst kenarında, sol altta, büyük ve ayakta (konum characters.js'ten: bottom). Bitişte #hero devralır. */
+/* Mascot exited HUD: at the top edge of CTA, bottom left, large and standing (position from characters.js: bottom). #hero takes over at the end. */
 body.mascot-out #mascot#mascot{position:fixed;left:3vmin;top:auto;right:auto;transform:none;width:min(22vmin,96px);height:min(22vmin,96px);max-width:none;max-height:none;z-index:9;pointer-events:none;border:0;background:none;box-shadow:none;padding:0;overflow:visible;filter:drop-shadow(0 3px 0 rgba(12,12,30,.35)) drop-shadow(0 6px 8px rgba(0,0,0,.25))}
 body.mascot-out #mascot img,body.mascot-out #mascot svg{width:100%;height:100%;object-fit:contain}
 body.mascot-out.ended #mascot{display:none}
@@ -400,7 +400,7 @@ body.mascot-out #mascot.mx-sad{animation:mxsad2 .45s}
 @keyframes mxsad2{20%,60%{transform:translateX(-.7vmin)}40%,80%{transform:translateX(.7vmin)}}
 @media (orientation:landscape){body.mascot-out #hud{padding-left:2vmin!important}body.mascot-out #mascot#mascot{width:min(18vmin,80px);height:min(18vmin,80px)}}
 
-/* Bitiş ekranı: üstte maskot (tek başına), ortada CTA, altında kavisli animasyonlu yıldızlar, en altta oyun kartı. Yıldızlar ve maskot artık üst üste binmez. */
+/* End screen: mascot at top (alone), CTA in middle, curved animated stars below, game card at the very bottom. Stars and mascot no longer overlap. */
 #jx-stars{background:none;box-shadow:none;gap:2.4vmin;align-items:center;filter:drop-shadow(0 0 10px rgba(255,210,63,.45))}
 #jx-stars svg:nth-child(2){margin-top:0}
 @keyframes jxstar{0%{opacity:0;transform:translateY(var(--y,0)) scale(0) rotate(-140deg)}55%{opacity:1;transform:translateY(var(--y,0)) scale(calc(var(--s,1) * 1.4)) rotate(calc(var(--r,0deg) + 12deg))}100%{opacity:1;transform:translateY(var(--y,0)) scale(var(--s,1)) rotate(var(--r,0deg))}}
@@ -413,7 +413,7 @@ body.mascot-out #mascot.mx-sad{animation:mxsad2 .45s}
 @media not all and (orientation:landscape){#hero{top:13%;width:min(40vmin,190px);height:min(40vmin,190px);margin-left:calc(min(40vmin,190px) / -2)}#jx-stars{top:76.5%}#jx-end{top:88%}}
 #jx-stars::before{content:"";position:absolute;inset:-3vmin -6vmin;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(8,12,30,.62),rgba(8,12,30,.38) 62%,rgba(8,12,30,0));pointer-events:none}
 
-/* hyper-casual: CTA düz sarı hap (görselsiz), bitişteki büyük boyutta bozulmaz; mascotsuz kayıpta jenerik jöle yüz yok */
+/* hyper-casual: CTA is a flat yellow pill (no visuals), does not break at large end size; no generic jelly face on loss without mascots */
 body.pk-flat #cta{background:#ffd93b!important;border:0!important;box-shadow:0 6px 0 #e3a400!important;border-radius:36px!important}
 body.pk-flat #cta::after,body.pk-flat #cta::before{display:none!important}
 #hero.tryagain{display:flex;align-items:flex-end;justify-content:center;padding-bottom:1.2vmin;box-sizing:border-box;filter:none;animation:none}
@@ -440,7 +440,7 @@ body.st-chunky .btube.done{border-color:rgba(12,12,30,.8);box-shadow:0 0 0 3px v
 body.st-chunky .btube.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(12,12,30,.8),0 12px 0 rgba(12,12,30,.35)}
 body.st-chunky .blayer{box-shadow:inset 0 -3px 0 rgba(12,12,30,.4),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 2px 0 rgba(12,12,30,.55)}
 
-/* geri al düğmesi (başlık kutusunda, ses düğmesinin solunda) */
+/* undo button (in title box, left of volume button) */
 #undo{position:absolute;right:calc(2vmin + min(9vmin,40px) + 1.4vmin);top:50%;transform:translateY(-50%);width:9vmin;height:9vmin;max-width:40px;max-height:40px;border-radius:50%;padding:1.5vmin;box-sizing:border-box;pointer-events:auto;cursor:pointer;z-index:12;transition:opacity .18s,transform .12s;
  background:radial-gradient(100% 100% at 35% 25%,var(--acc-hi),var(--acc-lo));border:max(2px,.4vmin) solid rgba(255,255,255,.9);box-shadow:0 2px 0 var(--acc-deep),0 4px 8px rgba(0,0,0,.3)}
 #undo:active:not(.off){transform:translateY(-50%) scale(.9)}
@@ -448,7 +448,7 @@ body.st-chunky .blayer{box-shadow:inset 0 -3px 0 rgba(12,12,30,.4),inset 0 2px 0
 #hud{padding-right:min(26vmin,110px)}
 body.st-chunky #undo{border-color:rgba(12,12,30,.8);box-shadow:0 3px 0 rgba(12,12,30,.5)}
 
-/* kapak: tüp dolup tek renk olunca ağzına düşer (tüpün renginde, parlak, koyu kenarlı) */
+/* lid: when the tube is full and becomes a single color, it falls onto the mouth (same color as tube, bright, dark edges) */
 .bcap{position:absolute;z-index:3;pointer-events:none;box-sizing:border-box;border-radius:9px 9px 5px 5px;border:max(2px,.5vmin) solid rgba(0,0,0,.38);opacity:0;
  box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.2),0 4px 6px rgba(0,0,0,.35)}
 .bcap::after{content:"";position:absolute;left:12%;top:14%;width:38%;height:26%;border-radius:99px;background:rgba(255,255,255,.65)}
@@ -475,7 +475,7 @@ body.st-jelly .blayer{width:calc(100% - 6px);margin:0 3px;border-radius:12px;box
 .blayer.pk img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:fill!important}
 .blayer.pk .gl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85);opacity:.9}
 
-/* paket cam şişe + tıpa: cam görseli sıvı katmanlarının üstüne biner, CSS kenarlık/cam yerine geçer */
+/* package glass bottle + stopper: glass image overlays liquid layers, replaces CSS border/glass */
 body .btube.pkg{border:0;background:none;box-shadow:none;padding:0;overflow:hidden;border-radius:0 0 50% 50% / 0 0 13% 13%!important;align-items:center}
 body .btube.pkg .blayer{width:82%}
 body .btube.pkg .blayer:first-child{margin-bottom:5px}
@@ -486,19 +486,19 @@ body .btube.pkg.done{box-shadow:none;filter:drop-shadow(0 0 5px var(--acc-hi))}
 body .bcap.pkc{border:0;border-radius:0;background:none!important;box-shadow:none}
 body .bcap.pkc::after{display:none}
 body .bcap.pkc img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
-/* cam şişeye uyumlu ince kapak: altın ağız halkasıyla aynı genişlikte, gövdesi sıvının rengi */
+/* slim cap compatible with glass bottle: same width as gold mouth ring, body is liquid color */
 body .bcap.pkcap{border-radius:99px;border:max(1.5px,.3vmin) solid #b9822c;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.25),0 2px 3px rgba(0,0,0,.4)}
 body .bcap.pkcap::after{left:14%;top:16%;width:34%;height:26%}
-/* en alttaki sıvı katmanı camın yuvarlak dibini izler; ipucu halkası şişeye göre ince ve sıkı */
+/* bottom liquid layer follows the rounded bottom of the glass; hint ring is thin and tight relative to the bottle */
 body .btube.pkg .blayer.pk:first-child{overflow:hidden;border-radius:0 0 50% 50% / 0 0 58% 58%}
-/* sıvı dilimleri: sprite'ın koyu çerçevesi ve köşeleri kırpılır, katmanlar birbirine değerek kesintisiz sıvı gibi durur */
+/* liquid slices: sprite's dark border and corners are cropped, layers touch to appear as a continuous liquid */
 body .btube.pkg .blayer.pk{overflow:hidden;margin-top:-1px}
 body .btube.pkg .blayer.pk img{inset:auto;left:-10%;top:-4%;width:120%!important;height:108%!important}
-/* cam şişede ipucu: dikdörtgen kutu yok, ipucu verilen tüpün kendisi nabız gibi parlar */
+/* hint in glass bottle: no rectangular box, the hint tube itself pulses */
 body.bs-glass .jx-hintring{display:none}
 body .btube.pkg.jx-glowing{animation:bsglow .9s ease-in-out infinite}
 @keyframes bsglow{0%,100%{filter:drop-shadow(0 0 2px rgba(255,255,255,.35))}50%{filter:drop-shadow(0 0 9px #fff) drop-shadow(0 0 4px var(--acc-hi))}}
-/* jelly/chunky katman kuralları (yuvarlak köşe, kenar boşluğu, gölge) cam şişede geçerli değil */
+/* jelly/chunky layer rules (rounded corner, padding, shadow) do not apply to glass bottle */
 body .btube.pkg .blayer.pk{border-radius:0;margin-left:0;margin-right:0;box-shadow:none}
 body .btube.pkg .blayer.pk:first-child{border-radius:0 0 50% 50% / 0 0 58% 58%}
 body.has-chip .bs-hud{height:34px;padding-left:26px;padding-right:26px;gap:10px}
@@ -517,8 +517,8 @@ body.has-chip .bs-hud{height:34px;padding-left:26px;padding-right:26px;gap:10px}
  new MutationObserver(function(){var e=c.classList.contains("pulse"),was=document.body.classList.contains("ended");document.body.classList.toggle("ended",e);if(e&&!was){var L=document.body.classList.contains("lost");if(window.Art&&!L){Art.confetti();}if(window.Sound){Sound.play(L?"lose":"win");setTimeout(function(){Sound.play("cta");},L?900:700);}}}).observe(c,{attributes:true,attributeFilter:["class"]});})();
 </script>
 <script>
-/* Oyun içi sistem yazıları (övgü, kayıp mesajları, kombo vb.) için yerelleştirme. Anahtar = İngilizce metnin kendisi (çeviri yoksa o gösterilir).
-   Dil: cfg.language (en | tr | es | de). {n} yer tutucusu sayı için. Başlık/hook/win/CTA bunun dışında: onlar config.texts'ten gelir. */
+/* Localization for in-game system text (praise, loss messages, combo, etc.). Key = the English text itself (shown if no translation exists).
+   Language: cfg.language (en | tr | es | de). {n} placeholder for numbers. Titles/hooks/win/CTA are separate: they come from config.texts. */
 var I18n = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), lang = cfg.language || 'en';
   var T = {
@@ -557,7 +557,7 @@ var I18n = (function(){
   return { t: t, lang: lang, table: T };
 })();
 
-/* Ortak efekt motoru: canvas parçacıkları, konfeti, uçan yazı. Tohumlu rastgele (deterministik tekrar oynatma). Yalnızca parçacık varken çizer (boşta ekran değişmez). */
+/* Common effect engine: canvas particles, confetti, flying text. Seeded randomness (deterministic replay). Only draws when particles exist (screen does not change while idle). */
 var Art = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent);
   var cv = document.getElementById('fx'), cx = cv.getContext('2d'), P = [], running = false, last = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -565,8 +565,8 @@ var Art = (function(){
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   function size(){ cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); }
   size(); window.addEventListener('resize', size);
-  /* Yön/boyut değişimi (telefon yan çevrildi, önizlemede tablet yatay seçildi): oyunlar yerleşimi yüklenirken hesaplar; boyut belirgin değiştiyse sahneyi yeniden kur (tohumlu: aynı başlangıç).
-     Bitiş ekranında (CTA ortada) yeniden yükleme yok: orada CSS zaten ortalar. */
+  /* Orientation/size change (phone rotated, tablet landscape selected in preview): games calculate layout during loading; if size changed significantly, rebuild the scene (seeded: same start).
+     No reload on end screen (CTA centered): CSS already centers it there. */
   (function(){ var w0 = innerWidth, h0 = innerHeight, tm = 0;
     window.addEventListener('resize', function(){ clearTimeout(tm); tm = setTimeout(function(){
       var w = innerWidth, h = innerHeight; if(document.body.classList.contains('ended')){ return; }
@@ -608,7 +608,7 @@ var Art = (function(){
     var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, c = [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)];
     return '#' + c.map(function(x){ var n = Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16); return n.length < 2 ? '0' + n : n; }).join(''); }
   function shade(hex, dl, ds){ var a = h2l(hex); return l2h(a[0], Math.max(0, Math.min(1, a[1] + (ds || 0))), Math.max(0, Math.min(1, a[2] + dl))); }
-  // Çizilmiş mücevher/şekil. polished: yontulmuş facet'ler (ışık sol üstten), chunky: kalın konturlu tombul şekil + parlama noktası.
+  // Drawn jewel/shape. polished: carved facets (light from top-left), chunky: thick outlined chubby shape + highlight point.
   var CHUNKY = document.body.classList.contains('st-chunky'), JELLY = document.body.classList.contains('st-jelly');
   function poly(pts, fill, stroke, sw){ return '<polygon points="' + pts.map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"' : '') + '/>'; }
   function ngon(n, r, rot){ var o = []; for(var i = 0; i < n; i++){ var a = rot + i * 2 * Math.PI / n; o.push([50 + r * Math.cos(a), 50 + r * Math.sin(a)]); } return o; }
@@ -644,18 +644,18 @@ var Art = (function(){
     return '<svg viewBox="0 0 100 100" width="' + px + '" height="' + px + '" style="display:block;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))">' + out + '</svg>';
   }
   function pick(a){ return a[Math.floor(rnd() * a.length)]; }
-  /* kaybedince üzgün maskot (ağlayan): çizili karakter -> paket 'sad' görseli -> varsayılan blob */
+  /* sad mascot on loss (crying): drawn character -> 'sad' asset package -> default blob */
   (function(){ if(!window.MutationObserver){ return; }
     new MutationObserver(function(){
       if(!document.body.classList.contains('ended') || !document.body.classList.contains('lost') || document.body.classList.contains('has-mascot') || document.getElementById('hero')){ return; }
       var h = document.createElement('div'); h.id = 'hero'; h.className = 'sad'; var nm = cfg.character && cfg.character !== 'none' && cfg.character !== 'pack' ? cfg.character : 'blob', html = '';
       if(cfg.character !== 'none' && window.Assets && Assets.has('character')){ var sad = Assets.byTag('character', 'sad'); html = Assets.img((sad[0] || Assets.pick('character', 0)), '100%'); }
       else if(window.Chars){ html = Chars.svg(nm, 'sad', '100%', false); }
-      var noMascot = nm === 'blob' && !(cfg.character !== 'none' && window.Assets && Assets.has('character'));   /* sarı blob yedek yüz: kötü duruyor, yerine Try again kartı */
-      if(document.body.classList.contains('pk-flat') || noMascot){ h.className = 'sad tryagain'; h.innerHTML = '<div class="ta-card"><i class="ta-ic"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M18.4 8.2A7.4 7.4 0 1 0 19.4 13" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M19.2 3.6v5.4h-5.4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>' + I18n.t('Try again') + '</b></div>'; }   /* hyper-casual: yüz yok, düz "Try again" yazısı */
+      var noMascot = nm === 'blob' && !(cfg.character !== 'none' && window.Assets && Assets.has('character'));   /* yellow blob fallback face: looks bad, use Try again card instead */
+      if(document.body.classList.contains('pk-flat') || noMascot){ h.className = 'sad tryagain'; h.innerHTML = '<div class="ta-card"><i class="ta-ic"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M18.4 8.2A7.4 7.4 0 1 0 19.4 13" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M19.2 3.6v5.4h-5.4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>' + I18n.t('Try again') + '</b></div>'; }   /* hyper-casual: no face, plain "Try again" text */
       else { h.innerHTML = html + '<i class="tear t1"></i><i class="tear t2"></i>'; }
       document.body.appendChild(h);
-      var tc = h.querySelector('.ta-card'); if(tc){ tc.addEventListener('click', function(e){ e.stopPropagation(); if(window.Sound){ Sound.play('tap'); } if(window.AD && AD.openStore){ AD.openStore(); } }); }   /* "Try again" kartı CTA ile aynı yere gider: mağaza sayfası (yalnız dokunuşla) */
+      var tc = h.querySelector('.ta-card'); if(tc){ tc.addEventListener('click', function(e){ e.stopPropagation(); if(window.Sound){ Sound.play('tap'); } if(window.AD && AD.openStore){ AD.openStore(); } }); }   /* "Try again" card goes to the same place as CTA: shop page (single touch) */
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); })();
   (function(){ var sc = document.getElementById('score'); if(sc && window.MutationObserver){ var lastTxt = sc.textContent; new MutationObserver(function(){ if(sc.textContent !== lastTxt){ lastTxt = sc.textContent; sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop'); } }).observe(sc, { childList: true, characterData: true, subtree: true }); } })();
   return {
@@ -666,7 +666,7 @@ var Art = (function(){
       o = o || {}; var n = o.count || 14, cols = o.colors || PAL, sp = o.speed || 220;
       var fv = o.flavor ? (JELLY ? 'jelly' : CHUNKY ? 'chunky' : 'royal') : '';
       if(fv){ n = Math.round(n * 1.5); }
-      if(document.body.classList.contains('lite')){ n = Math.ceil(n * 0.4); }   // zayıf cihazda parçacık sayısı düşer   // opt-in: jelly drops, royal gold glints, chunky outlined confetti
+      if(document.body.classList.contains('lite')){ n = Math.ceil(n * 0.4); }   // particle count decreases on weak devices   // opt-in: jelly drops, royal gold glints, chunky outlined confetti
       for(var i = 0; i < n; i++){ var a = rnd() * 6.2832, s = sp * (0.4 + rnd() * 0.8);
         var kd = fv === 'jelly' ? 'drop' : fv === 'chunky' ? 'rect' : fv === 'royal' ? (rnd() < 0.6 ? 'glint' : 'dot') : (rnd() < 0.35 ? 'star' : 'dot');
         add({ kind: kd, outline: fv === 'chunky', x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, g: fv === 'jelly' ? 700 : 520, t: 0, life: (fv === 'jelly' ? 0.6 : 0.45) + rnd() * 0.35, size: (o.size || 5) * (fv === 'jelly' ? 2.1 : fv === 'royal' ? 1.7 : fv === 'chunky' ? 1.5 : 1) * (0.6 + rnd() * 0.8), color: pick(cols), rot: rnd() * 6, vr: (rnd() - 0.5) * 12 }); }
@@ -676,11 +676,11 @@ var Art = (function(){
     confetti: function(){
       for(var i = 0; i < 70; i++){ add({ kind: rnd() < 0.5 ? 'rect' : 'star', x: rnd() * innerWidth, y: -10 - rnd() * 80, vx: (rnd() - 0.5) * 160, vy: 40 + rnd() * 140, g: 260, t: 0, life: 1.6 + rnd() * 0.9, size: 4 + rnd() * 5, color: pick(PAL.concat(['#ff5d8f', '#ffd23f', '#4cc9f0'])), rot: rnd() * 6, vr: (rnd() - 0.5) * 14 }); }
     },
-    /* kaybetme: üzgün/ağlayan maskot + doğrudan bitiş ekranı (CTA ortada). Mağaza kendiliğinden AÇILMAZ: yalnız dokunuşla (ağ politikası + G10). */
+    /* loss: sad/crying mascot + direct end screen (CTA in center). Store does NOT open automatically: only via touch (ad policy + G10). */
     lose: function(msg){
       if(document.body.classList.contains('ended')){ return; }
       document.body.classList.add('lost'); var h = document.getElementById('hook'), sc = document.getElementById('score'), m = sc && /(\d+)\s*\/\s*(\d+)/.exec(sc.textContent);
-      if(m && +m[2] > 0 && +m[1] / +m[2] >= 0.6 && +m[1] < +m[2]){ msg = I18n.t('So close! {n} more to go', +m[2] - +m[1]); }      // "az kalsın": hedefin %60+ yapıldıysa özel mesaj
+      if(m && +m[2] > 0 && +m[1] / +m[2] >= 0.6 && +m[1] < +m[2]){ msg = I18n.t('So close! {n} more to go', +m[2] - +m[1]); }      // "almost": special message if target is 60%+
       if(h && msg){ h.textContent = I18n.t(msg); }
       document.getElementById('cta').classList.add('pulse');
     },
@@ -688,7 +688,7 @@ var Art = (function(){
     pop: function(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   };
 })();
-/* Lite mod: ilk saniyelerde kare süresi uzunsa (zayıf telefon, düşük GPU) ağır efektler (filtre, karışım, parçacık) kapanır; ?lite=1 zorlar, ?lite=0 kapatır. Oyun mantığına dokunmaz. */
+/* Lite mode: if frame time is long in the first seconds (weak phone, low GPU), heavy effects (filter, blend, particles) are turned off; ?lite=1 forces it, ?lite=0 disables it. Does not affect game logic. */
 (function(){
   var q = /[?&]lite=([01])/.exec(location.search || ''); if(q && q[1] === '0'){ return; }
   function on(){ document.body.classList.add('lite'); }
@@ -698,7 +698,7 @@ var Art = (function(){
   function f(t){ if(last){ ds.push(t - last); } last = t; if(++n < 30){ requestAnimationFrame(f); return; } ds.sort(function(a, b){ return a - b; }); if(ds[ds.length >> 1] > 26){ on(); } }
   setTimeout(function(){ requestAnimationFrame(f); }, 900);
 })();
-/* ?perf=1: telefonda ölçüm için küçük bir gösterge (fps, dokunuştan sonraki kareye kadar geçen süre, uzun görevler, lite). Yalnız bu parametreyle çalışır. */
+/* ?perf=1: small indicator for mobile measurement (fps, time to next frame after touch, long tasks, lite). Works only with this parameter. */
 (function(){
   if(!/[?&]perf=1/.test(location.search || '')){ return; }
   var box = document.createElement('div'); box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:2147483647;padding:4px 6px;border-radius:6px;background:rgba(0,0,0,.75);color:#7CFC9A;font:11px/1.3 monospace;pointer-events:none;white-space:pre';
@@ -712,15 +712,15 @@ var Art = (function(){
 })();
 
 
-/* Sanatçı varlık paketi (varsa): playable'a gömülü #ad-assets verisi. Paket yoksa tüm çağrılar boş/yedek döner; modüller emoji ve sentez ses kullanır.
-   Roller: character (idle/happy/sad/wow etiketi), item, hazard, obstacle, tile, background, logo. Ses olayları: Sound.play adlarıyla aynı. */
+/* Artist asset package (if exists): embedded #ad-assets data in playable. If no package, all calls return empty/fallback; modules use emoji and synthesized sound.
+   Roles: character (idle/happy/sad/wow tags), item, hazard, obstacle, tile, background, logo. Sound events: same as Sound.play names. */
 var Assets = (function(){
   var el = document.getElementById('ad-assets'), D = { images: {}, audio: {}, meta: null };
   try{ if(el){ D = JSON.parse(el.textContent); } }catch(e){}
   function list(role){ return (D.images && D.images[role]) || []; }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function img(a, px){
-    if(a.frames > 1){ return '<span class="spr" aria-hidden="true" style="--n:' + a.frames + ';--fps:' + (a.fps || 12) + ';width:' + (px || '100%') + ';height:' + (px || '100%') + ';background-image:url(' + a.src + ');background-size:' + (a.frames * 100) + '% 100%"></span>'; }   // sprite şeridi: kare animasyonu CSS ile, ilk dokunuştan sonra
+    if(a.frames > 1){ return '<span class="spr" aria-hidden="true" style="--n:' + a.frames + ';--fps:' + (a.fps || 12) + ';width:' + (px || '100%') + ';height:' + (px || '100%') + ';background-image:url(' + a.src + ');background-size:' + (a.frames * 100) + '% 100%"></span>'; }   // sprite strip: square animation via CSS, after first touch
     return '<img alt="" draggable="false" src="' + a.src + '" style="width:' + (px || '100%') + ';height:' + (px || '100%') + ';object-fit:contain;pointer-events:none;display:block">'; }
   var api = {
     meta: D.meta, audio: D.audio || {},
@@ -728,8 +728,8 @@ var Assets = (function(){
     pick: function(r, i){ var l = list(r); return l.length ? l[((i % l.length) + l.length) % l.length] : null; },
     byTag: function(r, tag){ return list(r).filter(function(a){ return a.tags.indexOf(tag) >= 0; }); },
     img: img,
-    /* 3D: modeli rolünün yuvasına sığdırır (pack verisindeki slots3d = studio/assets.py SLOTS_3D): tek ölçek, en fazla genişlik, yükseklik ve derinlik.
-       Yalnızca yükseklikle ölçeklenen geniş model komşusuna taşar. Model ayağı y=0'a, yatayda merkeze oturur. Yuvası olmayan rol ölçeklenmez. */
+    /* 3D: fits the model into its role's slot (slots3d in pack data = studio/assets.py SLOTS_3D): single scale, maximum width, height, and depth.
+       A wide model scaled only by height overflows to the neighbor. Model foot sits at y=0, centered horizontally. Roles without a slot are not scaled. */
     fit3d: function(THREE, root, role){
       var slot = (D.slots3d || {})[role];
       var box = new THREE.Box3().setFromObject(root), sz = new THREE.Vector3(), ctr = new THREE.Vector3();
@@ -740,8 +740,8 @@ var Assets = (function(){
       root.position.set(-ctr.x * sc, -box.min.y * sc, -ctr.z * sc);
       return { scale: sc, size: [sz.x * sc, sz.y * sc, sz.z * sc] };
     },
-    /* 3D: yönlü ışığın gölge kamerasını sahnedeki gölge düşüren/alan nesnelere sıkıca oturtur. Sabit, geniş bir kutu gölge haritası pikselini boşa harcar
-       (gölge kenarı tırtıklı) ve sahne kutudan taşarsa gölge kesilir. Dönen değer: {texel: dünya birimi/piksel, size, box} ya da nesne yoksa null. */
+    /* 3D: directional light's shadow camera tightly fits shadow-casting/receiving objects in the scene. A fixed, large box wastes shadow map texels
+       (jagged shadow edges) and shadows are clipped if the scene overflows the box. Return value: {texel: world unit/pixel, size, box} or null if no object. */
     fitShadow: function(THREE, light, scene, opt){
       opt = opt || {};
       var box = new THREE.Box3(), any = false;
@@ -766,11 +766,11 @@ var Assets = (function(){
       sh.normalBias = texel * 0.5;        // acne guard that scales with the texel instead of a hand-tuned depth bias
       return { texel: texel, size: size, box: [box.min.toArray(), box.max.toArray()] };
     },
-    /* el'e paket görselini (varsa) ya da yedek metni (emoji) yazar; paket görseli kullanıldıysa true */
+    /* writes package visual (if any) or fallback text (emoji) to el; true if package visual is used */
     set: function(node, role, i, fallback){ var a = api.pick(role, i); if(a){ node.innerHTML = img(a); return true; } if(fallback != null && fallback !== ''){ node.innerHTML = Icons.html(fallback, i); } else { node.textContent = ''; } return false; },
     html: function(role, i, fallback){ var a = api.pick(role, i); return a ? img(a) : esc(fallback); }
   };
-  // bitiş ekranında firma logosu (CTA'nın altında)
+  // company logo on end screen (below CTA)
   if(api.has('logo')){
     new MutationObserver(function(){
       if(document.body.classList.contains('ended') && !document.getElementById('brandlogo')){
@@ -781,22 +781,22 @@ var Assets = (function(){
   return api;
 })();
 
-/* Paket üst panel (item:header) ve CTA düğmesi (item:cta) plakası verdiyse #hud ve #cta o görselin 9 dilimli çerçevesiyle çizilir (görsel gerilmez). */
+/* If the package top panel (item:header) and CTA button (item:cta) plate is provided, #hud and #cta are drawn with the visual's 9-slice frame (visual is not stretched). */
 (function(){
   function plate(id, tag, cls){
     var a = Assets.byTag('item', tag)[0], host = document.getElementById(id); if(!a || !host){ return; }
     document.body.classList.add(cls); document.body.style.setProperty('--' + tag + 'img', 'url(' + a.src + ')'); if(a.avg){ document.body.style.setProperty('--' + tag + 'avg', a.avg); }
     var p = document.createElement('i'); p.className = 'pk-plate'; p.setAttribute('data-for', id); host.insertBefore(p, host.firstChild);
   }
-  function skin(tag){   // küçük öğeler (skor çipi, hamle/hedef hapları, yuvarlak düğmeler): yalnız görsel değişkeni ve gövde sınıfı; çizimi CSS yapar
+  function skin(tag){   // small elements (score chip, move/target pills, round buttons): only visual variable and body class; CSS handles drawing
     var a = Assets.byTag('item', tag)[0]; if(!a){ return; }
     document.body.classList.add('has-' + tag); document.body.style.setProperty('--' + tag + 'img', 'url(' + a.src + ')');
   }
-  function go(){ if(Assets.meta && Assets.meta.style === 'flat2d'){ document.body.classList.add('pk-flat'); } plate('hud', 'header', 'has-hdr'); if(!document.body.classList.contains('pk-flat')){ plate('cta', 'cta', 'has-ctap'); } /* düz (hyper-casual) paketlerde CTA görselsiz, CSS ile çizilir: bitişte büyüyünce çarpılmaz */ skin('chip'); skin('btn'); }
+  function go(){ if(Assets.meta && Assets.meta.style === 'flat2d'){ document.body.classList.add('pk-flat'); } plate('hud', 'header', 'has-hdr'); if(!document.body.classList.contains('pk-flat')){ plate('cta', 'cta', 'has-ctap'); } /* in flat (hyper-casual) packs, CTA is without visuals, drawn with CSS: does not collide when enlarging at the end */ skin('chip'); skin('btn'); }
   if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', go); } else { go(); }
 })();
 
-/* Çizilmiş ikonlar: config'teki emoji -> gömülü vektör çizim (#ad-icons, studio/icons.py). Bilinmeyen emoji için tema renginde çizilmiş mücevher; ekranda emoji GLİFİ gösterilmez. */
+/* Drawn icons: config's emoji -> embedded vector drawing (#ad-icons, studio/icons.py). For unknown emojis, a jewel drawn in theme color; emoji GLYPH is not shown on screen. */
 var Icons = (function(){
   var D = {}; try{ var el = document.getElementById('ad-icons'); if(el){ D = JSON.parse(el.textContent); } }catch(e){}
   function key(s){ return String(s == null ? '' : s).replace(/️/g, ''); }
@@ -808,14 +808,14 @@ var Icons = (function(){
   return { has: function(e){ return !!D[key(e)]; }, html: html, set: function(node, e, i){ node.innerHTML = html(e, i); } };
 })();
 
-/* Ortak "his" katmanı (tüm modüller): öğretici el, combo/övgü yazıları, yükselen ses perdesi, ilk başarıda ödül.
-   Modüller yalnız Juice.hint(fn) çağırır: fn() -> { from: element, then?: element, to?: element, kind?: 'tap'|'drag' } | null (şu an doğru hamle). Skor rozeti (#score) otomatik izlenir.
-   Boşta animasyon kuralı: el yalnız ilk dokunuştan ÖNCE (gecikmeden sonra) ve uzun beklemede görünür; dokunuşta kaybolur. cfg.juice ile kapatılır/ayarlanır. */
+/* Common "feel" layer (all modules): tutorial hand, combo/praise text, rising pitch, reward on first success.
+   Modules only call Juice.hint(fn): fn() -> { from: element, then?: element, to?: element, kind?: 'tap'|'drag' } | null (current correct move). Score badge (#score) is automatically tracked.
+   Idle animation rule: hand appears only BEFORE the first touch (after delay) and during long waits; disappears on touch. Turned off/adjusted via cfg.juice. */
 var Juice = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), J = cfg.juice || {};
   var handOn = J.hand !== false, delay = J.hand_delay_ms || 1400, comboOn = J.combo !== false, win = J.combo_window_ms || 2200, praiseOn = J.praise !== false, impactOn = J.impact !== false, starsOn = J.stars !== false, hapticOn = J.haptics !== false, endcardOn = J.endcard !== false, rewardsOn = J.rewards !== false, coins = 0, halfDone = false, nearDone = false;
   var hintFn = null, hand = null, timer = 0, cycle = 0, touched = false, ended = false, combo = 0, comboT = 0, last = null, firstDone = false;
-  function buzz(pat){ if(hapticOn && touched && navigator.vibrate){ try{ navigator.vibrate(pat); }catch(e){} } }   // titreşim: yalnız ilk dokunuştan sonra (öncesinde Chrome konsola uyarı yazar, G4 hata sayar)
+  function buzz(pat){ if(hapticOn && touched && navigator.vibrate){ try{ navigator.vibrate(pat); }catch(e){} } }   // vibration: only after first touch (before that Chrome writes warning to console, G4 counts as error)
   var PRAISE = [[2, 'Nice!', 1], [3, 'Great!', 2], [4, 'Awesome!', 3], [6, 'Amazing!', 4], [8, 'Unstoppable!', 5]];
   function centre(el){ if(!el){ return null; } if(typeof el.x === 'number'){ return el; } var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   function makeHand(){
@@ -856,22 +856,22 @@ var Juice = (function(){
     } else if(n < last){ combo = 0; }
     last = n; near(); half();
   }
-  /* kısa sahne sarsıntısı + kenar parlaması (yalnız combo>=4; pointer-events yok, kapıları etkilemez) */
+  /* short screen shake + edge glow (only for combo>=4; no pointer-events, does not affect the gates) */
   function impact(c){ buzz([18, 30, 18]);
     var f = document.getElementById('field'); if(f){ f.classList.remove('jx-shake'); void f.offsetWidth; f.classList.add('jx-shake'); }
     var v = document.getElementById('jx-flash'); if(!v){ v = document.createElement('div'); v.id = 'jx-flash'; document.body.appendChild(v); }
     v.classList.remove('on'); void v.offsetWidth; v.classList.add('on');
   }
-  /* hedefin %80'ine gelince bir kez "Almost there!" + skor rozetinde vurgu (puan "n / m" biçimindeyse) */
+  /* when reaching 80% of target, once "Almost there!" + emphasis on score badge (if score is in "n / m" format) */
   function near(){
     if(!impactOn || nearDone || ended){ return; }
     var sc = document.getElementById('score'), m = sc && /(\d+)\s*\/\s*(\d+)/.exec(sc.textContent || ''); if(!m){ return; }
     var a = +m[1], b = +m[2]; if(b > 0 && a < b && a / b >= 0.8 && a / b > 0){ nearDone = true; say('Almost there!', 32, 3); sc.classList.add('jx-near'); }
   }
-  /* kazanınca CTA üstünde 3 yıldız (sırayla belirir) */
+  /* 3 stars above CTA on win (appear sequentially) */
   function stars(){
     if(!starsOn || document.getElementById('jx-stars')){ return; }
-    // kavisli 3 yıldız (ortadaki daha büyük ve yüksekte): sırayla fırlayıp oturur, her birinde kıvılcım patlar
+    // curved 3 stars (middle one larger and higher): launch and settle in sequence, sparks burst on each
     var d = document.createElement('div'), st = '', ARC = [{ r: -14, y: 1.6, s: 1 }, { r: 0, y: -2.2, s: 1.28 }, { r: 14, y: 1.6, s: 1 }]; d.id = 'jx-stars';
     for(var i = 0; i < 3; i++){ var a = ARC[i], gid = 'jxg' + i;
       st += '<svg viewBox="0 0 24 24" style="--r:' + a.r + 'deg;--y:' + a.y + 'vmin;--s:' + a.s + ';animation-delay:' + (0.5 + i * 0.32) + 's"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#f2a100"/></linearGradient></defs><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="url(#' + gid + ')" stroke="#a15c00" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.4 8.2l1.5-3.1" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".75"/></svg>'; }
@@ -880,7 +880,7 @@ var Juice = (function(){
       setTimeout(function(){ if(!window.Art || !Art.burst){ return; } var q = Art.at(el); Art.burst(q.x, q.y, { colors: ['#ffd23f', '#ffffff', '#ffb400'], count: i === 2 ? 18 : 12, size: 4, ring: q.w * 0.9 }); }, (0.5 + i * 0.32) * 1000 + 260);
     });
   }
-  /* bitiş kartı: oyunun kendi ikonu (ilk sembolün çizimi, yoksa baş harf) + adı; CTA'nın altında, tıklamayı engellemez. Sanatçı logosu varsa onun yerini almaz (assets.js #brandlogo gösterir). */
+  /* end card: game's own icon (drawing of first symbol, otherwise initial) + name; under CTA, does not block clicks. Does not replace artist logo if present (assets.js #brandlogo shows it). */
   function endcard(){
     if(!endcardOn || document.getElementById('jx-end') || (window.Assets && Assets.has('logo'))){ return; }
     var g = '', t = (cfg.texts && cfg.texts.title) || '';
@@ -890,14 +890,14 @@ var Juice = (function(){
     var n = document.createElement('div'); n.className = 'jx-name'; n.textContent = t;
     d.appendChild(i); d.appendChild(n); document.body.appendChild(d);
   }
-  /* ödül katmanı: puan artınca para sayacı (+10) ve yarı yolda "Halfway!" (yalnız "n / m" biçimli puanda, bir kez). Sayaç ilk puandan sonra belirir: boşta ekran değişmez. */
+  /* reward layer: when score increases, money counter (+10) and halfway "Halfway!" (only at score in "n / m" format, once). Counter appears after the first score: screen does not change when idle. */
   function coinChip(){ var c = document.getElementById('jx-coins'); if(c){ return c; } var h = document.getElementById('hud'); if(!h){ return null; }
     c = document.createElement('div'); c.id = 'jx-coins'; c.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#a15c00" stroke-width="2"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#e0a100" stroke-width="2"/></svg><b>0</b>'; h.appendChild(c); return c; }
   function earn(d){ if(!rewardsOn){ return; } var c = coinChip(); if(!c){ return; } coins += 10 * Math.min(d, 5); var b = c.querySelector('b'); b.textContent = coins; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
   function half(){ if(!rewardsOn || halfDone || ended){ return; } var sc = document.getElementById('score'), m = sc && /(\d+)\s*\/\s*(\d+)/.exec(sc.textContent || ''); if(!m){ return; } var a = +m[1], b = +m[2]; if(b >= 4 && a / b >= 0.5 && a / b < 0.8){ halfDone = true; say('Halfway!', 28, 3); } }
   function num(t){ var m = /\d+/.exec(t || ''); return m ? parseInt(m[0], 10) : 0; }
   (function(){ var sc = document.getElementById('score'); if(!sc || !window.MutationObserver){ return; } var cur = num(sc.textContent); last = cur; new MutationObserver(function(){ var n = num(sc.textContent); if(n !== last){ onScore(n); } }).observe(sc, { childList: true, characterData: true, subtree: true }); })();
-  ['pointerdown', 'touchstart', 'keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ touched = true; if(!document.body.classList.contains('jx-touched')){ document.body.classList.add('jx-touched'); }   /* aynı sınıfı yeniden eklemek bile DOM mutasyonu üretir: Gp kapısı ölü oyunu 'tepki veriyor' sanır */ hide(); arm(5200); }, { passive: true, capture: true }); });
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ touched = true; if(!document.body.classList.contains('jx-touched')){ document.body.classList.add('jx-touched'); }   /* even re-adding the same class produces DOM mutation: Gp gate thinks the dead game is 'responding' */ hide(); arm(5200); }, { passive: true, capture: true }); });
   new MutationObserver(function(){ if(document.body.classList.contains('ended')){ stop(); endcard(); if(!document.body.classList.contains('lost')){ stars(); buzz([30, 40, 30, 40, 70]); } else { buzz(90); } } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   return { hint: function(fn){ hintFn = fn; if(!touched){ arm(delay); } }, stop: stop, combo: function(){ return combo; }, say: say, impact: impact, buzz: buzz };
 })();
@@ -1086,8 +1086,8 @@ var Scenes = (function(){
   return { draw: draw, names: Object.keys(S) };
 })();
 
-/* Özgün maskot karakterler (SVG, kendi tasarımımız): blob, cat, bear, fox, robot, alien, knight. Ifadeler: idle, happy, sad, wow.
-   Gövde renkleri karaktere özgü, aksesuarlar temanın vurgu renginden. polished: gradyan + parlama, chunky: kalın kontur + düz. Idle animasyon yok. */
+/* Original mascot characters (SVG, our own design): blob, cat, bear, fox, robot, alien, knight. Expressions: idle, happy, sad, wow.
+   Body colors are character-specific, accessories are from the theme's accent color. polished: gradient + shine, chunky: thick outline + flat. No idle animation. */
 var Chars = (function(){
   var K = Art.chunky, uid = 0;
   var BASE = { blob: null, cat: '#f4a261', bear: '#b9825b', fox: '#f08a3c', robot: '#9fb3c8', alien: '#7ddf64', knight: '#b8c2cc' };
@@ -1170,7 +1170,7 @@ var Chars = (function(){
   return { svg: svg, names: NAMES, sprite: function(n){ if(n === 'pack'){ return Assets.has('character'); } var sp = sprites(); return !!(sp && D[n] && sp.idle); } };
 })();
 
-/* Maskot: başlık kutusunda rozet (skor artınca mutlu/şaşkın, azalınca üzgün), oyun bitince CTA üstünde büyük kutlama. Skor metnini genel olarak izler: modüllere özel kod gerekmez. */
+/* Mascot: badge in title box (happy/surprised when score increases, sad when it decreases), large celebration above CTA when game ends. Generally follows score text: no module-specific code required. */
 var Mascot = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), name = cfg.character, noop = { mood: function(){}, name: 'none' };
   if(name === 'pack' && !Assets.has('character')){ name = 'fox'; }
@@ -1179,7 +1179,7 @@ var Mascot = (function(){
   document.body.classList.add('has-mascot');
   var spr = Chars.sprite(name); if(spr){ document.body.classList.add('has-sprite'); }
   var av = document.createElement('div'); av.id = 'mascot'; if(spr){ av.className = 'sprm' } av.innerHTML = Chars.svg(name, 'idle', '100%', true);
-  // Maskot başlık kutusunda değil: oyun alanının altında, CTA'nın üst kenarında ayakta durur (büyük, tepki veren karakter); başlık kutusu sade kalır.
+  // Mascot not in header box: stands below the game area, at the top edge of the CTA (large, responsive character); header box remains simple.
   document.body.appendChild(av); document.body.classList.add('mascot-out');
   var ctaEl = document.getElementById('cta');
   function place(){ if(!ctaEl){ return; } var r = ctaEl.getBoundingClientRect(); if(r.height){ av.style.bottom = Math.max(0, Math.round(window.innerHeight - r.top - 2)) + 'px'; } }
@@ -1196,7 +1196,7 @@ var Mascot = (function(){
   var hero = null;
   new MutationObserver(function(){
     if(document.body.classList.contains('ended') && !hero && !document.getElementById('hero')){
-      var lost = document.body.classList.contains('lost');      // kaybetme: üzgün/ağlayan maskot (gözyaşı damlaları CSS), kazanma: mutlu
+      var lost = document.body.classList.contains('lost');      // losing: sad/crying mascot (tear drops CSS), winning: happy
       hero = document.createElement('div'); hero.id = 'hero'; if(lost){ hero.className = 'sad'; }
       hero.innerHTML = Chars.svg(name, lost ? 'sad' : 'happy', '100%', false) + (lost ? '<i class="tear t1"></i><i class="tear t2"></i>' : ''); document.body.appendChild(hero); set(lost ? 'sad' : 'happy');
     }
@@ -1204,8 +1204,8 @@ var Mascot = (function(){
   return { mood: set, name: name };
 })();
 
-/* Ses: Web Audio ile sentezlenen efektler (ses dosyası yok, boyut ~3 KB). Tarayıcı kuralı gereği ses ilk kullanıcı hareketiyle açılır.
-   Başlık kutusunda ses aç/kapat düğmesi. cfg.sound === false ise tümü sessizdir. API: Sound.play('pop'|'tap'|'coin'|'match'|'flip'|'error'|'win'|'jump'|'land'|'whoosh'|'pour'|'snap'|'bomb'|'cta'|'lose'|'combo') */
+/* Sound: effects synthesized with Web Audio (no sound file, size ~3 KB). Per browser rules, sound starts with the first user interaction.
+   On/off sound button in the title box. If cfg.sound === false, all are silent. API: Sound.play('pop'|'tap'|'coin'|'match'|'flip'|'error'|'win'|'jump'|'land'|'whoosh'|'pour'|'snap'|'bomb'|'cta'|'lose'|'combo') */
 var Sound = (function(){
   var cfg = JSON.parse(document.getElementById('ad-config').textContent), on = cfg.sound !== false, muted = false, ctx = null, master = null, played = 0, last = {};
   if(!on){ return { play: function(){}, muted: function(){ return true; }, count: function(){ return 0; }, music: function(){ return false; }, musicSpec: function(){ return null; }, enabled: false }; }
@@ -1216,12 +1216,12 @@ var Sound = (function(){
   }
   var BUF = {}, musicSrc = null;
   function b64buf(uri){ var b = atob(uri.split(',')[1]), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++){ u[i] = b.charCodeAt(i); } return u.buffer; }
-  function loadPack(){      // paket sesleri (varsa) bir kez çözülür; çözülemeyen olay sentez sese döner
+  function loadPack(){      // package sounds (if any) are resolved once; unresolved events revert to synthesized sound
     if(!ctx || BUF.__loaded){ return; } BUF.__loaded = true;
     Object.keys(Assets.audio).forEach(function(ev){ BUF[ev] = []; Assets.audio[ev].forEach(function(uri){ try{ ctx.decodeAudioData(b64buf(uri), function(buf){ BUF[ev].push(buf); if(ev === 'music'){ startMusic(); } }, function(){}); }catch(e){} }); });
   }
-  /* ---- üretilen fon müziği: hazır parça yok. cfg.music = 'auto' (sahne + tohumdan üretilir) | 'off' | tarif nesnesi {tempo, mode, root, lead, bass, groove, melody_density, drums, progression}.
-     Aynı tarif + tohum = aynı müzik (tohumlu rastgelelik). Paket müziği ('music' ses olayı) varsa o çalar. ---- */
+  /* ---- generated background music: no ready-made track. cfg.music = 'auto' (generated from scene + seed) | 'off' | recipe object {tempo, mode, root, lead, bass, groove, melody_density, drums, progression}.
+     Same recipe + seed = same music (seeded randomness). If package music ('music' sound event) exists, it plays. ---- */
   var MODES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], lydian: [0, 2, 4, 6, 7, 9, 11], phrygian: [0, 1, 3, 5, 7, 8, 10],
     harmonic_minor: [0, 2, 3, 5, 7, 8, 11], major_pent: [0, 2, 4, 7, 9], minor_pent: [0, 3, 5, 7, 10], blues: [0, 3, 5, 6, 7, 10] };
   var SCENE_MUSIC = { candy: [[108, 128], ['major', 'lydian', 'major_pent'], ['pluck', 'bell', 'triangle'], ['swing', 'straight']], ocean: [[82, 100], ['lydian', 'dorian', 'major_pent'], ['sine', 'bell'], ['sparse', 'straight']],
@@ -1274,7 +1274,7 @@ var Sound = (function(){
         var bar = Math.floor(pos / 16) % 4, k = pos % 16, cd = prog[bar], at = nextT + ((groove === 'swing' && k % 4 === 2) ? step * 0.34 : 0);
         if(BASS.indexOf(k) >= 0){ voice(sp.bass || 'triangle', hz(pitch(cd, -1)), step * (groove === 'driving' ? 1.6 : 3.2), k === 0 ? 0.2 : 0.14, nextT); }
         if(drm > 0.12){ if(KICK.indexOf(k) >= 0){ kick(nextT, 0.08 + 0.26 * drm); } if(HAT.indexOf(k) >= 0){ hat(at, 0.03 + 0.08 * drm); } }
-        if(k === 0){ [0, 2, 4].forEach(function(o){ voice(sp.lead === 'square' || sp.lead === 'saw' ? 'sine' : 'sine', hz(pitch(cd + o, 0)), step * 15, 0.04, nextT); }); }      // pad: akor
+        if(k === 0){ [0, 2, 4].forEach(function(o){ voice(sp.lead === 'square' || sp.lead === 'saw' ? 'sine' : 'sine', hz(pitch(cd + o, 0)), step * 15, 0.04, nextT); }); }      // pad: chord
         var m = mel[bar][k]; if(m !== undefined){ voice(sp.lead || 'triangle', hz(pitch(m + cd, 1)), step * (groove === 'sparse' ? 3 : 1.9), (sp.lead === 'square' ? 0.05 : 0.08), at); }
         nextT += step; pos++;
       }
@@ -1287,17 +1287,17 @@ var Sound = (function(){
     if(muted || !ctx){ return; }
     var wantPack = (cfg.music === 'pack' || cfg.music === 'auto' || !cfg.music);
     if(wantPack && BUF.music && BUF.music.length){ if(musicSrc){ return; } stopSynth(); var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = BUF.music[0]; s.loop = true; g.gain.value = 0.22; s.connect(g); g.connect(master); s.start(); musicSrc = s; return; }
-    if(!(wantPack && Assets.audio && Assets.audio.music && Assets.audio.music.length)){ if(cfg.music !== 'pack'){ startSynth(); } }   // paket müziği çözülene kadar bekle
+    if(!(wantPack && Assets.audio && Assets.audio.music && Assets.audio.music.length)){ if(cfg.music !== 'pack'){ startSynth(); } }   // wait until package music is resolved
   }
   function stopMusic(){ if(musicSrc){ try{ musicSrc.stop(); }catch(e){} musicSrc = null; } stopSynth(); }
-  function needCheck(){ if(!btn){ return; } if(ctx && ctx.state !== 'running' && !muted && gestured){ btn.classList.add('need'); } else { btn.classList.remove('need'); } }   // iOS Safari: kaydırma ses kilidini açmaz; hoparlör düğmesi "Sound?" diye uyarır, bir dokunuş açar
-  var gestured = false;   // ilk gerçek kullanıcı dokunuşuna kadar HİÇ ses yok (tarayıcı ve reklam ağı kuralı; G12). Sound.play() kendi başına kilidi açmaz.
-  function unlock(){ if(!gestured){ return; } init(); if(ctx && ctx.state !== 'running'){ try{ var rp = ctx.resume(); if(rp && rp.then){ rp.then(function(){ startMusic(); }, function(){}); } }catch(e){} try{ var sb = ctx.createBufferSource(); sb.buffer = ctx.createBuffer(1, 1, 22050); sb.connect(ctx.destination); sb.start(0); }catch(e){} } loadPack(); startMusic(); if(ctx){ setTimeout(needCheck, 400); } }   // iOS Safari: sessiz tampon + resume, dokunuşun içinde (touchend/pointerup); 'suspended' dışındaki durumlar da (interrupted) denenir
+  function needCheck(){ if(!btn){ return; } if(ctx && ctx.state !== 'running' && !muted && gestured){ btn.classList.add('need'); } else { btn.classList.remove('need'); } }   // iOS Safari: scrolling does not unlock sound; speaker button warns "Sound?", one touch unlocks
+  var gestured = false;   // NO sound until first real user touch (browser and ad network rule; G12). Sound.play() does not unlock on its own.
+  function unlock(){ if(!gestured){ return; } init(); if(ctx && ctx.state !== 'running'){ try{ var rp = ctx.resume(); if(rp && rp.then){ rp.then(function(){ startMusic(); }, function(){}); } }catch(e){} try{ var sb = ctx.createBufferSource(); sb.buffer = ctx.createBuffer(1, 1, 22050); sb.connect(ctx.destination); sb.start(0); }catch(e){} } loadPack(); startMusic(); if(ctx){ setTimeout(needCheck, 400); } }   // iOS Safari: silent buffer + resume, inside the touch (touchend/pointerup); states other than 'suspended' (interrupted) are also tried
   ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'keydown', 'mousedown', 'mouseup', 'click'].forEach(function(ev){ window.addEventListener(ev, function(){ gestured = true; unlock(); }, { passive: true, capture: true }); });
-  /* efekt setleri (cfg.sfx): dalga biçimi, perde çarpanı, ses seviyesi, süre çarpanı. arcade = varsayılan */
+  /* effect sets (cfg.sfx): waveform, pitch multiplier, volume level, duration multiplier. arcade = default */
   var SFX_SETS = { arcade: { wave: null, f: 1, v: 1, d: 1 }, soft: { wave: 'sine', f: 0.8, v: 0.75, d: 1.25 }, retro: { wave: 'square', f: 1.25, v: 0.7, d: 0.75 }, bubble: { wave: 'sine', f: 1.5, v: 0.9, d: 0.9, bend: 1.5 } };
   var SS = SFX_SETS[cfg.sfx] || SFX_SETS.arcade;
-  var PM = 1;     // oyun içi perde çarpanı (combo ile yükselir): Sound.play(ad, { step: yarım ton })
+  var PM = 1;     // in-game pitch multiplier (rises with the combo): Sound.play(name, { step: semitones })
   function tone(f, d, type, vol, at, to){
     f *= SS.f * PM; d *= SS.d; vol = (vol || 0.3) * SS.v; if(to){ to *= SS.f * PM * (SS.bend || 1); }
     var t = ctx.currentTime + (at || 0), o = ctx.createOscillator(), g = ctx.createGain();
@@ -1333,7 +1333,7 @@ var Sound = (function(){
     if(muted || !FX[name]){ return; }
     PM = (opt && opt.step) ? Math.pow(2, opt.step / 12) : 1;
     unlock(); if(!ctx || ctx.state !== 'running'){ return; }
-    var now = performance.now(); if(last[name] && now - last[name] < 45){ return; } last[name] = now;   // aşırı üst üste binmeyi sınırla
+    var now = performance.now(); if(last[name] && now - last[name] < 45){ return; } last[name] = now;   // limit excessive overlapping
     var pk = BUF[name];
     if(pk && pk.length){ try{ var src = ctx.createBufferSource(); src.buffer = pk[Math.floor(Math.random() * pk.length)]; src.playbackRate.value = PM; src.connect(master); src.start(); played++; return; }catch(e){} }
     try{ FX[name](); played++; }catch(e){}
@@ -1341,8 +1341,8 @@ var Sound = (function(){
   var btn = document.createElement('button'); btn.id = 'mute'; btn.setAttribute('aria-label', 'sound');
   function icon(){ btn.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#fff"/>' + (muted ? '<path d="M15 9l6 6M21 9l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>' : '<path d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>') + '</svg>'; }
   icon();
-  ['pointerdown', 'click', 'touchstart'].forEach(function(ev){ btn.addEventListener(ev, function(e){ e.stopPropagation(); }); });   // oyun girdilerini tetiklemesin
-  btn.addEventListener('click', function(){ if(!muted && ctx && ctx.state !== 'running'){ try{ ctx.resume().then(function(){ startMusic(); needCheck(); }, function(){}); }catch(e){} startMusic(); play('tap'); needCheck(); return; }   // ses engelliyse bu dokunuş kapatmaz, açar
+  ['pointerdown', 'click', 'touchstart'].forEach(function(ev){ btn.addEventListener(ev, function(e){ e.stopPropagation(); }); });   // do not trigger game inputs
+  btn.addEventListener('click', function(){ if(!muted && ctx && ctx.state !== 'running'){ try{ ctx.resume().then(function(){ startMusic(); needCheck(); }, function(){}); }catch(e){} startMusic(); play('tap'); needCheck(); return; }   // if sound is muted, this touch unmutes it, not mutes it
     muted = !muted; icon(); if(muted){ stopMusic(); } else { startMusic(); play('tap'); } });
   document.getElementById('hud').appendChild(btn);
   return { play: play, muted: function(){ return muted; }, count: function(){ return played; }, music: function(){ return !!(synth || musicSrc); }, musicSpec: function(){ return synth ? synth.spec : null; }, enabled: true };
@@ -1361,7 +1361,7 @@ window.AD.onReady(function(){
   var seed = cfg.seed >>> 0;
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 
-  // Renk paletleri (config.py: scheme 0-3 ile aynı sıra). Katmanlar koyu iç çizgiyle ve ayırt edici sembolle çizilir: her zeminde ve renk körlüğünde okunur.
+  // Color palettes (config.py: same order as scheme 0-3). Layers are drawn with dark inner lines and distinctive symbols: readable on any background and in color blindness.
   var SCHEMES = [
     ['#e63946', '#2ecc71', '#3a86ff', '#ffbe0b', '#9b5de5'],
     ['#ff5d8f', '#00bbf9', '#fee440', '#00f5d4', '#b388eb'],
@@ -1370,11 +1370,11 @@ window.AD.onReady(function(){
   ];
   var GLYPHS = ['●', '▲', '■', '◆', '★'];
   var COLORS = SCHEMES[P.scheme], N = P.colors, CAP = P.capacity, TUBES = N + P.empty;
-  var GLASS = window.Assets && Assets.byTag('item', 'bottle')[0], STOP = window.Assets && Assets.byTag('item', 'cap')[0];   // paket cam şişe ve tıpa görseli verdiyse tüp/kapak onlardır
+  var GLASS = window.Assets && Assets.byTag('item', 'bottle')[0], STOP = window.Assets && Assets.byTag('item', 'cap')[0];   // if package gave glass bottle and stopper visual, they are the tube/cap
   if(GLASS){ document.body.classList.add('bs-glass'); }
-  var USEP = !!window.Assets && Assets.count('tile') >= N;   // paket her renk için bir sıvı görseli verdiyse katmanlar paket görselidir (şekil işareti renk körlüğü için kalır)
+  var USEP = !!window.Assets && Assets.count('tile') >= N;   // if package gave a liquid visual for each color, layers are the package visual (shape icon remains for color blindness)
 
-  // ---- kurallar: döküm = üstteki aynı renkli bloğu, hedefte yer oldukça taşır
+  // ---- rules: pour = carries the same colored block above to the target if space is available
   function top(t){ return t.length ? t[t.length - 1] : -1; }
   function run(t){ var c = top(t), n = 0; for(var i = t.length - 1; i >= 0 && t[i] === c; i--){ n++; } return n; }
   function canPour(ts, i, j){ return i !== j && ts[i].length > 0 && ts[j].length < CAP && (ts[j].length === 0 || top(ts[j]) === top(ts[i])); }
@@ -1385,7 +1385,7 @@ window.AD.onReady(function(){
   function clone(ts){ return ts.map(function(t){ return t.slice(); }); }
   function key(ts){ return ts.map(function(t){ return t.join(''); }).sort().join('|'); }
 
-  // ---- çözücü: derinlik öncelikli, ziyaret kümesi + düğüm bütçesi. Üreticiyle ve testlerle kullanılır.
+  // ---- solver: depth-first, visited set + node budget. Used by the generator and tests.
   function solve(start, budget){
     var seen = {}, nodes = 0, path = [];
     function moves(ts){
@@ -1395,11 +1395,11 @@ window.AD.onReady(function(){
         var uniform = run(ts[i]) === ts[i].length;
         for(var j = 0; j < ts.length; j++){
           if(!canPour(ts, i, j)){ continue; }
-          if(uniform && ts[j].length === 0){ continue; }          // tek renkli tüpü boş tüpe taşımak anlamsız
+          if(uniform && ts[j].length === 0){ continue; }          // moving a single-color tube to an empty tube is meaningless
           out.push([i, j, ts[j].length ? 0 : 1]);
         }
       }
-      out.sort(function(a, b){ return a[2] - b[2]; });           // önce aynı renge dök, sonra boş tüpe
+      out.sort(function(a, b){ return a[2] - b[2]; });           // pour into same color first, then into empty tube
       return out;
     }
     function dfs(ts){
@@ -1415,12 +1415,12 @@ window.AD.onReady(function(){
       return false;
     }
     var found = dfs(clone(start));
-    solve.exhausted = !found && nodes <= budget;                  // bütçe dolmadan bittiyse: kanıtlanmış çözümsüz
+    solve.exhausted = !found && nodes <= budget;                  // if finished before budget is exhausted: proven unsolvable
     return found ? path.slice() : null;
   }
   function deadlocked(ts){ if(solved(ts)){ return false; } var p = solve(ts, 60000); return p === null && solve.exhausted === true; }
 
-  // ---- üretim: tohumdan karıştır, çözülebilir (bütçe içinde çözücü çözer) ve başlangıçta bitmemiş/kolay olmayan bir durum seç
+  // ---- production: shuffle from seed, select a solvable (solver solves within budget) and initially unfinished/not easy state
   function generate(){
     var best = null;
     for(var attempt = 0; attempt < 60; attempt++){
@@ -1430,7 +1430,7 @@ window.AD.onReady(function(){
       var ts = [];
       for(i = 0; i < N; i++){ ts.push(units.slice(i * CAP, (i + 1) * CAP)); }
       for(i = 0; i < P.empty; i++){ ts.push([]); }
-      if(ts.some(complete)){ continue; }                            // hazır tamamlanmış tüp: fazla kolay
+      if(ts.some(complete)){ continue; }                            // ready completed tube: too easy
       best = best || ts;
       if(solve(ts, 40000)){ return ts; }
     }
@@ -1438,7 +1438,7 @@ window.AD.onReady(function(){
   }
 
   var tubes = generate(), sel = -1, moves = 0, won = false, els = [], ls = 0, hist = [], busy = false;
-  // ---- yerleşim: üstte 32px görsel hedef HUD, altında 1 veya 2 sıra tüp
+  // ---- layout: 32px visual target HUD on top, 1 or 2 rows of tubes below
   var hudTop = 34, fw = field.clientWidth, fh = field.clientHeight - hudTop, rows = 1, bestLs = 0;
   for(var r = 1; r <= 2; r++){
     var cols = Math.ceil(TUBES / r), l = Math.min(fw / cols * 0.62, fh / r * 0.84 / CAP);
@@ -1450,7 +1450,7 @@ window.AD.onReady(function(){
   var bsCnt = document.createElement('span'); bsCnt.className = 'bs-cnt';
   bsHud.appendChild(bsDots); bsHud.appendChild(bsCnt); field.appendChild(bsHud);
   var caps = [];
-  var cols = Math.ceil(TUBES / rows), th = ls * CAP + 10, tw = (GLASS && GLASS.w && GLASS.h) ? Math.round(th * GLASS.w / GLASS.h) : Math.floor(ls * 1.25);   // cam görseli varsa tüp onun oranında (gerilmez)
+  var cols = Math.ceil(TUBES / rows), th = ls * CAP + 10, tw = (GLASS && GLASS.w && GLASS.h) ? Math.round(th * GLASS.w / GLASS.h) : Math.floor(ls * 1.25);   // if there is a glass visual, the tube is in that proportion (not stretched)
   for(var t = 0; t < TUBES; t++){
     var rr = Math.floor(t / cols), cc = t % cols, inRow = rr === rows - 1 ? TUBES - cols * (rows - 1) : cols;
     var el = document.createElement('div'); el.className = 'btube';
@@ -1459,9 +1459,9 @@ window.AD.onReady(function(){
     el.style.top = (hudTop + fh / rows * rr + (fh / rows - th) / 2) + 'px';
     (function(idx){ el.addEventListener('click', function(){ tap(idx); }); })(t);
     field.appendChild(el); els.push(el);
-    var cap = document.createElement('div'); cap.className = 'bcap';        // tamamlanan tüpün ağzına düşen kapak/tıpa
+    var cap = document.createElement('div'); cap.className = 'bcap';        // cap/plug falling into the mouth of the completed tube
     var capH = Math.max(10, Math.round(tw * 0.34)), capW = tw + Math.round(tw * 0.14);
-    if(GLASS && !STOP){ capW = tw; capH = Math.max(8, Math.round(tw * 0.17)); cap.classList.add('pkcap'); }   // cam şişeyle uyumlu ince kapak
+    if(GLASS && !STOP){ capW = tw; capH = Math.max(8, Math.round(tw * 0.17)); cap.classList.add('pkcap'); }   // thin lid compatible with glass bottle
     if(STOP){ capW = Math.round(tw * 0.8); capH = Math.round(capW * ((STOP.w && STOP.h) ? STOP.h / STOP.w : 2)); cap.classList.add('pkc'); cap.innerHTML = '<img alt="" draggable="false" src="' + STOP.src + '">'; }
     cap.style.width = capW + 'px'; cap.style.height = capH + 'px';
     cap.style.left = (parseFloat(el.style.left) - (capW - tw) / 2) + 'px'; cap.style.top = (parseFloat(el.style.top) - capH * (STOP ? 0.4 : (GLASS ? 0.25 : 0.62))) + 'px';
@@ -1518,7 +1518,7 @@ window.AD.onReady(function(){
     scoreEl.textContent = d + ' / ' + N;
     if(ub){ ub.classList.toggle('off', !hist.length || won || busy); }
   }
-  /* geri al + çıkmaz tespiti: çözücü çözümsüzlüğü kanıtlarsa oyun kaybedilir (üzgün maskot + CTA) */
+  /* undo + unsolvable detection: if solver proves unsolvability, game is lost (sad mascot + CTA) */
   var ub = document.createElement('button'); ub.id = 'undo'; ub.type = 'button'; ub.setAttribute('aria-label', 'undo');
   function undo(){ if(won || busy || !hist.length){ return; } tubes = hist.pop(); moves = Math.max(0, moves - 1); sel = -1; draw(); Sound.play('tap'); }
   ub.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M9 7L4 12l5 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h9a5 5 0 0 1 0 10h-3" transform="translate(0 -5)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';

@@ -1,4 +1,4 @@
-"""Match-3: kaydırarak takas (sürükle-bırak), dokun-dokun yedeği ve sahte click'in yutulması. Gerçek fare sürüklemesiyle."""
+"""Match-3: swap by swiping (drag-and-drop), tap-tap fallback, and swallowing of fake clicks. With real mouse dragging."""
 import copy
 
 import pytest
@@ -8,7 +8,7 @@ from studio.config import validate_config
 from studio.example import EXAMPLES
 from studio.render import render_html
 
-# (0,2)<->(1,2) hamlesi üst satırda 4'lü eşleşme yapar (test_new_mechanics.M3_FOUR ile aynı tahta)
+# (0,2)<->(1,2) move makes a 4-match on top row (same board as test_new_mechanics.M3_FOUR)
 BOARD = [[0, 0, 1, 0, 2], [2, 3, 0, 3, 1], [1, 2, 3, 2, 3], [3, 1, 2, 1, 2], [2, 3, 1, 3, 1]]
 
 
@@ -55,7 +55,7 @@ def test_dragging_a_tile_down_swaps_it_and_spends_one_move(browser, tmp_path):
     m0 = pg.evaluate("__ad.moves()")
     _drag(pg, (0, 2), 0, _size(pg) * 0.8)
     pg.wait_for_timeout(1000)
-    assert pg.evaluate("__ad.moves()") == m0 - 1            # hamle bir kez sayıldı (sahte click çift saymadı)
+    assert pg.evaluate("__ad.moves()") == m0 - 1            # move counted once (fake click did not double count)
     assert pg.evaluate("__ad.score()") > 0
     assert [b["b"] for b in pg.evaluate("__ad.boosters()")] == ["col"]
     assert not errs, errs
@@ -64,7 +64,7 @@ def test_dragging_a_tile_down_swaps_it_and_spends_one_move(browser, tmp_path):
 
 @pytest.mark.parametrize("cell,dx,dy,partner", [((1, 2), 0, -1, (0, 2)), ((0, 2), 0, 1, (1, 2)), ((0, 1), 1, 0, (0, 2)), ((0, 3), -1, 0, (0, 2)), ((1, 1), 1, 0, (1, 2)), ((2, 2), 0, -1, (1, 2))])
 def test_a_swipe_in_every_direction_gives_exactly_the_same_result_as_tapping_the_two_tiles(browser, tmp_path, cell, dx, dy, partner):
-    """Aynı tahta, aynı iki taş: kaydırma ile dokun-dokun aynı hamle sayısı ve aynı tahtayı vermeli (geçerli de geçersiz de)."""
+    """Same board, same two pieces: swipe and tap-tap must yield the same number of moves and the same board (whether valid or invalid)."""
     pg, errs = _page(browser, tmp_path)
     s = _size(pg)
     _drag(pg, cell, dx * s * 0.8, dy * s * 0.8)
@@ -83,7 +83,7 @@ def test_a_swipe_in_every_direction_gives_exactly_the_same_result_as_tapping_the
 def test_a_short_drag_does_not_swap_and_a_tap_still_selects(browser, tmp_path):
     pg, errs = _page(browser, tmp_path)
     m0 = pg.evaluate("__ad.moves()")
-    _drag(pg, (0, 2), 0, _size(pg) * 0.1)                    # eşik altı: takas yok, sıradan dokunuş gibi seçer
+    _drag(pg, (0, 2), 0, _size(pg) * 0.1)                    # below threshold: no swap, it selects like a normal tap
     pg.wait_for_timeout(500)
     assert pg.evaluate("__ad.moves()") == m0
     assert pg.evaluate("document.querySelectorAll('.tile.sel').length") == 1
@@ -94,7 +94,7 @@ def test_an_invalid_swipe_swaps_back_and_costs_no_move(browser, tmp_path):
     pg, errs = _page(browser, tmp_path)
     before = pg.evaluate("__ad.kinds()")
     m0 = pg.evaluate("__ad.moves()")
-    _drag(pg, (4, 0), _size(pg) * 0.8, 0)                   # (4,0)<->(4,1): eşleşme yok
+    _drag(pg, (4, 0), _size(pg) * 0.8, 0)                   # (4,0)<->(4,1): no match
     pg.wait_for_timeout(1100)
     assert pg.evaluate("__ad.moves()") == m0
     assert pg.evaluate("__ad.kinds()") == before
@@ -105,8 +105,8 @@ def test_an_invalid_swipe_swaps_back_and_costs_no_move(browser, tmp_path):
 def test_swiping_off_the_board_edge_does_nothing(browser, tmp_path):
     pg, errs = _page(browser, tmp_path)
     m0 = pg.evaluate("__ad.moves()")
-    _drag(pg, (0, 0), -_size(pg) * 0.9, 0)                   # sol kenar: komşu yok
-    _drag(pg, (0, 0), 0, -_size(pg) * 0.9)                   # üst kenar
+    _drag(pg, (0, 0), -_size(pg) * 0.9, 0)                   # left edge: no neighbor
+    _drag(pg, (0, 0), 0, -_size(pg) * 0.9)                   # top edge
     pg.wait_for_timeout(600)
     assert pg.evaluate("__ad.moves()") == m0 and not pg.evaluate("__ad.busy()")
     assert not errs, errs

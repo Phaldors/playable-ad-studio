@@ -1,4 +1,4 @@
-"""Playtest ajanı: oturum (sahte saat, işaretler, etki ölçümü), dedektörler, tekrar doğrulama. Ollama gerekmez: betikli ajanlar kullanılır."""
+"""Playtest agent: session (fake time, markers, impact measurement), detectors, re-verification. Ollama not required: scripted agents are used."""
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -52,7 +52,7 @@ def test_session_marks_images_and_clock_pause(browser, tmp_path):
     n0 = s.page.evaluate("document.querySelectorAll('.target:not(.pop)').length")
     s.page.touchscreen.tap(*(marks[0]["x"] + marks[0]["w"] / 2, marks[0]["y"] + marks[0]["h"] / 2))
     import time
-    time.sleep(2.5)                                         # GERÇEK zaman geçer; oyun saati donuk: hedefler ömrünü doldurmaz
+    time.sleep(2.5)                                         # REAL time passes; game clock is frozen: goals will not reach their lifetime
     assert s.page.evaluate("document.querySelectorAll('.target:not(.pop)').length") >= n0 - 1
     s.close()
 
@@ -107,7 +107,7 @@ def test_bottle_sort_is_won_and_cta_check_passes(browser, tmp_path):
     html = example(tmp_path, "bottle_sort")
 
     class Solver:
-        """Betikli ajan: sayfanın çözücüsünü kullanır (test için); koordinatlarla dokunur."""
+        """Embedded agent: uses the page solver (for testing); taps with coordinates."""
         def __init__(self):
             self.queue = None
 
@@ -122,7 +122,7 @@ def test_bottle_sort_is_won_and_cta_check_passes(browser, tmp_path):
             return self.queue.pop(0) if self.queue else act("wait")
 
     agent = Solver()
-    # oturumu run_playtest içinde açıldığı için sayfaya erişim: Session'ı sarmalayıp page'i ajana ver
+    # page access because session is opened within run_playtest: wrap Session and pass page to agent
     import studio.playtest as pt
     orig = pt.Session
 
@@ -146,8 +146,8 @@ def test_invalid_actions_do_not_crash(browser, tmp_path):
 
 
 def test_drag_on_cta_is_a_cta_interaction_not_a_false_alarm(browser, tmp_path):
-    """Regresyon (2026-11-05, spike 008 ilk koşusu): CTA üzerinde başlayan sürükleme mağazayı açar; bu 'CTA dışı eylemde mağaza açıldı' diye yanlış raporlanıyordu."""
-    html = example(tmp_path, "catch")      # catch'te işaretlenen tek öğe CTA'dır
+    """Regression (2026-11-05, spike 008 first run): dragging starting on the CTA opens the store; this was being incorrectly reported as 'store opened on non-CTA action'."""
+    html = example(tmp_path, "catch")      # the only item marked in catch is CTA
     rep = run_playtest(browser, html, Script([act("drag", target=1, to=1), act("tap", target=1), act("finish")]), max_steps=4, log=lambda *_: None)
     assert [i for i in rep["issues"] if i["type"] == "store_opened_on_non_cta"] == [], rep["issues"]
-    # gerçek ihlalin yakalanması test_store_opened_by_non_cta_tap_detected'da (sürükleme tarayıcıda click üretmez)
+    # actual violation caught in test_store_opened_by_non_cta_tap_detected (dragging does not produce click in browser)

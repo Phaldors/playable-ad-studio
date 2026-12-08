@@ -1,4 +1,4 @@
-"""Etiket denetim turu: gürültü ölçümü (kontroller), işaretli çiftlerde düzeltmeler, labels_audited üretimi (iki sürüm), sonuçların üç sürümde yeniden hesabı."""
+"""Label audit run: noise measurement (checks), corrections in marked pairs, labels_audited production (two versions), recalculation of results across three versions."""
 import collections, json, math
 from pathlib import Path
 HERE = Path(__file__).parent; D = HERE / "data"; LB = HERE / "labels"
@@ -48,7 +48,7 @@ for i, v in aset["items"].items():
         o = [(q, old(i, q), new(i, q)) for q in ALLQ if q not in fl and old(i, q) != new(i, q)]
         if o: print(f"  {i}: {o}")
 
-# ---- labels_audited (iki sürüm): yalnız işaretli çiftler değişir
+# ---- labels_audited (two versions): only marked pairs change
 def make(include_post):
     A = {i: dict(orig[i]) for i in orig}; H = dict(hm0)
     for i, q, src in pairs:

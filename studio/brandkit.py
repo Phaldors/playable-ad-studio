@@ -43,7 +43,7 @@ def _sat(c: str) -> float:
 
 
 def theme_from_colors(kit: dict) -> tuple[dict, list[str]]:
-    """(tema, düzeltmeler). Roller açık verildiyse onlar, yoksa sıralı `colors` kullanılır."""
+    """(theme, corrections). If roles are explicitly provided, use them; otherwise, sequential `colors` are used."""
     cols = [_norm(c) for c in kit.get("colors", [])]
     primary = _norm(kit["primary"]) if kit.get("primary") else (cols[0] if cols else None)
     if not primary:
@@ -66,7 +66,7 @@ def load(path: str | Path) -> dict:
 
 
 def to_brief_fields(kit: dict) -> dict:
-    """Kit -> Brief'e eklenecek alanlar (+ 'adjusted': marka renginden sapmalar). Brief'in kendisini tamamlamaz (oyun adı, tür vb. müşteriden)."""
+    """Fields to be added to Kit -> Brief (+ 'adjusted': deviations from brand colors). Does not complete the Brief itself (game name, genre, etc., from client)."""
     theme, fixes = theme_from_colors(kit)
     out: dict = {"brand_theme": theme}
     if kit.get("forbidden"):
@@ -85,7 +85,7 @@ def to_brief_fields(kit: dict) -> dict:
 
 
 def import_logo(kit: dict, kit_dir: str | Path) -> str:
-    """Kitteki logoyu yeni bir varlık paketine `logo` rolüyle koyar; paket kimliğini döndürür. Hak beyanı ve sahip adı ZORUNLU (varsayılan yok)."""
+    """Places the logo in the kit into a new asset package with the `logo` role; returns the package identity. Attribution and owner name are MANDATORY (no default)."""
     from . import assets
     if kit.get("rights_confirmed") is not True or not str(kit.get("owner") or "").strip():
         raise BrandKitError("logo için kitte 'owner' ve 'rights_confirmed': true gerekir (logoyu kullanma hakkın olduğunu açıkça beyan et)")
@@ -96,7 +96,7 @@ def import_logo(kit: dict, kit_dir: str | Path) -> str:
     tag = hashlib.sha256(data + str(kit["owner"]).encode()).hexdigest()[:8]
     name = f"{str(kit.get('name') or 'brand')[:40]} logo {tag}"
     try:
-        for existing in assets.list_packs():                       # aynı logo + sahip: yeni paket açma (yeniden koşuda brief/slug değişmesin, kopya birikmesin)
+        for existing in assets.list_packs():                       # same logo + owner: do not open a new pack (a rerun does not change the brief/slug, duplicates do not pile up)
             if existing["name"] == name and existing["owner"] == str(kit["owner"]).strip()[:60]:
                 return existing["id"]
         pack = assets.create_pack(name, kit["owner"], True, "created from a brand kit")
@@ -107,7 +107,7 @@ def import_logo(kit: dict, kit_dir: str | Path) -> str:
 
 
 def apply_to_brief(brief_data: dict, kit: dict, kit_dir: str | Path | None = None) -> Brief:
-    """Brief sözlüğünü kitle birleştirir (brief'te açıkça verilen alan kitten ÖNCE gelir) ve doğrulanmış Brief döndürür."""
+    """Merges the brief dictionary with the kit (fields explicitly given in brief come BEFORE the kit) and returns a validated Brief."""
     f = to_brief_fields(kit)
     f.pop("adjusted")
     if kit.get("logo"):
@@ -118,7 +118,7 @@ def apply_to_brief(brief_data: dict, kit: dict, kit_dir: str | Path | None = Non
     merged = {**f, **{k: v for k, v in brief_data.items() if v not in (None, "", [])}}
     if f.get("brand_rules") and brief_data.get("brand_rules"):
         merged["brand_rules"] = sorted(set(f["brand_rules"]) | set(brief_data["brand_rules"]))
-    brief = Brief.model_validate(merged)                            # ÖNCE doğrula: geçersiz brief için yetim varlık paketi oluşmasın
+    brief = Brief.model_validate(merged)                            # FIRST validate: do not create orphan asset package for invalid brief
     if kit.get("logo"):
         brief = Brief.model_validate({**merged, "asset_pack": import_logo(kit, kit_dir)})
     return brief

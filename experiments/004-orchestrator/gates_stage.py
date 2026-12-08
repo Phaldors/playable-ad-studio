@@ -1,5 +1,5 @@
-"""Doğrulamadan geçen son config'leri render eder ve tam kapı paketinden (G1-G17) geçirir. LLM çalışmazken çalıştırılmalı.
-Kullanım: python gates_stage.py <model_klasör_adı>"""
+"""Renders the last configs that passed validation and runs the full gate suite (G1-G17) on them. Run it while the LLM is not running.
+Usage: python gates_stage.py <model_folder_name>"""
 import json
 import sys
 from pathlib import Path

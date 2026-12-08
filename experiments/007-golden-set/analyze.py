@@ -1,6 +1,6 @@
-"""Altın set analizi: yargıç vs insan (Arda). Kullanım: python analyze.py [model]
-Rapor: soru başına uyum (Wilson %95 GA), Cohen kappa (iki taraf da değişkense), çoğunluk-sınıfı tabanı, karışıklık matrisi;
-marka sorusu için kural tabanlı (yasaklı kelime eşleşmesi) taban ve enjekte edilen gerçeğe karşı doğruluk."""
+"""Gold set analysis: judge vs human (Arda). Usage: python analyze.py [model]
+Report: agreement per question (Wilson 95% CI), Cohen's kappa (if both sides are variable), majority-class baseline, confusion matrix;
+rule-based baseline (forbidden word match) for brand question and accuracy against injected ground truth."""
 import collections
 import json
 import math
@@ -62,7 +62,7 @@ for q in Q:
     cm = collections.Counter(zip(h, j))
     print("  karışıklık (insan→yargıç):", {f"{a}→{b}": n for (a, b), n in sorted(cm.items())})
 
-# ---- marka: ikili (ihlal var/yok), kural tabanlı taban, enjekte gerçeğe karşı
+# ---- brand: binary (violation exists/does not exist), rule-based base, injected against truth
 print("\n== brand_ok ikili (emin_degil dışarıda)")
 
 
@@ -83,7 +83,7 @@ for name, pred in [("insan (Arda)", lambda i: human[i]["brand_ok"] == "var"), ("
 hj = [(judge[i]["brand_ok"] == "violation", human[i]["brand_ok"] == "var") for i in ids if human[i]["brand_ok"] != "emin_degil"]
 print("  yargıç ↔ insan ikili uyum:", fmt_ci(sum(a == b for a, b in hj), len(hj)))
 
-# ---- yargıç kararının kaynak türüne göre dökümü (analiz amaçlı; yargıç türü görmedi)
+# --- breakdown of judge decision by source type (for analysis; did not see judge type) ----
 print("\n== kaynak türüne göre karar (insan | yargıç)")
 for kind in ["natural", "tone_swap", "hook_mismatch", "brand_violation", "palette_swap"]:
     s = [i for i in ids if priv[i]["kind"] == kind]

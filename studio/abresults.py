@@ -33,7 +33,7 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 def two_prop_z(k1: int, n1: int, k2: int, n2: int) -> tuple[float, float]:
-    """(z, iki yönlü p). Havuzlanmış standart hata; pay sıfırsa (0, 1)."""
+    """(z, two-way p). Pooled standard error; if the denominator is zero, (0, 1)."""
     p = (k1 + k2) / (n1 + n2)
     se = math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2))
     if se == 0:
@@ -43,7 +43,7 @@ def two_prop_z(k1: int, n1: int, k2: int, n2: int) -> tuple[float, float]:
 
 
 def required_n_per_arm(base_rate: float, relative_lift: float, alpha: float = ALPHA, power: float = 0.8) -> int:
-    """Yaklaşık kol başı gösterim: tabanda `base_rate`, göreli artış `relative_lift` (örn. 0.1 = %10) için (iki yönlü, standart normal yaklaşımı)."""
+    """Approximate impressions per arm for a baseline of `base_rate` and a relative lift of `relative_lift` (e.g. 0.1 = 10%) (two-sided, normal approximation)."""
     from statistics import NormalDist
     p1, p2 = base_rate, base_rate * (1 + relative_lift)
     if not (0 < p1 < 1 and 0 < p2 < 1 and p2 != p1):
@@ -66,7 +66,7 @@ def load_csv(path: str | Path) -> dict[str, dict[str, int]]:
 
 
 def analyze(rows: dict[str, dict[str, int]], manifest: dict | None = None, metric: str = "ctr") -> dict:
-    """{metric, arms:[...], notes:[...]}. `manifest` = A/B paketinin manifest.json'u (eksen ve hipotez eklemek için)."""
+    """{metric, arms:[...], notes:[...]}. `manifest` = manifest.json of the A/B package (to add axis and hypothesis)."""
     if metric not in METRICS:
         raise ValueError(f"bilinmeyen ölçüt {metric!r}; geçerli: {sorted(METRICS)}")
     num, den = METRICS[metric]
@@ -86,12 +86,12 @@ def analyze(rows: dict[str, dict[str, int]], manifest: dict | None = None, metri
     for k, r in rows.items():
         lo, hi = wilson(r[num], r[den])
         arm = {"id": k, "axis": (meta.get(k) or {}).get("axis"), "hypothesis": (meta.get(k) or {}).get("hypothesis"), "n": r[den], "successes": r[num], "rate": r[num] / r[den] if r[den] else 0.0, "ci": (lo, hi)}
-        if k != "control" and r[den] == 0:                           # bu kolda hiç gözlem yok (örn. cvr için 0 tıklama): hata değil, hüküm yok
+        if k != "control" and r[den] == 0:                           # no observation in this column (e.g., 0 clicks for cvr): not an error, no judgment
             arm.update({"abs_diff": 0.0, "rel_diff": None, "z": 0.0, "p": 1.0, "p_adj": 1.0, "verdict": "insufficient sample"})
         elif k != "control":
             z, p = two_prop_z(c[num], c[den], r[num], r[den])
             padj = min(1.0, p * n_cmp)
-            enough = all(x[den] >= MIN_N and min(x[num], x[den] - x[num]) >= MIN_SUCCESS for x in (c, r))      # başarı VE başarısızlık sayısı yeterli olmalı (normal yaklaşım)
+            enough = all(x[den] >= MIN_N and min(x[num], x[den] - x[num]) >= MIN_SUCCESS for x in (c, r))      # success AND failure count must be sufficient (normal approach)
             diff = arm["rate"] - c[num] / c[den]
             arm.update({"abs_diff": diff, "rel_diff": diff / (c[num] / c[den]) if c[num] else None, "z": z, "p": p, "p_adj": padj})
             if not enough:

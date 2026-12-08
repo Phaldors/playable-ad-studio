@@ -1,4 +1,4 @@
-"""Çizilmiş ikonlar (emoji yerine) ve fon müziği."""
+"""Drawn icons (instead of emojis) and background music."""
 import copy
 import re
 import xml.dom.minidom as minidom
@@ -44,7 +44,7 @@ def test_only_used_icons_are_embedded_and_rerender_is_identical():
     html = render_html(cfg)
     assert 'id="ad-icons"' in html and html == render_html(cfg)
     emb = re.search(r'id="ad-icons">(.*?)</script>', html, re.S).group(1)
-    assert emb.count("<svg") == 8                      # 8 meyve; tüm set değil
+    assert emb.count("<svg") == 8                      # 8 fruit; not the whole set
     assert "🛸" not in html
 
 
@@ -80,7 +80,7 @@ def test_background_music_starts_on_tap_and_stops_when_muted(browser, tmp_path):
     f.write_text(render_html(cfg_for("tap_score", scene="candy")))
     pg = browser.new_page(viewport={"width": 390, "height": 760})
     pg.goto("file://" + str(f))
-    assert pg.evaluate("Sound.music()") is False          # etkileşimden önce çalmaz (tarayıcı kuralı)
+    assert pg.evaluate("Sound.music()") is False          # does not play before interaction (browser rule)
     pg.mouse.click(200, 400); pg.wait_for_timeout(600)
     assert pg.evaluate("Sound.music()") is True
     pg.click("#mute"); pg.wait_for_timeout(100)
@@ -91,13 +91,13 @@ def test_background_music_starts_on_tap_and_stops_when_muted(browser, tmp_path):
     f2 = tmp_path / "q.html"
     f2.write_text(render_html(cfg_for("tap_score", sound=False)))
     pg = browser.new_page(); pg.goto("file://" + str(f2)); pg.mouse.click(100, 300); pg.wait_for_timeout(300)
-    assert pg.evaluate("Sound.music()") is False          # ses kapalıysa müzik de yok
+    assert pg.evaluate("Sound.music()") is False          # if sound is off, music is also off
     pg.close()
 
 
 @pytest.mark.parametrize("module", ["bottle_sort", "memory", "match3", "sort", "drag_drop"])
 def test_layout_recenters_when_viewport_rotates_to_landscape(browser, tmp_path, module):
-    """Regresyon (2026-11-05): önizlemede yatay/tablet seçilince oyun eski (dikey) yerleşimde kalıyordu (sola yığılı). Yeniden kurulmalı ve içerik ortalı olmalı."""
+    """Regression (2026-11-05): when horizontal/tablet is selected in preview, the game remains in the old (vertical) layout (piled to the left). It should be rebuilt and content should be centered."""
     f = tmp_path / f"{module}.html"
     f.write_text(render_html(cfg_for(module)))
     pg = browser.new_page(viewport={"width": 390, "height": 844})
@@ -105,12 +105,12 @@ def test_layout_recenters_when_viewport_rotates_to_landscape(browser, tmp_path, 
     pg.set_viewport_size({"width": 1024, "height": 768}); pg.wait_for_timeout(1000)
     box = pg.evaluate("""(() => { const els = [...document.querySelectorAll('#field > *')].filter(e => e.getBoundingClientRect().width > 4);
         const l = Math.min(...els.map(e => e.getBoundingClientRect().left)), r = Math.max(...els.map(e => e.getBoundingClientRect().right)); return [l, innerWidth - r]; })()""")
-    assert abs(box[0] - box[1]) < 70, (module, box)         # sol ve sağ boşluk yaklaşık eşit
+    assert abs(box[0] - box[1]) < 70, (module, box)         # left and right margins approximately equal
     pg.close()
 
 
 def test_decor_minimal_removes_sun_moon_planet_clouds_but_keeps_ground(browser, tmp_path):
-    """Regresyon (2026-11-05): 'arka plandaki daireyi sil' isteği yapılamıyordu (güneş/ay config'ten kapatılamıyordu). decor=minimal gök cisimlerini ve süsleri kaldırır."""
+    """Regression (2026-11-05): 'delete background circle' request could not be made (sun/moon could not be disabled via config). decor=minimal removes celestial bodies and decorations."""
     counts = {}
     for scene in ("city", "desert", "castle", "space", "candy", "ocean"):
         for decor in ("full", "minimal"):
@@ -127,4 +127,4 @@ def test_decor_minimal_removes_sun_moon_planet_clouds_but_keeps_ground(browser, 
         assert counts[(scene, "minimal")][1] < counts[(scene, "full")][1] or counts[(scene, "minimal")][0] < counts[(scene, "full")][0], (scene, counts)
     for scene in ("candy", "ocean"):
         assert counts[(scene, "minimal")][0] < counts[(scene, "full")][0], (scene, counts)
-    assert counts[("city", "minimal")][2] > 10                    # şehir silueti duruyor
+    assert counts[("city", "minimal")][2] > 10                    # city skyline remains

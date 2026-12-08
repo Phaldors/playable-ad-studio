@@ -9,7 +9,7 @@
   function rnd(){ seed = (seed + 0x6D2B79F5) >>> 0; var t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   var ACC = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
   var score = 0, started = false, t0 = 0, lastSpawn = 0, won = false, over = false, targets = [], lives = P.lives || 3, moving = false;
-  var vmin0 = Math.min(innerWidth, innerHeight) / 100, DRIFT = (P.drift || 0) * vmin0;   // drift: vmin/sn hareket hızı
+  var vmin0 = Math.min(innerWidth, innerHeight) / 100, DRIFT = (P.drift || 0) * vmin0;   // drift: vmin/s movement speed
   var lv = null;
   if((P.bombs || 0) > 0){ lv = document.createElement('div'); lv.className = 'ts-lives'; document.getElementById('hud').appendChild(lv); }
   function hearts(){ if(!lv){ return; } var h = ''; for(var i = 0; i < (P.lives || 3); i++){ h += '<svg viewBox="0 0 24 24" class="ts-h' + (i < lives ? '' : ' off') + '"><path d="M12 21s-7-4.6-9.3-9.1C1.1 8.5 3 5 6.3 5c2 0 3.2 1 3.9 2.2h3.6C14.5 6 15.7 5 17.7 5 21 5 22.9 8.5 21.3 11.9 19 16.4 12 21 12 21z" fill="#ff4b6e" stroke="#7a1030" stroke-width="1.6" stroke-linejoin="round"/></svg>'; } lv.innerHTML = h; }
@@ -57,7 +57,7 @@
     var q = Art.at(rec.el); Art.burst(q.x, q.y, { colors: [ACC, Art.shade(ACC, 0.22), '#ffffff'], count: 12, size: 5, ring: q.w * 0.7 }); Art.text(q.x, q.y - 6, rec.gold ? '+3' : '+1', rec.gold ? '#ffd23c' : '#ffffff', rec.gold ? 32 : 24); Sound.play(rec.gold ? 'coin' : 'pop');
     remove(rec); score += rec.gold ? 3 : 1; scoreEl.textContent = score + ' / ' + P.goal;
     if(!started){ started = true; t0 = Date.now(); setInterval(tick, 100);
-      targets.forEach(function(r){ r.stay = false; r.born = Date.now(); }); }  // bekleyen ilk hedefler de süreye tabi (2026-11-04)
+      targets.forEach(function(r){ r.stay = false; r.born = Date.now(); }); }  // first pending targets are also subject to time (2026-11-04)
     spawn();
     if(!won && score >= P.goal){ won = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); }
   }
@@ -81,7 +81,7 @@
   if(DRIFT > 0){ requestAnimationFrame(drift); }
   hearts();
   scoreEl.textContent = '0 / ' + P.goal;
-  for(var i = 0; i < 4; i++){ spawn(true); }  // ilk dokunuşa kadar zamanlayıcı yok; hedefler bekler
+  for(var i = 0; i < 4; i++){ spawn(true); }  // no timer until first touch; waits for targets
   targets.forEach(function(r){ r.stay = true; });
   window.__ad = { lives: function(){ return lives; }, over: function(){ return over; }, score: function(){ return score; }, kinds: function(){ return targets.map(function(r){ return r.bomb ? 'bomb' : (r.gold ? 'gold' : 'normal'); }); },
     tapKind: function(k){ var r = targets.filter(function(t){ return (k === 'bomb' ? t.bomb : (k === 'gold' ? t.gold : (!t.bomb && !t.gold))); })[0]; if(r){ r.el.click(); } return !!r; }, vx: function(){ return targets.map(function(r){ return r.vx || 0; }); } };

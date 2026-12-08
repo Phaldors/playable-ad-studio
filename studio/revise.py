@@ -33,7 +33,7 @@ def pending(run_dir: Path) -> list[dict]:
 
 
 def depth(variants: list[dict], vid: str) -> int:
-    """Zincir derinliği: orijinal varyant 0, ondan türeyen revizyon 1 ..."""
+    """Chain depth: original variant 0, derived revision 1 ..."""
     by = {v["id"]: v for v in variants}
     d = 0
     while by.get(vid, {}).get("parent"):
@@ -78,7 +78,7 @@ def revise_run(run_dir: Path | str, llm, *, checker: Callable | None = None, max
                 cfg_p = run_dir / "variants" / f"{parent}.config.json"
                 current = json.loads(cfg_p.read_text())
                 history, final = [], None
-                others = {}                     # istek başka bir varyanta atıf yapıyorsa ("v01'deki sesi kullan") o varyantların config'leri modele verilir
+                others = {}                     # if request refers to another variant ("use sound in v01"), configs of those variants are given to the model
                 for vid in dict.fromkeys(re.findall(r"\bv\d{2,3}\b", req["revise_request"].lower())):
                     p_ = run_dir / "variants" / f"{vid}.config.json"
                     if vid != parent and p_.exists():
@@ -109,7 +109,7 @@ def revise_run(run_dir: Path | str, llm, *, checker: Callable | None = None, max
                 if entry["status"] is None and final is not None:
                     new_cfg, _ = validate_config({**final.model_dump(), "seed": current.get("seed", 1)}, brief.brand_rules)
                     new_raw = new_cfg.model_dump()
-                    cur_cfg, _e = validate_config(current, brief.brand_rules)   # eski config'lerde sonradan eklenen varsayılan alanlar sahte fark sayılmasın
+                    cur_cfg, _e = validate_config(current, brief.brand_rules)   # default fields added later in old configs should not be counted as fake difference
                     d = diff(cur_cfg.model_dump() if cur_cfg else current, new_raw)
                     if not d:
                         entry.update(status="no_change", explanation=entry["explanation"] or "the model changed nothing")
@@ -120,7 +120,7 @@ def revise_run(run_dir: Path | str, llm, *, checker: Callable | None = None, max
                         (run_dir / "variants" / f"{vid}.config.json").write_text(json.dumps(new_raw, ensure_ascii=False, indent=1))
                         c = checker(path, new_cfg.module, brief.brand_rules)
                         if not c["ok"] and c["failed"] and all(f.startswith("G6") for f in c["failed"]):
-                            # yalnız CTA kontrastı (G6) kırıldıysa orkestratördeki gibi CTA renklerini yeniden dene (ör. "daha sıcak renkler" isteği yeşil CTA'yı çevreyle karıştırabilir)
+                            # if only CTA contrast (G6) is broken, retry CTA colors in the orchestrator (e.g., "warmer colors" request might mix green CTA with surroundings)
                             fixed = retry_cta_colors(new_cfg.model_dump(), brief.brand_rules, path, checker, log)
                             if fixed:
                                 new_cfg, _ = validate_config({**fixed, "seed": current.get("seed", 1)}, brief.brand_rules)

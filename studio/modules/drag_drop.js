@@ -10,7 +10,7 @@
   function win(){ hookEl.textContent = cfg.texts.win; cta.classList.add("pulse"); }
   var vmin = Math.min(innerWidth, innerHeight) / 100;
   var n = P.count, syms = P.emojis.slice(0, n);
-  var extra = P.emojis.filter(function(e, i, a){ return syms.indexOf(e) < 0 && a.indexOf(e) === i; }).slice(0, P.decoys || 0);   // yem parçalar: hiçbir yuvaya uymaz
+  var extra = P.emojis.filter(function(e, i, a){ return syms.indexOf(e) < 0 && a.indexOf(e) === i; }).slice(0, P.decoys || 0);   // bait pieces: do not fit any slot
   var dec = extra.length, m = n + dec, allSyms = syms.concat(extra), fw = field.clientWidth, fh = field.clientHeight;
   var s = Math.min(fw / (m + 1), fh * 0.3, 24 * vmin), gap = (fw - n * s) / (n + 1), tgap = (fw - m * s) / (m + 1);
   var slotY = fh * ((m > 3 ? 0.24 : 0.28) + (fh > fw * 1.2 ? 0.1 : 0)), over = false, timeLeft = P.timer || 0, timing = false;
@@ -58,7 +58,7 @@
         if(placed >= n){ over = true; timing = false; win(); }
       } else {
         el.classList.add('back'); el.style.left = pc.hx + 'px'; el.style.top = pc.hy + 'px'; Sound.play('error'); setTimeout(function(){ Art.shake(el); }, 220);
-        if(timeLeft > 0 && !over){ timeLeft = Math.max(0.1, timeLeft - 2); var q2 = Art.at(el); Art.text(q2.x, q2.y - 10, '-2s', '#ff7a7a', 22); }   // yanlış bırakma süre kaybettirir
+        if(timeLeft > 0 && !over){ timeLeft = Math.max(0.1, timeLeft - 2); var q2 = Art.at(el); Art.text(q2.x, q2.y - 10, '-2s', '#ff7a7a', 22); }   // wrong release loses time
       }
     }
     el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);

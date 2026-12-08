@@ -1,4 +1,4 @@
-"""Spike 005 özeti: A (araçsız) vs B (kontrast aracı) onarım başarısı; eşleştirilmiş."""
+"""Spike 005 summary: A (no tool) vs B (contrast tool) repair success; paired."""
 import json
 import math
 from pathlib import Path
@@ -41,7 +41,7 @@ for d in sorted((HERE / "out").iterdir()):
     if not need:
         continue
 
-    def valid_after(r, cond, k):  # k onarım turundan sonra geçerli mi
+    def valid_after(r, cond, k):  # is it valid after k repair rounds
         return any(a["ok"] for a in r[cond][:k])
     for k in (1, 2):
         a = sum(valid_after(r, "A", k) for r in need)

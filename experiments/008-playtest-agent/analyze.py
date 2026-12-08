@@ -1,4 +1,4 @@
-"""Spike 008 analizi: oyun ilerlemesi, kusur yakalama, yanlış alarm, tekrar oynatma; FREEZE.json'daki hipotezlere karşı."""
+"""Spike 008 analysis: game progress, flaw detection, false alarm, replay; against hypotheses in FREEZE.json."""
 import json, re
 from pathlib import Path
 DATA = Path(__file__).parent / "data"

@@ -1,7 +1,7 @@
-"""Spike 003: model x brief -> playable üret -> G1-G14 kapıları.
+"""Spike 003: model x brief -> produce playable -> G1-G14 gates.
 
-Kullanım: python run_spike.py <model> [brief_sayısı=10] [seed=1]
-Çıktı: out/<model>/<brief_id>.html ve out/<model>/results.json (üretim süresi, token hızı, kapı sonuçları).
+Usage: python run_spike.py <model> [brief_count=10] [seed=1]
+Output: out/<model>/<brief_id>.html and out/<model>/results.json (production time, token speed, gate results).
 """
 import json
 import sys
@@ -16,8 +16,8 @@ HERE = Path(__file__).parent
 MODEL = sys.argv[1]
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 SEED = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-CAP = int(sys.argv[4]) if len(sys.argv) > 4 else 9000  # üretim token sınırı; varsayılan = eski koşularla aynı
-SDK = len(sys.argv) > 5 and sys.argv[5] == "sdk"  # sabit MRAID/CTA bloğu (sdk.py) enjekte edilir
+CAP = int(sys.argv[4]) if len(sys.argv) > 4 else 9000  # generation token limit; default = same as previous runs
+SDK = len(sys.argv) > 5 and sys.argv[5] == "sdk"  # fixed MRAID/CTA block (sdk.py) is injected
 briefs = json.loads((HERE / "briefs.json").read_text())[:N]
 
 out_dir = HERE / "out" / (MODEL.replace(":", "_").replace("/", "_") + ("" if CAP == 9000 else f"_cap{CAP}") + ("_sdk" if SDK else ""))

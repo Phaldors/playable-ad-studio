@@ -1,4 +1,4 @@
-"""G16 (CTA tıklamasında tam bir mraid.open) ve G17 (config) kapıları."""
+"""G16 (full mraid.open on CTA click) and G17 (config) gates."""
 import copy
 
 import pytest
@@ -31,7 +31,7 @@ def html_for(module="tap_score", **patch):
     return render_html(cfg)
 
 
-# ---- G17 (tarayıcısız) ----
+# ---- G17 (without a browser) ----
 @pytest.mark.parametrize("module", list(EXAMPLES))
 def test_g17_passes_for_every_module(module):
     ok, detail = check_g17(html_for(module))
@@ -70,7 +70,7 @@ def test_g17_applies_brand_rules():
     assert not ok and "forbidden" in detail
 
 
-# ---- G16 (tarayıcılı) ----
+# ---- G16 (with a browser) ----
 def _run(browser, tmp_path, html, module="tap_score"):
     f = tmp_path / "a.html"
     f.write_text(html)
@@ -85,7 +85,7 @@ def test_g16_and_g17_pass_in_full_check(browser, tmp_path):
 
 
 def test_g16_catches_double_open(browser, tmp_path):
-    """SDK'ya ek olarak CTA'ya ikinci bir mraid.open işleyicisi eklenirse G16 düşmeli (G3d tek başına geçer)."""
+    """If a second mraid.open handler is added to the CTA in addition to the SDK, G16 should drop (G3d stands alone)."""
     dup = html_for().replace("</script>\n</body>", "document.getElementById('cta').addEventListener('click',function(){ window.mraid.open('https://example.com/x'); });\n</script>\n</body>")
     r = _run(browser, tmp_path, dup)
     assert any(k.startswith("G16") for k in r["failed"]), r["failed"]
