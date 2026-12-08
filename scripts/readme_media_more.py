@@ -88,12 +88,12 @@ with sync_playwright() as p:
             pg.wait_for_timeout(110); frames.append(shot(pg, 0.5))
     gif(frames, OUT / "odd_one.gif", 120); pg.close()
     b.close()
-# 6) the seven mascots in the royal set, four moods each
-names = ["fox", "cat", "bear", "robot", "alien", "knight", "blob"]; moods = ["idle", "happy", "sad", "wow"]; cell = 150
-sheet = Image.new("RGBA", (len(moods) * cell + 20, len(names) * cell + 20), (26, 22, 58, 255))
-for r, n in enumerate(names):
-    for c, m in enumerate(moods):
-        im = Image.open(ROOT / "studio" / "assets" / "mascots" / n / "royal" / f"{m}.webp").convert("RGBA"); im.thumbnail((cell - 16, cell - 16), Image.LANCZOS)
+# 6) the seven mascots (columns), four moods each (rows)
+names = ["fox", "cat", "bear", "robot", "alien", "knight", "blob"]; moods = ["idle", "happy", "sad", "wow"]; cell = 170
+sheet = Image.new("RGBA", (len(names) * cell + 20, len(moods) * cell + 20), (26, 22, 58, 255))
+for c, n in enumerate(names):
+    for r, m in enumerate(moods):
+        im = Image.open(ROOT / "studio" / "assets" / "mascots" / n / f"{m}.webp").convert("RGBA"); im.thumbnail((cell - 12, cell - 12), Image.LANCZOS)
         sheet.alpha_composite(im, (10 + c * cell + (cell - im.width) // 2, 10 + r * cell + (cell - im.height) // 2))
 sheet.save(OUT / "mascots.png", optimize=True)
 print({f.name: f"{f.stat().st_size // 1024} KB" for f in sorted(OUT.iterdir())})

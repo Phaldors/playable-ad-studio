@@ -1,4 +1,4 @@
-"""Builds the README pictures: docs/img/games.jpg (contact sheet of the 15 example games) and docs/img/draw_shield.gif (a deterministic play-through).
+"""Builds the README pictures: docs/img/games.jpg (contact sheet of the 16 games in this repository) and docs/img/draw_shield.gif (a deterministic play-through).
 Usage: python scripts/readme_media.py   (needs Chrome; about 40 s). The GIF is rendered with the game's fixed-step physics, so it is identical on every run."""
 import copy
 import sys
@@ -39,9 +39,9 @@ def shot(pg):
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome", headless=True)
     tiles = []
-    for m in EXAMPLES:
+    for m in [m for m in EXAMPLES if m in SCENES or m == "cannon_smash"]:      # an explicit list: local-only games must never reach a public picture
         pg = page(b, m); tiles.append(shot(pg)); pg.close()
-    cols = 5; rows = (len(tiles) + cols - 1) // cols; tw, th = tiles[0].size; gap = 8
+    cols = 8; rows = (len(tiles) + cols - 1) // cols; tw, th = tiles[0].size; gap = 8
     sheet = Image.new("RGB", (cols * tw + (cols + 1) * gap, rows * th + (rows + 1) * gap), (24, 28, 40))
     for i, t in enumerate(tiles):
         sheet.paste(t, (gap + (i % cols) * (tw + gap), gap + (i // cols) * (th + gap)))

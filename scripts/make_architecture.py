@@ -19,16 +19,22 @@ def box(cls, x, y, w, h, title, lines):
     out = [f'<rect class="{cls}" x="{x}" y="{y}" width="{w}" height="{h}" rx="10"/>']
     ty = y + 24
     out.append(f'<text x="{cx}" y="{ty}" text-anchor="middle" class="t">{title}</text>')
-    for i, ln in enumerate(lines):
-        out.append(f'<text x="{cx}" y="{ty + 19 + i * 16}" text-anchor="middle" class="s">{ln}</text>')
+    for i, line in enumerate(lines):
+        out.append(f'<text x="{cx}" y="{ty + 19 + i * 16}" text-anchor="middle" class="s">{line}</text>')
     return "\n  ".join(out)
 
 
-def build(name):
-    c = THEMES[name]
-    p = []
-    p.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="-apple-system,Helvetica,Arial,sans-serif" role="img" aria-label="Playable Ad Studio architecture">')
-    p.append(f'''  <rect width="{W}" height="{H}" rx="14" fill="{c['bg']}" stroke="{c['edge']}"/>
+def arrow(d):
+    return f'  <path class="e" d="{d}"/>'
+
+
+def label(x, y, text, anchor="middle"):
+    return f'  <text x="{x}" y="{y}" text-anchor="{anchor}" class="l">{text}</text>'
+
+
+def header(c):
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="-apple-system,Helvetica,Arial,sans-serif" role="img" aria-label="Playable Ad Studio architecture">
+  <rect width="{W}" height="{H}" rx="14" fill="{c['bg']}" stroke="{c['edge']}"/>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{c['l']}"/></marker>
     <style>
@@ -42,65 +48,51 @@ def build(name):
       .e{{stroke:{c['l']};stroke-width:1.6;fill:none;marker-end:url(#a)}}
     </style>
   </defs>
-  <text x="24" y="34" class="t" style="font-size:17px">Playable Ad Studio: from brief to a reviewed, tested playable</text>''')
+  <text x="24" y="34" class="t" style="font-size:17px">Playable Ad Studio: three ways in, one checked way out</text>'''
 
-    # row 1: build
-    xs = [24 + i * 190.5 for i in range(5)]
-    row1 = [
-        ("b", "Brief", ["+ brand kit, language"]),
-        ("b", "Orchestrator", ["LangGraph + local LLM"]),
-        ("b", "Config (validated)", ["schema + repair ≤ 2"]),
-        ("b", "15 game templates", ["hand-written, tested"]),
-        ("b", "Single-file HTML", ["one per variant, ≤ 5 MB"]),
-    ]
-    for x, (cls, t, ls) in zip(xs, row1):
-        p.append("  " + box(cls, x, 56, 150, 62, t, ls))
-    for x in xs[:-1]:
-        p.append(f'  <path class="e" d="M{x + 150} 87H{x + 190.5 - 2}"/>')
-    p.append(f'  <path class="e" d="M{xs[2] + 75} 118V140H{xs[1] + 75}V120" stroke-dasharray="5 4"/>')
-    p.append(f'  <text x="{(xs[1] + xs[2]) / 2 + 75}" y="134" text-anchor="middle" class="l">errors fed back to the LLM</text>')
 
-    # row 2: checks
-    p.append("  " + box("k", 496, 168, 440, 92, "Gates in headless Chrome (portrait + landscape)",
-                        ["17 blocking gates + playability + 3 informational checks", "contrast · CTA · MRAID stub · sound · load · drag · config",
-                         "plain-language failure reasons"]))
-    p.append(f'  <path class="e" d="M{xs[4] + 75} 118V166"/>')
-    p.append("  " + box("h", 24, 168, 432, 92, "VLM judge (a flagger)",
-                        ["\"does the hook match the game?\"", "never decides, only warns"]))
-    p.append('  <path class="e" d="M494 214H458"/>')
+def build(name):
+    p = [header(THEMES[name])]
 
-    # row 3: human
-    p.append("  " + box("h", 24, 296, 432, 78, "Human review UI",
-                        ["accept · revise (plain words) · reject", "decision logged with the warnings shown"]))
-    p.append('  <path class="e" d="M240 260V294"/>')
-    p.append("  " + box("b", 496, 296, 440, 78, "Revision loop (≤ 3 rounds)",
-                        ["LLM may change only the config;", "the new variant must pass the gates again"]))
-    p.append('  <path class="e" d="M458 335H494"/><text x="476" y="326" text-anchor="middle" class="l">revise</text>')
-    p.append('  <path class="e" d="M716 296V262"/><text x="768" y="283" class="l">re-checked</text>')
+    # three ways to a config
+    p.append("  " + box("b", 24, 56, 292, 80, "1. Pick a template", ["no model: choose what varies", "hook · CTA · colours · difficulty", "up to 30 variants"]))
+    p.append("  " + box("b", 24, 150, 292, 80, "2. Write a brief", ["local LLM (LangGraph) fills a config", "invalid? errors go back, ≤ 2 repairs", "+ brand kit, language"]))
+    p.append("  " + box("b", 24, 244, 292, 96, "3. Type one theme sentence", ["local LLM plans pictures and texts", "FLUX.2 + style LoRA draws 16 pictures", "vision model rejects wrong sprites", "(Cannon Smash template)"]))
 
-    # row 4: studio v2
-    p.append('  <text x="24" y="418" class="t">Studio v2: tools on top of the same validated configs</text>')
-    cards = [
-        ("Project Studio", ["live Tweaker (0 LLM calls)", "A/B compare, Approve / Reject", "RL Auto-Balance sliders"]),
-        ("Local AI &amp; QA (Ollama)", ["Gate QA · 36 sub-checks", "VLM Visual QA (advisory)", "Auto-Fix · 4 UA hooks"]),
-        ("Export &amp; video", ["6 network packages", "(stub-tested only)", "9:16 MP4 generator"]),
-        ("Automation &amp; Insights", ["n8n 10-node flow, Docker", "Bayesian UA A/B (synthetic)", "SQL + RAG creative memory"]),
-    ]
-    for i, (t, ls) in enumerate(cards):
-        p.append("  " + box("v", 24 + i * 234, 432, 210, 92, t, ls))
-    p.append(f'  <path d="M{W / 2} 374V430" class="e" stroke-dasharray="5 4"/>')
+    p.append("  " + box("b", 358, 150, 176, 80, "Validated config", ["+ asset pack", "never game code"]))
+    p.append(arrow("M316 96H446V148"))
+    p.append(arrow("M316 190H356"))
+    p.append(arrow("M316 292H446V232"))
+    p.append("  " + box("b", 566, 150, 176, 80, "16 game templates", ["hand-written,", "browser-tested"]))
+    p.append(arrow("M534 190H564"))
+    p.append("  " + box("b", 774, 150, 162, 80, "Single-file HTML", ["one per variant", "≤ 5 MB, offline"]))
+    p.append(arrow("M742 190H772"))
 
-    # notes
-    p.append('''  <text x="24" y="560" class="s">The LLM never writes game code: it only fills a validated config.</text>
-  <text x="24" y="578" class="s">MRAID and network packages are tested against local stubs, not live networks.</text>
-  <text x="24" y="596" class="s">Difficulty is simulated by an RL agent, not human-tested. VLM QA accuracy is unmeasured (experiment 012 is designed, not run).</text>
-  <text x="24" y="618" class="l">Legend: green = deterministic gate · amber = advisory or human · purple = Studio v2 tool</text>
+    # checks, repair, review
+    p.append("  " + box("k", 496, 372, 440, 80, "Gates in headless Chrome (portrait + landscape)",
+                        ["17 blocking gates + playability + 3 informational", "contrast · CTA · MRAID stub · sound · load · drag"]))
+    p.append(arrow("M855 230V370"))
+    p.append("  " + box("b", 566, 264, 244, 70, "Repair agent (theme path)", ["small config patch, never a rewrite"]))
+    p.append(arrow("M640 372V336"))
+    p.append(label(632, 358, "failed", "end"))
+    p.append(arrow("M736 334V370"))
+    p.append(label(744, 358, "checked again", "start"))
+
+    p.append("  " + box("h", 24, 372, 440, 80, "Human review", ["vision judge only warns · accept, revise, reject", "revise ≤ 3 rounds · hash-chained decision log"]))
+    p.append(arrow("M494 412H466"))
+    p.append("  " + box("v", 24, 484, 440, 76, "Export approved", ["six ad networks (stub-tested) + report", "9:16, 1:1, 16:9 video"]))
+    p.append(arrow("M244 452V482"))
+    p.append("  " + box("v", 496, 484, 440, 76, "Tools on the same configs", ["live editor · A/B package · asset repair", "n8n workflow · evaluation command"]))
+
+    p.append('''  <text x="24" y="590" class="s">MRAID and network packages are tested against local stubs, not live networks. Difficulty was not tested with human players.</text>
+  <text x="24" y="608" class="s">Model parts are measured with python -m studio.evals; the weak results are listed in the README.</text>
+  <text x="24" y="628" class="l">Legend: green = deterministic gate · amber = human, with advisory warnings · purple = output and tools</text>
 </svg>''')
     return "\n".join(p) + "\n"
 
 
 if __name__ == "__main__":
-    d = Path(__file__).resolve().parent.parent / "docs"
-    (d / "architecture.svg").write_text(build("light"), encoding="utf-8")
-    (d / "architecture-dark.svg").write_text(build("dark"), encoding="utf-8")
-    print("wrote", d / "architecture.svg", d / "architecture-dark.svg")
+    docs = Path(__file__).resolve().parent.parent / "docs"
+    (docs / "architecture.svg").write_text(build("light"), encoding="utf-8")
+    (docs / "architecture-dark.svg").write_text(build("dark"), encoding="utf-8")
+    print("wrote", docs / "architecture.svg", docs / "architecture-dark.svg")

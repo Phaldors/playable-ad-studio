@@ -1,4 +1,4 @@
-"""Takes the four Studio pictures used in the README (docs/img/studio_v3_*.jpg) from a running studio, light theme, English.
+"""Takes the four Studio pictures used in the README (docs/img/studio_v3_*.jpg) from a running studio, dark theme, English.
 Usage: python scripts/studio_shots.py [http://localhost:8767] [run-id]   (needs Chrome; the studio must be running with some runs and decisions)
 The pictures show whatever the studio holds, so run it against the runs you want to show."""
 import json
@@ -31,7 +31,7 @@ def save(pg, name):
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome", headless=True)
     pg = b.new_page(viewport={"width": W, "height": H})
-    pg.add_init_script("if (location.hostname) { localStorage.setItem('studio_theme', 'light'); localStorage.setItem('pas_how', '1'); }")
+    pg.add_init_script("if (location.hostname) { localStorage.setItem('studio_theme', 'dark'); localStorage.setItem('pas_how', '1'); }")
     pg.goto(f"{BASE}/?lang=en#gen")
     pg.wait_for_selector(".tplg .tpn")
     pg.wait_for_function("[...document.querySelectorAll('.tplg img')].every(i => i.complete && i.naturalWidth > 0)", timeout=30000)
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg.goto(f"{BASE}/?lang=en#ai")
     pg.reload()
     pg.wait_for_function("document.querySelectorAll('#aiPack option').length > 1")
-    pg.evaluate("(() => { const s = document.getElementById('aiPack'); const o = [...s.options].find(x => /royal 2d arcade/i.test(x.text)); if (o) { s.value = o.value; aiLoadGallery(); } })()")
+    pg.evaluate("(() => { const s = document.getElementById('aiPack'); const o = [...s.options].find(x => /sky blocks/i.test(x.text)); if (o) { s.value = o.value; aiLoadGallery(); } })()")
     pg.wait_for_function("[...document.querySelectorAll('#aiGal img')].length > 0 && [...document.querySelectorAll('#aiGal img')].every(i => i.complete && i.naturalWidth > 0)", timeout=30000)
     pg.wait_for_timeout(800)
     save(pg, "ai_art")
