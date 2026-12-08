@@ -8,7 +8,7 @@ Steps, each logged and recorded in <run>/theme_flow.json:
 3. critic   a local vision model checks every sprite against what it had to show; the agent rewrites that part of the plan, draws again and keeps the new
             picture only if the critic accepts it (otherwise the old one stays and is flagged for the person)
 4. pack     the pictures become an asset pack with the tags the game reads
-5. render   template run: base + palette variants, each checked by the gates
+5. render   template run: normal, easy and hard levels, each checked by the gates
 6. repair   the repair agent works on variants that failed; a fix is added as a new variant
 A person still approves in Studio. The critic checks content (right object, no painted text), not taste (accuracy: experiments/013-art-critic)."""
 import argparse
@@ -286,7 +286,7 @@ def run(theme: str, out_root: Path | str = ROOT / "runs", *, call: Callable, gen
     pictures = [p for e in drawn.values() for p in e["pictures"]]
     pid = timed("pack", build_pack, theme, pictures)
     log(f"[paket] {pid}: {len(pictures)} görsel, {sum(len(p['data']) for p in pictures) // 1000} KB")
-    spec = {"module": MODULE, "base": {"title": plan["title"], "hook": plan["hook"], "win": plan["win"], "asset_pack": pid}, "matrix": {"palette": "auto"}, "limit": 4, "seed": seed}
+    spec = {"module": MODULE, "base": {"title": plan["title"], "hook": plan["hook"], "win": plan["win"], "asset_pack": pid}, "matrix": {"difficulty": [0.7, 1.3]}, "limit": 3, "seed": seed}
     man = timed("render", template_run, spec, out_root)
     out = Path(man["out"])
     repairs = []

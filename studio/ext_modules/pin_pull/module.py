@@ -38,6 +38,16 @@ def variation(cfg: dict, axis: str, rng) -> bool:
     return False
 
 
+def scale(cfg: dict, s: float) -> None:
+    """Template difficulty level relative to the current params: s < 1 easier, s > 1 harder."""
+    if s == 1:
+        return
+    p = cfg["params"]
+    step = -1 if s < 1 else 1
+    p["chambers"] = min(7, max(5, p["chambers"] + step))
+    p["hazards"] = min(3, max(1, p["hazards"] + step))
+
+
 SPEC = ModuleSpec(
     name="pin_pull",
     label="Pim çek",
@@ -46,7 +56,7 @@ SPEC = ModuleSpec(
     params=Params,
     keyframe=None,
     variation=variation,
-    validate=validate,
+    validate=validate, scale=scale,
     hooks=["Pull the right pin!", "Order matters!", "Ice before fire!", "Save the hero!"],
     rules="chambers 5-7; coin_rooms 2-4 (the total number of gold coins, spread over the rooms); hazards 1-3 (each is one fire plus one ice); coin_rooms + 2*hazards <= 2*chambers - 2; coin, danger (fire/bug) and helper (ice/frog that beats the danger) are three different emojis, for example 🪙 🔥 ❄ or 🍎 🐛 🐸.",
     emoji="📍", label_en="Pin pull", shipped=True,

@@ -35,6 +35,21 @@ def variation(cfg: dict, axis: str, rng) -> bool:
     return False
 
 
+def scale(cfg: dict, s: float) -> None:
+    """Template difficulty level relative to the current params: s < 1 easier, s > 1 harder."""
+    if s == 1:
+        return
+    p = cfg["params"]
+    if s < 1:
+        p["count"] = max(3, p["count"] - 1)
+        p["gap_ms"] = min(1400, p["gap_ms"] + 200, 12000 // p["count"])
+        p["ink"] = min(300, p["ink"] + 50)
+    else:
+        p["count"] = min(10, p["count"] + 2)
+        p["gap_ms"] = max(450, min(p["gap_ms"] - 150, 12000 // p["count"]))
+        p["ink"] = max(100, p["ink"] - 60)
+
+
 SPEC = ModuleSpec(
     name="draw_shield",
     label="Kalkan çiz",
@@ -43,7 +58,7 @@ SPEC = ModuleSpec(
     params=Params,
     keyframe=None,
     variation=variation,
-    validate=validate,
+    validate=validate, scale=scale,
     hooks=["Draw to protect!", "Draw a shield!", "Save the hero!", "Block them all!", "Draw a line to save it!"],
     rules="count 3-10 hazards; gap_ms 450-1400 (time between hazards; count*gap_ms <= 12000); ink 100-300 (line budget as % of screen width, lower = harder); hero: ONE emoji; hazard: ONE different emoji.",
     emoji="🛡", label_en="Draw shield", shipped=True,

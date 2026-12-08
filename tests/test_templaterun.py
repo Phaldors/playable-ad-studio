@@ -607,3 +607,10 @@ def test_empty_runs_offer_a_sample_project(tmp_path, monkeypatch):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+@pytest.mark.parametrize("module", ["block_blast", "cannon_smash", "draw_shield", "gate_rush", "merge_up", "odd_one", "pin_pull", "tap_away"])
+def test_difficulty_axis_gives_an_easier_and_a_harder_level_for_plugin_games(module):
+    variants, skipped = T.expand(T.normalise_spec({"module": module, "matrix": {"difficulty": [0.7, 1.0, 1.3]}, "limit": 8}))
+    assert not skipped and len(variants) == 3                      # base (= 1.0), easy, hard; none rejected by the config rules
+    assert all(v["axes"] == ["difficulty"] for v in variants[1:])

@@ -42,6 +42,17 @@ def variation(cfg: dict, axis: str, rng) -> bool:
     return False
 
 
+def scale(cfg: dict, s: float) -> None:
+    """Template difficulty level relative to the current params: s < 1 easier, s > 1 harder."""
+    if s == 1:
+        return
+    p = cfg["params"]
+    step = -1 if s < 1 else 1
+    p["max_side"] = min(6, max(4, p["start"], p["max_side"] + step))
+    p["lives"] = min(5, max(2, p["lives"] - step))
+    p["rounds"] = min(10, max(4, p["rounds"] + 2 * step))
+
+
 SPEC = ModuleSpec(
     name="odd_one",
     label="Farklıyı bul",
@@ -50,7 +61,7 @@ SPEC = ModuleSpec(
     params=Params,
     keyframe=None,
     variation=variation,
-    validate=validate,
+    validate=validate, scale=scale,
     hooks=["Spot the odd one!", "Which one is different?", "Find the odd one out!", "Sharp eyes? Tap the odd one!", "One of them is different!"],
     rules="rounds 4-10; lives 2-5; start 3-4 (first grid side); max_side 4-6 and >= start; pairs: 2-5 pairs of EXACTLY two different, similar-looking emojis each, e.g. [['🍎','🍏'],['🍊','🍋']].",
     emoji="🔍", label_en="Odd one out", shipped=True,

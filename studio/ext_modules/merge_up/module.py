@@ -43,6 +43,19 @@ def variation(cfg: dict, axis: str, rng) -> bool:
         return True
     return False
 
+
+def scale(cfg: dict, s: float) -> None:
+    """Template difficulty level relative to the current params: s < 1 easier, s > 1 harder."""
+    if s == 1:
+        return
+    p = cfg["params"]
+    p["target"] = max(4, p["target"] - 1) if s < 1 else min(6, p["target"] + 1)
+    p["slack"] = min(8, p["slack"] + 3) if s < 1 else max(0, p["slack"] - 1)
+    p["items"] = max(p["target"] + 1, p["items"])
+    if len(p["chain"]) < p["target"]:
+        p["chain"] = list(CHAINS[0])
+
+
 SPEC = ModuleSpec(
     name="merge_up",
     label="Birleştir",
@@ -51,7 +64,7 @@ SPEC = ModuleSpec(
     params=Params,
     keyframe=None,
     variation=variation,
-    validate=validate,
+    validate=validate, scale=scale,
     hooks=["Merge them all!", "Tap two of a kind!", "Can you make the top one?", "Merge to level up!"],
     rules="cols 4-5; rows 4-5; target 4-6 (level to reach); items 6-10 and at least target + 1 and at most cols*rows-2; slack 0-8 extra moves (less = harder); chain = exactly one emoji per level from smallest to largest, at least target long, all different (for example a fruit growing path).",
     emoji="🌱", label_en="Merge up", shipped=True,

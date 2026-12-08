@@ -36,6 +36,16 @@ def variation(cfg: dict, axis: str, rng) -> bool:
     return False
 
 
+def scale(cfg: dict, s: float) -> None:
+    """Template difficulty level relative to the current params: s < 1 easier, s > 1 harder."""
+    if s == 1:
+        return
+    p = cfg["params"]
+    step = -1 if s < 1 else 1
+    p["rows"] = min(6, max(3, p["rows"] + step))
+    p["boss"] = round(min(0.95, max(0.5, p["boss"] + (-0.15 if s < 1 else 0.12))), 2)
+
+
 SPEC = ModuleSpec(
     name="gate_rush",
     label="Kapı seç",
@@ -44,7 +54,7 @@ SPEC = ModuleSpec(
     params=Params,
     keyframe=None,
     variation=variation,
-    validate=validate,
+    validate=validate, scale=scale,
     hooks=["Pick the best gate!", "Grow your crowd!", "Choose wisely!", "Beat the boss!", "Which gate is better?"],
     rules="rows 3-6; start 3-30 (starting crowd); boss 0.5-0.95 (boss strength as a share of the best reachable crowd, higher = harder); mul true/false (x and / gates); emoji: exactly ONE emoji for the crowd member; boss_emoji: exactly ONE different emoji for the boss (optional, default bear).",
     emoji="🚪", label_en="Gate rush", shipped=True,

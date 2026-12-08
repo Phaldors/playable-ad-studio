@@ -26,6 +26,18 @@ def variation(cfg: dict, axis: str, rng) -> bool:
         return True
     return False
 
+
+def scale(cfg: dict, s: float) -> None:
+    """Template difficulty level relative to the current params: s < 1 easier, s > 1 harder."""
+    if s == 1:
+        return
+    p = cfg["params"]
+    if s < 1:
+        p.update(goal_lines=max(2, p["goal_lines"] - 1), prefill=round(max(0.05, p["prefill"] - 0.1), 2), slack=min(8, p["slack"] + 2))
+    else:
+        p.update(goal_lines=min(6, p["size"], p["goal_lines"] + 1), prefill=round(min(0.4, p["prefill"] + 0.07), 2), slack=max(1, p["slack"] - 2))
+
+
 SPEC = ModuleSpec(
     name="block_blast",
     label="Blok yerleştir",
@@ -34,7 +46,7 @@ SPEC = ModuleSpec(
     params=Params,
     keyframe=None,
     variation=variation,
-    validate=validate,
+    validate=validate, scale=scale,
     hooks=["Fill the lines!", "Drag the blocks!", "Blast the rows!", "Don't run out of room!"],
     rules="size 6-8; goal_lines 2-6 and at most size; prefill 0.05-0.4 (more filled cells = harder); slack 1-8 extra pieces over what a smart player needs (fewer = harder, 3-4 is a fair challenge).",
     emoji="🧱", label_en="Block blast", shipped=True,

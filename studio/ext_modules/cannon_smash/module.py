@@ -36,6 +36,17 @@ def variation(cfg: dict, axis: str, rng) -> bool:
     return False
 
 
+def scale(cfg: dict, s: float) -> None:
+    """Template difficulty level relative to the current params: s < 1 easier, s > 1 harder."""
+    if s == 1:
+        return
+    p = cfg["params"]
+    if s < 1:      # measured with the game's own physics on the default level: greedy bot 100%, random shots about 55%
+        p.update(rows=max(3, p["rows"] - 2), shots=min(6, p["shots"] + 1), goal=max(50, p["goal"] - 10), stone=0)
+    else:          # greedy bot 70%, random shots about 12% (the default level: 92% and 17%)
+        p.update(rows=min(7, p["rows"] + 1), stone=min(4, p["stone"] + 2))
+
+
 SPEC = ModuleSpec(
     name="cannon_smash",
     label="Top at, devir",
@@ -44,7 +55,7 @@ SPEC = ModuleSpec(
     params=Params,
     keyframe=None,
     variation=variation,
-    validate=validate,
+    validate=validate, scale=scale,
     hooks=["Smash the tower!", "Aim and fire!", "Knock them all down!", "Break the jars!"],
     rules="towers 1-3; cols 2-5 per tower; rows 3-7; shots 2-6; goal 50-100 (percent of cells to clear); stone 0-4 heavy stone blocks; bars 0-4 tall bars; jars 0-10; stone*2 + bars*3 + jars at most 75% of the cells; towers*cols+gaps at most 14.",
     emoji="💥", label_en="Cannon smash", shipped=True,

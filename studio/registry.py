@@ -47,6 +47,7 @@ class ModuleSpec:
     rules: str = ""                             # LLM'e verilecek modül kuralları (İngilizce, tek paragraf)
     variation: Callable | None = None           # (cfg: dict, axis: str, rng) -> bool ; True = ekseni sen uyguladın
     validate: Callable | None = None            # (params: dict, difficulty: list) -> None ; geçersizse ValueError
+    scale: Callable | None = None               # (cfg: dict, s: float) -> None ; template difficulty level: s < 1 easier, 1 unchanged, s > 1 harder
     dir: Path | None = None
     emoji: str = "🎮"                              # menüde modülün simgesi
     label_en: str = ""                             # İngilizce menü etiketi (boşsa label)

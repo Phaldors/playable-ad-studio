@@ -32,6 +32,16 @@ def variation(cfg: dict, axis: str, rng) -> bool:
         return True
     return False
 
+
+def scale(cfg: dict, s: float) -> None:
+    """Template difficulty level relative to the current params: s < 1 easier, s > 1 harder."""
+    if s == 1:
+        return
+    p = cfg["params"]
+    p["fill"] = round(min(0.85, max(0.45, p["fill"] + (-0.14 if s < 1 else 0.1))), 2)
+    p["lives"] = min(5, max(2, p["lives"] + (1 if s < 1 else -1)))
+
+
 SPEC = ModuleSpec(
     name="tap_away",
     label="Park yeri",
@@ -40,7 +50,7 @@ SPEC = ModuleSpec(
     params=Params,
     keyframe=None,
     variation=variation,
-    validate=validate,
+    validate=validate, scale=scale,
     hooks=["Clear the board!", "Tap the free ones!", "Which block is free?", "Slide them out!"],
     rules="cols 4-6; rows 4-7; fill 0.45-0.85 (share of the lot covered by cars, more = harder); lives 2-5; emojis 2-4 different vehicle emojis (the count sets how many car colors appear).",
     emoji="🚗", label_en="Tap away", shipped=True,

@@ -287,7 +287,8 @@
     if(physOn){ phAcc += dt; var ns = 0; while(phAcc >= 1 / 60 && ns < 5){ world.step(); phAcc -= 1 / 60; ns++; handleEv(); if(world.atRest() && world.steps > phMin){ physOn = false; break; } } syncMeshes(dt); score();
       // atış, fiziğin tamamen durmasını beklemez: ~2 sn sonra yeniden ateş edilir, bloklar arkada düşmeye devam eder (son mermide sonucu açıklamadan önce daha uzun beklenir)
       var age = world.steps - phMin; if(physOn && age > 540){ physOn = false; }
-      if(!over && (busy && !flying) && (!physOn || age > (shots > 0 ? 90 : 300) || world.cleared() >= need)){ resolve(); } }
+      if(!over && (busy && !flying) && (!physOn || age > (shots > 0 ? 90 : 300) || world.cleared() >= need)){ resolve(); }
+      else if(!over && !busy && world.cleared() >= need){ win(); } }   // atış değerlendirildikten SONRA düşen bloklar da hedefi tamamlayabilir
     renderer.render(scene, camera);
     if(anims.length || shakeT > 0 || physOn){ requestAnimationFrame(frame); } else { rafOn = false; }
   }
@@ -358,9 +359,10 @@
     busy = false; score();
     var gained = world.cleared() - clearedBefore, sp = toScreen(lastAt || new THREE.Vector3(0, 3, 0));
     if(gained > 0){ Art.text(sp.x, sp.y - 20, gained >= 8 ? 'AMAZING!' : (gained >= 4 ? 'GREAT!' : '+' + gained), gained >= 4 ? '#ffd23f' : '#ffffff', gained >= 4 ? 30 : 22, 'cs-pop'); }
-    if(world.cleared() >= need){ over = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); Sound.play('win'); winShow(); return; }
+    if(world.cleared() >= need){ win(); return; }
     if(shots <= 0){ over = true; Art.lose(world.cleared() >= need * 0.6 ? 'So close!' : 'Out of shots!'); }
   }
+  function win(){ over = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); Sound.play('win'); winShow(); }
   function winShow(){   // kazanış: konfeti yağmuru, kanon sıçraması, yazı
     var w = fw, cols = ['#ffd23f', '#ff5d6c', '#4f9bff', '#58d68d', '#ffffff'];
     for(var i = 0; i < 5; i++){ (function(i){ setTimeout(function(){ Art.burst(w * (0.15 + 0.175 * i), fh * 0.25, { colors: cols, count: 22, size: 6, ring: 0 }); }, i * 120); })(i); }

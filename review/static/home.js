@@ -264,7 +264,7 @@ function startLoading(id, brief, stages){
   var m = brief.preferred_module && modInfo(brief.preferred_module), em = '';
   LOAD = { id: id, offset: 0, log: '', t0: Date.now(), tip: 0, done: false, brief: brief, stages: stages || STAGES }; JOBLOG[id] = ''; OFFS[id] = 0;
   var sp = $('orbit').querySelectorAll('span'); sp[0].textContent = em; sp[1].textContent = '';
-  $('lbox').className = 'lbox'; $('loading').classList.add('on'); $('ltitle').innerHTML = esc(t('ld_title')) + ' <span class="dots"><i></i><i></i><i></i></span>'; $('lsub').textContent = (brief.game_name || '') + ' · ' + brief.max_variants + ' ' + t('ld_variants');
+  $('lbox').className = 'lbox'; $('loading').classList.add('on'); $('ltitle').innerHTML = esc(t('ld_title')) + ' <span class="dots"><i></i><i></i><i></i></span>'; $('lsub').textContent = [brief.game_name, brief.max_variants ? brief.max_variants + ' ' + t('ld_variants') : ''].filter(Boolean).join(' · ');
   $('lbtn').innerHTML = '<button class="sec" onclick="bg()">' + t('ld_bg') + '</button><button class="sec danger" onclick="cancelLoad()">' + t('cancel') + '</button>';
   renderLoad('', 'running', 0); tipTick(); pollLoad();
 }

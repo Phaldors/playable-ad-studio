@@ -136,7 +136,11 @@ def _apply_value(cfg: dict, axis: str, value, lang: str) -> None:
     elif axis in ("style", "scene", "character"):
         cfg[axis] = value
     elif axis == "difficulty":
-        V._apply(cfg, "difficulty", _Pick(float(value)), lang)
+        ext = V.EXTERNAL.get(cfg["module"])
+        if ext and ext.scale:                      # a plug-in game knows which way each of its own params makes a level harder
+            ext.scale(cfg, float(value))
+        else:
+            V._apply(cfg, "difficulty", _Pick(float(value)), lang)
 
 
 def expand(spec: dict) -> tuple[list[dict], list[dict]]:
