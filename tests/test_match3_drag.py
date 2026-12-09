@@ -37,6 +37,13 @@ def _page(browser, tmp_path, w=390, h=844, board=BOARD):
     return pg, errs
 
 
+def _settle(pg):
+    """Wait until the board has finished animating, however slowly a loaded machine runs it (a fixed wait was flaky)."""
+    pg.wait_for_timeout(300)
+    pg.wait_for_function("!__ad.busy()", timeout=20000)
+    pg.wait_for_timeout(300)
+
+
 def _drag(pg, cell, dx, dy, steps=5):
     p = pg.evaluate(f"__ad.rect({cell[0]},{cell[1]})")
     pg.mouse.move(p["x"], p["y"]); pg.mouse.down()
@@ -54,7 +61,8 @@ def test_dragging_a_tile_down_swaps_it_and_spends_one_move(browser, tmp_path):
     pg, errs = _page(browser, tmp_path)
     m0 = pg.evaluate("__ad.moves()")
     _drag(pg, (0, 2), 0, _size(pg) * 0.8)
-    pg.wait_for_timeout(1000)
+    pg.wait_for_function(f"__ad.moves() < {m0} && __ad.score() > 0 && __ad.boosters().length > 0", timeout=20000)   # wait for the result, not for a fixed time: a loaded machine animates slower
+    pg.wait_for_timeout(600)                                 # a second, wrongly counted move would show up here
     assert pg.evaluate("__ad.moves()") == m0 - 1            # move counted once (fake click did not double count)
     assert pg.evaluate("__ad.score()") > 0
     assert [b["b"] for b in pg.evaluate("__ad.boosters()")] == ["col"]
@@ -68,12 +76,12 @@ def test_a_swipe_in_every_direction_gives_exactly_the_same_result_as_tapping_the
     pg, errs = _page(browser, tmp_path)
     s = _size(pg)
     _drag(pg, cell, dx * s * 0.8, dy * s * 0.8)
-    pg.wait_for_timeout(1300)
+    _settle(pg)
     swiped = (pg.evaluate("__ad.moves()"), pg.evaluate("__ad.kinds()"), pg.evaluate("__ad.score()"))
     pg.close()
     pg, errs2 = _page(browser, tmp_path)
     pg.evaluate(f"__ad.tap({cell[0]},{cell[1]})"); pg.evaluate(f"__ad.tap({partner[0]},{partner[1]})")
-    pg.wait_for_timeout(1300)
+    _settle(pg)
     tapped = (pg.evaluate("__ad.moves()"), pg.evaluate("__ad.kinds()"), pg.evaluate("__ad.score()"))
     pg.close()
     assert swiped == tapped

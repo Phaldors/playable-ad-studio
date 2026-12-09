@@ -60,11 +60,9 @@ def validate_draft(brief: Brief, module: str, raw: dict):
         raw["theme"], _ = auto_fix_theme(dict(brief.brand_theme))
     if raw.get("module") == "match3" and raw.get("music", "auto") == "auto":
         raw["music"] = "royal_harp"
-    if brief.asset_pack:                               # artist pack: connects to config; if character visual exists, character becomes 'pack'
+    if brief.asset_pack:                               # artist pack: connects to config (the pack's own mascot is not used)
         from . import assets as _assets
         raw["asset_pack"], raw["asset_sha"] = brief.asset_pack, _assets.pack_sha(brief.asset_pack)
-        if _assets.summary(brief.asset_pack)["images"].get("character"):
-            raw["character"] = "pack"
     raw.setdefault("difficulty", [])
     cfg, errors = validate_config(raw, brief.brand_rules)
     if cfg is not None:

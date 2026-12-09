@@ -216,7 +216,7 @@ def test_orchestrator_applies_pack_locks_variants_and_report(tmp_path):
     m = run_pipeline(brief, FakeLLM(), tmp_path / "runs", judge=False, checker=lambda p, mod, b: {"ok": True, "failed": []}, log=lambda *_: None)
     assert m["status"] == "ok"
     cfg = m["config"]
-    assert cfg["asset_pack"] == pid and cfg["asset_sha"] == assets.pack_sha(pid) and cfg["character"] == "pack"
+    assert cfg["asset_pack"] == pid and cfg["asset_sha"] == assets.pack_sha(pid) and cfg["character"] != "pack"
     for v in m["variants"]:
         assert not ({"emojis", "character", "scene"} & set(v["axes"])), v
     rep = (Path(m["out"]) / "report.md").read_text()

@@ -40,7 +40,7 @@ class MusicSpec(BaseModel):
 MusicName = Literal["auto", "pack", "off", "royal_harp", "cozy_ukulele", "dungeon_tension", "arcade_rush"] | MusicSpec   # auto = generated from scene and seed; pack = music in asset pack; off = no music; ready theme presets or explicit recipe
 DecorName = Literal["full", "minimal"]   # background decorations: minimal = no sun/moon/planet/cloud/bubble
 SfxName = Literal["arcade", "soft", "retro", "bubble"]   # sound effect set (studio/modules/sound.js)
-CharacterName = Literal["none", "blob", "cat", "bear", "fox", "robot", "alien", "knight", "pack"]  # pack = character visuals in the artist pack  # original mascot (studio/modules/characters.js)
+CharacterName = Literal["none", "blob", "cat", "bear", "fox", "robot", "alien", "knight", "pack"]  # pack = character visuals in the artist pack (player/basket art in Runner and Catch; no longer offered as a mascot)  # original mascot (studio/modules/characters.js)
 StyleName = Literal["polished", "chunky", "jelly"]  # visual language: polished = rich/bright jewel, chunky = thick outlines/bold (styles described with words, no company IP used)
 IMPLEMENTED = {"tap_score", "memory", "catch", "sort", "runner", "drag_drop", "match3", "bottle_sort"}  # modules that pass the gates; add here when new ones are added
 

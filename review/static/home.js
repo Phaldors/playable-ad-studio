@@ -843,7 +843,7 @@ function twDecide(decision){
 var CMP = { run: '', active: '' };
 function cmpThumb(k){ var im = $('cmpT' + k), v = $('cmp' + k).value; im.style.display = ''; im.onerror = function(){ im.style.display = 'none'; }; im.src = '/api/run/' + encodeURIComponent(CMP.run) + '/thumb/' + encodeURIComponent(v) + '.jpg'; }
 function cmpBlank(f){ if(f){ f.removeAttribute('srcdoc'); f.src = 'about:blank'; } }
-function cmpFreeze(k){ cmpBlank($('cmpF' + k)); if($('cmpO' + k)){ $('cmpO' + k).style.display = ''; } if(CMP.active === k){ CMP.active = ''; } }
+function cmpFreeze(k){ var played = CMP.active === k; cmpBlank($('cmpF' + k)); var ov = $('cmpO' + k); if(ov){ ov.style.display = ''; var sp = ov.querySelector('span'); if(sp && played){ sp.textContent = '\u21bb Replay'; ov.setAttribute('aria-label', 'Replay'); } } if(played){ CMP.active = ''; } }
 function cmpLoad(k){
   var f = $('cmpF' + k), v = $('cmp' + k).value, tok = (CMP.tok = (CMP.tok || 0) + 1); f['_tok'] = tok;
   fetch('/run/' + CMP.run + '/variants/' + v + '.html', { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : Promise.reject(r.status); })
@@ -976,7 +976,7 @@ function openTweaker(runId, vid){
       '</details>' +
       '<details class="twgrp"><summary>Look &amp; sound — pack, mascot, style, language, music, palette</summary>' +
       '<div class="row2"><div><label>Asset Pack (2D / 3D .glb &amp; Audio)</label><select id="twPack" onchange="twOnPack()"></select></div>' +
-      '<div><label>Character / Mascot (2D AI)</label><select id="twChar" onchange="twRender()"><option value="pack">AI Pack Mascot</option><option value="fox">Fox (AI)</option><option value="cat">Cat (AI)</option><option value="bear">Bear (AI)</option><option value="knight">Knight (AI)</option><option value="robot">Robot (AI)</option><option value="alien">Alien (AI)</option><option value="blob">Blob (AI)</option><option value="none">None</option></select></div></div>' +
+      '<div><label>Character / Mascot (2D AI)</label><select id="twChar" onchange="twRender()"><option value="fox">Fox (AI)</option><option value="cat">Cat (AI)</option><option value="bear">Bear (AI)</option><option value="knight">Knight (AI)</option><option value="robot">Robot (AI)</option><option value="alien">Alien (AI)</option><option value="blob">Blob (AI)</option><option value="none">None</option></select></div></div>' +
       '<div class="row3"><div><label>Style</label><select id="twStyle" onchange="twRender()"><option value="polished">polished</option><option value="jelly">jelly</option><option value="chunky">chunky</option></select></div>' +
       '<div><label>Language</label><select id="twLang" onchange="twOnLang()"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="de">Deutsch</option></select></div>' +
       '<div><label>Sound</label><select id="twSound" onchange="twRender()"><option value="1">On</option><option value="0">Off</option></select></div></div>' +
@@ -1116,7 +1116,6 @@ function twOnLang(){
   twRender();
 }
 function twOnPack(){
-  if($('twPack').value && $('twChar').value !== 'pack' && !(TW_CFG && TW_OWN_ART[TW_CFG.module])){ $('twChar').value = 'pack'; }
   twRender(); twSlots();
 }
 function twLoad(vid){
@@ -1137,7 +1136,7 @@ function twLoad(vid){
     $('twCta').value = (cfg.texts || {}).cta || '';
     $('twStyle').value = cfg.style || 'polished';
     if($('twLang')){ $('twLang').value = cfg.language || 'en'; }
-    $('twChar').value = cfg.asset_pack && !TW_OWN_ART[cfg.module] ? 'pack' : (cfg.character || 'none');
+    $('twChar').value = (cfg.character && cfg.character !== 'pack') ? cfg.character : 'none';   // a pack without a mascot (theme runs) keeps 'none'; forcing 'pack' made the difficulty bots fail
     $('twSound').value = cfg.sound === false ? '0' : '1';
     $('twMusic').value = typeof cfg.music === 'string' ? cfg.music : 'auto';
     $('twScene').value = cfg.scene || 'castle';
@@ -1209,7 +1208,7 @@ function twCollectConfig(){
   if($('twLang') && $('twLang').value){ c.language = $('twLang').value; }
   if($('twPack')){ c.asset_pack = $('twPack').value || null; }
   var ch = $('twChar').value;
-  c.character = (ch === 'pack' && !c.asset_pack) ? 'fox' : (ch || (TW_OWN_ART[c.module] ? 'none' : 'fox'));
+  c.character = (ch === 'pack') ? 'none' : (ch || (TW_OWN_ART[c.module] ? 'none' : 'fox'));
   c.sound = $('twSound').value === '1';
   if($('twMusic') && $('twMusic').value){ c.music = $('twMusic').value; }
   if($('twScene') && $('twScene').value){ c.scene = $('twScene').value; }
