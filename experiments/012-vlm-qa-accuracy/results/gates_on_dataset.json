@@ -1,0 +1,710 @@
+[
+ {
+  "id": "clean_tap_score_v00",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_tap_score_v02",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_tap_score_v04",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_tap_score_v06",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_tap_score_v09",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_tap_score_v12",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_memory_v00",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_memory_v02",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_memory_v04",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_memory_v06",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_memory_v09",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_memory_v12",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_catch_v00",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_catch_v02",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_catch_v04",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_catch_v06",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_catch_v09",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_catch_v12",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_sort_v00",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_sort_v02",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_sort_v04",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_sort_v06",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_sort_v09",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_sort_v12",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_runner_v00",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_runner_v02",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_runner_v04",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_runner_v06",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_runner_v09",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_runner_v12",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_drag_drop_v00",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_drag_drop_v02",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_drag_drop_v04",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_drag_drop_v06",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_drag_drop_v09",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_drag_drop_v12",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_match3_v00",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_match3_v02",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_match3_v04",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_match3_v06",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_match3_v09",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_match3_v12",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_bottle_sort_v00",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_bottle_sort_v02",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_bottle_sort_v04",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_bottle_sort_v06",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_bottle_sort_v09",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "clean_bottle_sort_v12",
+  "label": "clean",
+  "cta_gates_failed": []
+ },
+ {
+  "id": "low_contrast_drag_drop_v00",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "low_contrast_catch_v12",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "low_contrast_bottle_sort_v00",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "low_contrast_drag_drop_v06",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "low_contrast_bottle_sort_v06",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "low_contrast_sort_v09",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "low_contrast_memory_v06",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "low_contrast_runner_v00",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "low_contrast_tap_score_v00",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "low_contrast_sort_v12",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "low_contrast_bottle_sort_v12",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "low_contrast_bottle_sort_v09",
+  "label": "low_contrast",
+  "cta_gates_failed": [
+   "G6_kontrast"
+  ]
+ },
+ {
+  "id": "tiny_runner_v02",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "tiny_match3_v04",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "tiny_runner_v04",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "tiny_bottle_sort_v00",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "tiny_bottle_sort_v09",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "tiny_drag_drop_v00",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "tiny_bottle_sort_v04",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "tiny_bottle_sort_v02",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "tiny_runner_v00",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "tiny_drag_drop_v09",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "tiny_tap_score_v02",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "tiny_tap_score_v12",
+  "label": "tiny",
+  "cta_gates_failed": [
+   "G7_boyut"
+  ]
+ },
+ {
+  "id": "clipped_tap_score_v04",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "clipped_runner_v06",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "clipped_catch_v12",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "clipped_drag_drop_v02",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "clipped_sort_v09",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "clipped_match3_v04",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "clipped_match3_v09",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "clipped_tap_score_v06",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "clipped_drag_drop_v04",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "clipped_runner_v12",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "clipped_sort_v12",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "clipped_catch_v02",
+  "label": "clipped",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde"
+  ]
+ },
+ {
+  "id": "covered_match3_v09",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "covered_sort_v09",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "covered_catch_v09",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "covered_bottle_sort_v02",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "covered_runner_v09",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "covered_memory_v09",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "covered_bottle_sort_v04",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "covered_sort_v00",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "covered_match3_v06",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "covered_tap_score_v04",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "covered_catch_v12",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "covered_sort_v06",
+  "label": "covered",
+  "cta_gates_failed": [
+   "G6_kontrast",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_tap_score_v02",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_bottle_sort_v04",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_bottle_sort_v06",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_memory_v06",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_bottle_sort_v12",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_tap_score_v04",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_tap_score_v09",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_runner_v04",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_drag_drop_v09",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_catch_v00",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_runner_v00",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ },
+ {
+  "id": "missing_memory_v00",
+  "label": "missing",
+  "cta_gates_failed": [
+   "G5_cta_cerceve_icinde",
+   "G6_kontrast",
+   "G7_boyut",
+   "G8_ortulu_degil"
+  ]
+ }
+]

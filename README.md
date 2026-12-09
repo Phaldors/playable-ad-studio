@@ -48,7 +48,7 @@ Both end the same way: gates in real Chrome, a person's decision, and one zip of
 One box on the Create page: pick a game, write a theme, or run `python -m studio.themeflow request.json` with `{"theme": "...", "module": "match3"}` (any language; modules: `match3`, `block_blast`, `bottle_sort`, `merge_up`, `cannon_smash`).
 
 1. **Plan:** a local LLM turns the sentence into picture descriptions and ad texts for the chosen game. Fields that must name one thing (a gem, a block) are cut to their first item, and the slogan is capped at 26 characters so it fits the game's one-line box.
-2. **Art:** FLUX.2 klein draws the pictures: a background and the sprites the game uses (five gems, six blocks, five merge levels, a bottle, or the 16 Cannon Smash pictures), the sprites with a style LoRA trained on this project's own sprites. A sprite that fails the quality gate is redrawn.
+2. **Art:** FLUX.2 klein draws the pictures: a background and the sprites the game uses (five gems, six blocks, five merge levels, a bottle, or the 16 Cannon Smash pictures), the sprites with a style LoRA trained on this project's own sprites (its benefit is not shown, see "Measuring the model parts"). A sprite that fails the quality gate is redrawn.
 3. **Art critic:** a local vision model checks every sprite against what it had to show. A rejected one gets its description rewritten and is redrawn; the new picture is used only if the critic accepts it, otherwise it is flagged for the person.
 4. **Variants and gates:** the pictures become an asset pack, the game is rendered at three difficulty levels (normal, easy, hard) and checked in real Chrome.
 5. **Repair agent:** a variant that fails is patched and checked again. A person approves.
@@ -104,9 +104,9 @@ A real fault that passed every automatic gate: a stray "A" on all six blocks (an
 | --- | --- | --- |
 | Art critic | accepts 91% of good sprites, catches 100% of wrong ones | 45 |
 | Repair agent on planted single faults | 14/14, after fixing a tool bug this set found | 14 |
-| Vision QA on whole screens | flags only 50% of broken screens | 60 broken, 48 clean |
+| Vision QA on whole screens | flags only 50% of broken screens (the CTA gates flag all 60 of these, but the defects sit below the gate thresholds by construction; see [012](experiments/012-vlm-qa-accuracy/)) | 60 broken, 48 clean |
 | Ad judge against human labels | no better than always giving the most common answer on 4 of 5 questions | 42 |
-| Style metric for the LoRA | AUC 0.57, close to chance | 32 |
+| Style metric for the LoRA | AUC 0.57, close to chance. A blind pick by one person chose the picture *without* the LoRA as closer to the training sprites in 15 of 16 pairs, so the LoRA's benefit is not shown ([010](experiments/010-flagship-lora/)) | 32 |
 
 Earlier model comparisons (which LLM fills configs best, four languages, a hook-versus-game flagger) are written up with their sample sizes in [`experiments/`](experiments/).
 

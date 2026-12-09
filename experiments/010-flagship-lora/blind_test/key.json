@@ -1,0 +1,118 @@
+{
+ "key": {
+  "p01": {
+   "a": "base",
+   "b": "lora",
+   "subject": 0,
+   "seed": 1
+  },
+  "p02": {
+   "a": "lora",
+   "b": "base",
+   "subject": 0,
+   "seed": 2
+  },
+  "p03": {
+   "a": "base",
+   "b": "lora",
+   "subject": 1,
+   "seed": 1
+  },
+  "p04": {
+   "a": "lora",
+   "b": "base",
+   "subject": 1,
+   "seed": 2
+  },
+  "p05": {
+   "a": "lora",
+   "b": "base",
+   "subject": 2,
+   "seed": 1
+  },
+  "p06": {
+   "a": "lora",
+   "b": "base",
+   "subject": 2,
+   "seed": 2
+  },
+  "p07": {
+   "a": "base",
+   "b": "lora",
+   "subject": 3,
+   "seed": 1
+  },
+  "p08": {
+   "a": "lora",
+   "b": "base",
+   "subject": 3,
+   "seed": 2
+  },
+  "p09": {
+   "a": "lora",
+   "b": "base",
+   "subject": 4,
+   "seed": 1
+  },
+  "p10": {
+   "a": "lora",
+   "b": "base",
+   "subject": 4,
+   "seed": 2
+  },
+  "p11": {
+   "a": "lora",
+   "b": "base",
+   "subject": 5,
+   "seed": 1
+  },
+  "p12": {
+   "a": "base",
+   "b": "lora",
+   "subject": 5,
+   "seed": 2
+  },
+  "p13": {
+   "a": "base",
+   "b": "lora",
+   "subject": 6,
+   "seed": 1
+  },
+  "p14": {
+   "a": "lora",
+   "b": "base",
+   "subject": 6,
+   "seed": 2
+  },
+  "p15": {
+   "a": "lora",
+   "b": "base",
+   "subject": 7,
+   "seed": 1
+  },
+  "p16": {
+   "a": "lora",
+   "b": "base",
+   "subject": 7,
+   "seed": 2
+  }
+ },
+ "order": [
+  "p05",
+  "p03",
+  "p11",
+  "p06",
+  "p08",
+  "p12",
+  "p09",
+  "p07",
+  "p15",
+  "p13",
+  "p04",
+  "p02",
+  "p10",
+  "p16",
+  "p01",
+  "p14"
+ ]
+}

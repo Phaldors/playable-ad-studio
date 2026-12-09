@@ -1,0 +1,46 @@
+[
+ {
+  "run": "candy-night-rush-06c987",
+  "module": "block_blast",
+  "theme": "candy kingdom at night",
+  "sprites": 6,
+  "accepted_first_try": 5,
+  "accepted_after_redraw": 1,
+  "flagged": 0,
+  "gates_passed": true,
+  "sec": 283.2
+ },
+ {
+  "run": "magic-garden-merge-d1c810",
+  "module": "merge_up",
+  "theme": "enchanted garden in spring",
+  "sprites": 5,
+  "accepted_first_try": 3,
+  "accepted_after_redraw": 2,
+  "flagged": 0,
+  "gates_passed": true,
+  "sec": 295.8
+ },
+ {
+  "run": "pirate-treasure-quest-1b2c27",
+  "module": "match3",
+  "theme": "pirate island at sunset",
+  "sprites": 5,
+  "accepted_first_try": 2,
+  "accepted_after_redraw": 0,
+  "flagged": 3,
+  "gates_passed": true,
+  "sec": 426.9
+ },
+ {
+  "run": "space-base-blast-d9e0a9",
+  "module": "cannon_smash",
+  "theme": "karlı dağda uzay üssü",
+  "sprites": 14,
+  "accepted_first_try": 8,
+  "accepted_after_redraw": 1,
+  "flagged": 5,
+  "gates_passed": true,
+  "sec": 898.1
+ }
+]

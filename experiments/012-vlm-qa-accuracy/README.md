@@ -39,6 +39,21 @@ The judge catches defects that change the layout a lot (a missing or off-screen 
 
 Decisions fixed in advance (DESIGN.md) that this result triggers: the Studio card states the measured recall per defect type, and types under 50% (`tiny`, `low_contrast`, and `covered` at 42%) are labelled "not detected reliably". The 82-96 prompt hint was not tested here (condition B was not run), so it stays until it is.
 
+## The deterministic gates on the same 108 items (added 2026-12-10)
+
+`gates_on_dataset.py` runs the four gates that measure the CTA (G5 inside the frame, G6 contrast, G7 size, G8 not covered; same thresholds and helpers as `studio/gates.py`, in both orientations) on the same items. No model call. Result: `results/gates_on_dataset.json`.
+
+| Type | VLM flagged | Gates flagged | Either |
+| --- | --- | --- | --- |
+| `missing` | 12/12 | 12/12 | 12/12 |
+| `clipped` | 12/12 | 12/12 | 12/12 |
+| `covered` | 5/12 | 12/12 | 12/12 |
+| `low_contrast` | 1/12 | 12/12 | 12/12 |
+| `tiny` | 0/12 | 12/12 | 12/12 |
+| clean (false flags) | 4/48 | 0/48 | 4/48 |
+
+**Read this with care.** The defects were injected with parameters *below the gate thresholds* (a CTA 16% wide against G7's 25%; a contrast ratio pushed under 1.6, which is G6's limit), so the gates catching all 60 is expected, not independent evidence. What it does show: for CTA geometry the VLM is not the line of defence, the gates are, and the VLM's 50% is not the recall of the whole system on these defects. What it does **not** show: how well anything catches faults the gates do not measure (a stray letter on every block, a blank tile, a mascot covering the board, text in the wrong language). That is the test that would say what the VLM adds; it needs a new set of such defects and is not done.
+
 ## Limits
 
 - Defects are injected with CSS, not produced by real mistakes. The `covered` banner is semi-transparent, so the CTA stays partly readable; real overlays may be easier or harder.

@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>Blind test</title>
+<style>body{font:16px system-ui;max-width:900px;margin:24px auto;background:#151515;color:#eee}img{border-radius:8px}.refs img{width:110px;margin:3px}
+.pair{display:flex;gap:16px;justify-content:center;margin:12px 0}.pair div{text-align:center}.pair img{width:320px;cursor:pointer;border:4px solid transparent}.pair img.on{border-color:#e8703f}
+button{background:#e8703f;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;margin:4px}.same{background:#333;color:#eee}#out{width:100%;height:120px}</style>
+<h2>Which picture is closer to the reference?</h2>
+<p>These are our own sprites (the reference). For each pair, click the picture that looks more like the reference <b>in treatment</b> (outline, shading, colour), not the one you like more. If you really cannot tell, press "Can't tell".</p>
+<div class=refs><img src="ref00.jpg"><img src="ref01.jpg"><img src="ref02.jpg"><img src="ref03.jpg"><img src="ref04.jpg"><img src="ref05.jpg"><img src="ref06.jpg"><img src="ref07.jpg"><img src="ref08.jpg"><img src="ref09.jpg"><img src="ref10.jpg"><img src="ref11.jpg"></div><div id=pairs></div>
+<h3>Done?</h3><button onclick="finish()">Show my answers</button><p>Copy this and paste it to Claude:</p><textarea id=out></textarea>
+<script>
+const ORDER = ["p05", "p03", "p11", "p06", "p08", "p12", "p09", "p07", "p15", "p13", "p04", "p02", "p10", "p16", "p01", "p14"]; const ans = {};
+const box = document.getElementById('pairs');
+ORDER.forEach((id, n) => { const d = document.createElement('div'); d.innerHTML = `<h4>${n + 1} / ${ORDER.length}</h4><div class=pair>` +
+  ['a', 'b'].map(t => `<div><img src="${id}_${t}.jpg" onclick="pick('${id}','${t}',this)"></div>`).join('') + `</div><div style="text-align:center"><button class=same onclick="pick('${id}','same',this)">Can't tell</button></div>`; box.appendChild(d); });
+function pick(id, v, el) { ans[id] = v; const row = el.closest('div').parentElement; row.querySelectorAll('img').forEach(i => i.classList.remove('on')); if (v !== 'same') el.classList.add('on'); }
+function finish() { document.getElementById('out').value = JSON.stringify(ans); }
+</script>
