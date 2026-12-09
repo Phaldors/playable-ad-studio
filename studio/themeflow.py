@@ -6,7 +6,7 @@ The game is one of GAMES: Cannon Smash (default), Match-3, Block Blast, Magic So
 
 Steps, each logged and recorded in <run>/theme_flow.json:
 1. plan     the local LLM turns the sentence (any language) into art descriptions and ad texts
-2. art      local FLUX.2 klein generates every picture (sprites with the flagship style LoRA); a sprite that fails the quality gate is retried with a new seed
+2. art      local FLUX.2 klein generates every picture (the base model; the flagship style LoRA only with PA_THEME_LORA=1); a sprite that fails the quality gate is retried with a new seed
 3. critic   a local vision model checks every sprite against what it had to show; the agent rewrites that part of the plan, draws again and keeps the new
             picture only if the critic accepts it (otherwise the old one stays and is flagged for the person)
 4. pack     the pictures become an asset pack with the tags the game reads
@@ -30,7 +30,7 @@ from . import artgen, assets
 ROOT = Path(__file__).resolve().parent.parent
 MODULE = "cannon_smash"
 LORA = Path.home() / "pa_lora" / "flagship.safetensors"
-USE_LORA = os.environ.get("PA_THEME_LORA", "1") != "0"      # PA_THEME_LORA=0 draws the sprites with the base model only (experiment 010: the LoRA's benefit is not shown)
+USE_LORA = os.environ.get("PA_THEME_LORA", "0") == "1"      # off by default (decided 2026-12-10): experiment 010 could not show a benefit. PA_THEME_LORA=1 draws the sprites with the flagship LoRA again
 MAX_TRIES = 3
 MAX_THEME = 200
 

@@ -66,5 +66,5 @@ What it does and does not show:
 - The difference (16 against 18 of 30) is far inside what chance and re-wording by the planning model would give. It is **not** evidence that the base model is better.
 - The critic checks that a sprite shows the right subject, not its style, so none of this measures style. The blind pick is the only style measurement, and it is one rater.
 - The pirate row compares against one of its two recorded LoRA runs (1/5 and 1/5 both).
-- The default is unchanged: the Studio still uses the LoRA unless `PA_THEME_LORA=0` is set.
+- **Default changed the same day:** theme to ad now draws sprites with the base model; `PA_THEME_LORA=1` brings the LoRA back. The decision rests on this test and the blind pick, both small.
 
