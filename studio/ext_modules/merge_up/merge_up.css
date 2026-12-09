@@ -6,12 +6,27 @@ body.st-chunky .mu-board{background:rgba(255,255,255,.3);border:4px solid rgba(1
 .mu-ic{position:absolute;left:14%;top:12%;right:14%;bottom:16%;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .mu-ic svg{width:100%;height:100%}
 .mu-lv{position:absolute;right:6%;bottom:4%;font-size:min(3.4vmin,14px);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);pointer-events:none}
-.mu-info{position:absolute;top:0;height:28px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:min(3.8vmin,15px);font-weight:800;color:#fff;pointer-events:none}
-.mu-mv,.mu-goal{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:rgba(15,23,42,.56);border:1.5px solid rgba(255,255,255,.28);text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.mu-info{position:absolute;top:0;height:48px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:min(3.8vmin,15px);font-weight:800;color:#fff;pointer-events:none}
+.mu-mv,.mu-goal{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;background:rgba(15,23,42,.62);border:1.5px solid rgba(255,255,255,.28);text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:0 3px 8px rgba(0,0,0,.25);white-space:nowrap}
 .mu-mv.low{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:#fecaca;animation:mupulse .55s ease-in-out infinite alternate}
 @keyframes mupulse{from{transform:scale(1)}to{transform:scale(1.08)}}
-.mu-bar{width:44px;height:7px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
-.mu-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fde047,#f97316);transition:width .25s ease-out}
+.mu-goal{flex:1;justify-content:center;gap:2px;height:44px;padding:0 8px;min-width:0}
+.mu-goal em{flex:0 1 8px;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}
+.mu-step{position:relative;flex:0 1 30px;min-width:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;filter:grayscale(1) brightness(1.5);opacity:.6}
+.mu-step img,.mu-step svg{width:100%;height:100%;object-fit:contain}
+.mu-step.done{filter:none;opacity:1}
+.mu-step.now{background:var(--lvc);box-shadow:0 0 0 2px #fff}
+.mu-step.end{flex-basis:42px;filter:none;opacity:1;animation:mugoal 1.1s ease-in-out infinite}
+.mu-step.end:not(.done){box-shadow:0 0 0 2px #ffd23f,0 0 12px 3px rgba(255,210,63,.75)}
+@keyframes mugoal{50%{transform:scale(1.14)}}
+.mu-final{position:fixed;z-index:11;pointer-events:none;display:flex;align-items:center;justify-content:center;animation:mufinal .55s cubic-bezier(.25,1.4,.45,1) both}
+.mu-final i{position:absolute;inset:-35%;border-radius:50%;background:repeating-conic-gradient(rgba(255,226,110,.8) 0 9deg,rgba(255,226,110,0) 9deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 40%,transparent);mask:radial-gradient(closest-side,#000 40%,transparent);animation:murays 5s linear infinite}
+.mu-final span{position:relative;width:72%;height:72%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 18px var(--lvc)) drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.mu-final span img,.mu-final span svg{width:100%;height:100%;object-fit:contain}
+.mu-final.out{opacity:0;transition:opacity .3s}
+@keyframes mufinal{from{transform:translate(var(--dx),var(--dy)) scale(.2)}to{transform:none}}
+@keyframes murays{to{transform:rotate(360deg)}}
+body.mu-fin #hand{display:none}
 .mu-shock{position:fixed;z-index:8;pointer-events:none;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%) scale(.25);animation:mushock .38s ease-out forwards}
 @keyframes mushock{to{transform:translate(-50%,-50%) scale(1.65);opacity:0}}
 .mu-fly{position:fixed;z-index:9;pointer-events:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;border:2px solid #fff;box-shadow:0 0 12px rgba(255,255,255,.85);transition:transform .42s cubic-bezier(.22,.9,.35,1),opacity .42s ease-in}
@@ -23,3 +38,8 @@ body .mu-slot:not(.has):has(.mu-cell){background:none;box-shadow:none}
 .mu-board.pkb::after{content:"";position:absolute;inset:-14px;border:20px solid transparent;border-image:var(--frame) 15% / 20px stretch;pointer-events:none;z-index:3}
 
 .mu-info{z-index:5}
+/* portrait: a taller play area gives bigger items; the mascot gets smaller so it stays under the board */
+@media (orientation:portrait){
+  body #field{top:18%;bottom:20%}
+  body.mascot-out #mascot#mascot{width:min(14vmin,56px);height:min(14vmin,56px)}
+}

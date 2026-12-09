@@ -12,6 +12,7 @@ class Params(BaseModel):
     items: int = Field(ge=6, le=10)                          # number of items on board (always constant)
     slack: int = Field(ge=0, le=8)                           # extra move on top of bot's required move (low = harder)
     chain: list[str] = Field(min_length=4, max_length=6)     # level 1..target icons (small to large)
+    intro: int = Field(default=0, ge=0, le=1)                # 1 = the ad plays the first merge itself (it uses a move)
     _c = field_validator("chain")(lambda cls, v: _check_emojis(v))
 
 
@@ -69,10 +70,10 @@ SPEC = ModuleSpec(
     rules="cols 4-5; rows 4-5; target 4-6 (level to reach); items 6-10 and at least target + 1 and at most cols*rows-2; slack 0-8 extra moves (less = harder); chain = exactly one emoji per level from smallest to largest, at least target long, all different (for example a fruit growing path).",
     emoji="🌱", label_en="Merge up", shipped=True,
     example={
-        "module": "merge_up", "seed": 7, "style": "polished", "font": "rounded", "scene": "forest", "character": "none", "sound": True,
+        "module": "merge_up", "seed": 14, "style": "polished", "font": "rounded", "scene": "forest", "character": "none", "sound": True,
         "theme": {"bg": "#1d3b2a", "fg": "#ffffff", "accent": "#ffd23f", "cta_bg": "#ff6b35", "cta_fg": "#1a0f08"},
         "texts": {"title": "Merge Garden", "hook": "Tap two of a kind!", "win": "You made it!", "cta": "PLAY FREE"},
-        "params": {"cols": 4, "rows": 5, "target": 5, "items": 9, "slack": 1, "chain": ["🍒", "🍓", "🍎", "🍉", "🏆"]},
+        "params": {"cols": 4, "rows": 4, "target": 5, "items": 10, "slack": 1, "chain": ["🍒", "🍓", "🍎", "🍉", "🏆"], "intro": 1},
         "difficulty": [],
     },
 )

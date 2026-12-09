@@ -382,6 +382,15 @@ def test_match3_opening_match_costs_no_move_and_leaves_a_special_gem(open_ad):
     assert not errors, errors
 
 
+def test_merge_up_opening_merge_uses_a_move_and_the_puzzle_stays_solvable(open_ad):
+    page, errors, _ = open_ad("merge_up")
+    page.wait_for_timeout(2000)
+    assert page.evaluate("window.__ad.movesLeft()") == page.evaluate("window.__ad.need + window.__ad.stats().slack - 1")
+    assert page.evaluate("window.__ad.optimal() <= window.__ad.movesLeft()") and page.evaluate("Sound.count()") == 0
+    assert page.evaluate("document.querySelectorAll('.mu-step').length") == page.evaluate("window.__ad.target")
+    assert not errors, errors
+
+
 def test_block_blast_opening_move_is_a_demo_and_the_players_first_line_is_still_waiting(open_ad):
     page, errors, _ = open_ad("block_blast")
     before = page.evaluate("window.__ad.grid()")

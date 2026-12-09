@@ -41,17 +41,21 @@
   var movesLeft = need + slack, sel = -1, busy = false, over = false, top = 0;
   board.forEach(function(v){ if(v > top){ top = v; } });
 
-  var fw = field.clientWidth, fh = field.clientHeight, gap = 7, cell = Math.floor(Math.min((fw - gap * (C + 1)) / C, (fh - gap * (R + 1) - 30) / R)), bw = C * cell + (C + 1) * gap, bh = R * cell + (R + 1) * gap;
-  var bd = document.createElement('div'); bd.className = 'mu-board'; bd.style.cssText = 'left:' + ((fw - bw) / 2) + 'px;top:30px;width:' + bw + 'px;height:' + bh + 'px'; field.appendChild(bd);
+  var fw = field.clientWidth, fh = field.clientHeight, gap = 7, cell = Math.floor(Math.min((fw - gap * (C + 1)) / C, (fh - gap * (R + 1) - 58) / R)), bw = C * cell + (C + 1) * gap, bh = R * cell + (R + 1) * gap;
+  var bd = document.createElement('div'); bd.className = 'mu-board'; bd.style.cssText = 'left:' + ((fw - bw) / 2) + 'px;top:58px;width:' + bw + 'px;height:' + bh + 'px'; field.appendChild(bd);
   var CELL = window.Assets && Assets.byTag('item', 'cell')[0], FRAME = window.Assets && Assets.byTag('item', 'frame')[0];   // if package gave pot cell and ivy frame, board is drawn with them
   if(FRAME){ bd.classList.add('pkb'); bd.style.setProperty('--frame', 'url(' + FRAME.src + ')'); }
   var info = document.createElement('div'); info.className = 'mu-info'; info.style.cssText = 'left:' + ((fw - bw) / 2) + 'px;width:' + bw + 'px'; field.appendChild(info);
   var els = [];
   for(var i = 0; i < CELLS; i++){
     var slot = document.createElement('div'); slot.className = 'mu-slot'; slot.style.cssText = 'width:' + cell + 'px;height:' + cell + 'px;left:' + (gap + (i % C) * (cell + gap)) + 'px;top:' + (gap + Math.floor(i / C) * (cell + gap)) + 'px'; bd.appendChild(slot);
-    (function(k){ slot.addEventListener('click', function(){ tap(k); }); })(i); els.push(slot);
+    (function(k){ slot.addEventListener('click', function(){ userTap(k); }); })(i); els.push(slot);
   }
   function lvlColor(l){ return LCOL[(l - 1) % LCOL.length]; }
+  function icon(l){ return window.Assets && Assets.has('tile') ? Assets.img(Assets.pick('tile', l - 1)) : Icons.html(P.chain[l - 1], l); }
+  function chain(){   // the way up, from the first item to the goal: reached steps are lit, the goal always glows
+    var h = ''; for(var l = 1; l <= T; l++){ h += '<span class="mu-step' + (l <= top ? ' done' : '') + (l === top ? ' now' : '') + (l === T ? ' end' : '') + '" style="--lvc:' + lvlColor(l) + '">' + icon(l) + '</span>' + (l < T ? '<em></em>' : ''); }
+    return h; }
   function spawnShock(x, y, size, col){
     var sh = document.createElement('div'); sh.className = 'mu-shock';
     sh.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + size + 'px;border-color:' + col + ';box-shadow:0 0 14px ' + col;
@@ -60,7 +64,7 @@
   }
   function flyToGoal(x, y, lv, col){
     var gr = info.getBoundingClientRect();
-    var tx = gr.right - 36, ty = gr.top + gr.height / 2;
+    var step = info.querySelectorAll('.mu-step')[lv - 1], sr = step ? step.getBoundingClientRect() : gr, tx = sr.left + sr.width / 2, ty = sr.top + sr.height / 2;
     var fl = document.createElement('div'); fl.className = 'mu-fly'; fl.textContent = lv;
     fl.style.cssText = 'left:' + (x - 11) + 'px;top:' + (y - 11) + 'px;background:' + col;
     document.body.appendChild(fl);
@@ -74,11 +78,10 @@
     for(var i = 0; i < CELLS; i++){
       var s = els[i], l = board[i]; s.className = 'mu-slot' + (l ? ' has' : '') + (sel === i ? ' sel' : '');
       if(!l){ s.innerHTML = CELL ? '<img class="mu-cell" alt="" draggable="false" src="' + CELL.src + '">' : ''; s.style.background = ''; continue; }
-      s.innerHTML = '<span class="mu-ic">' + (window.Assets && Assets.has('tile') ? Assets.img(Assets.pick('tile', l - 1)) : Icons.html(P.chain[l - 1], l)) + '</span><span class="mu-lv">' + l + '</span>'; Art.jelly(s, lvlColor(l)); s.style.setProperty('--lvc', lvlColor(l));
+      s.innerHTML = '<span class="mu-ic">' + icon(l) + '</span><span class="mu-lv">' + l + '</span>'; Art.jelly(s, lvlColor(l)); s.style.setProperty('--lvc', lvlColor(l));
     }
-    var pct = Math.min(100, Math.round(100 * top / Math.max(1, T)));
     var lowCls = (movesLeft <= 3 && !over) ? ' low' : '';
-    info.innerHTML = '<span class="mu-mv' + lowCls + '">' + movesLeft + ' ⟲</span><span class="mu-goal">★ ' + top + '/' + T + '<span class="mu-bar"><i style="width:' + pct + '%"></i></span></span>';
+    info.innerHTML = '<span class="mu-mv' + lowCls + '">' + movesLeft + ' ⟲</span><span class="mu-goal">' + chain() + '</span>';
     scoreEl.textContent = top + ' / ' + T;
     if(movesLeft <= 3 && !over && window.Chars && Chars.mood){ Chars.mood('sad'); }
   }
@@ -97,12 +100,29 @@
     draw(); Art.pop(els[b]);
     setTimeout(function(){
       busy = false;
-      if(lv >= T){ over = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); return; }
+      if(lv >= T){ over = true; finale(b); return; }
       if(movesLeft <= 0){ over = true; Art.lose(top >= T - 1 ? '1 merge away — So close!' : 'Out of moves!'); }
     }, 260);
   }
+  // ---- the goal item grows out of its cell into the middle of the screen, then the end card follows
+  function finale(i){
+    var from = Art.at(els[i]), size = Math.min(window.innerWidth, window.innerHeight) * 0.52, d = document.createElement('div'); d.className = 'mu-final';
+    document.body.classList.add('mu-fin'); d.innerHTML = '<i></i><span>' + icon(T) + '</span>'; d.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (window.innerWidth / 2 - size / 2) + 'px;top:' + (window.innerHeight * 0.44 - size / 2) + 'px;--lvc:' + lvlColor(T);
+    d.style.setProperty('--dx', (from.x - window.innerWidth / 2) + 'px'); d.style.setProperty('--dy', (from.y - window.innerHeight * 0.44) + 'px'); document.body.appendChild(d); Sound.play('combo');
+    setTimeout(function(){ Art.burst(window.innerWidth / 2, window.innerHeight * 0.44, { colors: [lvlColor(T), '#ffffff', '#ffd23f'], count: 40, size: 7, ring: size * 0.6 }); }, 450);
+    setTimeout(function(){ d.classList.add('out'); hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); }, 1300);
+    setTimeout(function(){ if(d.parentNode){ d.parentNode.removeChild(d); } }, 1650);
+  }
+  // ---- opening merge: the ad merges the first best pair by itself. It uses a move, so the puzzle is no easier; a faster player cancels it
+  var opening = null;
+  function cancelOpening(){ if(opening){ clearTimeout(opening); opening = null; sel = -1; draw(); } }
+  function userTap(i){ cancelOpening(); tap(i); }
   draw();
+  if(P.intro){ opening = setTimeout(function(){
+    var p = optPair(board) || pairOf(board); if(!p || p[2] + 1 >= T){ opening = null; return; }
+    tap(p[0]); opening = setTimeout(function(){ opening = null; tap(p[1]); }, 350);
+  }, 700); }
   if(window.Juice){ Juice.hint(function(){ if(over || busy){ return null; } var p = optPair(board) || pairOf(board); if(!p){ return null; } return sel === p[0] ? { from: els[p[1]] } : { from: els[p[0]], to: null, then: els[p[1]] }; }); }
-  window.__ad = { stats: function(){ return { need: need, slack: slack, randomWin: rw }; }, cells: CELLS, cols: C, board: function(){ return board.slice(); }, tap: tap, movesLeft: function(){ return movesLeft; }, need: need, target: T, solved: function(){ return top >= T; },
+  window.__ad = { stats: function(){ return { need: need, slack: slack, randomWin: rw }; }, cells: CELLS, cols: C, board: function(){ return board.slice(); }, tap: userTap, movesLeft: function(){ return movesLeft; }, need: need, target: T, solved: function(){ return top >= T; },
     pair: function(){ return optPair(board) || pairOf(board); }, optimal: function(){ return optPath(board).moves; }, rect: function(i){ var q = Art.at(els[i]); return { x: q.x, y: q.y }; } };
 })();
