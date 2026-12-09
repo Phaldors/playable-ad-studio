@@ -1,50 +1,64 @@
-# Yeni oyun modülü ekleme
+# Adding a game module
 
-Her oyun türü bir **modüldür** (8 yerleşik: tap_score, memory, catch, sort, runner, drag_drop, match3, bottle_sort; 4 trend mekanik de aynı eklenti sistemiyle gelir ve menüde "eklenti" yazmaz: `pin_pull`, `tap_away`, `merge_up`, `block_blast`. `SPEC.shipped=True`, `SPEC.emoji`, `SPEC.label_en` ile). Yeni bir tür eklemek için çekirdek kodu değiştirmen gerekmez:
-modül, `studio/ext_modules/<ad>/` klasörüne bırakılır ve kendiliğinden keşfedilir.
+Every game is a **module**: one folder under `studio/ext_modules/<name>/` that the registry finds on its own.
+Cannon Smash was added this way (3D, real physics, its own art pack and tests) without changing the pipeline.
 
-## 1. İskelet üret
+Tested path: a generated skeleton passes the gate tests (20 tests for `-k <name>`) before any editing.
+
+## 1. Generate the skeleton
 
 ```bash
-python -m studio.newmodule bubble_shooter "Balon patlatma"
+python -m studio.newmodule bubble_pop "Bubble pop"
 ```
 
-`studio/ext_modules/bubble_shooter/` altında çalışan küçük bir oyun ("hepsine dokun") oluşur. Ad: küçük harf, rakam, alt çizgi; harfle başlar; 3-25 karakter.
+Name: lower case, digits, underscore; starts with a letter; 3 to 25 characters. The folder gets a small working game ("tap everything") with `module.py`, `<name>.js`, `<name>.css` and a README. The comments inside the generated files are still in Turkish.
 
-## 2. Düzenle
+## 2. Edit it
 
-| Dosya | Ne yapar |
+| File | What it does |
 | --- | --- |
-| `module.py` | `Params` (LLM'in dolduracağı parametre şeması ve sınırları), `validate` (modül kuralları; mesajı LLM'e geri bildirim olur), `SPEC` (etiket, LLM açıklaması, varsayılan mekanik tarifi, hook'lar, **geçerli örnek config**) |
-| `<ad>.js` | Oyun mantığı. Hazır: `Art` (parçacık, konfeti, uçan yazı, jöle), `Sound.play('pop'…)`, `Chars/Mascot`, `cfg` |
-| `<ad>.css` | Oyun alanı stilleri (sınıf adlarını `<ad>-` ile başlat) |
+| `module.py` | `Params` (the parameter schema the LLM fills in, with limits), `validate` (the game's own rules; the message goes back to the LLM), `SPEC` (label, LLM description, default mechanic text, hooks, and a **valid example config**) |
+| `<name>.js` | The game. Ready to use: `Art` (particles, confetti, floating text, jelly), `Sound.play('pop', ...)`, `Chars` / `Mascot`, `cfg` |
+| `<name>.css` | Play-area styles. Start class names with `<name>-` |
 
-Kurallar:
-- Kazanma: `#cta` düğmesine `pulse` sınıfı ekle. Karartma, konfeti, kazanma sesi ve maskot kutlaması otomatik gelir.
-- Skor: `#score` metnini güncelle (`"3 / 10"`); maskot skor artışına sevinir, düşüşe üzülür.
-- Rastgelelik: config'teki `seed` ile tohumlu üret (aynı config = aynı oyun; tekrar oynatma ve G17 buna dayanır).
-- **Boşta animasyon yok**: ilk dokunuştan önce ekran değişmemeli (kapılar ve playtest ajanı "ekran değişti mi" ölçer). Efektler etkileşimde çalışsın.
-- Dokunma: öğeler `cursor:pointer` ile tıklanabilir görünmeli (kapı bunu arar); sürükleme için `touch-action:none`.
-- Tek dosya HTML, harici istek yok: görsel ve ses gömülür.
-- **Öğretici el (ortak his katmanı):** modülün sonunda `Juice.hint(function(){ return { from: element, then?: element, to?: element, kind?: 'tap'|'drag' } | null; })` çağır. Fonksiyon şu anki DOĞRU hamleyi döndürür (tek dokunuş, iki dokunuş `then` ile ya da sürükleme `kind:'drag'` + `to`). El ilk dokunuştan önce gecikmeyle ve uzun beklemede görünür, dokunuşta kaybolur; `cfg.juice` ile kapatılır/ayarlanır. Skor rozeti (`#score`) otomatik izlenir: art arda skor artışı combo sayacı, "Nice!/Great!/Awesome!" yazıları ve yükselen ses perdesi verir.
-- **Kaybetme:** kaybedince `Art.lose('mesaj')` çağır (üzgün/ağlayan maskot + doğrudan CTA; hedefin %60+'ı yapılmışsa "So close!" yazar). Mağaza kendiliğinden açılmaz.
+Rules the gates check:
+- **Win:** add the class `pulse` to the `#cta` button. The dimming, confetti, win sound and mascot cheer come for free.
+- **Score:** update the text of `#score` (for example `"3 / 10"`). The mascot reacts to it going up or down.
+- **Randomness:** use the `seed` from the config. Same config, same game. Replay and gate G17 depend on it.
+- **No idle animation:** the screen must not change before the first touch. The gates and the playtest agent measure "did the screen change".
+- **Touch:** clickable things need `cursor:pointer` (a gate looks for it); draggable things need `touch-action:none`.
+- **One HTML file, no network requests:** images and sounds are embedded.
+- **Teaching hand:** at the end of the module call `Juice.hint(function(){ return { from: element, then?: element, to?: element, kind?: 'tap'|'drag' } | null; })`. The function returns the current *correct* move.
+- **Losing:** call `Art.lose('message')`. The store never opens by itself.
 
-## 3. Doğrula
+Several source files (for example a 3D game with its own libraries): the registry reads only `<name>.js`. Cannon Smash keeps its parts in separate files and merges them with `scripts/build_cannon_smash.py`; a test checks that the merged file is fresh. Copy that script for your own module.
+
+## 3. Verify
 
 ```bash
-pytest tests -k bubble_shooter
+pytest tests -k bubble_pop
 ```
 
-`SPEC.example` otomatik olarak tüm kapı testlerine girer: G1-G17 (boyut, kontrast, CTA, MRAID, dokunmatik), 15 varyant, G16/G17, CTA ortalama, playtest işaretleri. Hepsi geçmeden modül yayınlanmış sayılmaz.
+`SPEC.example` goes through every gate test automatically: G1 to G17 (size, contrast, CTA, MRAID, touch), 15 variants, G16/G17, CTA centring and the playtest signals. A module is not done until they all pass.
 
-## 4. Menüde görünür
+## 4. Make it visible in the Studio
 
-Modül kendiliğinden: üretim formundaki modül listesinde ("kilitli seçim"), LLM'in modül seçiminde ve varyantlarda. LLM'in doğru seçmesi için `SPEC.doc` ve `SPEC.rules` önemlidir (İngilizce, tek net cümle/paragraf).
+A module that loads is available to the API and the CLI, but **the Studio menu shows only the games listed in `OFFERED`** in `studio/registry.py`:
 
-## Varyant özelleştirme (isteğe bağlı)
+```python
+OFFERED = ("match3", "block_blast", "bottle_sort", "merge_up", "cannon_smash")
+```
 
-`SPEC.variation = fn(cfg, axis, rng) -> bool` verirsen palet/hook dışındaki eksenleri (zorluk, emoji) kendin uygularsın; `True` döndürürsen eksen uygulanmış sayılır. Vermezsen `difficulty` ve `emojis` eksenleri bu modülde atlanır.
+Add the new name there. `SPEC.doc` and `SPEC.rules` matter for the LLM's choice of module: one clear sentence or paragraph each, in English.
 
-## Hatalı eklenti
+Optional steps:
+- **Own art pack slots:** add the module to `FLAGSHIPS` in `studio/artslots.py` so artists can fill its tiles and backgrounds.
+- **Public playable page:** add a row to `scripts/build_pages.py` and run it.
 
-Yüklenemeyen eklenti sistemi bozmaz: `studio.registry.LOAD_ERRORS` içine nedeni yazılır ve atlanır (menüde görünmez).
+## Optional: variant customisation
+
+If you give `SPEC.variation = fn(cfg, axis, rng) -> bool`, you apply the axes other than palette and hook yourself (difficulty, emoji). Returning `True` means the axis was applied. Without it the `difficulty` and `emojis` axes are skipped for this module.
+
+## A broken plugin
+
+A plugin that fails to load does not break the system. The reason is written to `studio.registry.LOAD_ERRORS` and the plugin is skipped (it is not in the menu).
