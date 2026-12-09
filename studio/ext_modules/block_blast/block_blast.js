@@ -53,11 +53,11 @@
   var piecesLeft = need + slack;
   var cleared = 0, won = false, over = false, busy = false;
 
-  var fw = field.clientWidth, fh = field.clientHeight, side = fw > fh * 1.25, gap = 3, topPad = side ? 4 : 40;
+  var fw = field.clientWidth, fh = field.clientHeight, side = fw > fh * 1.1, gap = 3, topPad = side ? 4 : 40;
   var trayH = side ? Math.max(120, fh - 8) : Math.min(fh * 0.24, 124), trayW = side ? Math.min(fw * 0.3, 186) : Math.min(fw - 16, 360);
-  var perch = side && document.getElementById('mascot') ? 60 : 0; if(perch){ trayW = Math.min(trayW, 150); }   // landscape: the mascot stands left of the board
+  if(side && document.getElementById('mascot')){ trayW = Math.min(trayW, 118); }   // landscape: the field already leaves room for the mascot, so the tray is narrower
   var cell = Math.floor(side ? Math.min((fh - 10 - gap * (N + 1)) / N, (fw - trayW - 40 - gap * (N + 1)) / N) : Math.min((fw - 18 - gap * (N + 1)) / N, (fh - trayH - topPad - 22 - gap * (N + 1)) / N)), bw = N * cell + (N + 1) * gap;
-  var bLeft = side ? Math.max(6 + perch, (fw - bw - trayW - 24) / 2) : (fw - bw) / 2, bTop = side ? Math.max(4, (fh - bw) / 2) : topPad, trayLeft = side ? bLeft + bw + 22 : (fw - trayW) / 2;
+  var bLeft = side ? Math.max(6, (fw - bw - trayW - 24) / 2) : (fw - bw) / 2, bTop = side ? Math.max(4, (fh - bw) / 2) : topPad, trayLeft = side ? bLeft + bw + 22 : (fw - trayW) / 2;
   var bd = document.createElement('div'); bd.className = 'bb-board'; bd.style.cssText = 'left:' + (bLeft - 3) + 'px;top:' + (bTop - 3) + 'px;width:' + bw + 'px;height:' + bw + 'px'; field.appendChild(bd);
   var CELL = window.Assets && Assets.byTag('item', 'cell')[0], FRAME = window.Assets && Assets.byTag('item', 'frame')[0];   // package cell and frame visual
   if(CELL){ bd.classList.add('pkb'); bd.style.setProperty('--cell', 'url(' + CELL.src + ')'); }

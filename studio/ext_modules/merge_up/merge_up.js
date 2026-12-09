@@ -38,7 +38,7 @@
   var slack = P.slack, rw = randomWin(board, need + slack, 60);
   while(rw > 0.2 && slack > 0){ slack--; rw = randomWin(board, need + slack, 60); }                 // if random player wins more than 20%, reduce extra moves
   // move limit = BEST solution + slack: 'merge highest pair' may not be enough, a plan is required
-  var movesLeft = need + slack, sel = -1, busy = false, over = false, top = 0;
+  var movesLeft = need + slack, merges = 0, sel = -1, busy = false, over = false, top = 0;
   board.forEach(function(v){ if(v > top){ top = v; } });
 
   var fw = field.clientWidth, fh = field.clientHeight, gap = 7, cell = Math.floor(Math.min((fw - gap * (C + 1)) / C, (fh - gap * (R + 1) - 58) / R)), bw = C * cell + (C + 1) * gap, bh = R * cell + (R + 1) * gap;
@@ -89,7 +89,7 @@
     if(busy || over || !board[i]){ return; }
     if(sel < 0 || sel === i){ sel = (sel === i) ? -1 : i; Sound.play('tap'); draw(); return; }
     if(board[sel] !== board[i] || board[i] >= T){ sel = i; Sound.play('tap'); draw(); return; }
-    var a = sel, b = i, lv = board[i] + 1, prevTop = top; sel = -1; busy = true; movesLeft--;
+    var a = sel, b = i, lv = board[i] + 1, prevTop = top; sel = -1; busy = true; movesLeft--; merges++;
     var qa = Art.at(els[a]), qb = Art.at(els[b]); board[a] = 0; board[b] = lv; if(lv > top){ top = lv; }
     Sound.play('match');
     spawnShock(qb.x, qb.y, qb.w * 1.15, lvlColor(lv));
@@ -122,7 +122,7 @@
     var p = optPair(board) || pairOf(board); if(!p || p[2] + 1 >= T){ opening = null; return; }
     tap(p[0]); opening = setTimeout(function(){ opening = null; tap(p[1]); }, 350);
   }, 700); }
-  if(window.Juice){ Juice.hint(function(){ if(over || busy){ return null; } var p = optPair(board) || pairOf(board); if(!p){ return null; } return sel === p[0] ? { from: els[p[1]] } : { from: els[p[0]], to: null, then: els[p[1]] }; }); }
+  if(window.Juice){ Juice.hint(function(){ if(over || busy || merges >= 3){ return null; } var p = optPair(board) || pairOf(board); if(!p){ return null; } return sel === p[0] ? { from: els[p[1]] } : { from: els[p[0]], to: null, then: els[p[1]] }; }); }
   window.__ad = { stats: function(){ return { need: need, slack: slack, randomWin: rw }; }, cells: CELLS, cols: C, board: function(){ return board.slice(); }, tap: userTap, movesLeft: function(){ return movesLeft; }, need: need, target: T, solved: function(){ return top >= T; },
     pair: function(){ return optPair(board) || pairOf(board); }, optimal: function(){ return optPath(board).moves; }, rect: function(i){ var q = Art.at(els[i]); return { x: q.x, y: q.y }; } };
 })();

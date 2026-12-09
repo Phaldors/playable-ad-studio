@@ -50,7 +50,7 @@ EXAMPLES = {
     "bottle_sort": {
         "module": "bottle_sort", "scene": "castle", "seed": 6, "theme": _THEME,
         "texts": {"title": "Color Sort", "hook": "Tap a tube, then pour!", "win": "All sorted!", "cta": "PLAY FREE"},
-        "params": {"colors": 4, "capacity": 4, "empty": 2, "scheme": 0, "pours": 7, "intro": 1},
+        "params": {"colors": 4, "capacity": 4, "empty": 2, "scheme": 0, "pours": 7, "intro": 1, "liquid": 1},
         "difficulty": [],
     },
 }

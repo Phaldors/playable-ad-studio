@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from studio import assets  # noqa: E402
@@ -20,11 +20,43 @@ def mean_rgb(im, mask):
     return tuple(sum(q[i] for q in px) // n for i in range(3))
 
 
+def thin_share(a, inner, ke):
+    """Share of the shape that does not come back when the trimmed core is grown again (parts thinner than the trim)."""
+    back = inner.filter(ImageFilter.MaxFilter(ke))
+    area = a.histogram()[255]
+    return ImageChops.subtract(a, back).histogram()[255] / max(1, area)
+
+
+def drop_specks(a, smallest=250):
+    """Removes tiny loose islands (sparkles): outlined, they turn into dark squares."""
+    w, h = a.size
+    px, seen = a.load(), set()
+    for y0 in range(h):
+        for x0 in range(w):
+            if not px[x0, y0] or (x0, y0) in seen:
+                continue
+            island, todo = [], [(x0, y0)]
+            seen.add((x0, y0))
+            while todo:
+                x, y = todo.pop()
+                island.append((x, y))
+                for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= n[0] < w and 0 <= n[1] < h and n not in seen and px[n]:
+                        seen.add(n)
+                        todo.append(n)
+            if len(island) < smallest:
+                for q in island:
+                    px[q] = 0
+    return a
+
+
 def normalize(im, role):
     ke, kd, fixed = RULES[role]
     im = im.convert("RGBA")
-    a = im.split()[3].point(lambda v: 255 if v > 128 else 0)
+    a = drop_specks(im.split()[3].point(lambda v: 255 if v > 128 else 0))
     inner = a.filter(ImageFilter.MinFilter(ke))
+    if thin_share(a, inner, ke) > 0.04:                       # handles, stems, points: a wide trim would snap them off
+        inner, kd = a.filter(ImageFilter.MinFilter(3)), kd - ke + 3
     edge = fixed or tuple(int(c * .38) for c in mean_rgb(im, inner))
     outer = inner.filter(ImageFilter.MaxFilter(kd))
     out = Image.new("RGBA", im.size, (0, 0, 0, 0))

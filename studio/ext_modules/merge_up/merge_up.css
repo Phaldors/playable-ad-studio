@@ -38,8 +38,7 @@ body .mu-slot:not(.has):has(.mu-cell){background:none;box-shadow:none}
 .mu-board.pkb::after{content:"";position:absolute;inset:-14px;border:20px solid transparent;border-image:var(--frame) 15% / 20px stretch;pointer-events:none;z-index:3}
 
 .mu-info{z-index:5}
-/* portrait: a taller play area gives bigger items; the mascot gets smaller so it stays under the board */
+/* portrait: a taller play area gives bigger items */
 @media (orientation:portrait){
   body #field{top:18%;bottom:20%}
-  body.mascot-out #mascot#mascot{width:min(14vmin,56px);height:min(14vmin,56px)}
 }

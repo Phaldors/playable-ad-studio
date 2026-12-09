@@ -54,11 +54,9 @@ body .bb-board.pkf{border-color:transparent;box-shadow:none}
 body .bb-tray.pkt{background:none!important;border-color:transparent!important;box-shadow:none!important}
 body .bb-tray.pkt::before{content:"";position:absolute;inset:0;border:20px solid transparent;border-image:var(--tray) 30% fill / 20px stretch;pointer-events:none}
 
-/* portrait: a taller play area gives a bigger board and bigger tray pieces; the mascot gets smaller so it stays under the tray */
+/* portrait: a taller play area gives a bigger board and bigger tray pieces */
 @media (orientation:portrait){
   body #field{top:17%;bottom:20%}
-  body.mascot-out #mascot#mascot{width:min(14vmin,56px);height:min(14vmin,56px)}
 }
-@media (orientation:landscape){ body.mascot-out #mascot#mascot{width:56px;height:56px;left:4px} }
 /* a soft dark pool behind the board, so it stands out on pale scenery */
 #field::before{content:"";position:absolute;inset:-3% 0;pointer-events:none;background:radial-gradient(closest-side,rgba(14,10,40,.72) 55%,rgba(14,10,40,0))}

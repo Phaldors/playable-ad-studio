@@ -189,6 +189,7 @@ class BottleSortParams(BaseModel):
     capacity: int = Field(ge=3, le=4)    # layer per tube
     empty: int = Field(ge=1, le=2)       # empty tube at start (few empty tubes = harder)
     scheme: int = Field(ge=0, le=3)      # color palette (same order as bottle_sort.js)
+    liquid: int = Field(default=0, ge=0, le=1)      # 0 = package liquid pictures (if any), 1 = calm drawn liquid
     pours: int = Field(default=0, ge=0, le=30)   # 0 = the whole puzzle; N = start almost sorted, N pours from the end (short ad)
     intro: int = Field(default=0, ge=0, le=1)    # 1 = the ad plays one pour by itself first
 

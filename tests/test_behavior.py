@@ -21,8 +21,8 @@ def browser():
 def open_ad(browser, tmp_path):
     closers = []
 
-    def _open(module, vw=390, vh=844):
-        cfg, err = validate_config(EXAMPLES[module])
+    def _open(module, vw=390, vh=844, **fields):
+        cfg, err = validate_config({**EXAMPLES[module], **fields})
         assert not err
         f = tmp_path / f"{module}.html"
         f.write_text(render_html(cfg))
@@ -388,6 +388,17 @@ def test_merge_up_opening_merge_uses_a_move_and_the_puzzle_stays_solvable(open_a
     assert page.evaluate("window.__ad.movesLeft()") == page.evaluate("window.__ad.need + window.__ad.stats().slack - 1")
     assert page.evaluate("window.__ad.optimal() <= window.__ad.movesLeft()") and page.evaluate("Sound.count()") == 0
     assert page.evaluate("document.querySelectorAll('.mu-step').length") == page.evaluate("window.__ad.target")
+    assert not errors, errors
+
+
+@pytest.mark.parametrize("module,bar", [("block_blast", ".bb-hud"), ("merge_up", ".mu-info"), ("bottle_sort", ".bs-hud")])
+def test_flagship_mascot_stands_above_the_board_and_speaks_the_hook(open_ad, module, bar):
+    page, errors, _ = open_ad(module, character="fox")
+    page.wait_for_timeout(1700)
+    top = page.evaluate(f"document.querySelector('{bar}').getBoundingClientRect().top")
+    masc, hook = (page.evaluate(f"(() => {{ const r = document.getElementById('{i}').getBoundingClientRect(); return [r.top, r.bottom, r.left, r.right]; }})()") for i in ("mascot", "hook"))
+    assert masc[1] <= top + 12 and hook[1] <= top + 2 and hook[2] >= masc[3] - 8, (masc, hook, top)
+    assert page.evaluate("parseFloat(getComputedStyle(document.getElementById('hook')).fontSize)") >= 18
     assert not errors, errors
 
 

@@ -108,7 +108,17 @@ var CSLogic = (function(){
       var struck = null, near = 0.2;
       var loose = function(b){ var c = self.center(b); return !self.items.some(function(o){ if(o === b || o.t !== t || o.gone || o.fell){ return false; } var q = self.center(o); return q.y > c.y + 0.6 && Math.abs(q.x - c.x) < (b.w + o.w) / 2 - 0.2; }); };   // a beam with nothing on it can be shot off too
       this.items.forEach(function(it){ if(it.t !== t || it.gone || it.fell || (it.w * it.h !== 1 && !loose(it))){ return; } var c = self.center(it), d = Math.hypot(Math.max(Math.abs(px - c.x) - it.w / 2, 0), Math.max(Math.abs(py - c.y) - it.h / 2, 0)) + Math.hypot(px - c.x, py - c.y) * 0.01; if(d < near){ near = d; struck = it; } });
-      if(struck && struck.k === 'c'){ this.shatter(struck); n++; }
+      if(struck && (struck.k === 'c' || struck.k === 'j')){   // a jar hit by the ball bursts: it takes its four neighbours with it, so the shot is never wasted
+        var jc = self.center(struck); this.shatter(struck); n++;
+        this.items.forEach(function(it){
+          if(it.t !== t || it.gone || it.fell){ return; }
+          var c = self.center(it), d = Math.hypot(Math.max(Math.abs(jc.x - c.x) - it.w / 2, 0), Math.max(Math.abs(jc.y - c.y) - it.h / 2, 0));
+          if(d > 0.64){ return; }                                                       // edge neighbours only, not the diagonals
+          if(it.k === 'c' || it.k === 'j'){ self.shatter(it); n++; }
+          else if(it.w * it.h === 1 && !(it.k === 's' && it.hp > 3)){ it.gone = it.fell = true; M.Composite.remove(self.eng.world, it.body); self.ev.push({ type: 'knock', id: it.id }); n++; }
+          else if(it.k !== 's'){ M.Sleeping.set(it.body, false); M.Body.setVelocity(it.body, { x: it.body.velocity.x + (c.x >= jc.x ? 2 : -2), y: it.body.velocity.y - 4.5 }); M.Body.setAngularVelocity(it.body, it.body.angularVelocity + (c.x >= jc.x ? 0.05 : -0.05)); }   // a beam is thrown up and tips
+        });
+      }
       else if(struck && !(struck.k === 's' && struck.hp > 3)){
         struck.gone = struck.fell = true; M.Composite.remove(this.eng.world, struck.body); n++;
         this.ev.push({ type: 'knock', id: struck.id });

@@ -94,7 +94,18 @@ var Mascot = (function(){
   // Mascot not in header box: stands below the game area, at the top edge of the CTA (large, responsive character); header box remains simple.
   document.body.appendChild(av); document.body.classList.add('mascot-out');
   var ctaEl = document.getElementById('cta');
-  function place(){ if(!ctaEl){ return; } var r = ctaEl.getBoundingClientRect(); if(r.height){ av.style.bottom = Math.max(0, Math.round(window.innerHeight - r.top - 2)) + 'px'; } }
+  // flagship games, portrait: the mascot stands on top of the board and speaks the hook in a bubble. The class is set before the game
+  // measures its play field, so the board makes room; the game's own top bar (created after this) is what the mascot stands on.
+  var PERCH = { match3: '.m3-hud', block_blast: '.bb-hud', merge_up: '.mu-info', bottle_sort: '.bs-hud' }[cfg.module], hookBox = document.getElementById('hook');
+  if(PERCH){ document.body.classList.add('masc-top'); setTimeout(place, 0); }
+  function perch(){
+    var bar = document.querySelector(PERCH); if(!bar){ return false; }
+    var t = bar.getBoundingClientRect().top, h = av.offsetHeight;
+    av.style.bottom = 'auto'; av.style.top = Math.round(t - h + 6) + 'px';
+    if(hookBox && !document.body.classList.contains('ended')){ hookBox.style.left = (av.offsetWidth + 18) + 'px'; hookBox.style.top = Math.round(t - h / 2 - hookBox.offsetHeight / 2) + 'px'; }
+    return true;
+  }
+  function place(){ if(!ctaEl){ return; } if(window.innerWidth > window.innerHeight){ av.style.top = 'auto'; av.style.bottom = '4px'; if(hookBox){ hookBox.style.left = hookBox.style.top = ''; } return; } if(PERCH && perch()){ return; } var r = ctaEl.getBoundingClientRect(); if(r.height){ av.style.bottom = Math.max(0, Math.round(window.innerHeight - r.top - 2)) + 'px'; } }
   place(); window.addEventListener('resize', place); setTimeout(place, 500); setTimeout(place, 1500);
   function set(m, ms){
     cur = m; av.innerHTML = Chars.svg(name, m, '100%', true); av.classList.remove('mx-happy', 'mx-sad', 'mx-wow'); void av.offsetWidth;

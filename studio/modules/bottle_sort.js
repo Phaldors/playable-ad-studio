@@ -19,7 +19,12 @@
   var COLORS = SCHEMES[P.scheme], N = P.colors, CAP = P.capacity, TUBES = N + P.empty;
   var GLASS = window.Assets && Assets.byTag('item', 'bottle')[0], STOP = window.Assets && Assets.byTag('item', 'cap')[0];   // if package gave glass bottle and stopper visual, they are the tube/cap
   if(GLASS){ document.body.classList.add('bs-glass'); }
-  var USEP = !!window.Assets && Assets.count('tile') >= N;   // if package gave a liquid visual for each color, layers are the package visual (shape icon remains for color blindness)
+  var SMOOTH = !!P.liquid;                                      // drawn liquid: one calm colour per layer instead of the package pictures
+  if(SMOOTH){ COLORS = ['#e4636f', '#5cbd83', '#5590e0', '#f0bd4f', '#9d7bd3']; document.body.classList.add('bs-smooth'); }
+  var USEP = !SMOOTH && !!window.Assets && Assets.count('tile') >= N;   // if package gave a liquid visual for each color, layers are the package visual (shape icon remains for color blindness)
+
+  // the colour a layer is really painted in: pour stream, sparks, dots and caps must all use it, or they disagree with the liquid
+  function colorOf(c){ var t = USEP && Assets.pick('tile', c); return (t && t.avg) || COLORS[c]; }
 
   // ---- rules: pour = carries the same colored block above to the target if space is available
   function top(t){ return t.length ? t[t.length - 1] : -1; }
@@ -118,8 +123,6 @@
   var tubes = shorten(generate()), sel = -1, moves = 0, won = false, els = [], ls = 0, hist = [], busy = false;
   // ---- layout: 32px visual target HUD on top, 1 or 2 rows of tubes below
   var hudTop = 34, fw = field.clientWidth, fh = field.clientHeight - hudTop, rows = 1, bestLs = 0;
-  var side = document.getElementById('mascot') && window.innerWidth > window.innerHeight ? Math.round(Math.min(window.innerHeight * 0.22, 96)) : 0;   // landscape: the mascot stands at the left edge
-  fw -= side;
   for(var r = 1; r <= 2; r++){
     var cols = Math.ceil(TUBES / r), l = Math.min(fw / cols * 0.62, fh / r * 0.84 / CAP);
     // a glass picture sets the tube width from its own proportion: fit with that width, or neighbouring bottles overlap
@@ -137,7 +140,7 @@
     var rr = Math.floor(t / cols), cc = t % cols, inRow = rr === rows - 1 ? TUBES - cols * (rows - 1) : cols;
     var el = document.createElement('div'); el.className = 'btube';
     el.style.width = tw + 'px'; el.style.height = th + 'px'; el.style.borderRadius = '6px 6px ' + Math.round(tw * 0.5) + 'px ' + Math.round(tw * 0.5) + 'px';
-    el.style.left = (side + fw / inRow * cc + (fw / inRow - tw) / 2) + 'px';
+    el.style.left = (fw / inRow * cc + (fw / inRow - tw) / 2) + 'px';
     el.style.top = (hudTop + fh / rows * rr + (fh / rows - th) / 2) + 'px';
     (function(idx){ el.addEventListener('click', function(){ touched(); tap(idx); }); })(t);
     field.appendChild(el); els.push(el);
@@ -153,7 +156,7 @@
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     els.forEach(function(e){ var l = parseFloat(e.style.left), tp = parseFloat(e.style.top); x0 = Math.min(x0, l); y0 = Math.min(y0, tp); x1 = Math.max(x1, l + tw); y1 = Math.max(y1, tp + th); });
     var pad = Math.round(ls * 0.5), vp = Math.round(ls * 0.28), b = document.createElement('div'); b.className = 'board bstage';
-    var px0 = Math.max(side + 4, x0 - pad), px1 = Math.min(side + fw - 4, x1 + pad), py0 = Math.max(hudTop, y0 - vp), py1 = Math.min(field.clientHeight, y1 + vp);   // never wider or taller than the play field
+    var px0 = Math.max(4, x0 - pad), px1 = Math.min(fw - 4, x1 + pad), py0 = Math.max(hudTop, y0 - vp), py1 = Math.min(field.clientHeight, y1 + vp);   // never wider or taller than the play field
     b.style.left = px0 + 'px'; b.style.top = py0 + 'px'; b.style.width = (px1 - px0) + 'px'; b.style.height = (py1 - py0) + 'px';
     field.insertBefore(b, field.firstChild);
   })();
@@ -182,6 +185,10 @@
         var c = tubes[i][k];
         var col = COLORS[c];
         if(USEP){ h += '<div class="blayer pk" style="height:' + ls + 'px">' + Assets.img(Assets.pick('tile', c)) + '<b class="gl" style="font-size:' + Math.round(ls * 0.4) + 'px">' + GLYPHS[c] + '</b></div>'; continue; }
+        if(SMOOTH){
+          var lh = GLASS ? th * 0.815 / CAP : ls, fit = '';                       // inside a glass picture the liquid keeps clear of the rim, the walls and the base
+          if(GLASS && k === 0){ var rad = Math.round(tw * 0.385); fit = ';margin-bottom:' + Math.round(th * 0.045) + 'px;border-radius:0 0 ' + rad + 'px ' + rad + 'px / 0 0 ' + Math.round(Math.min(rad, lh * 0.8)) + 'px ' + Math.round(Math.min(rad, lh * 0.8)) + 'px'; }
+          h += '<div class="blayer sm' + (k === tubes[i].length - 1 ? ' surf' : '') + '" style="height:' + lh.toFixed(1) + 'px;--lq:' + col + ';font-size:' + Math.round(ls * 0.34) + 'px;line-height:' + lh.toFixed(1) + 'px' + fit + '">' + GLYPHS[c] + '</div>'; continue; }
         h += '<div class="blayer" style="height:' + ls + 'px;background:linear-gradient(180deg,' + Art.shade(col, 0.2, -0.05) + ' 0%,' + col + ' 38%,' + Art.shade(col, -0.14) + ' 100%);font-size:' + Math.round(ls * 0.48) + 'px;line-height:' + ls + 'px">' + GLYPHS[c] + '</div>';
       }
       if(GLASS){ h += '<img class="bglass" alt="" draggable="false" src="' + GLASS.src + '">'; }
@@ -189,12 +196,12 @@
       var isDone = complete(tubes[i]);
       els[i].className = 'btube' + (sel === i ? ' sel' : '') + (isDone ? ' done' : '') + (GLASS ? ' pkg' : '');
       var cp = caps[i];
-      if(isDone){ var cc = COLORS[tubes[i][0]]; doneCols[tubes[i][0]] = 1; if(USEP){ var tp = Assets.pick('tile', tubes[i][0]); if(tp && tp.avg){ cc = tp.avg; } } if(!STOP){ cp.style.background = 'linear-gradient(180deg,' + Art.shade(cc, 0.32, -0.05) + ' 0%,' + cc + ' 46%,' + Art.shade(cc, -0.22) + ' 100%)'; } cp.classList.add('on'); }
+      if(isDone){ var cc = colorOf(tubes[i][0]); doneCols[tubes[i][0]] = 1; if(!STOP){ cp.style.background = 'linear-gradient(180deg,' + Art.shade(cc, 0.32, -0.05) + ' 0%,' + cc + ' 46%,' + Art.shade(cc, -0.22) + ' 100%)'; } cp.classList.add('on'); }
       else { cp.classList.remove('on'); }
     }
     var d = tubes.filter(complete).length;
     var dotsH = '';
-    for(var ci = 0; ci < N; ci++){ dotsH += '<span class="bs-dot' + (doneCols[ci] ? ' done' : '') + '" style="background:' + COLORS[ci] + ';color:' + COLORS[ci] + '"></span>'; }
+    for(var ci = 0; ci < N; ci++){ dotsH += '<span class="bs-dot' + (doneCols[ci] ? ' done' : '') + '" style="background:' + colorOf(ci) + ';color:' + colorOf(ci) + '"></span>'; }
     bsDots.innerHTML = dotsH;
     bsCnt.textContent = d + ' / ' + N;
     scoreEl.textContent = d + ' / ' + N;
@@ -217,16 +224,16 @@
     if(sel < 0){ if(tubes[i].length){ sel = i; Sound.play('tap'); } draw(); return; }
     if(sel === i){ sel = -1; draw(); return; }
     if(canPour(tubes, sel, i)){
-      var from = sel, pc = top(tubes[sel]); Sound.play('pour');
+      var from = sel, pc = top(tubes[sel]), pcol = colorOf(pc); Sound.play('pour');
       hist.push(clone(tubes)); doPour(tubes, sel, i); moves++; sel = -1; draw();
       var A = Art.at(els[from]), B = Art.at(els[i]), st = document.createElement('div');
-      st.style.cssText = 'position:fixed;z-index:7;pointer-events:none;border-radius:6px;opacity:.95;transition:opacity .35s;background:' + COLORS[pc] + ';left:' + (B.x - 3) + 'px;top:' + (Math.min(A.y, B.y) - B.h * 0.45) + 'px;width:6px;height:' + (Math.abs(B.y - A.y) + B.h * 0.5) + 'px';
+      st.style.cssText = 'position:fixed;z-index:7;pointer-events:none;border-radius:6px;opacity:.95;transition:opacity .35s;background:' + pcol + ';left:' + (B.x - 3) + 'px;top:' + (Math.min(A.y, B.y) - B.h * 0.45) + 'px;width:6px;height:' + (Math.abs(B.y - A.y) + B.h * 0.5) + 'px';
       document.body.appendChild(st); setTimeout(function(){ st.style.opacity = 0; }, 40); setTimeout(function(){ if(st.parentNode){ st.parentNode.removeChild(st); } }, 450);
-      Art.burst(B.x, B.y - B.h * 0.2, { colors: [COLORS[pc], Art.shade(COLORS[pc], 0.25), '#ffffff'], count: 8, size: 3, speed: 110, ring: ls * 0.6, flavor: true });
+      Art.burst(B.x, B.y - B.h * 0.2, { colors: [pcol, Art.shade(pcol, 0.25), '#ffffff'], count: 8, size: 3, speed: 110, ring: ls * 0.6, flavor: true });
       if(complete(tubes[i])){
         setTimeout(function(){ Sound.play('match'); }, 250); setTimeout(function(){ Sound.play('snap'); }, 430);
-        spawnBeam(B.x, B.y, th, COLORS[pc]); flyToHud(B.x, B.y - th * 0.3, COLORS[pc]);
-        Art.burst(B.x, B.y, { colors: [COLORS[pc], '#ffffff', Art.shade(COLORS[pc], 0.25)], count: 20, size: 5, ring: ls * 1.25, flavor: true }); Art.text(B.x, B.y - B.h * 0.55, 'Sorted!', '#ffffff', 22);
+        spawnBeam(B.x, B.y, th, pcol); flyToHud(B.x, B.y - th * 0.3, pcol);
+        Art.burst(B.x, B.y, { colors: [pcol, '#ffffff', Art.shade(pcol, 0.25)], count: 20, size: 5, ring: ls * 1.25, flavor: true }); Art.text(B.x, B.y - B.h * 0.55, 'Sorted!', '#ffffff', 22);
         if(window.Juice){ Juice.impact(tubes.filter(complete).length); }
       }
       if(solved(tubes)){ won = true; hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); } else { checkStuck(); }

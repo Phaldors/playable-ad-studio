@@ -299,7 +299,7 @@ body.pk-flat .mu-board.pkb::after{display:none!important}
 body.pk-flat .mu-board{background:rgba(22,30,70,.55)!important;border:3px solid transparent!important;box-shadow:none!important}
 
 /* Mascot exited HUD: at the top edge of CTA, bottom left, large and standing (position from characters.js: bottom). #hero takes over at the end. */
-body.mascot-out #mascot#mascot{position:fixed;left:3vmin;top:auto;right:auto;transform:none;width:min(22vmin,96px);height:min(22vmin,96px);max-width:none;max-height:none;z-index:9;pointer-events:none;border:0;background:none;box-shadow:none;padding:0;overflow:visible;filter:drop-shadow(0 3px 0 rgba(12,12,30,.35)) drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+body.mascot-out #mascot#mascot{position:fixed;left:3vmin;top:auto;right:auto;transform:none;width:min(25vmin,112px);height:min(25vmin,112px);max-width:none;max-height:none;z-index:9;pointer-events:none;border:0;background:none;box-shadow:none;padding:0;overflow:visible;filter:drop-shadow(0 3px 0 rgba(12,12,30,.35)) drop-shadow(0 6px 8px rgba(0,0,0,.25))}
 body.mascot-out #mascot img,body.mascot-out #mascot svg{width:100%;height:100%;object-fit:contain}
 body.mascot-out.ended #mascot{display:none}
 body.mascot-out #hud{padding-left:3vmin!important}
@@ -307,7 +307,32 @@ body.mascot-out #mascot.mx-happy{animation:mxhop2 .5s cubic-bezier(.3,1.6,.5,1)}
 body.mascot-out #mascot.mx-sad{animation:mxsad2 .45s}
 @keyframes mxhop2{40%{transform:translateY(-2.4vmin) scale(1.1)}}
 @keyframes mxsad2{20%,60%{transform:translateX(-.7vmin)}40%,80%{transform:translateX(.7vmin)}}
-@media (orientation:landscape){body.mascot-out #hud{padding-left:2vmin!important}body.mascot-out #mascot#mascot{width:min(18vmin,80px);height:min(18vmin,80px)}}
+@media (orientation:landscape){body.mascot-out #hud{padding-left:2vmin!important}body.mascot-out #mascot#mascot{width:min(36vmin,168px);height:min(36vmin,168px);left:4px}
+  body.mascot-out #field{left:calc(min(36vmin,168px) - 14px)}}
+@media (orientation:portrait){body.mascot-out #field{bottom:24%}}
+@media (orientation:portrait) and (max-height:700px){body.mascot-out #mascot#mascot{width:76px;height:76px}}
+/* flagship games, portrait: mascot above the board, hook in a large speech bubble; at the end the hook returns to the title box */
+@media (orientation:portrait){
+  body.mascot-out.masc-top #field{top:25%;bottom:17%}
+  body.mascot-out.masc-top #mascot#mascot{left:8px}
+  body.masc-top.mascot-out:not(.ended) #hook{position:fixed;right:auto;margin:0;box-sizing:border-box;width:max-content;max-width:calc(100vw - min(25vmin,112px) - 30px);padding:10px 18px;border-radius:20px;background:#fff;color:#2a1a55;
+   -webkit-text-stroke:0;text-shadow:none;opacity:1;font-size:min(6vmin,24px);line-height:1.15;font-weight:800;text-align:left;box-shadow:0 5px 0 rgba(20,10,50,.35),0 8px 18px rgba(0,0,0,.3);z-index:9}
+  body.masc-top.mascot-out:not(.ended) #hook::before{content:"";position:absolute;left:-8px;top:50%;width:18px;height:18px;margin-top:-9px;background:#fff;border-radius:4px;transform:rotate(45deg)}
+}
+@media (orientation:portrait) and (max-height:700px){body.masc-top.mascot-out:not(.ended) #hook{max-width:calc(100vw - 106px);font-size:19px;padding:8px 14px}}
+/* landscape: the mascot is at the bottom left, so the bubble sits over its head */
+@media (orientation:landscape){
+  body.masc-top.mascot-out:not(.ended) #hook{position:fixed;left:8px;right:auto;top:auto;bottom:calc(min(36vmin,168px) + 12px);margin:0;box-sizing:border-box;width:max-content;max-width:260px;padding:10px 16px;border-radius:18px;background:#fff;color:#2a1a55;
+   -webkit-text-stroke:0;text-shadow:none;opacity:1;font-size:min(4.6vmin,28px);line-height:1.15;font-weight:800;text-align:left;white-space:normal;box-shadow:0 5px 0 rgba(20,10,50,.35),0 8px 18px rgba(0,0,0,.3);z-index:9}
+  body.masc-top.mascot-out:not(.ended) #hook::before{content:"";position:absolute;left:34px;bottom:-7px;width:16px;height:16px;background:#fff;border-radius:3px;transform:rotate(45deg)}
+}
+@media (orientation:landscape) and (max-height:560px){body.masc-top.mascot-out:not(.ended) #hook{max-width:calc(min(36vmin,168px) - 18px);font-size:15px;padding:7px 10px}}
+/* a tall wide screen (tablet, desktop preview): the mascot and its bubble grow with it */
+@media (orientation:landscape) and (min-height:561px){
+  body.mascot-out #mascot#mascot{width:min(27vmin,290px);height:min(27vmin,290px)}
+  body.mascot-out #field{left:calc(min(27vmin,290px) - 14px)}
+  body.masc-top.mascot-out:not(.ended) #hook{bottom:calc(min(27vmin,290px) + 12px);max-width:calc(min(27vmin,290px) - 24px);font-size:min(3.8vmin,40px);padding:14px 22px;border-radius:24px}
+}
 
 /* End screen: mascot at top (alone), CTA in middle, curved animated stars below, game card at the very bottom. Stars and mascot no longer overlap. */
 #jx-stars{background:none;box-shadow:none;gap:2.4vmin;align-items:center;filter:drop-shadow(0 0 10px rgba(255,210,63,.45))}

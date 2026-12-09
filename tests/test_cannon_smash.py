@@ -218,3 +218,24 @@ def test_without_webgl_there_is_no_crash_and_the_button_still_opens_the_store(tm
         assert len(pg.evaluate("window.__opened")) == 1
         assert not errs, errs
         b.close()
+
+
+def test_a_jar_hit_by_the_ball_bursts_and_takes_its_neighbours():
+    import shutil
+
+    import pytest
+    if not shutil.which("node"):
+        pytest.skip("node yok")
+    js = r"""
+const fs = require('fs'); global.Matter = require(%r);
+eval(fs.readFileSync(%r, 'utf8') + ';global.CSLogic = CSLogic;');
+const P = {towers: 1, cols: 6, rows: 9, stone: 0, bars: 0, jars: 0, layout: 7};
+const fresh = () => new CSLogic.World(CSLogic.makeLayout(P, CSLogic.rngOf(5)));
+const ids = fresh().items.filter(i => i.k === 'c').map(i => i.id);
+console.log(JSON.stringify(ids.map(id => { const w = fresh(), it = w.byId(id), c = w.center(it); w.hit(it.t, c.x, c.y); return w.cleared(); })));
+""" % (str(MOD / "matter.min.js"), str(MOD / "cannon_smash.logic.js"))
+    import json
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0, out.stderr[-800:]
+    gone = json.loads(out.stdout)                  # counted at the moment of the hit, before anything falls
+    assert gone and min(gone) >= 3, gone

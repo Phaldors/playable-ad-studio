@@ -75,3 +75,12 @@ body .btube.pkg.jx-glowing{animation:bsglow .9s ease-in-out infinite}
 body .btube.pkg .blayer.pk{border-radius:0;margin-left:0;margin-right:0;box-shadow:none}
 body .btube.pkg .blayer.pk:first-child{border-radius:0 0 50% 50% / 0 0 58% 58%}
 body.has-chip .bs-hud{height:34px;padding-left:26px;padding-right:26px;gap:10px}
+/* drawn liquid (`liquid: 1`): flat colour with soft side shading, same colours join into one body, a light surface on top */
+body .btube .blayer.sm,body .btube.pkg .blayer.sm,body.st-jelly .blayer.sm{position:relative;width:100%;margin:-1px 0 0;border-radius:0;box-shadow:none;color:rgba(255,255,255,.72);text-shadow:none;
+ background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.1) 22%,rgba(255,255,255,0) 55%,rgba(0,0,0,.24)),var(--lq)}
+body .btube.pkg .blayer.sm{width:77%;flex:none}
+body .btube .blayer.sm:first-child{margin-top:0}
+body .btube:not(.pkg) .blayer.sm:first-child{border-radius:0 0 50% 50% / 0 0 40% 40%}
+body .btube .blayer.sm.surf::after{content:"";position:absolute;left:0;right:0;top:-3px;height:7px;border-radius:50%;background:var(--lq);filter:brightness(1.28)}
+body.bs-smooth .btube.pkg .bglass{opacity:.45}
+body.bs-smooth .btube.pkg.done{filter:drop-shadow(0 0 3px var(--acc-hi))}
