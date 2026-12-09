@@ -54,6 +54,9 @@ var I = {
  ana_h_gates:['Top failing gates','En çok hata veren kapılar'], ana_p_gates:['The gates that fail most often across all variants.','Tüm varyantlarda en sık kalan kapılar.'],
  ana_t_over:['Overview & judge','Genel bakış ve yargıç'], ana_t_rl:['RL simulator (4 games)','RL simülatörü (4 oyun)'],
  ai_enh:['Enhance','Geliştir'], ai_p_royal:['Match-3 Royal (4 tiles + background)','Match-3 Royal (4 taş + arka plan)'], ai_p_boost:['Match-3 boosters (4)','Match-3 güçlendiriciler (4)'], ai_p_mascot:['Reactive mascot (3 moods)','Tepki veren maskot (3 ruh hali)'], ai_p_dungeon:['Dungeon rescue pack','Zindan kurtarma paketi'], ai_p_bakery:['Cozy bakery merge (6)','Rahat fırın birleştirme (6)'],
+ rw_hard:['Difficulty','Zorluk'], rw_hard_one:['Measure','Ölç'], rw_hard_all:['Measure all','Hepsini ölç'], rw_hard_none:['Not measured yet','Henüz ölçülmedi'], rw_hard_busy:['Bots are playing…','Botlar oynuyor…'],
+ rw_hard_nums:['Casual player wins {0}% · careful player {1} · about {2} s · {3} moves','Acemi oyuncu %{0} kazanıyor · dikkatli oyuncu {1} · yaklaşık {2} sn · {3} hamle'], rw_hard_wins:['wins','kazanıyor'], rw_hard_loses:['loses','kaybediyor'],
+ band_too_easy:['Too Easy','Çok kolay'], band_too_hard:['Too Hard','Çok zor'], band_too_long:['Too Long','Çok uzun'], band_balanced:['Balanced','Dengeli'], band_sweet_spot:['Sweet Spot','İdeal nokta'],
  rw_keys:['<kbd>J</kbd> <kbd>K</kbd> move · <kbd>A</kbd> approve · <kbd>R</kbd> reject · <kbd>E</kbd> edit','<kbd>J</kbd> <kbd>K</kbd> gezin · <kbd>A</kbd> onayla · <kbd>R</kbd> reddet · <kbd>E</kbd> düzenle'], rw_openrun:['Open <svg class="ic"><use href="#i-arrow"/></svg>','Aç <svg class="ic"><use href="#i-arrow"/></svg>'], rw_unsaved:['You have unsaved changes. Leave without saving?','Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?'], rw_editback:['← Variants','← Varyantlar'], rw_editing:['Editing {0}','{0} düzenleniyor'], rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video ad (MP4)','Video Reklam (MP4)'], rw_report:['QA report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
  tpl_plan:['{0} variant(s) · about {1} min of gate checks','{0} varyant · kapı kontrolü yaklaşık {1} dk'], tpl_plan_ng:['{0} variant(s) · no gate checks (preview only)','{0} varyant · kapı kontrolü yok (yalnız önizleme)'], tpl_plan_skip:[' · {0} combinations skipped (rules reject them)',' · {0} kombinasyon atlandı (kurallar reddediyor)'],
  tpl_go:['Generate variants','Varyantları üret'], tpl_nogates:['Skip gate checks (faster, variants are marked "not checked")','Kapı kontrolünü atla (daha hızlı, varyantlar "denetlenmedi" işaretlenir)'], tpl_none:['Pick a template first.','Önce bir şablon seç.'],
@@ -724,7 +727,7 @@ function rwDraw(keepFrame){
   $('rwGrid').innerHTML = shown.length ? shown.map(function(v){
     var tag = (v.axes || []).join(' + ') || (v.id === 'v00' ? t('rw_base') : '');
     return '<div class="rw-card' + (RW.sel === v.id ? ' sel' : '') + '" role="listitem" tabindex="0" onkeydown="kbClick(event)" onclick="rwSelect(\'' + esc(v.id) + '\')">' + rwThumb(v) +
-      '<div class="rw-row"><span class="rw-id">' + esc(v.id) + '</span>' + rwBadge(v) + '</div><div class="rw-tag">' + esc(tag) + '</div>' +
+      '<div class="rw-row"><span class="rw-id">' + esc(v.id) + '</span>' + rwBadge(v) + '</div><div class="rw-tag">' + esc(tag) + '</div>' + (rwDiffBadge(v.id) ? '<div class="rw-row">' + rwDiffBadge(v.id) + '</div>' : '') +
       '<div class="rw-acts"><button class="a' + (rwApproved(v) ? ' on' : '') + '" aria-label="' + esc(t('rw_approve', v.id)) + '" onclick="rwDecide(\'' + esc(v.id) + '\',\'approved\',event)"><svg class="ic"><use href="#i-check"/></svg></button><button class="r' + (rwRejected(v) ? ' on' : '') + '" aria-label="' + esc(t('rw_reject', v.id)) + '" onclick="rwDecide(\'' + esc(v.id) + '\',\'rejected\',event)"><svg class="ic"><use href="#i-x"/></svg></button></div></div>';
   }).join('') : '<div class="rw-empty" style="grid-column:1/-1">' + esc(t('rw_empty')) + '</div>';
   rwInspect(keepFrame);
@@ -741,10 +744,42 @@ function rwInspect(keepFrame){
   $('rwInsp').innerHTML = '<div class="rw-phone"><iframe id="rwFrame" data-v="' + esc(v.id) + '" title="' + esc(v.id) + '" sandbox="allow-scripts"></iframe></div><div id="rwInspMeta">' + rwInspMeta(v, dif, gtxt, dtxt) + '</div>';
   setFrame($('rwFrame'), '/run/' + RW.id + '/variants/' + v.id + '.html');
 }
+/* Difficulty: bots play the variant's own level (studio/difficulty.py). Results live until the page is reloaded. */
+var RW_DIFF = {};
+function rwDiffKey(vid){ return RW.id + '/' + vid; }
+function rwDiffHtml(v){
+  var r = RW_DIFF[rwDiffKey(v.id)];
+  var btns = '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sec sm" onclick="rwMeasure([\'' + esc(v.id) + '\'])">' + esc(t('rw_hard_one')) + '</button>' +
+    (RW.data.variants.length > 1 ? '<button class="sec sm" onclick="rwMeasure(RW.data.variants.map(function(x){ return x.id; }))">' + esc(t('rw_hard_all')) + '</button>' : '') + '</div>';
+  if(!r){ return '<div class="rw-v">' + esc(t('rw_hard_none')) + '</div>' + btns; }
+  if(r === 'busy'){ return '<div class="rw-v">' + esc(t('rw_hard_busy')) + '</div>'; }
+  if(!r.ok){ return '<div class="rw-v">' + esc(r.error || 'failed') + '</div>' + btns; }
+  return '<div class="rw-v">' + rwDiffBadge(v.id) + '</div><div class="rw-v">' + esc(t('rw_hard_nums', r.random_win_pct, t(r.rl_win_pct >= 50 ? 'rw_hard_wins' : 'rw_hard_loses'), r.avg_duration_s, r.moves == null ? '—' : r.moves)) + '</div>' + btns;
+}
+function rwDiffBadge(vid){
+  var r = RW_DIFF[rwDiffKey(vid)]; if(!r || r === 'busy' || !r.ok){ return ''; }
+  return '<span class="rw-b" style="color:' + esc(r.verdict.color) + ';border:1px solid ' + esc(r.verdict.color) + '66">' + esc(t('band_' + r.verdict.band.toLowerCase().replace(/ /g, '_'))) + '</span>';
+}
+function rwMeasure(ids){
+  var run = RW.id, queue = ids.slice();
+  queue.forEach(function(vid){ RW_DIFF[run + '/' + vid] = 'busy'; });
+  rwDraw(true);
+  (function next(){
+    var vid = queue.shift(); if(!vid){ return; }
+    api('/api/run/' + encodeURIComponent(run) + '/config/' + encodeURIComponent(vid)).then(function(c){
+      return api('/api/tweak/rl-balance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ config: c.config || c, action: 'eval' }) });
+    }).catch(function(e){ return { ok: false, error: String(e) }; }).then(function(r){
+      RW_DIFF[run + '/' + vid] = r;
+      if(RW.id === run){ rwDraw(true); }
+      next();
+    });
+  })();
+}
 function rwInspMeta(v, dif, gtxt, dtxt){
   return '<div class="rw-row"><b style="font-size:14px">' + esc(v.id) + '</b>' + rwBadge(v) + '</div>' +
     '<div class="rw-k">' + esc(t('rw_diff')) + '</div>' + (dif || '<div class="rw-v">' + esc(t('rw_base')) + '</div>') +
     '<div class="rw-k">' + esc(t('rw_gates')) + '</div><div class="rw-v">' + esc(gtxt) + '</div>' +
+    '<div class="rw-k">' + esc(t('rw_hard')) + '</div>' + rwDiffHtml(v) +
     '<div class="rw-k">' + esc(t('rw_decision')) + '</div><div class="rw-v">' + esc(dtxt) + '</div>' +
     '<div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><a href="/run/' + encodeURIComponent(RW.id) + '/variants/' + encodeURIComponent(v.id) + '.html" target="_blank" rel="noopener"><button class="sec sm">' + esc(t('rw_open')) + '</button></a><button class="sec sm" onclick="rwEdit()">' + esc(t('rw_edit')) + '</button></div>';
 }
@@ -860,9 +895,9 @@ var TW_TR = {
  'Look & sound — pack, mascot, style, language, music, palette':'Görünüm ve ses: paket, maskot, stil, dil, müzik, palet',
  'Asset Pack (2D / 3D .glb & Audio)':'Varlık paketi (2D / 3D .glb ve ses)', 'None (built-in art)':'Yok (yerleşik görsel)', 'Character / Mascot (2D AI)':'Karakter / maskot (2D YZ)', 'AI Pack Mascot':'Paket maskotu (YZ)', 'None':'Yok',
  'Style':'Stil', 'Language':'Dil', 'Sound':'Ses', 'On':'Açık', 'Off':'Kapalı', 'Music Theme':'Müzik teması', 'Auto (pack or synth)':'Otomatik (paket veya sentez)', 'Pack Music (uploaded)':'Paket müziği (yüklenen)',
- 'Scene (fallback)':'Sahne (yedek)', 'Palette':'Palet', 'Details — gameplay sliders and RL auto-balance':'Ayrıntılar: oynanış kaydırıcıları ve RL otomatik denge',
- 'RL Difficulty & Auto-Balance':'RL zorluk ve otomatik denge', 'Too Hard':'Çok zor', 'Easy':'Kolay', 'Sweet Spot':'İdeal nokta', 'Hard':'Zor', 'Balanced':'Dengeli',
- 'Random Bot':'Rastgele bot', 'Q-Learning RL':'Q-Learning RL', 'Avg Duration':'Ort. süre', 'Skill Gap':'Beceri farkı', 'Local AI & QA':'Yerel YZ ve kalite kontrol', '100% Local · $0':'%100 yerel · 0 $',
+ 'Scene (fallback)':'Sahne (yedek)', 'Palette':'Palet', 'Details — gameplay sliders and difficulty':'Ayrıntılar: oynanış kaydırıcıları ve zorluk',
+ 'Difficulty':'Zorluk', 'Measure':'Ölç', 'Too Long':'Çok uzun', 'Too Hard':'Çok zor', 'Easy':'Kolay', 'Sweet Spot':'İdeal nokta', 'Hard':'Zor', 'Balanced':'Dengeli',
+ 'Casual player':'Acemi oyuncu', 'Careful player':'Dikkatli oyuncu', 'Time to finish':'Bitirme süresi', 'Moves':'Hamle', 'Local AI & QA':'Yerel YZ ve kalite kontrol', '100% Local · $0':'%100 yerel · 0 $',
  'QA checks':'Kalite kontrolleri', 'VLM Visual QA':'VLM görsel kontrol', 'Fix Assets':'Varlıkları onar', '4 UA Hooks (A/B)':'4 UA kancası (A/B)',
  'VLM Visual QA is advisory.':'VLM görsel kontrol yalnızca tavsiye niteliğindedir.', 'not reliably':'güvenilir biçimde değil',
  'Update preview':'Önizlemeyi güncelle', 'Save ▾':'Kaydet ▾', 'Save as New Variant (A/B)':'Yeni varyant olarak kaydet (A/B)', 'Export':'Dışa aktar',
@@ -872,13 +907,11 @@ var TW_TR = {
  'Saving…':'Kaydediliyor…', 'Saving as new variant…':'Yeni varyant olarak kaydediliyor…', 'Running 36 headless Chrome strict gates…':'36 katı kapı başsız Chrome ile çalışıyor…',
  'Packaging 6 Ad Networks + RL report (.zip)…':'6 reklam ağı + RL raporu paketleniyor (.zip)…', 'Generating n8n workflow JSON…':'n8n iş akışı JSON\'u üretiliyor…',
  '✓ Downloaded n8n Workflow JSON (ready for Import from File)':'✓ n8n iş akışı JSON\'u indirildi (Dosyadan içe aktar ile kullanıma hazır)',
- 'Simulating Random, Greedy & Q-Learning RL agents…':'Rastgele, açgözlü ve Q-Learning RL ajanları simüle ediliyor…', 'Render error':'Oluşturma hatası',
+ 'Playing the level…':'Seviye oynanıyor…', 'Press Measure: bots play this level and report who wins.':'Ölç\'e bas: botlar bu seviyeyi oynayıp kimin kazandığını söyler.', 'Settings changed. Press Measure to play the level again.':'Ayarlar değişti. Yeniden oynatmak için Ölç\'e bas.', 'Render error':'Oluşturma hatası',
  'Repair automatically':'Otomatik onar', '↩ Restore original':'↩ Orijinali geri yükle', 'Keep the original':'Orijinali koru', 'Use this':'Bunu kullan', 'Fixing…':'Onarılıyor…', 'Auto-Fix with AI':'YZ ile otomatik onar',
  'Describe the sprite first':'Önce görseli tarif et',
  'Measured on 108 test ads (experiment 012): it flags a missing (12/12) or off-screen (12/12) CTA, but':'108 test reklamında ölçüldü (deney 012): eksik (12/12) veya ekran dışı (12/12) CTA\'yı yakalar, ama',
- 'a covered (5/12), washed-out (1/12) or tiny (0/12) one. A PASS is not a readability check; the gate QA decides.':'örtülü (5/12), solmuş (1/12) veya küçük (0/12) olanı güvenilir yakalamaz. GEÇTİ bir okunabilirlik kontrolü değildir; karar kapı kontrolündedir.',
- 'Live Q-Learning simulation updates automatically as you adjust sliders, or pick a target preset above.':'Kaydırıcıları ayarladıkça canlı Q-Learning simülasyonu otomatik güncellenir; ya da yukarıdan bir hedef seç.',
- '[Universal RL Policy Estimator] High difficulty: even trained RL struggles — great for \'Hard\' hooks or ease params for higher completion.':'[Evrensel RL politika tahmincisi] Yüksek zorluk: eğitilmiş RL bile zorlanıyor. \'Zor\' kancalar için iyi; daha yüksek tamamlama için parametreleri kolaylaştır.'
+ 'a covered (5/12), washed-out (1/12) or tiny (0/12) one. A PASS is not a readability check; the gate QA decides.':'örtülü (5/12), solmuş (1/12) veya küçük (0/12) olanı güvenilir yakalamaz. GEÇTİ bir okunabilirlik kontrolü değildir; karar kapı kontrolündedir.'
 };
 var TW_TR_PRE = [['Error: ', 'Hata: '], ['✓ Saved as ', '✓ Kaydedildi: '], ['Overwrite current (', 'Mevcut olanın üzerine yaz (']];
 function twTrStr(x){
@@ -952,21 +985,22 @@ function openTweaker(runId, vid){
       '<div><label>Palette <small id="twConBadge" style="color:#4c9a5f;font-weight:700">WCAG AA ✓</small></label><div style="display:flex;gap:6px"><input type="color" id="twBg" title="Primary BG" onchange="twRender()"><input type="color" id="twAcc" title="Accent" onchange="twRender()"><input type="color" id="twCtaBg" title="CTA BG" onchange="twRender()"></div></div></div>' +
       '<div id="twSlots"></div>' +
       '</details>' +
-      '<details class="twgrp" id="twAdv"><summary>Details — gameplay sliders and RL auto-balance</summary>' + '<div id="twParams" class="row3" style="margin-top:8px;gap:10px"></div>' +
+      '<details class="twgrp" id="twAdv"><summary>Details — gameplay sliders and difficulty</summary>' + '<div id="twParams" class="row3" style="margin-top:8px;gap:10px"></div>' +
       '<div id="twRlBox" style="margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(29,27,23,.38)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-          '<div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px">RL Difficulty &amp; Auto-Balance <span id="twRlBadge" style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(163,157,144,.18);color:var(--mut)">Not evaluated</span></div>' +
+          '<div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px">Difficulty <span id="twRlBadge" style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(163,157,144,.18);color:var(--mut)">Not evaluated</span></div>' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
+            '<button class="primary" style="padding:4px 9px;font-size:11px" id="twRlMeasureBtn" onclick="twRlRun(\'eval\')">Measure</button>' +
             '<button class="sec" style="padding:4px 9px;font-size:11px" id="twRlEasyBtn" onclick="twRlRun(\'auto\',\'easy\')">Easy</button>' +
-            '<button class="primary" style="padding:4px 9px;font-size:11px" id="twRlAutoBtn" onclick="twRlRun(\'auto\',\'sweet_spot\')">Sweet Spot</button>' +
+            '<button class="sec" style="padding:4px 9px;font-size:11px" id="twRlAutoBtn" onclick="twRlRun(\'auto\',\'sweet_spot\')">Sweet Spot</button>' +
             '<button class="sec" style="padding:4px 9px;font-size:11px;border-color:#ef444466;color:#eeaaa0" id="twRlHardBtn" onclick="twRlRun(\'auto\',\'hard\')">Hard</button>' +
           '</div>' +
         '</div>' +
         '<div id="twRlMetrics" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">' +
-          '<div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:11px;color:var(--mut);text-transform:uppercase">Random Bot</div><div id="twRlRand" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
-          '<div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:11px;color:var(--mut);text-transform:uppercase">Q-Learning RL</div><div id="twRlQ" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
-          '<div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:11px;color:var(--mut);text-transform:uppercase">Avg Duration</div><div id="twRlDur" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
-          '<div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:11px;color:var(--mut);text-transform:uppercase">Skill Gap</div><div id="twRlGap" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
+          '<div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:11px;color:var(--mut);text-transform:uppercase">Casual player</div><div id="twRlRand" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
+          '<div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:11px;color:var(--mut);text-transform:uppercase">Careful player</div><div id="twRlQ" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
+          '<div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:11px;color:var(--mut);text-transform:uppercase">Time to finish</div><div id="twRlDur" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
+          '<div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);text-align:center"><div style="font-size:11px;color:var(--mut);text-transform:uppercase">Moves</div><div id="twRlGap" style="font-size:16px;font-weight:800;margin-top:2px">—</div></div>' +
         '</div>' +
         '<div id="twRlBars" style="margin-top:8px;display:none">' +
           '<div style="height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;position:relative">' +
@@ -974,7 +1008,7 @@ function openTweaker(runId, vid){
             '<div id="twRlBarR" style="position:absolute;left:0;top:0;bottom:0;background:#c98a1b;width:0%;transition:width .35s;opacity:.85"></div>' +
           '</div>' +
         '</div>' +
-        '<div id="twRlMsg" class="hint" style="margin:7px 0 0;font-size:11px">Live Q-Learning simulation updates automatically as you adjust sliders, or pick a target preset above.</div>' +
+        '<div id="twRlMsg" class="hint" style="margin:7px 0 0;font-size:11px">Press Measure: bots play this level and report who wins.</div>' +
       '</div>' +
       '</details>' +
       '<div id="twAiCard" style="margin-top:10px;padding:11px 13px;border-radius:14px;border:1px solid var(--line);background:var(--surf)">' +
@@ -1129,7 +1163,6 @@ function twLoad(vid){
     TW_BASE = twSnap();
     twSyncDecBadge(); twSyncAppr();
     twRender();
-    twRlRun('eval');
   });
 }
 function twLum(hex){
@@ -1216,20 +1249,20 @@ var TW_RL_T = null, TW_RL_LAST = null;
 function twParamDeb(){
   twDeb();
   clearTimeout(TW_RL_T);
-  TW_RL_T = setTimeout(function(){ twRlRun('eval'); }, 450);
+  TW_RL_T = setTimeout(function(){ var m = $('twRlMsg'), b = $('twRlBadge'); if(m){ m.textContent = 'Settings changed. Press Measure to play the level again.'; } if(b){ b.textContent = 'Not evaluated'; b.style.color = 'var(--mut)'; } }, 450);
 }
 function twRlRun(action, target){
   if(!TW_CFG){ return; }
-  var btns = [$('twRlEasyBtn'), $('twRlAutoBtn'), $('twRlHardBtn')];
+  var btns = [$('twRlMeasureBtn'), $('twRlEasyBtn'), $('twRlAutoBtn'), $('twRlHardBtn')];
   var msg = $('twRlMsg');
   btns.forEach(function(b){ if(b) b.disabled = true; });
-  if(msg) msg.textContent = action === 'auto' ? ('Optimizing RL parameters for ' + (target || 'sweet_spot').replace('_', ' ').toUpperCase() + '…') : 'Simulating Random, Greedy & Q-Learning RL agents…';
+  if(msg) msg.textContent = 'Playing the level…';
   api('/api/tweak/rl-balance', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: twCollectConfig(), action: action, target: target || 'sweet_spot' })
   }).then(function(r){
     btns.forEach(function(b){ if(b) b.disabled = false; });
-    if(!r.ok){ if(msg) msg.textContent = 'RL Error: ' + (r.error || 'failed'); return; }
+    if(!r.ok){ if(msg) msg.textContent = 'Error: ' + (r.error || 'failed'); return; }
     TW_RL_LAST = r;
     if(r.recommended_params){
       Object.keys(r.recommended_params).forEach(function(k){
@@ -1253,14 +1286,14 @@ function twRlRun(action, target){
     if($('twRlRand')) $('twRlRand').textContent = r.random_win_pct + '%';
     if($('twRlQ')) $('twRlQ').textContent = r.rl_win_pct + '%';
     if($('twRlDur')) $('twRlDur').textContent = r.avg_duration_s + 's';
-    if($('twRlGap')) $('twRlGap').textContent = '+' + r.skill_gap + '%';
+    if($('twRlGap')) $('twRlGap').textContent = r.moves != null ? r.moves : '—';
     if($('twRlBars')) $('twRlBars').style.display = 'block';
     if($('twRlBarQ')) $('twRlBarQ').style.width = Math.min(100, r.rl_win_pct) + '%';
     if($('twRlBarR')) $('twRlBarR').style.width = Math.min(100, r.random_win_pct) + '%';
     if(msg) msg.textContent = (r.engine ? '[' + r.engine + '] ' : '') + v.summary;
   }).catch(function(e){
     btns.forEach(function(b){ if(b) b.disabled = false; });
-    if(msg) msg.textContent = 'RL Error: ' + e;
+    if(msg) msg.textContent = 'Error: ' + e;
   });
 }
 function twSave(asNew){

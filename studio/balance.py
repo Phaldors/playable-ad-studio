@@ -1,10 +1,13 @@
 """Difficulty estimate and target presets for the Tweaker's balance panel.
 
 A game folder may ship `rl_balance.py` with `evaluate_balance(params, action, target)` (a real simulator); it is used when present.
-Every other game gets a formula-based estimate from its parameters: a quick guide for the designer, not a measurement."""
+The games `studio.difficulty` has a bot for are measured by playing the built ad on its own level.
+Every other game gets a formula-based estimate from its parameters: a quick guide for the designer, not a measurement, and it is labelled so."""
 from __future__ import annotations
 
 import importlib
+
+from . import difficulty
 
 PRESETS = {
     "match3": {
@@ -69,7 +72,7 @@ def _estimate(module: str, params: dict) -> dict:
     trained_win = round(max(random_win + 10.0, min(99.0, 118.0 - pressure * 36.0)), 1)
     seconds = round(max(8.0, min(30.0, 8.5 + pressure * 10.5)), 1)
     return {
-        "engine": "Universal RL Policy Estimator",
+        "engine": "Formula estimate, not played",
         "random_win_pct": random_win,
         "greedy_win_pct": round((random_win + trained_win) / 2, 1),
         "rl_win_pct": trained_win,
@@ -93,14 +96,25 @@ def evaluate(config: dict, action: str = "eval", target: str = "sweet_spot") -> 
     module = str(config.get("module") or "")
     params = dict(config.get("params") or {})
     simulator = _game_simulator(module)
-    if simulator is not None:
+    if simulator is not None and module not in difficulty.GAMES:
         result = simulator.evaluate_balance(params, action=action, target=target)
         result["ok"] = True
         result["verdict"] = verdict(result["random_win_pct"], result["rl_win_pct"], result["avg_duration_s"])
         return result
     recommended = None
     preset = PRESETS.get(module, {}).get(target) if action == "auto" else None
-    if preset:
+    if action == "auto" and simulator is not None:                           # the game ships its own measured presets
+        recommended = simulator.evaluate_balance(params, action=action, target=target).get("recommended_params")
+        params = {**params, **(recommended or {})}
+    elif preset:
         recommended = {k: v for k, v in preset.items() if k in params}     # only knobs this config already has
         params = {**params, **recommended}
+    if module in difficulty.GAMES:
+        try:
+            r = difficulty.measure({**config, "params": params})
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "error": f"playing the level failed: {str(e)[:160]}"}
+        return {"ok": True, "engine": f"Played on this level, {r['runs']} casual games", "random_win_pct": r["casual_win_pct"],
+                "rl_win_pct": 100.0 if r["careful_won"] else 0.0, "avg_duration_s": r["seconds"], "moves": r["careful_moves"],
+                "verdict": r["verdict"], "recommended_params": recommended}
     return {"ok": True, **_estimate(module, params), "recommended_params": recommended}
