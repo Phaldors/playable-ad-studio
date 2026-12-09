@@ -12,7 +12,7 @@ LABELS = {
     "G1_boyut": "File size", "G2s_harici_kaynak_yok": "No external resources", "G2d_harici_istek_yok": "No external requests", "G3s_mraid_open": "MRAID store call present",
     "G3s_ready_bekliyor": "Waits for MRAID ready", "G3d_cta_open": "CTA opens the store", "G4_yukleniyor_hatasiz": "Loads without errors", "G5_cta_cerceve_icinde": "CTA inside the frame",
     "G6_kontrast": "CTA contrast", "G7_boyut": "CTA size", "G8_ortulu_degil": "CTA not covered", "G10_ilk_dokunus": "First tap stays in the ad", "G12_ses_ilk_etkilesimde_sessiz": "Silent until first touch",
-    "G13_webgl_yedek": "WebGL fallback", "G14_yuklenme_suresi": "Load time", "Gp_oynanabilir": "Playable: reacts to touch", "info_G18_metin_tasmiyor": "Text fits",
+    "G13_webgl_yedek": "WebGL fallback", "G14_yuklenme_suresi": "Load time", "Gp_oynanabilir": "Playable: reacts to touch", "G21_tahta_gorunur": "Board visible", "G22_hud_gorunur": "HUD visible", "G23_tahta_ortulu_degil": "Board not covered", "G24_ham_metin_yok": "No raw debug text", "info_G18_metin_tasmiyor": "Text fits",
     "info_G19_viewports": "Other screen sizes", "info_G20_renk_koru": "Colour-blind check", "info_G3d_tek_cagri": "Single store call", "info_G6_siki_3to1": "Strict 3:1 contrast",
 }
 

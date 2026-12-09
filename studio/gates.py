@@ -117,6 +117,31 @@ def static_gates(html):
     return g
 
 
+INSIDE_MIN = 0.9                       # share of the board / HUD box that must lie on the screen
+RAW_WORDS = r"(undefined|NaN|null|\[object Object\])"
+
+
+def play_area_gates(page):
+    """G21 board visible and on screen, G22 HUD on screen, G23 nothing covers the middle of the board, G24 no raw debug word (undefined, NaN, null, [object Object]) in the visible text."""
+    m = page.evaluate("""([raw]) => {
+      const vw = innerWidth, vh = innerHeight;
+      const info = (e) => { if (!e) return null; const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+        const w = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)), h = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+        return { shown: s.display !== 'none', vis: s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity) > 0, frac: r.width * r.height > 0 ? (w * h) / (r.width * r.height) : 0 }; };
+      const f = document.getElementById('field'), hud = document.getElementById('hud');
+      let own = true;
+      if (f) { const r = f.getBoundingClientRect(); const t = document.elementFromPoint(Math.min(Math.max(r.left + r.width / 2, 0), vw - 1), Math.min(Math.max(r.top + r.height / 2, 0), vh - 1)); own = !!t && (t === f || f.contains(t)); }
+      const hit = (document.body.innerText || '').match(new RegExp('(^|[^A-Za-z0-9_])' + raw + '($|[^A-Za-z0-9_])'));
+      return { field: info(f), hud: info(hud), own, raw: hit ? hit[2] : null }; }""", [RAW_WORDS])
+    res = {}
+    f, h = m["field"], m["hud"]
+    res["G21_tahta_gorunur"] = (True, "#field yok") if not f else (f["vis"] and f["frac"] >= INSIDE_MIN, f"görünür={f['vis']}, ekranda=%{f['frac'] * 100:.0f}")
+    res["G22_hud_gorunur"] = (True, "#hud yok ya da bilerek gizli") if not h or not h["shown"] else (h["vis"] and h["frac"] >= INSIDE_MIN, f"görünür={h['vis']}, ekranda=%{h['frac'] * 100:.0f}")
+    res["G23_tahta_ortulu_degil"] = (m["own"], "tahtanın ortası başka bir öğenin altında" if not m["own"] else "")
+    res["G24_ham_metin_yok"] = (not m["raw"], f"görünen metinde '{m['raw']}'" if m["raw"] else "")
+    return res
+
+
 def dynamic_gates(page_factory, html_path, orient):
     vw, vh = VIEWPORTS[orient]
     res = {}
@@ -129,6 +154,10 @@ def dynamic_gates(page_factory, html_path, orient):
         res["G4_yukleniyor_hatasiz"] = (not errors, "; ".join(errors[:2]))
         res["G14_yuklenme_suresi"] = (load_ms <= 3000, f"{load_ms} ms")
         res["G2d_harici_istek_yok"] = (not blocked, f"{len(blocked)} engellenen istek: {blocked[:2]}" if blocked else "")
+
+        # G21-G24 (added 2026-12-10, experiment 013): faults the CTA gates do not look at. Thresholds come from the 216 real variants in runs/ (field and HUD were always 100% inside the screen;
+        # a HUD that is display:none by design is skipped). A page without #field or #hud (hand-written or older ads) passes these gates: there is nothing to measure.
+        res.update(play_area_gates(page))
 
         box = page.evaluate("""() => { const e=document.getElementById('cta'); if(!e) return null;
             const r=e.getBoundingClientRect(), s=getComputedStyle(e);
