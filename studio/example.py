@@ -44,7 +44,7 @@ EXAMPLES = {
     "match3": {
         "module": "match3", "scene": "candy", "seed": 4, "music": "royal_harp", "theme": _THEME,
         "texts": {"title": "Gem Match", "hook": "Swap to match 3!", "win": "Sweet combo!", "cta": "PLAY FREE"},
-        "params": {"kinds": ["🔴", "🔵", "🟢", "🟡"], "moves": 10, "goal": 300, "ice": 7, "boosters": True},
+        "params": {"kinds": ["🔴", "🔵", "🟢", "🟡"], "moves": 10, "goal": 300, "ice": 7, "boosters": True, "intro": 1},
         "difficulty": [],
     },
     "bottle_sort": {

@@ -254,6 +254,7 @@ class Match3Params(BaseModel):
     size: int = Field(default=5, ge=5, le=6)        # grid size (5x5 or 6x6)
     crates: int = Field(default=0, ge=0, le=8)      # double-layered wooden chest obstacle (breaks in 2 hits)
     boosters: bool = True                           # 4-tuple = row/column, 5-tuple = color bomb, L/T = 3x3 bomb
+    intro: int = Field(default=0, ge=0, le=1)       # 1 = the ad plays the first match itself (no move used)
     _k = field_validator("kinds")(lambda cls, v: _check_emojis(v))
 
     @model_validator(mode="after")

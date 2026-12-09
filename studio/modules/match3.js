@@ -304,6 +304,13 @@
       Art.lose(msg);
     }
   }
+  function shatter(at){   // the ice breaks into flying shards
+    for(var i = 0; i < 7; i++){ (function(i){ var d = document.createElement("div"), a = i / 7 * 6.283 + 0.4, w = s * (0.16 + (i % 3) * 0.07); d.className = "m3-shard";
+      d.style.cssText = "left:" + (at.x - w / 2) + "px;top:" + (at.y - w / 2) + "px;width:" + w + "px;height:" + w + "px;clip-path:polygon(50% 0,100% " + (55 + i * 6) + "%,8% 100%)";
+      document.body.appendChild(d); void d.offsetWidth;
+      d.style.transform = "translate(" + Math.cos(a) * s * 0.85 + "px," + (Math.sin(a) * s * 0.7 + s * 0.35) + "px) rotate(" + (i % 2 ? 220 : -190) + "deg)"; d.style.opacity = "0";
+      setTimeout(function(){ if(d.parentNode){ d.parentNode.removeChild(d); } }, 520); })(i); }
+  }
   function resolve(sw){
     var m = matches(), forced = sw ? sw.forced : [], combo = sw ? sw.combo : null;
     if(!m.length && !forced.length){ busy = false; if(!hasMove() && !over){ recolor(); } finish(); return; }
@@ -349,7 +356,7 @@
       if(ice[key(c)]){
         var e = ice[key(c)]; delete ice[key(c)]; iceLeft--; score += 20; brokenIce.push(c);
         e.classList.add("off"); setTimeout(function(){ if(e.parentNode){ e.parentNode.removeChild(e); } }, 350);
-        var pi = Art.at(c.el); Art.burst(pi.x, pi.y, { colors: ["#bfe9ff", "#ffffff", "#7fd0ff"], count: 8, size: 3, ring: s * 0.4, speed: 150 });
+        var pi = Art.at(c.el); Art.burst(pi.x, pi.y, { colors: ["#bfe9ff", "#ffffff", "#7fd0ff"], count: 8, size: 3, ring: s * 0.4, speed: 150 }); shatter(pi);
       }
     });
     hud();
@@ -422,7 +429,7 @@
     if(ba === "bomb" && bb === "bomb"){ return { kind: "bomb+bomb", at: b }; }
     return null;
   }
-  function doSwap(a, b){
+  function doSwap(a, b, free){
     if(a.crate || b.crate){ return; }
     busy = true; chain = 0; Sound.play("whoosh");
     swapCells(a, b);
@@ -436,7 +443,7 @@
         }
         if(a.b){ forced.push(a); } if(b.b){ forced.push(b); }
       }
-      if(matches().length || forced.length){ moves--; hud(); resolve({ a: a, b: b, forced: forced, combo: combo }); }
+      if(matches().length || forced.length){ if(!free){ moves--; } hud(); resolve({ a: a, b: b, forced: forced, combo: combo }); }
       else { Sound.play("error"); swapCells(a, b); setTimeout(function(){ busy = false; }, 230); }
     }, 230);
   }
@@ -520,6 +527,13 @@
     return best;
   }
 
+  // ---- opening move: the ad plays the prepared 4-match itself (costs no move); a faster player cancels it
+  var opening = null;
+  function cancelOpening(){ if(opening){ clearTimeout(opening); opening = null; } }
+  if(P.intro){
+    field.addEventListener("pointerdown", cancelOpening, true); field.addEventListener("click", cancelOpening, true);
+    opening = setTimeout(function(){ opening = null; var m = bestMove(); if(m && !busy && !over){ doSwap(m.a, m.b, true); } }, 700);
+  }
   window.__ad = {
     size: N,
     kinds: function(){ return grid.map(function(row){ return row.map(function(c){ return c.k; }); }); },

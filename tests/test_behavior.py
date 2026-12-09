@@ -374,6 +374,14 @@ def test_bottle_sort_generated_puzzles_are_solvable_and_deterministic(browser, t
         assert seen[0] == seen[1], "aynı tohum farklı puzzle üretti"
 
 
+def test_match3_opening_match_costs_no_move_and_leaves_a_special_gem(open_ad):
+    page, errors, _ = open_ad("match3")
+    page.wait_for_timeout(3200)
+    assert page.evaluate("window.__ad.moves()") == 10 and page.evaluate("window.__ad.score()") > 0
+    assert page.evaluate("window.__ad.boosters().length") >= 1 and page.evaluate("Sound.count()") == 0
+    assert not errors, errors
+
+
 def test_block_blast_opening_move_is_a_demo_and_the_players_first_line_is_still_waiting(open_ad):
     page, errors, _ = open_ad("block_blast")
     before = page.evaluate("window.__ad.grid()")

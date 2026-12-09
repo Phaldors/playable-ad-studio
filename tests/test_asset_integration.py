@@ -228,7 +228,9 @@ def test_match3_pack_tiles_are_clickable(browser, tmp_path):
     pid = full_pack()
     page, errs, _ = open_page(browser, tmp_path, cfg_for("match3", pid), "m3")
     assert page.evaluate("[...document.querySelectorAll('.tile')].every(t => getComputedStyle(t).pointerEvents !== 'none')") and not errs
+    page.wait_for_timeout(3000)   # the example config plays its opening match first; taps are ignored while it runs
     page.evaluate("document.querySelector('.tile').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}))")
-    page.mouse.click(60, 330); page.wait_for_timeout(300)
+    at = page.evaluate("window.__ad.rect(1, 1)")   # not the tile that just got the synthetic pointerdown: that one would read the move as a swipe
+    page.mouse.click(at["x"], at["y"]); page.wait_for_timeout(300)
     assert page.evaluate("document.querySelectorAll('.tile.sel').length") >= 1
     page.context.close()
