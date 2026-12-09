@@ -222,6 +222,18 @@ def test_match3_score_popup_stays_below_the_praise_band(browser):
     pg.close()
 
 
+def test_match3_praise_is_drawn_below_the_hint_bubble(browser):
+    """The hint bubble can reach into the top of the field, and "Amazing!" drawn over it read as one garbled word. The praise now starts 58 px under the top of the field."""
+    pg = _page(browser, module="match3")
+    pg.evaluate("window.__y = []; var o = Art.text; Art.text = function(x, y, t, c, s, tag){ if(tag === 'praise'){ window.__y.push(y); } return o.apply(this, arguments); }")
+    pg.evaluate("Juice.say('Amazing!', 34, 4)")
+    y = pg.evaluate("window.__y[0]")
+    top = pg.evaluate("document.getElementById('field').getBoundingClientRect().top")
+    bubble = pg.evaluate("document.getElementById('hook').getBoundingClientRect().bottom")
+    assert abs(y - (top + 58)) < 0.5 and y - 17 >= bubble
+    pg.close()
+
+
 def test_lite_mode_switches_on_with_a_query_and_cuts_particles(browser, tmp_path):
     cfg, _ = validate_config(copy.deepcopy(EXAMPLES["match3"]))[:2]
     f = tmp_path / "p.html"

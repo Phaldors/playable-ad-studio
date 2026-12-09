@@ -907,7 +907,7 @@ var Juice = (function(){
   var sayAt = 0, sayN = 0;
   /* One praise at a time, in a fixed band at the top of the field (the game's own "+N" popups stay below it, see match3). A new praise within 0.8 s only replaces the one on screen when it has a higher priority; before, up to four stacked on top of each other and overlapped the score popups. */
   function say(txt, size, prio){ if(!praiseOn || !window.Art){ return; } prio = prio || 1; var now = Date.now(); if(now - sayAt < 800 && prio <= sayN){ return; } sayAt = now; sayN = prio;
-    var f = document.getElementById('field'), r = f ? f.getBoundingClientRect() : { left: 0, top: innerHeight * 0.3, width: innerWidth }; Art.text(r.left + r.width / 2, r.top + 30, txt, '#ffe066', size || 30, 'praise'); }
+    var f = document.getElementById('field'), r = f ? f.getBoundingClientRect() : { left: 0, top: innerHeight * 0.3, width: innerWidth }; var dy = f ? +f.getAttribute('data-praise-top') || 30 : 30; Art.text(r.left + r.width / 2, r.top + dy, txt, '#ffe066', size || 30, 'praise'); }
   function onScore(n){
     if(last == null){ last = n; return; }
     if(n > last){ buzz(10); earn(n - last);
@@ -1428,7 +1428,7 @@ window.AD.onReady(function(){
 (function(){
   var cfg = JSON.parse(document.getElementById("ad-config").textContent);
   var P = cfg.params, N = P.size || 5, KN = P.kinds.length;
-  var field = document.getElementById("field"), scoreEl = document.getElementById("score"), hookEl = document.getElementById("hook");
+  var field = document.getElementById("field"), scoreEl = document.getElementById("score"), hookEl = document.getElementById("hook"); field.setAttribute("data-praise-top", "58");
   document.getElementById("title").textContent = cfg.texts.title;
   hookEl.textContent = cfg.texts.hook;
   var cta = document.getElementById("cta"); cta.textContent = cfg.texts.cta;
@@ -1801,7 +1801,7 @@ window.AD.onReady(function(){
     if(combo || out.length >= 4 || chain >= 2){
       var q0 = Art.at(gone.length ? gone[0].el : out[0].el);
       var fr = field.getBoundingClientRect();                  // the praise sits in the top band of the field; the "+N" popup is kept below it
-      Art.text(q0.x, Math.max(q0.y - 10, fr.top + 84), "+" + gained, "#ffe066", combo ? 26 : 22, "gain");
+      Art.text(q0.x, Math.max(q0.y - 10, fr.top + 112), "+" + gained, "#ffe066", combo ? 26 : 22, "gain");
     }
     if(window.Juice){
       var big = !!combo || Object.keys(made).length > 0 || forced.length > 0;

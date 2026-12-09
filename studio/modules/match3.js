@@ -1,7 +1,7 @@
 (function(){
   var cfg = JSON.parse(document.getElementById("ad-config").textContent);
   var P = cfg.params, N = P.size || 5, KN = P.kinds.length;
-  var field = document.getElementById("field"), scoreEl = document.getElementById("score"), hookEl = document.getElementById("hook");
+  var field = document.getElementById("field"), scoreEl = document.getElementById("score"), hookEl = document.getElementById("hook"); field.setAttribute("data-praise-top", "58");
   document.getElementById("title").textContent = cfg.texts.title;
   hookEl.textContent = cfg.texts.hook;
   var cta = document.getElementById("cta"); cta.textContent = cfg.texts.cta;
@@ -374,7 +374,7 @@
     if(combo || out.length >= 4 || chain >= 2){
       var q0 = Art.at(gone.length ? gone[0].el : out[0].el);
       var fr = field.getBoundingClientRect();                  // the praise sits in the top band of the field; the "+N" popup is kept below it
-      Art.text(q0.x, Math.max(q0.y - 10, fr.top + 84), "+" + gained, "#ffe066", combo ? 26 : 22, "gain");
+      Art.text(q0.x, Math.max(q0.y - 10, fr.top + 112), "+" + gained, "#ffe066", combo ? 26 : 22, "gain");
     }
     if(window.Juice){
       var big = !!combo || Object.keys(made).length > 0 || forced.length > 0;
