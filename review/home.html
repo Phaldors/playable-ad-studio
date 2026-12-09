@@ -45,10 +45,12 @@
     <h3 data-i="tpl_base"></h3>
     <div class="row3"><div><label data-i="tpl_title"></label><input id="tpl_title" maxlength="40" oninput="tplChanged()"></div><div><label data-i="cta_l"></label><input id="tpl_cta" maxlength="20" oninput="tplChanged()"></div><div><label data-i="f_lang"></label><select id="tpl_lang" onchange="tplLangChanged()"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="de">Deutsch</option></select></div></div>
     <div class="row2" style="margin-top:6px"><div><label data-i="tpl_hook"></label><input id="tpl_hook" maxlength="60" oninput="tplChanged()"></div><div><label data-i="tpl_win"></label><input id="tpl_win" maxlength="40" oninput="tplChanged()"></div></div>
+    <details class="more"><summary data-i="tpl_more_set"></summary>
     <div style="margin-top:6px"><label data-i="store_l"></label><input id="tpl_store" maxlength="280" oninput="tplChanged()" placeholder="https://apps.apple.com/app/id…"></div>
     <div class="tpl-brand"><label class="check" style="margin:8px 0 4px"><input type="checkbox" id="tpl_brand" onchange="tplBrand()"><span data-i="tplbk"></span></label>
       <div id="tplBrandPick" style="display:none"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><label class="tpl-bk">Primary <input type="color" id="tpl_bk_pri" value="#1b2a49" onchange="tplBrand()"></label><label class="tpl-bk">Accent <input type="color" id="tpl_bk_acc" value="#ffb703" onchange="tplBrand()"></label><label class="tpl-bk">CTA <input type="color" id="tpl_bk_cta" value="#2ecc71" onchange="tplBrand()"></label></div>
       <p class="s" id="tplBrandNote" style="margin:6px 0 0"></p></div></div>
+    </details>
     </div><div class="tpl-right">
     <h3 data-i="tpl_matrix"></h3>
     <p class="s" data-i="tpl_matrix_s"></p>

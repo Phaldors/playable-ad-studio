@@ -55,6 +55,9 @@ _MANAGER = None
 _MLOCK = threading.Lock()
 
 
+DEVELOPED_PRESETS = ("Magic Sort", "Gem Rush", "Merge Garden", "Block Blast")
+
+
 def options():
     """Menu options. Module list comes from the registration system (newly added modules are visible automatically); static backup outside venv."""
     try:
@@ -364,6 +367,7 @@ class H(PackRoutes, BaseHTTPRequestHandler):
         local = HERE / "presets.local.json"
         if local.exists():
             items = items + json.loads(local.read_text())
+        items = [i for i in items if i.get("name_en", "").startswith(DEVELOPED_PRESETS)]   # frozen games' presets stay in the files, not in the list
         self._send(200, items)
 
     def _template_pools(self):

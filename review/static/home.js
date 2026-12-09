@@ -42,7 +42,7 @@ var I = {
  nojobs:['No jobs yet. Start one from the "Create" tab.','Henüz iş yok. "Üret" sekmesinden başlat.'], noruns:['No productions yet.','Henüz üretim yok.'],
  passed:['{2} of {1} reviewed','{1} varyanttan {2} tanesi incelendi'], gatesok:['gates ✓','kapı ✓'], mode_tpl:['From a template','Şablondan'], mode_brief:['From a brief','Brief\'ten'],
  tpl_intro:['Pick a template that fits the game, set a few fields, choose what should change, and get many variants checked by the gates. No brief and no local model needed.','Oyuna uyan bir şablon seç, birkaç alan doldur, nelerin değişeceğini seç; kapılardan geçmiş çok sayıda varyant al. Brief ve yerel model gerekmez.'],
- tpl_pick:['1. Template','1. Şablon'], tpl_base:['2. Base settings','2. Temel ayarlar'], tpl_title:['Title','Başlık'], tpl_hook:['Hook','Hook'], tpl_win:['Win text','Kazanma metni'],
+ tpl_pick:['1. Template','1. Şablon'], tpl_base:['2. Base settings','2. Temel ayarlar'], tpl_more_set:['More settings (store link, brand colours)','Daha fazla ayar (mağaza bağlantısı, marka renkleri)'], tpl_more_ax:['More options (scene, character)','Daha fazla seçenek (sahne, karakter)'], tpl_title:['Title','Başlık'], tpl_hook:['Hook','Hook'], tpl_win:['Win text','Kazanma metni'],
  tpl_matrix:['3. What should change','3. Neler değişsin'], tpl_matrix_s:['Each axis you switch on multiplies the variants (for example 3 hooks x 2 CTAs x 3 palettes = 18). The base settings above are always variant v00.','Açtığın her eksen varyant sayısını çarpar (örnek: 3 hook x 2 CTA x 3 palet = 18). Yukarıdaki temel ayarlar her zaman v00 olur.'],
  tpl_vary:['Vary','Değiştir'], tpl_builtin:['Use built-in set','Hazır seti kullan'], tpl_lines:['One value per line','Her satıra bir değer'],
  appr_btn:['Export approved ({0})','Onaylıları indir ({0})'], appr_tip:['One zip: every approved variant for all six ad networks, with a report','Tek zip: onaylanan her varyant, altı reklam ağı için, raporla birlikte'], appr_none:['Approve at least one variant first','Önce en az bir varyantı onayla'],
@@ -403,7 +403,8 @@ function tplRelabel(){
 }
 function tplBuildAxes(){
   var P = TPL.pools || {};
-  $('tplAxes').innerHTML = TPL_AXES.map(function(ax){
+  var RARE = { scene: 1, character: 1 };
+  var axHtml = function(ax){
     var body = '';
     if(ax === 'hook' || ax === 'cta'){
       body = '<textarea id="ax_v_' + ax + '" oninput="tplChanged()" aria-label="' + esc(t('ax_' + ax)) + '" placeholder="' + esc(t('tpl_lines')) + '"></textarea>';
@@ -415,7 +416,8 @@ function tplBuildAxes(){
       }).join('') + '</div>';
     }
     return '<div class="tpl-axis off" id="ax_' + ax + '"><div class="tpl-axis-h"><label><input type="checkbox" id="ax_on_' + ax + '" onchange="tplAxisOn(\'' + ax + '\')"> ' + esc(t('tpl_vary')) + ': ' + esc(t('ax_' + ax)) + '</label><button type="button" class="sec sm" onclick="tplBuiltin(\'' + ax + '\')">' + esc(t('tpl_builtin')) + '</button></div><div class="tpl-body">' + body + '</div></div>';
-  }).join('');
+  };
+  $('tplAxes').innerHTML = TPL_AXES.filter(function(ax){ return !RARE[ax]; }).map(axHtml).join('') + '<details class="more"><summary>' + esc(t('tpl_more_ax')) + '</summary>' + TPL_AXES.filter(function(ax){ return RARE[ax]; }).map(axHtml).join('') + '</details>';
   if($('tpl_brand') && $('tpl_brand').checked){ var pal = $('ax_on_palette'); if(pal){ pal.disabled = true; } }
 }
 function tplAxisOn(ax){ $('ax_' + ax).classList.toggle('off', !$('ax_on_' + ax).checked); tplChanged(); }
@@ -464,10 +466,10 @@ function tplPlan(){
   });
 }
 function loadSample(){
-  var spec = { module: 'tap_score', base: { title: 'Sample · Pop Party', language: LANG === 'tr' ? 'tr' : 'en' }, matrix: { palette: [0, 1, 2], style: ['polished', 'jelly'] }, limit: 6 };
+  var spec = { module: 'match3', base: { title: 'Sample · Royal Jewels', language: LANG === 'tr' ? 'tr' : 'en' }, matrix: { palette: [0, 1, 2], style: ['polished', 'jelly'] }, limit: 6 };
   api('/api/template-run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ spec: spec, options: { gates: true } }) }).then(function(r){
     if(!r.ok){ alert(r.error || t('es_sample_err')); return; }
-    startLoading(r.id, { game_name: spec.base.title, genre: 'tap_score', preferred_module: 'tap_score' });
+    startLoading(r.id, { game_name: spec.base.title, genre: 'match3', preferred_module: 'match3' });
   }).catch(function(){ alert(t('es_sample_err')); });
 }
 function tplGenerate(){

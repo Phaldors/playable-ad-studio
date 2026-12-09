@@ -67,7 +67,7 @@ def test_pages_and_static_endpoints(app):
     assert set(o) == {"module", "visual_styles", "style", "scene", "font", "character"}
     assert [m["id"] for m in o["module"]] == ["match3", "bottle_sort", "block_blast", "cannon_smash", "merge_up"] and all(m["mechanic"] for m in o["module"])   # from the registry: tag + default mechanic
     assert len(o["visual_styles"]) >= 6 and all(v["words"] and "locks" in v for v in o["visual_styles"])
-    assert len(get(base + "/api/presets")) >= 12                                              # built-in examples; local plugin modules may increase the count
+    assert [x["name_en"].split(" (")[0] for x in get(base + "/api/presets")][:4] == ["Magic Sort", "Gem Rush", "Merge Garden", "Block Blast"]   # only the developed games are offered
     s = get(base + "/api/status")
     assert {"ollama", "need", "running", "queued"} <= set(s)
 
