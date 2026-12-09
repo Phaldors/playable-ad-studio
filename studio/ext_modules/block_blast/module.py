@@ -9,6 +9,7 @@ class Params(BaseModel):
     goal_lines: int = Field(ge=2, le=6)                      # number of lines to clear
     prefill: float = Field(ge=0.05, le=0.4)                  # initial full cell ratio (high = harder)
     slack: int = Field(ge=1, le=8)                           # extra piece above the required number of pieces for the smart bot (lower = harder)
+    intro: int = Field(default=0, ge=0, le=1)                # 1 = the ad first drops one piece by itself and clears a row (not scored)
 
 
 def validate(params: dict, difficulty: list) -> None:
@@ -54,7 +55,7 @@ SPEC = ModuleSpec(
         "module": "block_blast", "seed": 2, "style": "chunky", "font": "chunky", "scene": "castle", "character": "none", "sound": True,
         "theme": {"bg": "#1a1b3a", "fg": "#ffffff", "accent": "#7b5cff", "cta_bg": "#ffd23f", "cta_fg": "#241500"},
         "texts": {"title": "Block Blast", "hook": "Fill the lines!", "win": "Boom! Cleared!", "cta": "PLAY FREE"},
-        "params": {"size": 7, "goal_lines": 4, "prefill": 0.28, "slack": 3},
+        "params": {"size": 7, "goal_lines": 4, "prefill": 0.28, "slack": 3, "intro": 1},
         "difficulty": [],
     },
 )

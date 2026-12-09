@@ -374,6 +374,19 @@ def test_bottle_sort_generated_puzzles_are_solvable_and_deterministic(browser, t
         assert seen[0] == seen[1], "aynı tohum farklı puzzle üretti"
 
 
+def test_block_blast_opening_move_is_a_demo_and_the_players_first_line_is_still_waiting(open_ad):
+    page, errors, _ = open_ad("block_blast")
+    before = page.evaluate("window.__ad.grid()")
+    page.wait_for_timeout(2000)
+    after = page.evaluate("window.__ad.grid()")
+    cleared_rows = [y for y, row in enumerate(after) if not any(row) and sum(map(bool, before[y])) == len(row) - 2]
+    assert len(cleared_rows) == 1 and page.evaluate("window.__ad.cleared()") == 0 and page.evaluate("Sound.count()") == 0
+    x, y = page.evaluate("window.__ad.firstMove()")
+    assert page.evaluate(f"window.__ad.place(0, {x}, {y})")
+    page.wait_for_timeout(700)
+    assert page.evaluate("window.__ad.cleared()") >= 1 and not errors, errors
+
+
 def test_bottle_sort_short_puzzle_opens_with_a_free_silent_pour(open_ad):
     page, errors, _ = open_ad("bottle_sort")
     before = page.evaluate("window.__ad.tubes()")

@@ -23,6 +23,10 @@
   for(var k = 0; k < gapLen; k++){ first.push([k, 0]); }
   function trayRoll(){ var t = []; for(var a = 0; a < 30; a++){ t = []; for(var i = 0; i < 3; i++){ t.push({ sh: SHAPES[Math.floor(rnd() * SHAPES.length)], col: 1 + Math.floor(rnd() * COLS.length), used: false }); } if(t.some(function(p){ return anyFit(p.sh); })){ break; } } return t; }
   var tray = trayRoll(); tray[0] = { sh: first, col: tray[0].col, used: false };
+  var introRow = -1, introAt = 0, introFill = [];
+  if(P.intro){ introRow = (gapRow + 1 + Math.floor(rnd() * (N - 1))) % N; introAt = (gapAt + 2 + Math.floor(rnd() * 2)) % (N - 1);
+    for(c = 0; c < N; c++){ grid[introRow][c] = 0; introFill.push(c === introAt || c === introAt + 1 ? 0 : 1 + Math.floor(rnd() * COLS.length)); }
+    for(c = 0; c < N; c++){ var below = 0; for(r = 0; r < N; r++){ if(r !== introRow && grid[r][c]){ below++; } } if(below === N - 1){ grid[(introRow + 2) % N === gapRow ? (introRow + 3) % N : (introRow + 2) % N][c] = 0; } } }
   // ---- difficulty: piece (placement) budget = number of pieces the smart bot reaches the target + slack. Random players mostly cannot reach it.
   function cloneG(g){ return g.map(function(row){ return row.slice(); }); }
   function simGame(policy){
@@ -50,9 +54,10 @@
   var cleared = 0, won = false, over = false, busy = false;
 
   var fw = field.clientWidth, fh = field.clientHeight, side = fw > fh * 1.25, gap = 3, topPad = side ? 4 : 40;
-  var trayH = side ? Math.max(120, fh - 8) : Math.min(fh * 0.23, 108), trayW = side ? Math.min(fw * 0.3, 186) : Math.min(fw - 16, 360);
+  var trayH = side ? Math.max(120, fh - 8) : Math.min(fh * 0.24, 124), trayW = side ? Math.min(fw * 0.3, 186) : Math.min(fw - 16, 360);
+  var perch = side && document.getElementById('mascot') ? 60 : 0; if(perch){ trayW = Math.min(trayW, 150); }   // landscape: the mascot stands left of the board
   var cell = Math.floor(side ? Math.min((fh - 10 - gap * (N + 1)) / N, (fw - trayW - 40 - gap * (N + 1)) / N) : Math.min((fw - 18 - gap * (N + 1)) / N, (fh - trayH - topPad - 22 - gap * (N + 1)) / N)), bw = N * cell + (N + 1) * gap;
-  var bLeft = side ? Math.max(6, (fw - bw - trayW - 24) / 2) : (fw - bw) / 2, bTop = side ? Math.max(4, (fh - bw) / 2) : topPad, trayLeft = side ? bLeft + bw + 22 : (fw - trayW) / 2;
+  var bLeft = side ? Math.max(6 + perch, (fw - bw - trayW - 24) / 2) : (fw - bw) / 2, bTop = side ? Math.max(4, (fh - bw) / 2) : topPad, trayLeft = side ? bLeft + bw + 22 : (fw - trayW) / 2;
   var bd = document.createElement('div'); bd.className = 'bb-board'; bd.style.cssText = 'left:' + (bLeft - 3) + 'px;top:' + (bTop - 3) + 'px;width:' + bw + 'px;height:' + bw + 'px'; field.appendChild(bd);
   var CELL = window.Assets && Assets.byTag('item', 'cell')[0], FRAME = window.Assets && Assets.byTag('item', 'frame')[0];   // package cell and frame visual
   if(CELL){ bd.classList.add('pkb'); bd.style.setProperty('--cell', 'url(' + CELL.src + ')'); }
@@ -97,18 +102,19 @@
     var s = document.createElement('div'); s.className = 'bb-slot' + (p.used ? ' used' : ''); s.style.cssText = side ? ('left:4px;width:' + (trayW - 8) + 'px;top:' + (i * trayH / 3 + 2) + 'px;height:' + (trayH / 3 - 4) + 'px') : ('left:' + (i * trayW / 3 + 4) + 'px;width:' + (trayW / 3 - 8) + 'px;height:' + (trayH - 4) + 'px;top:2px'); if(!p.used){ var dm = dims(p.sh), sw = side ? (trayW - 12) : (trayW / 3 - 12), sh2 = side ? (trayH / 3 - 8) : (trayH - 12), sz = Math.max(mini, Math.floor(Math.min((sw - 8) / dm[0], (sh2 - 8) / dm[1], cell))); s.innerHTML = pieceHtml(p, sz); (function(ix){ s.addEventListener('pointerdown', function(e){ startDrag(ix, e); }); })(i); } trayEl.appendChild(s); slots.push(s); }); }
   var drag = null;
   function startDrag(i, e){
-    if(busy || over || won || tray[i].used){ return; } e.preventDefault(); Sound.play('tap');
+    endIntro(); if(busy || over || won || tray[i].used){ return; } e.preventDefault(); Sound.play('tap');
     var p = tray[i], el = document.createElement('div'); el.className = 'bb-drag'; el.innerHTML = pieceHtml(p, cell); document.body.appendChild(el);
     drag = { i: i, el: el, dm: dims(p.sh) }; slots[i].classList.add('lift'); move(e);
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', drop, { once: true }); window.addEventListener('pointercancel', drop, { once: true });
   }
   function target(e){ var br = bd.getBoundingClientRect(), p = tray[drag.i], px = e.clientX - (drag.dm[0] * cell) / 2, py = e.clientY - drag.dm[1] * cell - (side ? 14 : 28);
     return { x: Math.round((px - br.left - gap) / (cell + gap)), y: Math.round((py - br.top - gap) / (cell + gap)), px: px, py: py, p: p }; }
-  function ghost(t){ for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ cells[r2][c2].classList.remove('pre'); } } if(fits(t.p.sh, t.x, t.y)){ t.p.sh.forEach(function(q){ cells[t.y + q[1]][t.x + q[0]].classList.add('pre'); }); } }
+  function ghost(t){ for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ cells[r2][c2].classList.remove('pre', 'will'); } } if(fits(t.p.sh, t.x, t.y)){
+    var h = cloneG(grid); t.p.sh.forEach(function(q){ cells[t.y + q[1]][t.x + q[0]].classList.add('pre'); h[t.y + q[1]][t.x + q[0]] = 1; });
+    var fl = fullLines(h); for(var i = 0; i < N; i++){ fl.rows.forEach(function(rr){ cells[rr][i].classList.add('will'); }); fl.cols.forEach(function(cc2){ cells[i][cc2].classList.add('will'); }); } } }
   function move(e){ if(!drag){ return; } var t = target(e); drag.el.style.left = t.px + 'px'; drag.el.style.top = t.py + 'px'; ghost(t); }
   function drop(e){
     window.removeEventListener('pointermove', move); if(!drag){ return; } var t = target(e), d = drag; drag = null; document.body.removeChild(d.el); ghost({ p: { sh: [] }, x: 0, y: 0 });
-    for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ cells[r2][c2].classList.remove('pre'); } }
     if(fits(t.p.sh, t.x, t.y)){ place(d.i, t.x, t.y); } else { slots[d.i].classList.remove('lift'); Sound.play('error'); Art.shake(slots[d.i]); }
   }
   function place(i, x, y){
@@ -128,8 +134,22 @@
       paint();
     }, n ? 380 : 120);
   }
+  // ---- opening move: a two-block piece drops into the prepared row and clears it. It is a demonstration: no score, no piece used.
+  var introEl = null, introDone = !P.intro, introTimers = [];
+  function endIntro(){ if(introDone){ return; } introDone = true; introTimers.forEach(clearTimeout); if(introEl && introEl.parentNode){ introEl.parentNode.removeChild(introEl); } for(var i = 0; i < N; i++){ grid[introRow][i] = 0; } paint(); }
+  function playIntro(){
+    if(introDone){ return; }
+    var piece = { sh: [[0, 0], [1, 0]], col: 3 }, to = cells[introRow][introAt].getBoundingClientRect(), from = trayEl.getBoundingClientRect();
+    introEl = document.createElement('div'); introEl.className = 'bb-drag bb-demo'; introEl.innerHTML = pieceHtml(piece, cell); introEl.style.left = (from.left + from.width / 2 - cell) + 'px'; introEl.style.top = (from.top + 8) + 'px'; document.body.appendChild(introEl);
+    void introEl.offsetWidth; introEl.style.left = to.left + 'px'; introEl.style.top = to.top + 'px';
+    introTimers.push(setTimeout(function(){ introEl.parentNode.removeChild(introEl); grid[introRow][introAt] = grid[introRow][introAt + 1] = piece.col; paint(); Sound.play('snap'); spawnBeam('h', introRow);
+      var q = Art.at(cells[introRow][Math.floor(N / 2)]); Art.burst(q.x, q.y, { colors: ['#ffffff', '#ffd23f', '#ff5d8f'], count: 24, size: 6, ring: cell * 2, flavor: true }); Sound.play('match'); Art.text(q.x, q.y - 12, 'Clear!', '#ffe066', 24); }, 520));
+    introTimers.push(setTimeout(endIntro, 700));
+  }
+  if(P.intro){ for(c = 0; c < N; c++){ grid[introRow][c] = introFill[c]; } }
   paint(); drawTray();
-  if(window.Juice){ Juice.hint(function(){ if(over || busy || won){ return null; } for(var i = 0; i < 3; i++){ if(!tray[i].used){ var at = anyFit(tray[i].sh); if(at){ if(i === 0 && cleared === 0){ at = [gapAt, gapRow]; } return { kind: 'drag', from: slots[i], to: cells[at[1]][at[0]] }; } } } return null; }); }
-  window.__ad = { stats: function(){ return { smart: smart, slack: slack, randomWin: rw, piecesLeft: piecesLeft }; }, size: N, cell: cell, pitch: cell + gap, setBoard: function(g, shapes){ grid = g.map(function(row){ return row.slice(); }); if(shapes){ tray = shapes.map(function(sh){ return { sh: sh, col: 1, used: false }; }); drawTray(); } paint(); }, grid: function(){ return grid.map(function(row){ return row.slice(); }); }, tray: function(){ return tray.map(function(p){ return { sh: p.sh, used: p.used }; }); }, place: function(i, x, y){ if(tray[i] && !tray[i].used && fits(tray[i].sh, x, y)){ place(i, x, y); return true; } return false; },
+  if(P.intro){ introTimers.push(setTimeout(playIntro, 700)); }
+  if(window.Juice){ Juice.hint(function(){ if(over || busy || won || !introDone){ return null; } for(var i = 0; i < 3; i++){ if(!tray[i].used){ var at = anyFit(tray[i].sh); if(at){ if(i === 0 && cleared === 0){ at = [gapAt, gapRow]; } return { kind: 'drag', from: slots[i], to: cells[at[1]][at[0]] }; } } } return null; }); }
+  window.__ad = { stats: function(){ return { smart: smart, slack: slack, randomWin: rw, piecesLeft: piecesLeft }; }, size: N, cell: cell, pitch: cell + gap, setBoard: function(g, shapes){ grid = g.map(function(row){ return row.slice(); }); if(shapes){ tray = shapes.map(function(sh){ return { sh: sh, col: 1, used: false }; }); drawTray(); } paint(); }, grid: function(){ return grid.map(function(row){ return row.slice(); }); }, tray: function(){ return tray.map(function(p){ return { sh: p.sh, used: p.used }; }); }, place: function(i, x, y){ endIntro(); if(tray[i] && !tray[i].used && fits(tray[i].sh, x, y)){ place(i, x, y); return true; } return false; },
     firstMove: function(){ return [gapAt, gapRow]; }, cleared: function(){ return cleared; }, solved: function(){ return won; }, over: function(){ return over; }, slotRect: function(i){ var q = Art.at(slots[i]); return { x: q.x, y: q.y }; }, cellRect: function(x, y){ var q = Art.at(cells[y][x]); return { x: q.x, y: q.y }; } };
 })();

@@ -1014,16 +1014,16 @@ function openTweaker(runId, vid){
 var TW_T = null;
 function twDeb(){ clearTimeout(TW_T); TW_T = setTimeout(twRender, 280); }
 var TW_BOUNDS = { size:[5,8], goal_lines:[2,6], prefill:[0.05,0.4], slack:[1,8], moves:[5,20], goal:[90,600], ice:[0,12], crates:[0,8], colors:[3,8], capacity:[3,5], empty:[1,3], target:[3,7], items:[4,14], level:[1,99], racks:[5,10], mystery:[0,12], goal_cash:[80,360], unlock_cost:[30,120], carry_cap:[3,8], speed:[1,3], time_limit_s:[15,45] };
-var TW_BOUNDS_MOD = { bottle_sort: { pours:[0,30], intro:[0,1] }, cannon_smash: { towers:[1,3], cols:[2,9], rows:[3,9], shots:[2,30], goal:[50,100], stone:[0,4], bars:[0,4], jars:[0,10], layout:[0,8], env:[0,1], intro:[0,1], cannon_turn:[0,7] } };   /* module-specific spacing: must not collide with 'goal' (score) in the shared table */
+var TW_BOUNDS_MOD = { block_blast: { intro:[0,1] }, bottle_sort: { pours:[0,30], intro:[0,1] }, cannon_smash: { towers:[1,3], cols:[2,9], rows:[3,9], shots:[2,30], goal:[50,100], stone:[0,4], bars:[0,4], jars:[0,10], layout:[0,8], env:[0,1], intro:[0,1], cannon_turn:[0,7] } };   /* module-specific spacing: must not collide with 'goal' (score) in the shared table */
 var TW_FIT = { cannon_smash: function(p){ var changed = false, cells = function(){ return p.towers * p.cols * p.rows; }, heavy = function(){ return p.stone * 2 + p.bars * 3 + p.jars; };
   while(p.towers * p.cols + p.towers - 1 > 14 && p.cols > 2){ p.cols--; changed = true; }
   ['jars', 'bars', 'stone'].forEach(function(k){ while(heavy() > cells() * 0.75 && p[k] > 0){ p[k]--; changed = true; } });
   return changed; } };   /* if extra is added, fit to board: excess is automatically reduced */
 var TW_ORIG_TEXTS = null, TW_ORIG_LANG = 'en';
 /* sliders whose numbers mean something else get the name next to the value */
-var TW_ADDED = { cannon_smash: { intro: 1, cannon_turn: 0 }, bottle_sort: { pours: 0, intro: 0 } };
+var TW_ADDED = { cannon_smash: { intro: 1, cannon_turn: 0 }, bottle_sort: { pours: 0, intro: 0 }, block_blast: { intro: 0 } };
 var TW_OWN_ART = { cannon_smash: 1 };   // games whose pack holds scene art, not a mascot
-var TW_NAMES = { bottle_sort: { intro: ['off', 'on'] }, cannon_smash: { layout: ['auto', 'full towers', 'columns', 'bridge', 'pyramid', 'wall', 'cans', 'castle', 'rings'], env: ['meadow', 'snow'], intro: ['off', 'on'], cannon_turn: ['0°', '45°', '90°', '135°', '180°', '225°', '270°', '315°'] } };
+var TW_NAMES = { bottle_sort: { intro: ['off', 'on'] }, block_blast: { intro: ['off', 'on'] }, cannon_smash: { layout: ['auto', 'full towers', 'columns', 'bridge', 'pyramid', 'wall', 'cans', 'castle', 'rings'], env: ['meadow', 'snow'], intro: ['off', 'on'], cannon_turn: ['0°', '45°', '90°', '135°', '180°', '225°', '270°', '315°'] } };
 function twValName(module, k, v){ var n = (TW_NAMES[module] || {})[k]; return n && n[v] !== undefined ? v + ' · ' + n[v] : String(v); }
 /* Replaceable art of a game (pictures and 3D models), one tile each. The first change copies the pack, so other variants keep theirs. */
 function twSlots(){

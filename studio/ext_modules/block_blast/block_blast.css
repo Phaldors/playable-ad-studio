@@ -7,6 +7,8 @@ body.st-chunky .bb-board{background:rgba(20,24,52,.82);border:4px solid #0c0c1e;
 .bb-c.on{border:1.5px solid rgba(16,12,36,.42)}
 .bb-c.on::after,.bb-pc i::after{content:"";position:absolute;inset:15%;border-radius:18%;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 55%,rgba(0,0,0,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.45);pointer-events:none}
 .bb-c.pre{background:rgba(255,255,255,.36);box-shadow:inset 0 0 0 2px #fff,0 0 8px rgba(255,255,255,.45)}
+body .bb-board .bb-c.will{box-shadow:0 0 0 2px #ffe066,0 0 12px 3px rgba(255,224,102,.9)!important;filter:brightness(1.35)!important;z-index:2}
+.bb-demo{transition:left .5s cubic-bezier(.3,.1,.3,1),top .5s cubic-bezier(.3,.1,.3,1)}
 .bb-tray{position:absolute;box-sizing:border-box;touch-action:none;border-radius:16px;background:linear-gradient(180deg,rgba(22,18,46,.72),rgba(14,11,32,.84));border:2px solid rgba(246,201,90,.65);box-shadow:inset 0 2px 8px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.3)}
 body.st-jelly .bb-tray{background:rgba(255,255,255,.22);border:2.5px solid rgba(255,255,255,.85);box-shadow:inset 0 2px 6px rgba(18,30,90,.2),0 4px 10px rgba(18,30,90,.22)}
 body.st-chunky .bb-tray{background:rgba(20,24,52,.72);border:3px solid #0c0c1e;box-shadow:0 4px 0 rgba(12,12,30,.55)}
@@ -51,3 +53,12 @@ body .bb-board.pkf{border-color:transparent;box-shadow:none}
 /* package tray: 9-slice frame, CSS background and border are replaced by the plate */
 body .bb-tray.pkt{background:none!important;border-color:transparent!important;box-shadow:none!important}
 body .bb-tray.pkt::before{content:"";position:absolute;inset:0;border:20px solid transparent;border-image:var(--tray) 30% fill / 20px stretch;pointer-events:none}
+
+/* portrait: a taller play area gives a bigger board and bigger tray pieces; the mascot gets smaller so it stays under the tray */
+@media (orientation:portrait){
+  body #field{top:17%;bottom:20%}
+  body.mascot-out #mascot#mascot{width:min(14vmin,56px);height:min(14vmin,56px)}
+}
+@media (orientation:landscape){ body.mascot-out #mascot#mascot{width:56px;height:56px;left:4px} }
+/* a soft dark pool behind the board, so it stands out on pale scenery */
+#field::before{content:"";position:absolute;inset:-3% 0;pointer-events:none;background:radial-gradient(closest-side,rgba(14,10,40,.72) 55%,rgba(14,10,40,0))}
