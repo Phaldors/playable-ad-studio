@@ -1091,7 +1091,7 @@ function twSlotSend(slot, body, clear){
 function twSlotSet(input){ var f = input.files && input.files[0]; if(f){ twSlotSend(input.getAttribute('data-slot'), f, false); } }
 function twSlotClear(btn){ twSlotSend(btn.getAttribute('data-slot'), '', true); }
 var TW_I18N = {
-  en: { cta: 'PLAY FREE', win: 'Victory!', hooks: { match3: 'Swap gems for explosive combos!', block_blast: 'Clear lines for explosive combos!', bottle_sort: 'Sort the colors to clear the tubes!', merge_up: 'Merge matching items to level up!', _def: 'Tap to play and win!' } },
+  en: { cta: 'PLAY FREE', win: 'Victory!', hooks: { match3: 'Swap gems for explosive combos!', block_blast: 'Clear lines for explosive combos!', bottle_sort: 'Sort the colors to clear the tubes!', merge_up: 'Merge touching twins to level up!', _def: 'Tap to play and win!' } },
   tr: { cta: 'ÜCRETSİZ OYNA', win: 'Harika Zafer!', hooks: { match3: 'Taşları eşleştir, komboları patlat!', block_blast: 'Satırları temizle, kombo yap!', bottle_sort: 'Renkleri ayır, tüpleri tamamla!', merge_up: 'Eşleştir, en üst seviyeye ulaş!', _def: 'Dokun, oyna ve kazan!' } },
   es: { cta: 'JUEGA GRATIS', win: '¡Victoria!', hooks: { match3: '¡Combina gemas y crea combos!', block_blast: '¡Limpia líneas para combos épicos!', bottle_sort: '¡Ordena los colores en los tubos!', merge_up: '¡Fusiona y sube de nivel!', _def: '¡Toca para jugar y ganar!' } },
   de: { cta: 'GRATIS SPIELEN', win: 'Sieg!', hooks: { match3: 'Kombiniere Juwelen für Combos!', block_blast: 'Räume Reihen für Mega-Combos!', bottle_sort: 'Sortiere alle Farben richtig!', merge_up: 'Verschmelze zum höchsten Level!', _def: 'Tippe, spiele und gewinne!' } }

@@ -9,32 +9,31 @@
   // ---- board: fixed number of items; level 1-2 weighted; a new level-1 is born after each merge
   function newBoard(){ var cells = []; for(var i = 0; i < CELLS; i++){ cells.push(i); } for(i = CELLS - 1; i > 0; i--){ var j = Math.floor(rnd() * (i + 1)), t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
     var b = []; for(i = 0; i < CELLS; i++){ b.push(0); } for(i = 0; i < P.items; i++){ b[cells[i]] = rnd() < 0.62 ? 1 : (rnd() < 0.75 ? 2 : 3); } return b; }
-  function pairOf(b){ var best = null; for(var i = 0; i < CELLS; i++){ if(!b[i] || b[i] >= T){ continue; } for(var j = i + 1; j < CELLS; j++){ if(b[j] === b[i] && (!best || b[i] > best[2])){ best = [i, j, b[i]]; } } } return best; }
-  function empties(b){ var e = []; for(var i = 0; i < CELLS; i++){ if(!b[i]){ e.push(i); } } return e; }
-  // BEST solution: board modeled only as level numbers (c[1..T-1]) (merging: c[l]-=2, c[l+1]++, new level-1 is born); how many merges minimum required to target with BFS?
-  function counts(b){ var c = []; for(var l = 0; l <= T; l++){ c.push(0); } b.forEach(function(v){ if(v > 0 && v < T){ c[v]++; } }); return c; }
-  function optPath(b){
-    var c0 = counts(b), key = function(c){ return c.join(','); }, seen = {}, q = [{ c: c0, d: 0, first: -1 }]; seen[key(c0)] = 1;
-    for(var h = 0; h < q.length; h++){ var st = q[h];
-      for(var l = 1; l < T; l++){ if(st.c[l] < 2){ continue; } var first = st.first < 0 ? l : st.first;
-        if(l + 1 >= T){ return { moves: st.d + 1, first: first }; }
-        var nc = st.c.slice(); nc[l] -= 2; nc[l + 1]++; nc[1]++; var k = key(nc); if(!seen[k]){ seen[k] = 1; q.push({ c: nc, d: st.d + 1, first: first }); } } }
-    return { moves: Infinity, first: -1 };
+  // ---- the rule: only two touching items (up, down, left, right) of the same level merge. The merged item sits in the later cell, a new level 1 in the earlier one,
+  // so the board never depends on chance and the best way can be searched exactly.
+  function pairsOf(b){ var out = []; for(var i = 0; i < CELLS; i++){ if(!b[i] || b[i] >= T){ continue; } if(i % C < C - 1 && b[i + 1] === b[i]){ out.push([i, i + 1, b[i]]); } if(i + C < CELLS && b[i + C] === b[i]){ out.push([i, i + C, b[i]]); } } return out; }
+  function after(b, p){ var n = b.slice(), lv = p[2] + 1; n[p[0]] = lv < T ? 1 : 0; n[p[1]] = lv; return n; }
+  function touching(a, b){ return (Math.abs(a - b) === 1 && Math.floor(a / C) === Math.floor(b / C)) || Math.abs(a - b) === C; }
+  function pairOf(b){ var all = pairsOf(b), best = null; all.forEach(function(p){ if(!best || p[2] > best[2]){ best = p; } }); return best; }
+  // fewest merges to a level-T item, searched breadth first; the first merge of that way is kept for the hint and the opening
+  function optPath(b0, cap){
+    var seen = {}, layer = [{ b: b0, first: null }]; seen[b0.join('')] = 1; var n = 0;
+    for(var d = 1; layer.length && d < 40; d++){ var next = [];
+      for(var h = 0; h < layer.length; h++){ var st = layer[h], ps = pairsOf(st.b);
+        for(var k = 0; k < ps.length; k++){ var first = st.first || ps[k]; if(ps[k][2] + 1 >= T){ return { moves: d, first: first }; }
+          var nb = after(st.b, ps[k]), key = nb.join(''); if(!seen[key]){ seen[key] = 1; next.push({ b: nb, first: first }); if(++n > (cap || 60000)){ return { moves: Infinity, first: null }; } } } }
+      layer = next; }
+    return { moves: Infinity, first: null };
   }
-  function optPair(b){ var o = optPath(b); if(o.first < 0){ return null; } var idx = []; for(var i = 0; i < CELLS; i++){ if(b[i] === o.first){ idx.push(i); } } return idx.length >= 2 ? [idx[0], idx[1], o.first] : null; }
-  // bot (merges highest level pairs) reaches target in how many moves? move limit = bot + slack. Since item count >= target+1, a pair always exists.
-  function botMoves(b0){ var save = seed, b = b0.slice(), m = 0; while(m < 400){ var mx = 0; for(var i = 0; i < CELLS; i++){ if(b[i] > mx){ mx = b[i]; } } if(mx >= T){ break; } var p = pairOf(b); if(!p){ m = 9999; break; } b[p[0]] = 0; b[p[1]] = p[2] + 1; var e = empties(b); if(e.length){ b[e[Math.floor(rnd() * e.length)]] = 1; } m++; } seed = save; return m; }
-  // can random player (randomly combining a valid pair) reach the target within move limit? If too easy, tighten the limit.
+  function optPair(b){ return optPath(b).first; }
+  // random player: any touching pair. A board where random play still wins is given fewer extra moves.
   function randomWin(b0, limit, runs){
-    var won = 0; for(var t = 0; t < runs; t++){ var b = b0.slice(), m = limit, top0 = 0;
-      while(m > 0){ var prs = []; for(var i = 0; i < CELLS; i++){ if(!b[i] || b[i] >= T){ continue; } for(var j = i + 1; j < CELLS; j++){ if(b[j] === b[i]){ prs.push([i, j]); } } }
-        if(!prs.length){ break; } var p = prs[Math.floor(rnd() * prs.length)], lv = b[p[0]] + 1; b[p[0]] = 0; b[p[1]] = lv; if(lv > top0){ top0 = lv; } m--; if(lv >= T){ break; }
-        var e = empties(b); if(e.length){ b[e[Math.floor(rnd() * e.length)]] = 1; } }
-      if(top0 >= T){ won++; } }
+    var won = 0; for(var t = 0; t < runs; t++){ var b = b0.slice(), m = limit;
+      while(m-- > 0){ var ps = pairsOf(b); if(!ps.length){ break; } var p = ps[Math.floor(rnd() * ps.length)]; if(p[2] + 1 >= T){ won++; break; } b = after(b, p); } }
     return won / runs;
   }
   var board = newBoard(), need = optPath(board).moves;
-  for(var tries = 0; (need > 40 || need < 6) && tries < 60; tries++){ board = newBoard(); need = optPath(board).moves; }     // very short (easy) or impossible boards are discarded
+  for(var tries = 0; (need > 15 || need < 6) && tries < 500; tries++){ var cand = newBoard(), nc = optPath(cand).moves; if(nc < Infinity && (need === Infinity || Math.abs(nc - 10) < Math.abs(need - 10) || (need > 15 || need < 6))){ board = cand; need = nc; } }     // boards with no way through, or a very short or long one, are discarded
   var slack = P.slack, rw = randomWin(board, need + slack, 60);
   while(rw > 0.2 && slack > 0){ slack--; rw = randomWin(board, need + slack, 60); }                 // if random player wins more than 20%, reduce extra moves
   // move limit = BEST solution + slack: 'merge highest pair' may not be enough, a plan is required
@@ -74,10 +73,15 @@
     });
     setTimeout(function(){ if(fl.parentNode){ fl.parentNode.removeChild(fl); } }, 460);
   }
+  var shown = [];      // what each cell shows now: only a cell whose item changed is rebuilt, the rest just flip classes
+  function flag(el, name, on){ if(el.classList.contains(name) !== on){ el.classList.toggle(name, on); } }
   function draw(){
     for(var i = 0; i < CELLS; i++){
-      var s = els[i], l = board[i]; s.className = 'mu-slot' + (l ? ' has' : '') + (sel === i ? ' sel' : '');
-      if(!l){ s.innerHTML = CELL ? '<img class="mu-cell" alt="" draggable="false" src="' + CELL.src + '">' : ''; s.style.background = ''; continue; }
+      var s = els[i], l = board[i];
+      flag(s, 'has', !!l); flag(s, 'sel', sel === i); flag(s, 'mate', sel >= 0 && sel !== i && !!l && l === board[sel] && l < T && touching(sel, i));
+      if(shown[i] === l){ continue; }
+      shown[i] = l;
+      if(!l){ flag(s, 'jelly', false); s.innerHTML = CELL ? '<img class="mu-cell" alt="" draggable="false" src="' + CELL.src + '">' : ''; s.style.background = ''; continue; }
       s.innerHTML = '<span class="mu-ic">' + icon(l) + '</span><span class="mu-lv">' + l + '</span>'; Art.jelly(s, lvlColor(l)); s.style.setProperty('--lvc', lvlColor(l));
     }
     var lowCls = (movesLeft <= 3 && !over) ? ' low' : '';
@@ -88,20 +92,22 @@
   function tap(i){
     if(busy || over || !board[i]){ return; }
     if(sel < 0 || sel === i){ sel = (sel === i) ? -1 : i; Sound.play('tap'); draw(); return; }
+    if(board[sel] === board[i] && board[i] < T && !touching(sel, i)){ var far = sel; sel = -1; draw(); Sound.play('tap'); [far, i].forEach(function(k){ els[k].classList.add('nope'); setTimeout(function(){ els[k].classList.remove('nope'); }, 380); }); return; }   // same level but apart: shake, it is the neighbours that merge
     if(board[sel] !== board[i] || board[i] >= T){ sel = i; Sound.play('tap'); draw(); return; }
-    var a = sel, b = i, lv = board[i] + 1, prevTop = top; sel = -1; busy = true; movesLeft--; merges++;
+    var a = Math.min(sel, i), b = Math.max(sel, i), lv = board[i] + 1, prevTop = top; sel = -1; busy = true; movesLeft--; merges++;
     var qa = Art.at(els[a]), qb = Art.at(els[b]); board[a] = 0; board[b] = lv; if(lv > top){ top = lv; }
     Sound.play('match');
     spawnShock(qb.x, qb.y, qb.w * 1.15, lvlColor(lv));
     Art.burst(qb.x, qb.y, { colors: [lvlColor(lv), '#ffffff'], count: lv > prevTop ? 20 : 14, size: 5, ring: qb.w * 0.85 });
     Art.text(qb.x, qb.y - 8, I18n.t('Lv {n}', lv), '#ffffff', 22);
     if(lv > prevTop){ flyToGoal(qb.x, qb.y, lv, lvlColor(lv)); if(window.Juice){ Juice.impact(lv); } }
-    var e = empties(board); if(lv < T && e.length){ var sp = e[Math.floor(rnd() * e.length)]; board[sp] = 1; setTimeout(function(){ Art.pop(els[sp]); }, 50); }
+    if(lv < T){ board[a] = 1; setTimeout(function(){ Art.pop(els[a]); }, 50); }
     draw(); Art.pop(els[b]);
     setTimeout(function(){
       busy = false;
       if(lv >= T){ over = true; finale(b); return; }
       if(movesLeft <= 0){ over = true; Art.lose(top >= T - 1 ? '1 merge away — So close!' : 'Out of moves!'); }
+      else if(!pairsOf(board).length){ over = true; Art.lose('No merges left!'); }
     }, 260);
   }
   // ---- the goal item grows out of its cell into the middle of the screen, then the end card follows
@@ -123,6 +129,6 @@
     tap(p[0]); opening = setTimeout(function(){ opening = null; tap(p[1]); }, 350);
   }, 700); }
   if(window.Juice){ Juice.hint(function(){ if(over || busy || merges >= 3){ return null; } var p = optPair(board) || pairOf(board); if(!p){ return null; } return sel === p[0] ? { from: els[p[1]] } : { from: els[p[0]], to: null, then: els[p[1]] }; }); }
-  window.__ad = { stats: function(){ return { need: need, slack: slack, randomWin: rw }; }, cells: CELLS, cols: C, board: function(){ return board.slice(); }, tap: userTap, movesLeft: function(){ return movesLeft; }, need: need, target: T, solved: function(){ return top >= T; },
+  window.__ad = { stats: function(){ return { need: need, slack: slack, randomWin: rw }; }, cells: CELLS, cols: C, touching: touching, pairs: function(){ return pairsOf(board); }, board: function(){ return board.slice(); }, tap: userTap, movesLeft: function(){ return movesLeft; }, need: need, target: T, solved: function(){ return top >= T; },
     pair: function(){ return optPair(board) || pairOf(board); }, optimal: function(){ return optPath(board).moves; }, rect: function(i){ var q = Art.at(els[i]); return { x: q.x, y: q.y }; } };
 })();

@@ -65,7 +65,7 @@ def test_pages_and_static_endpoints(app):
     assert b"fonts.googleapis" not in urllib.request.urlopen(base + "/").read()
     o = get(base + "/api/options")
     assert set(o) == {"module", "visual_styles", "style", "scene", "font", "character"}
-    assert [m["id"] for m in o["module"]][:2] == ["tap_score", "memory"] and all(m["mechanic"] for m in o["module"])   # from the registry: tag + default mechanic
+    assert [m["id"] for m in o["module"]] == ["match3", "bottle_sort", "block_blast", "cannon_smash", "merge_up"] and all(m["mechanic"] for m in o["module"])   # from the registry: tag + default mechanic
     assert len(o["visual_styles"]) >= 6 and all(v["words"] and "locks" in v for v in o["visual_styles"])
     assert len(get(base + "/api/presets")) >= 12                                              # built-in examples; local plugin modules may increase the count
     s = get(base + "/api/status")
@@ -261,7 +261,7 @@ def test_home_ui_module_lock_style_describe_own_assets_and_loading_screen(app, t
         pg.click("#m-brief")                                                                                # Create opens in template mode; these checks are about the brief form
         pg.wait_for_function("document.getElementById('modhint').innerText.includes('kilitli')")   # onModule() runs after options are loaded
         assert not pg.is_visible("#core_mechanic")                                                # Studio v2: "describe yourself" option is missing, form opens with the first module
-        assert pg.input_value("#module") == "tap_score"
+        assert pg.input_value("#module") == "match3"
         pg.select_option("#module", "match3")
         assert not pg.is_visible("#core_mechanic") and "kilitli" in pg.inner_text("#modhint")
         setstyle = lambda v: pg.evaluate("v => { document.getElementById('vstyle').value = v; onStyle(); }", v)   # noqa: E731  (style selector is in hidden container in Studio v2)

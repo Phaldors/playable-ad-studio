@@ -56,6 +56,9 @@ class ModuleSpec:
 
 LOAD_ERRORS: dict = {}
 
+# Developed games: the Create screen offers only these. Every other module stays on disk (and in the tests) but is frozen.
+OFFERED = ("match3", "block_blast", "bottle_sort", "merge_up", "cannon_smash")
+
 
 def load_external(taken: set) -> dict:
     """Loads studio/ext_modules/*/module.py files. Faulty plugins do not break the system: written to LOAD_ERRORS and skipped."""

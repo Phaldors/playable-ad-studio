@@ -52,8 +52,7 @@ BOTS = {
         const a = window.__ad; if (a.solved()) return 'won'; if (a.movesLeft() <= 0) return 'lost';
         let pair = useBest ? a.pair() : null;
         if (!pair) {
-            const b = a.board(), legal = [];
-            for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) if (b[i] && b[i] === b[j] && b[i] < a.target) legal.push([i, j]);
+            const legal = a.pairs();                                    // touching pairs of the same level
             if (!legal.length) return 'lost';
             pair = legal[Math.floor(window.__rnd() * legal.length)];
         }

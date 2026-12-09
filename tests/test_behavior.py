@@ -496,3 +496,19 @@ def test_match3_out_of_moves_is_a_loss_with_sad_mascot(browser, tmp_path):
     page.evaluate("Art.lose('Out of moves!')"); page.wait_for_timeout(300)
     assert page.evaluate("document.body.classList.contains('lost')") and page.evaluate("!!document.querySelector('#hero.sad img.mx-img')")
     page.close()
+
+
+def test_merge_up_only_touching_items_merge(open_ad):
+    page, errors, _ = open_ad("merge_up", params={**EXAMPLES["merge_up"]["params"], "intro": 0})
+    board = page.evaluate("window.__ad.board()")
+    cols = page.evaluate("window.__ad.cols")
+    far = next(((i, j) for i in range(len(board)) for j in range(i + 1, len(board)) if board[i] and board[i] == board[j] and not page.evaluate(f"window.__ad.touching({i}, {j})")), None)
+    near = page.evaluate("window.__ad.pairs()[0]")
+    assert near and abs(near[0] - near[1]) in (1, cols)
+    if far:                                                       # same level but apart: the second tap only changes the selection
+        before = page.evaluate("window.__ad.movesLeft()")
+        page.evaluate(f"window.__ad.tap({far[0]})"); page.evaluate(f"window.__ad.tap({far[1]})"); page.wait_for_timeout(350)
+        assert page.evaluate("window.__ad.movesLeft()") == before and page.evaluate("window.__ad.board()") == board
+    page.evaluate(f"window.__ad.tap({near[0]})"); page.evaluate(f"window.__ad.tap({near[1]})"); page.wait_for_timeout(350)
+    after = page.evaluate("window.__ad.board()")
+    assert after[near[1]] == board[near[0]] + 1 and after[near[0]] == 1 and not errors, errors

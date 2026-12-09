@@ -61,7 +61,7 @@ def options():
         from studio import registry
         from studio.config import EXTERNAL, MODULES, reload_if_changed
         reload_if_changed()
-        mods = registry.menu(MODULES, EXTERNAL)
+        mods = [m for m in registry.menu(MODULES, EXTERNAL) if m["id"] in registry.OFFERED]
     except Exception:  # noqa: BLE001
         mods = [{"id": m, "label": m, "mechanic": "", "builtin": True} for m in STATIC_MODULES]
     return {"module": mods, "visual_styles": VISUAL_STYLES, **OPTIONS_STATIC}

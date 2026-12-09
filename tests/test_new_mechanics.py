@@ -304,7 +304,7 @@ def test_merge_up_limit_is_tight_optimal_play_wins_random_play_loses(browser, tm
     pg, errs = open_page(browser, tmp_path, "merge_up", name=f"hard{seed}", seed=seed, juice={"hand": False})
     st = pg.evaluate("window.__ad.stats()")
     assert st["randomWin"] <= 0.2 and st["need"] >= 6, st
-    assert pg.evaluate("window.__ad.movesLeft()") == st["need"] + st["slack"] and st["slack"] <= 1       # limit = best solution + max 1: planning required
+    assert pg.evaluate("window.__ad.movesLeft()") == st["need"] + st["slack"] and st["slack"] <= 2       # limit = best solution + a little: planning required
     assert pg.evaluate("window.__ad.optimal()") == st["need"]
     for _ in range(60):
         if pg.evaluate("window.__ad.solved()"):

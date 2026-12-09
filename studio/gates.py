@@ -191,6 +191,10 @@ def dynamic_gates(page_factory, html_path, orient):
         # playability (Gp, v2): measure the change baseline when idle (without touching), then clickable elements in DOM and
         # touch grid points (two turns, for sequential games). Input response: DOM mutation or pixel change
         # must explicitly exceed the idle baseline. Since auto-animated games (runner) change when idle, they are compared with the baseline.
+        for _ in range(8):                                   # the ad's own opening move (about 0.7-1.5 s) is not 'idle': let the DOM settle (300 ms quiet, until 1.5 s at most) before measuring the baseline
+            q0 = page.evaluate("window.__mut||0"); page.wait_for_timeout(300)
+            if page.evaluate("window.__mut||0") == q0 or page.evaluate("performance.now()") > 1500:
+                break
         small = lambda im: im.resize((max(vw // 2, 1), max(vh // 2, 1)))
         m0 = page.evaluate("window.__mut||0")
         i0 = small(Image.open(io.BytesIO(page.screenshot())))
