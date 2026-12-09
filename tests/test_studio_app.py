@@ -259,7 +259,7 @@ def test_home_ui_module_lock_style_describe_own_assets_and_loading_screen(app, t
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(base + "/?lang=tr#gen")                                                                     # Create tab is no longer the opening tab
         pg.wait_for_selector("#module option >> nth=1", state="attached")
-        pg.click("#m-brief")                                                                                # Create opens in template mode; these checks are about the brief form
+        pg.evaluate("setMode('brief')")                                                                                # Create opens in template mode; these checks are about the brief form
         pg.wait_for_function("document.getElementById('modhint').innerText.includes('kilitli')")   # onModule() runs after options are loaded
         assert not pg.is_visible("#core_mechanic")                                                # Studio v2: "describe yourself" option is missing, form opens with the first module
         assert pg.input_value("#module") == "match3"
@@ -312,7 +312,7 @@ def test_home_ui_english_default_toggle_and_no_emoji(app):
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(base + "/#gen")
         pg.wait_for_selector("#module option >> nth=1", state="attached")
-        pg.click("#m-brief")                                                                                # Create opens in template mode; this check is about the brief form
+        pg.evaluate("setMode('brief')")                                                                                # Create opens in template mode; this check is about the brief form
         assert pg.inner_text("#t-gen") == "Create" and pg.inner_text("#go") == "Generate"
         opts = pg.eval_on_selector_all("#module option", "e => e.map(x => x.textContent)")
         assert not any("🔒" in o for o in opts) and any(o.strip() == "Match-3" for o in opts) and any(o.strip() == "Tube sort" for o in opts)

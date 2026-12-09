@@ -30,13 +30,13 @@
 <section id="p-gen" style="display:none">
  <div class="card" id="themeCard" style="margin-bottom:16px">
   <h2 data-i="th_title"></h2><p class="s" data-i="th_sub"></p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="th_text" maxlength="200" style="flex:1;min-width:220px" data-ph="th_ph" aria-label="Theme" onkeydown="if(event.key==='Enter'){themeGo()}"><button class="primary" id="thGo" onclick="themeGo()" data-i="th_go"></button></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><select id="th_game" aria-label="Game" style="min-width:150px"></select><input id="th_text" maxlength="200" style="flex:1;min-width:220px" data-ph="th_ph" aria-label="Theme" onkeydown="if(event.key==='Enter'){themeGo()}"><button class="primary" id="thGo" onclick="themeGo()" data-i="th_go"></button></div>
   <div class="s" id="thErr" role="alert" style="color:var(--bad,#e5484d)"></div>
  </div>
  <div class="grid2">
   <div class="card">
    <h2 data-i="new_title"></h2><p class="s" data-i="new_sub"></p>
-   <div class="seg" id="modeSw" role="group" aria-label="Create mode"><button type="button" id="m-tpl" onclick="setMode('tpl')" data-i="mode_tpl"></button><button type="button" id="m-brief" onclick="setMode('brief')" data-i="mode_brief"></button></div>
+   <div class="seg" id="modeSw" role="group" aria-label="Create mode" hidden><button type="button" id="m-tpl" onclick="setMode('tpl')" data-i="mode_tpl"></button><button type="button" id="m-brief" onclick="setMode('brief')" data-i="mode_brief"></button></div>
    <div id="tplMode">
     <div class="how" id="how" style="display:none"><ol><li><b>1</b><span data-i="how1"></span></li><li><b>2</b><span data-i="how2"></span></li><li><b>3</b><span data-i="how3"></span></li></ol><button type="button" class="how-x" aria-label="Dismiss" onclick="howHide()"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div class="tpl-cols"><div class="tpl-left">

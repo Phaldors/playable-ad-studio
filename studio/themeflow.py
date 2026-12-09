@@ -1,6 +1,8 @@
-"""Theme to ad: one plain sentence in, a reviewed-ready Cannon Smash run out.
+"""Theme to ad: one plain sentence in, a reviewed-ready run of one of the developed games out.
 
-    python -m studio.themeflow request.json --out runs        # request.json: {"theme": "pirate island at sunset"}
+    python -m studio.themeflow request.json --out runs        # request.json: {"theme": "pirate island at sunset", "module": "cannon_smash"}
+
+The game is one of GAMES: Cannon Smash (default), Match-3, Block Blast, Magic Sort (bottle_sort) and Merge Up. Each has its own plan fields and picture slots.
 
 Steps, each logged and recorded in <run>/theme_flow.json:
 1. plan     the local LLM turns the sentence (any language) into art descriptions and ad texts
@@ -18,7 +20,7 @@ import re
 import time
 import urllib.request
 from pathlib import Path
-from typing import Callable
+from typing import Callable, NamedTuple
 
 from PIL import Image, ImageEnhance
 
@@ -52,13 +54,15 @@ class ThemeError(RuntimeError):
 
 
 # ---------------------------------------------------------------- 1. plan
-def plan_theme(theme: str, call: Callable) -> dict:
+def plan_theme(theme: str, call: Callable, game: "Game | None" = None) -> dict:
     """call(messages, schema) -> {"text": json}. Returns the cleaned plan; raises ThemeError when the model gives no usable answer."""
-    schema = {"type": "object", "properties": {k: {"type": "string"} for k in PLAN_FIELDS}, "required": list(PLAN_FIELDS)}
-    system = ("You are the art director of a casual mobile game ad: a cannon shoots a tower of toy blocks and glass jars. "
+    game = game or GAMES[MODULE]
+    fields = game.fields
+    schema = {"type": "object", "properties": {k: {"type": "string"} for k in fields}, "required": list(fields)}
+    system = (f"You are the art director of a casual mobile game ad: {game.pitch}. "
               "Given a theme, describe the pictures and write the ad texts. Always answer in English. Describe only original, generic things: "
               "never name a brand, game, film, studio, artist or existing character. Picture descriptions are short noun phrases without style words.\n"
-              + "\n".join(f"- {k} (max {n} chars): {d}" for k, (n, d) in PLAN_FIELDS.items()))
+              + "\n".join(f"- {k} (max {n} chars): {d}" for k, (n, d) in fields.items()))
     messages = [{"role": "system", "content": system}, {"role": "user", "content": f"Theme: {theme}"}]
     problem = ""
     for _ in range(2):
@@ -66,9 +70,11 @@ def plan_theme(theme: str, call: Callable) -> dict:
         try:
             j = json.loads(r["text"])
             out = {}
-            for k, (n, _d) in PLAN_FIELDS.items():
+            for k, (n, _d) in fields.items():
                 v = re.sub(r"\s+", " ", str(j[k])).strip().strip(".\"' ")
-                if k in ("emblem", "filling", "decor_a", "decor_b"):          # these follow other words in the prompt: "white A skull" paints a letter A
+                if k in game.single:
+                    v = re.split(r",|;|\band\b|\bwith\b", v)[0].strip()
+                if k in game.strip:          # these follow other words in the prompt: "white A skull" paints a letter A
                     v = re.sub(r"^(a|an|the|one)\s+", "", v, flags=re.I)
                 if len(v) > n:
                     v = v[:n].rsplit(" ", 1)[0].rstrip(",;: ")
@@ -100,6 +106,72 @@ def slots(plan: dict) -> list[dict]:
     sprite("cs_tree0", f"a single {plan['decor_a']}, full object, side view", 256, "decor_a", plan["decor_a"])
     sprite("cs_tree1", f"a single {plan['decor_b']}, full object, side view", 256, "decor_b", plan["decor_b"])
     return out
+
+
+class Game(NamedTuple):
+    module: str
+    pitch: str                  # what the art director is told the game is
+    fields: dict                # plan field -> (max chars, what the model is asked for)
+    slots: Callable             # plan -> every picture of the pack
+    strip: frozenset            # fields that follow other words in a prompt: a leading article is removed
+    tiles: int = 0              # how many tile pictures the game reads (0 = none generated)
+    single: frozenset = frozenset()      # fields that must be ONE object: a model that answers with a list ("a coin, a skull and a key") gets cut to the first item
+
+
+def _scene(tag, plan, role="background"):
+    """The background every flagship takes: generated without the sprite LoRA, kept as one wide picture."""
+    return {"tag": tag, "kind": "scene", "role": role, "tags": [], "w": 768, "h": 512, "need": "",
+            "prompt": f"wide hand-painted 2D mobile game background, {plan['backdrop']}, soft atmospheric depth, calm uncluttered centre, no text, no characters, no watermark, no border"}
+
+
+def _tile(module, i, tag_word, prompt, field, need):
+    return {"tag": f"{module}_tile{i}", "kind": "sprite", "role": "tile", "tags": [tag_word], "w": 512, "h": 512, "side": 256, "prompt": SPRITE + prompt, "field": field, "need": need}
+
+
+_COMMON = {"title": (28, "short ad title for this theme"), "hook": (26, "short instruction to the player in 3 to 5 words, it must fit one line on a phone"), "win": (30, "short success message"),
+           "backdrop": (160, "far background scene of the theme: land features, plants, buildings, time of day, sky")}
+GEM_COLORS = [("ruby", "ruby red"), ("sapphire", "sapphire blue"), ("emerald", "emerald green"), ("topaz", "topaz yellow"), ("amethyst", "amethyst violet")]
+BLOCK_COLORS = [("coral", "coral red"), ("azure", "azure blue"), ("sun", "sunny yellow"), ("mint", "mint green"), ("violet", "violet"), ("tangerine", "tangerine orange")]
+
+
+def match3_slots(plan: dict) -> list[dict]:
+    return [_scene("match3_background", plan)] + [
+        _tile("match3", i, w, f"a single glossy {c} {plan['gem']}, rounded toy piece, flat front view", "gem", f"one {plan['gem']} game piece") for i, (w, c) in enumerate(GEM_COLORS)]
+
+
+def block_blast_slots(plan: dict) -> list[dict]:
+    return [_scene("block_blast_background", plan)] + [
+        _tile("block_blast", i, w, f"a single glossy {c} square building block made of {plan['block']}, flat front view, fills the whole square", "block", f"a square building block made of {plan['block']}")
+        for i, (w, c) in enumerate(BLOCK_COLORS)]
+
+
+def merge_up_slots(plan: dict) -> list[dict]:
+    return [_scene("merge_up_background", plan)] + [
+        _tile("merge_up", i, f"level{i + 1}", f"a single {plan[f'level{i + 1}']}, full object, flat front view", f"level{i + 1}", plan[f"level{i + 1}"]) for i in range(5)]
+
+
+def bottle_sort_slots(plan: dict) -> list[dict]:
+    return [_scene("bottle_sort_background", plan),
+            {"tag": "bottle_sort_bottle", "kind": "sprite", "role": "item", "tags": ["bottle"], "w": 512, "h": 512, "side": 256, "field": "bottle", "need": f"a glass bottle: {plan['bottle']}",
+             "prompt": SPRITE + f"a tall empty clear glass tube with straight parallel sides and a small flat lid, {plan['bottle']}, no narrow neck, flat front view"}]
+
+
+def cannon_slots(plan: dict) -> list[dict]:
+    return slots(plan)
+
+
+GAMES = {
+    "cannon_smash": Game("cannon_smash", "a cannon shoots a tower of toy blocks and glass jars", PLAN_FIELDS, cannon_slots, frozenset({"emblem", "filling", "decor_a", "decor_b"})),
+    "match3": Game("match3", "the player swaps neighbouring gems to line up three of the same kind", {**_COMMON, "gem": (50, "what ONE match piece is: a single object, never a list, no colour words, e.g. a cut gem, a sweet, a seashell")},
+                   match3_slots, frozenset({"gem"}), 5, frozenset({"gem"})),
+    "block_blast": Game("block_blast", "the player drops blocky pieces on a grid to fill and clear rows", {**_COMMON, "block": (50, "ONE material the building blocks are made of, never a list, e.g. candy jelly, carved wood, glowing crystal")},
+                        block_blast_slots, frozenset({"block"}), 6, frozenset({"block"})),
+    "merge_up": Game("merge_up", "the player merges touching twins to grow them into the next, more valuable item",
+                     {**_COMMON, **{f"level{i}": (50, f"merge level {i} item" + (", the smallest and plainest" if i == 1 else ", a bigger more valuable version of the previous one") + ", singular, no colour words") for i in range(1, 6)}},
+                     merge_up_slots, frozenset(f"level{i}" for i in range(1, 6)), 5, frozenset(f"level{i}" for i in range(1, 6))),
+    "bottle_sort": Game("bottle_sort", "the player pours coloured liquid between glass bottles until every bottle holds one colour", {**_COMMON, "bottle": (80, "the decoration and glass tint of the tall straight-sided glass tube in this theme; never its shape")},
+                        bottle_sort_slots, frozenset({"bottle"}), 0),
+}
 
 
 def flux(prompt: str, path: Path, seed: int, lora: Path | None, w: int, h: int) -> Path:
@@ -167,22 +239,25 @@ def draw(s: dict, work: Path, generate: Callable, seed: int) -> tuple[list[dict]
         row.update(ok=bool(ok), quality=stats)
         if ok:
             break
+    role, tags = s.get("role", "item"), s.get("tags")
     if s["kind"] == "backdrop":
         pictures = [{"tag": "cs_sky", "data": webp(sky_strip(raw), 90)}, {"tag": s["tag"], "data": webp(fade_top(raw).resize((1280, 373), Image.LANCZOS), 82)}]
+    elif s["kind"] == "scene":
+        pictures = [{"tag": s["tag"], "role": role, "tags": tags or [], "data": webp(raw.convert("RGB").resize((s["w"], s["h"]), Image.LANCZOS), 80)}]
     elif s["kind"] == "ground":
         pictures = [{"tag": s["tag"], "data": webp(ImageEnhance.Color(raw.convert("RGB").resize((384, 384), Image.LANCZOS)).enhance(0.8), 80)}]
     else:
         if rgba.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox() is None:
             raise ThemeError(f"{s['tag']}: the generated picture is empty after removing the background")
-        pictures = [{"tag": s["tag"], "data": webp(crop_subject(rgba, s["side"]), 86)}]
+        pictures = [{"tag": s["tag"], "role": role, "tags": tags or [s["tag"]], "data": webp(crop_subject(rgba, s["side"]), 86)}]
     row["sec"] = round(time.time() - t0, 1)
     return pictures, row, Path(path)
 
 
-def make_art(plan: dict, work: Path, generate: Callable, seed: int = 1, log: Callable = print) -> tuple[dict, list[dict]]:
+def make_art(plan: dict, work: Path, generate: Callable, seed: int = 1, log: Callable = print, game: "Game | None" = None) -> tuple[dict, list[dict]]:
     """(drawn, report): drawn[tag] = {slot, pictures, raw}."""
     work.mkdir(parents=True, exist_ok=True)
-    todo, drawn, report = slots(plan), {}, []
+    todo, drawn, report = (game or GAMES[MODULE]).slots(plan), {}, []
     for n, s in enumerate(todo, 1):
         pictures, row, raw = draw(s, work, generate, seed)
         drawn[s["tag"]] = {"slot": s, "pictures": pictures, "raw": raw}
@@ -192,20 +267,21 @@ def make_art(plan: dict, work: Path, generate: Callable, seed: int = 1, log: Cal
 
 
 # ---------------------------------------------------------------- 3. critic
-def clean_part(field: str, value: str) -> str:
+def clean_part(field: str, value: str, fields: dict | None = None) -> str:
     """A rewritten plan field, cleaned like a planned one. "" when unusable: the image model paints every word, so "no letters" would draw letters."""
     v = re.sub(r"\s+", " ", str(value or "")).strip().strip(".\"' ")
     v = re.sub(r"^(a|an|the|one)\s+", "", v, flags=re.I)
     if re.search(r"\b(no|not|without|avoid|remove|letters?|text|words?)\b", v, flags=re.I):
         return ""
-    return v if 0 < len(v) <= PLAN_FIELDS[field][0] else ""
+    return v if 0 < len(v) <= (fields or PLAN_FIELDS)[field][0] else ""
 
 
-def critique(plan: dict, drawn: dict, work: Path, generate: Callable, critic, free_art: Callable, seed: int, rounds: int = 2, log: Callable = print) -> list[dict]:
+def critique(plan: dict, drawn: dict, work: Path, generate: Callable, critic, free_art: Callable, seed: int, rounds: int = 2, log: Callable = print, game: "Game | None" = None) -> list[dict]:
     """Checks every sprite; redraws the rejected ones per plan field. Replaces entries of `drawn` only with accepted pictures. Returns the trace."""
     def look(entry):
         return critic.judge(entry["raw"].read_bytes(), entry["slot"]["need"])
 
+    game = game or GAMES[MODULE]
     sprites = [t for t, e in drawn.items() if e["slot"]["kind"] == "sprite"]
     verdicts = {t: look(drawn[t]) for t in sprites}
     trace = [{"round": 0, "tag": t, **v} for t, v in verdicts.items()]
@@ -219,14 +295,14 @@ def critique(plan: dict, drawn: dict, work: Path, generate: Callable, critic, fr
         for t in bad:
             fields.setdefault(drawn[t]["slot"]["field"], t)               # one rewrite per field: the six block faces share one cause
         for field, t in fields.items():
-            new = clean_part(field, critic.rewrite(current[field], verdicts[t]["seen"], verdicts[t]["problem"]))
+            new = clean_part(field, critic.rewrite(current[field], verdicts[t]["seen"], verdicts[t]["problem"]), game.fields)
             trace.append({"round": r, "field": field, "problem": verdicts[t]["problem"], "before": current[field], "after": new or current[field]})
             log(f"[eleştirmen] {field}: {verdicts[t]['problem'][:80]} → “{new or current[field]}”")
             current[field] = new or current[field]                        # unusable rewrite: only the seed changes
         critic.close()                                                    # the vision model and the image model are not kept in memory together
         redrawn = {}
         try:
-            for s in slots(current):
+            for s in game.slots(current):
                 if s["tag"] in bad:
                     pictures, _row, raw = draw(s, work, generate, seed + 1000 * r)
                     redrawn[s["tag"]] = {"slot": s, "pictures": pictures, "raw": raw}
@@ -253,17 +329,20 @@ def critique(plan: dict, drawn: dict, work: Path, generate: Callable, critic, fr
 def build_pack(theme: str, pictures: list[dict]) -> str:
     pid = assets.create_pack(f"Theme: {theme}"[:60], "studio", True, "generated locally: FLUX.2 klein + flagship LoRA (experiments/models.json)")["id"]
     for p in pictures:
-        assets.add_image(pid, p["data"], "item", [p["tag"]], p["tag"])
+        assets.add_image(pid, p["data"], p.get("role", "item"), p.get("tags", [p["tag"]]), p["tag"])
     return pid
 
 
 # ---------------------------------------------------------------- the whole flow
 def run(theme: str, out_root: Path | str = ROOT / "runs", *, call: Callable, generate: Callable = flux, template_run: Callable, repair: Callable,
-        free_llm: Callable = lambda: None, free_art: Callable = lambda: None, critic=None, seed: int = 1, work: Path | None = None, log: Callable = print) -> dict:
+        free_llm: Callable = lambda: None, free_art: Callable = lambda: None, critic=None, seed: int = 1, work: Path | None = None, log: Callable = print, module: str = MODULE) -> dict:
     """The five steps with every model-dependent part injected. Returns the manifest (with `out`)."""
     theme = re.sub(r"\s+", " ", str(theme or "")).strip()
     if not 3 <= len(theme) <= MAX_THEME:
         raise ThemeError(f"the theme must be 3..{MAX_THEME} characters")
+    if module not in GAMES:
+        raise ThemeError(f"theme to ad works for {', '.join(GAMES)}, not '{module}'")
+    game = GAMES[module]
     t0, timing = time.time(), {}
 
     def timed(name, fn, *a):
@@ -273,20 +352,20 @@ def run(theme: str, out_root: Path | str = ROOT / "runs", *, call: Callable, gen
         return r
 
     log(f"[tema] {theme}")
-    plan = timed("plan", plan_theme, theme, call)
+    plan = timed("plan", plan_theme, theme, call, game)
     log(f"[tema] plan hazır: {plan['title']} · {plan['backdrop']}")
     free_llm()                                       # the LLM and the image model are not kept in memory together
     work = Path(work or Path(out_root) / "_theme" / f"{int(t0)}")
     try:
-        drawn, art = timed("art", make_art, plan, work, generate, seed, log)
+        drawn, art = timed("art", make_art, plan, work, generate, seed, log, game)
     finally:
         free_art()
-    review = timed("critic", critique, plan, drawn, work, generate, critic, free_art, seed, 2, log) if critic else []
+    review = timed("critic", critique, plan, drawn, work, generate, critic, free_art, seed, 2, log, game) if critic else []
     flagged = [x["tag"] for x in review if "needs_a_look" in x]
     pictures = [p for e in drawn.values() for p in e["pictures"]]
     pid = timed("pack", build_pack, theme, pictures)
     log(f"[paket] {pid}: {len(pictures)} görsel, {sum(len(p['data']) for p in pictures) // 1000} KB")
-    spec = {"module": MODULE, "base": {"title": plan["title"], "hook": plan["hook"], "win": plan["win"], "asset_pack": pid}, "matrix": {"difficulty": [0.7, 1.3]}, "limit": 3, "seed": seed}
+    spec = {"module": module, "base": {"title": plan["title"], "hook": plan["hook"], "win": plan["win"], "asset_pack": pid}, "matrix": {"difficulty": [0.7, 1.3]}, "limit": 3, "seed": seed}
     man = timed("render", template_run, spec, out_root)
     out = Path(man["out"])
     repairs = []
@@ -301,11 +380,11 @@ def run(theme: str, out_root: Path | str = ROOT / "runs", *, call: Callable, gen
     passed = [v["id"] for v in saved["variants"] if v["ok"]]
     saved["status"] = "ok" if passed else "gates_failed"
     saved["errors"] = [] if passed else ["no variant passed the gates, also after repair"]
-    saved["theme_flow"] = {"theme": theme, "pack": pid, "passed": passed, "art_to_check": flagged}
+    saved["theme_flow"] = {"theme": theme, "module": module, "pack": pid, "passed": passed, "art_to_check": flagged}
     saved["sec"] = round(time.time() - t0, 1)
     saved["timing"] = timing
     (out / "manifest.json").write_text(json.dumps(saved, ensure_ascii=False, indent=1))
-    (out / "theme_flow.json").write_text(json.dumps({"theme": theme, "plan": plan, "pack": pid, "art": art, "critic": review, "repairs": repairs, "timing": timing, "sec": saved["sec"]}, ensure_ascii=False, indent=1))
+    (out / "theme_flow.json").write_text(json.dumps({"theme": theme, "module": module, "plan": plan, "pack": pid, "art": art, "critic": review, "repairs": repairs, "timing": timing, "sec": saved["sec"]}, ensure_ascii=False, indent=1))
     saved["out"] = str(out)
     return saved
 
@@ -365,8 +444,8 @@ def _repair(run_dir: Path, vid: str, model: str) -> dict:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Theme to Cannon Smash ad. Prints `Rapor: <run>/report.md` for the job queue.")
-    ap.add_argument("request", help='JSON file: {"theme": "..."}')
+    ap = argparse.ArgumentParser(description="Theme to ad for one of the developed games. Prints `Rapor: <run>/report.md` for the job queue.")
+    ap.add_argument("request", help='JSON file: {"theme": "...", "module": "cannon_smash"}')
     ap.add_argument("--out", default=str(ROOT / "runs"))
     ap.add_argument("--model", default="gemma4:26b")
     ap.add_argument("--critic-model", default="qwen3-vl:8b-instruct", help='vision model that checks the sprites; "" turns the critic off')
@@ -378,13 +457,18 @@ def main():
     if not ready or not LORA.exists():
         raise SystemExit(info if not ready else f"style LoRA not found: {LORA}")
     try:
-        man = run(req.get("theme"), a.out, call=lambda m, s: _call(a.model, m, s, num_predict=900), template_run=templaterun.run,
+        man = run(req.get("theme"), a.out, module=req.get("module") or MODULE, call=lambda m, s: _call(a.model, m, s, num_predict=900), template_run=templaterun.run,
                   repair=lambda d, v: _repair(d, v, a.model), free_llm=lambda: _unload(a.model), free_art=_close_art, critic=VisionCritic(a.critic_model) if a.critic_model else None)
     except ThemeError as e:
         raise SystemExit(f"Theme error: {e}") from None
     out = Path(man["out"])
     from .pipeline import build_report
     (out / "report.md").write_text(build_report(out, "en"), encoding="utf-8")
+    try:                                              # the Studio list shows these pictures; without them a new run looks empty until the page is first opened
+        from .thumbs import make as make_thumbnails
+        make_thumbnails(out)
+    except Exception as e:  # noqa: BLE001
+        print(f"thumbnails not made: {e}")
     print(f"Rapor: {out}/report.md")
 
 

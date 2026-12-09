@@ -1,0 +1,68 @@
+[
+ {
+  "run": "alchemist-s-frost-lab-6514a1",
+  "module": "bottle_sort",
+  "theme": "alchemist laboratory in a snowy mountain",
+  "sprites": 1,
+  "accepted_first_try": 1,
+  "accepted_after_redraw": 0,
+  "flagged": 0,
+  "gates_passed": true,
+  "sec": 140.7
+ },
+ {
+  "run": "candy-night-rush-024d65",
+  "module": "block_blast",
+  "theme": "candy kingdom at night",
+  "sprites": 6,
+  "accepted_first_try": 3,
+  "accepted_after_redraw": 0,
+  "flagged": 3,
+  "gates_passed": true,
+  "sec": 484.8
+ },
+ {
+  "run": "magic-garden-merge-4f4b9b",
+  "module": "merge_up",
+  "theme": "enchanted garden in spring",
+  "sprites": 5,
+  "accepted_first_try": 3,
+  "accepted_after_redraw": 1,
+  "flagged": 1,
+  "gates_passed": true,
+  "sec": 363.7
+ },
+ {
+  "run": "pirate-treasure-quest-28e285",
+  "module": "match3",
+  "theme": "pirate island at sunset",
+  "sprites": 5,
+  "accepted_first_try": 1,
+  "accepted_after_redraw": 0,
+  "flagged": 4,
+  "gates_passed": true,
+  "sec": 511.4
+ },
+ {
+  "run": "pirate-treasure-quest-66d7e9",
+  "module": "match3",
+  "theme": "pirate island at sunset",
+  "sprites": 5,
+  "accepted_first_try": 1,
+  "accepted_after_redraw": 0,
+  "flagged": 4,
+  "gates_passed": true,
+  "sec": 481.1
+ },
+ {
+  "run": "space-base-blast-e760f2",
+  "module": "cannon_smash",
+  "theme": "karlı dağda uzay üssü",
+  "sprites": 14,
+  "accepted_first_try": 9,
+  "accepted_after_redraw": 1,
+  "flagged": 4,
+  "gates_passed": true,
+  "sec": 877.2
+ }
+]

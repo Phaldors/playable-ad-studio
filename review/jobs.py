@@ -133,15 +133,19 @@ class JobManager:
             self.cv.notify()
         return job
 
-    def submit_theme(self, theme: str) -> dict:
-        """Theme to ad (studio/themeflow.py): one sentence, local LLM and image model, same single-GPU queue."""
+    def submit_theme(self, theme: str, module: str = "cannon_smash") -> dict:
+        """Theme to ad (studio/themeflow.py): one sentence, local LLM and image model, same single-GPU queue. `module` is one of themeflow.GAMES."""
+        from studio.themeflow import GAMES
         theme = " ".join(str(theme or "").split())
         if not 3 <= len(theme) <= 200:
             raise ValueError("the theme must be 3..200 characters")
+        module = module or "cannon_smash"
+        if module not in GAMES:
+            raise ValueError("theme to ad works for: " + ", ".join(GAMES))
         jid = uuid.uuid4().hex[:10]
         (self.dir / jid).mkdir(parents=True)
-        (self.dir / jid / "request.json").write_text(json.dumps({"theme": theme}, ensure_ascii=False), encoding="utf-8")
-        job = {"id": jid, "kind": "theme", "status": "queued", "created": time.time(), "brief": {"game_name": theme[:40], "genre": "cannon_smash", "max_variants": 4},
+        (self.dir / jid / "request.json").write_text(json.dumps({"theme": theme, "module": module}, ensure_ascii=False), encoding="utf-8")
+        job = {"id": jid, "kind": "theme", "status": "queued", "created": time.time(), "brief": {"game_name": theme[:40], "genre": module, "max_variants": 4},
                "options": {}, "error": None}
         with self.wlock:
             self._write(jid, job)

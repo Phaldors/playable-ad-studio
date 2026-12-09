@@ -20,5 +20,10 @@
  },
  "style": {
   "separates_lora_from_base_auc": 0.5664
+ },
+ "theme": {
+  "runs_with_a_passing_variant": 1.0,
+  "sprites_accepted_first_try": 0.5,
+  "sprites_accepted_in_the_end": 0.5556
  }
 }

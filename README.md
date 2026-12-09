@@ -1,6 +1,6 @@
 # Playable Ad Studio
 
-By **Yusuf Arda Kuş**. A local studio for playable ads: pick a game template, write a brief, or type one theme sentence, and get checked variants a person can approve and export. Every model runs on the machine; no cloud API, no API keys.
+By **Yusuf Arda Kuş**. A local studio for playable ads: pick one of five developed games, then either choose what should vary or type one theme sentence, and get checked variants a person can approve and export. Every model runs on the machine; no cloud API, no API keys.
 
 <table>
 <tr>
@@ -12,46 +12,58 @@ By **Yusuf Arda Kuş**. A local studio for playable ads: pick a game template, w
 </tr>
 </table>
 
-**▶ Two-minute demo video: [youtu.be/lrGSeDkjGAk](https://youtu.be/lrGSeDkjGAk)**
+**▶ Three-minute demo video: [youtu.be/sBWqubauQA4](https://youtu.be/sBWqubauQA4)**
 
 **🎮 Play these five in your browser (no install): [phaldors.github.io/playable-ad-studio/play](https://phaldors.github.io/playable-ad-studio/play/)**. Each is one offline HTML file of about 1 MB, with art drawn locally by FLUX.2.
 
-## Three ways in
+## Two ways in
 
 Playable ads are the short interactive ads that mobile games run to get installs. A creative team needs many variants of one idea, and every variant has to be checked before money goes behind it.
 
-1. **From a template (no model):** pick one of 16 hand-written games, choose what should vary (hook, CTA text, palette, style, scene, character, difficulty; up to 30 variants) and generate. 29 variants took 139 s to build and check on an 18-core Mac.
-2. **From a brief:** a local LLM (through Ollama) turns a short brief into a validated config.
-3. **From one sentence:** write a theme and local models draw the art ([Theme to ad](#theme-to-ad)).
+1. **From a template (no model):** pick one of the five developed games, choose what should vary (hook, CTA text, palette, style, scene, character, difficulty; up to 30 variants) and generate. 29 variants took 139 s to build and check on an 18-core Mac.
+2. **From one sentence:** pick a game, write a theme, and local models plan and draw the art ([Theme to ad](#theme-to-ad)).
 
-All three end the same way: gates in real Chrome, a person's decision, and one zip of the approved ads for six ad networks.
+A brief written as free text still works from the command line (`studio.pipeline`); the Create page no longer offers it, because the template and the sentence cover what it did.
+
+Both end the same way: gates in real Chrome, a person's decision, and one zip of the approved ads for six ad networks.
 
 **The LLM never writes game code.** When models were asked to write the whole playable, the best one passed every gate on 6 of 10 briefs (2 of 10 under a strict 3:1 contrast rule). So the games are hand-written and tested, and the model only fills a validated config.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
-  <img alt="Architecture: a template choice, a brief or a theme sentence becomes a validated config, then a game template and a single HTML file; gates in Chrome, a repair agent, human review and export" src="docs/architecture.svg">
+  <img alt="Architecture: a template choice or a theme sentence becomes a validated config, then a game template and a single HTML file; gates in Chrome, a repair agent, human review and export" src="docs/architecture.svg">
 </picture>
 
 **What this is not:**
 - Not tested in a real ad network: MRAID is checked against a stub I wrote.
 - No real campaign data. The data lab uses generated sample data.
-- Difficulty was not tested with human players.
+- Difficulty comes from bots (a careful one and a casual one), not from human players.
+- Theme to ad changes tiles, sprites and backgrounds. Frames, buttons and mascots keep the built-in art.
 - One local user: the decision log shows changes, but there is no login or roles.
 
 ## Theme to ad
 
 <p align="center"><img src="docs/img/theme_to_ad.jpg" width="520" alt="The same Cannon Smash template with two art packs: a daytime meadow and a space base on a snowy mountain"></p>
 
-One box on the Create page, or `python -m studio.themeflow request.json` with `{"theme": "..."}` in any language. It builds the Cannon Smash template:
+One box on the Create page: pick a game, write a theme, or run `python -m studio.themeflow request.json` with `{"theme": "...", "module": "match3"}` (any language; modules: `match3`, `block_blast`, `bottle_sort`, `merge_up`, `cannon_smash`).
 
-1. **Plan:** a local LLM turns the sentence into picture descriptions and ad texts.
-2. **Art:** FLUX.2 klein draws 16 pictures, the sprites with a style LoRA trained on this project's own sprites. A sprite that fails the quality gate is redrawn.
+1. **Plan:** a local LLM turns the sentence into picture descriptions and ad texts for the chosen game. Fields that must name one thing (a gem, a block) are cut to their first item, and the slogan is capped at 26 characters so it fits the game's one-line box.
+2. **Art:** FLUX.2 klein draws the pictures: a background and the sprites the game uses (five gems, six blocks, five merge levels, a bottle, or the 16 Cannon Smash pictures), the sprites with a style LoRA trained on this project's own sprites. A sprite that fails the quality gate is redrawn.
 3. **Art critic:** a local vision model checks every sprite against what it had to show. A rejected one gets its description rewritten and is redrawn; the new picture is used only if the critic accepts it, otherwise it is flagged for the person.
-4. **Variants and gates:** the pictures become an asset pack, the template is rendered at three difficulty levels (normal, easy, hard) and checked in real Chrome.
+4. **Variants and gates:** the pictures become an asset pack, the game is rendered at three difficulty levels (normal, easy, hard) and checked in real Chrome.
 5. **Repair agent:** a variant that fails is patched and checked again. A person approves.
 
-Measured on an 18-core Apple Silicon Mac, one run each: 9 min 9 s without the critic, 14 min 37 s with it. Two themes have been tried end to end, both typed in Turkish; this is not a success rate. Ad texts come out in English.
+Six real runs are recorded in [`experiments/evals/theme_runs.json`](experiments/evals/theme_runs.json) (`python -m studio.evals --only theme`):
+
+| Game | Theme typed | Pictures | Accepted first try | Run time |
+| --- | --- | --- | --- | --- |
+| Match-3 | pirate island at sunset (two runs) | 5 each | 1 of 5 each | 8 min |
+| Block Blast | candy kingdom at night | 6 | 3 of 6 | 8 min |
+| Merge Up | enchanted garden in spring | 5 | 3 of 5 | 6 min |
+| Magic Sort | alchemist laboratory in a snowy mountain | 1 | 1 of 1 | 2 min |
+| Cannon Smash | a space base on a snowy mountain | 14 | 9 of 14 | 15 min |
+
+Every run ended with variants that passed the gates, but about half of the sprites were not accepted by the critic at once (50% of 36; 56% after redraws), and the ones still flagged were left for a person. The same prompt gave a very different Match-3 result on two runs: an earlier one drew five clean skull gems, these two drew plain coin-like orbs. Ad texts come out in English. One run each on an 18-core Apple Silicon Mac; this is not a success rate.
 
 <p align="center"><img src="docs/img/art_critic_faces.jpg" width="640" alt="Top row: block faces with a stray letter A above the skull. Bottom row: the same blocks redrawn without it"></p>
 
@@ -98,11 +110,9 @@ A real fault that passed every automatic gate: a stray "A" on all six blocks (an
 
 Earlier model comparisons (which LLM fills configs best, four languages, a hook-versus-game flagger) are written up with their sample sizes in [`experiments/`](experiments/).
 
-## The 16 games
+## The games
 
-![First frame of the 16 games](docs/img/games.jpg)
-
-Tap & pop, Memory, Catch, Sort, Runner, Drag & drop, Match-3, Tube sort, Block Blast, Cannon Smash, Draw Shield, Gate Rush, Merge Garden, Odd One Out, Pin Rescue, Parking Jam. New games plug in as extensions: [docs/ADDING_A_MODULE.md](docs/ADDING_A_MODULE.md).
+Five games are developed and tested: Match-3, Magic Sort (tube sort), Block Blast, Merge Up (merge touching twins) and Cannon Smash. The Studio offers only these. The other templates (Tap & pop, Memory, Catch, Sort, Runner and others) stay in the code as frozen extensions: their tests are marked `frozen` and `slow` and run only without `-m "not slow"`. New games plug in as extensions: [docs/ADDING_A_MODULE.md](docs/ADDING_A_MODULE.md).
 
 Seven built-in mascots with four moods each, three visual styles, seven background scenes, and artist asset packs that replace any of the built-in art.
 

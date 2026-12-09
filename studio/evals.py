@@ -79,6 +79,40 @@ def score_judge(answers: dict, labels: list[dict]) -> dict:
     return out
 
 
+def theme_run_row(flow: dict, manifest: dict, run: str) -> dict | None:
+    """One recorded theme-to-ad run (theme_flow.json + manifest.json of the run) as a row. None for a run that never reached the critic."""
+    first = {x["tag"]: x["ok"] for x in flow.get("critic", []) if "tag" in x and x.get("round") == 0}
+    if not first:
+        return None
+    later = {x["tag"] for x in flow["critic"] if x.get("round", 0) > 0 and x.get("ok") is True}
+    flagged = {x["tag"] for x in flow["critic"] if "needs_a_look" in x}
+    return {"run": run, "module": flow.get("module", "cannon_smash"), "theme": flow["theme"], "sprites": len(first),
+            "accepted_first_try": sum(v is True for v in first.values()), "accepted_after_redraw": len(later), "flagged": len(flagged),
+            "gates_passed": bool(manifest.get("theme_flow", {}).get("passed")), "sec": flow.get("sec")}
+
+
+def score_theme(rows: list[dict]) -> dict:
+    sprites = sum(r["sprites"] for r in rows)
+    return {"runs_with_a_passing_variant": share(sum(r["gates_passed"] for r in rows), len(rows)),
+            "sprites_accepted_first_try": share(sum(r["accepted_first_try"] for r in rows), sprites),
+            "sprites_accepted_in_the_end": share(sum(r["accepted_first_try"] + r["accepted_after_redraw"] for r in rows), sprites)}
+
+
+def record_theme_runs(runs_dir: Path = ROOT / "runs", names: list[str] | None = None) -> list[dict]:
+    """Collect the rows of every theme run under runs/ (or the named ones) into experiments/evals/theme_runs.json."""
+    rows = []
+    for d in sorted(runs_dir.iterdir()):
+        flow, man = d / "theme_flow.json", d / "manifest.json"
+        if (names and d.name not in names) or not flow.exists() or not man.exists():
+            continue
+        row = theme_run_row(json.loads(flow.read_text()), json.loads(man.read_text()), d.name)
+        if row:
+            rows.append(row)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "theme_runs.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n")
+    return rows
+
+
 def score_style(rows: list[dict]) -> dict:
     from .stylemetric import auc
     base = [r["distance"] for r in rows if r["variant"] == "base" and r["distance"] is not None]
@@ -137,6 +171,7 @@ EVALS = {
     "vlm_qa": ("vision QA on broken screens (frozen run, experiment 012)", lambda: score_vlm_qa(_load(EXP / "012-vlm-qa-accuracy" / "results" / "raw_A.jsonl")), None),
     "judge": ("ad judge against human labels (frozen run, experiment 007)", lambda: score_judge(_load(EXP / "007-golden-set" / "data" / "judge__qwen3-vl_32b-instruct.json"),
                                                                                               _load(EXP / "007-golden-set" / "labels" / "labels.jsonl")), None),
+    "theme": ("theme to ad on real runs of the developed games (record with --record-theme)", lambda: score_theme(_load(OUT / "theme_runs.json")), None),
     "style": ("style metric, with and without the LoRA (experiment 010)", lambda: score_style(_load(EXP / "010-flagship-lora" / "results.json")["rows"]), None),
 }
 
@@ -201,7 +236,10 @@ def main(argv=None) -> int:
     ap.add_argument("--live", nargs="*", choices=[n for n, e in EVALS.items() if e[2]], help="re-ask the models (all re-runnable ones, or the names given)")
     ap.add_argument("--only", nargs="+", choices=list(EVALS))
     ap.add_argument("--update-baseline", action="store_true")
+    ap.add_argument("--record-theme", nargs="*", metavar="RUN", help="collect the theme runs under runs/ (or the named ones) into experiments/evals/theme_runs.json first")
     a = ap.parse_args(argv)
+    if a.record_theme is not None:
+        print(f"recorded {len(record_theme_runs(names=a.record_theme or None))} theme runs")
     results = run(a.live, a.only)
     base_path = OUT / "baseline.json"
     baseline = json.loads(base_path.read_text()) if base_path.exists() else {}

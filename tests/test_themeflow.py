@@ -92,6 +92,82 @@ def test_flow_builds_a_pack_repairs_failures_and_records_the_trace(tmp_path, mon
     assert trace["repairs"][0]["status"] == "gave_up" and trace["plan"] == PLAN and set(trace["timing"]) == {"plan", "art", "pack", "render", "repair"}
 
 
+FLAGSHIPS = {"match3": (5, set()), "block_blast": (6, set()), "merge_up": (5, set()), "bottle_sort": (0, {"bottle"})}
+
+
+def plan_of(module):
+    return {k: f"{k} text" for k in T.GAMES[module].fields}
+
+
+@pytest.mark.parametrize("module", list(FLAGSHIPS))
+def test_every_developed_game_has_its_own_plan_and_slots(module):
+    tiles, items = FLAGSHIPS[module]
+    game = T.GAMES[module]
+    assert {"title", "hook", "win", "backdrop"} <= set(game.fields)
+    slot_list = game.slots(plan_of(module))
+    assert sum(s["role"] == "tile" for s in slot_list) == tiles == game.tiles
+    assert [s["role"] for s in slot_list if s["kind"] == "scene"] == ["background"]
+    assert {s["tags"][0] for s in slot_list if s["role"] == "item"} == items
+    assert len({s["tag"] for s in slot_list}) == len(slot_list)                    # every slot has its own id
+    assert all(s["field"] in game.fields for s in slot_list if s["kind"] == "sprite")          # the critic rewrites plan fields
+
+
+@pytest.mark.parametrize("module", list(FLAGSHIPS))
+def test_the_plan_asks_for_the_fields_of_the_game(module):
+    seen = []
+
+    def call(messages, schema):
+        seen.append((messages[0]["content"], set(schema["properties"])))
+        return {"text": json.dumps(plan_of(module))}
+
+    T.plan_theme("pirates", call, T.GAMES[module])
+    assert seen[0][1] == set(T.GAMES[module].fields) and T.GAMES[module].pitch in seen[0][0]
+    assert "cannon" not in seen[0][0]
+
+
+def test_a_flagship_flow_builds_a_pack_with_the_roles_the_game_reads(tmp_path, monkeypatch):
+    from studio import artslots
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path / "assets")
+    specs = []
+
+    def template_run(spec, out_root):
+        specs.append(spec)
+        out = tmp_path / "runs" / "r1"
+        out.mkdir(parents=True)
+        man = {"status": "ok", "variants": [{"id": "v00", "ok": True, "failed": []}], "errors": []}
+        (out / "manifest.json").write_text(json.dumps(man))
+        return {**man, "out": str(out)}
+
+    man = T.run("pirate island", tmp_path / "runs", call=answer(plan_of("match3")), generate=picture, template_run=template_run, repair=None, log=lambda *_: None, module="match3")
+    spec = specs[0]
+    pid = spec["base"]["asset_pack"]
+    assert spec["module"] == "match3" and man["theme_flow"]["module"] == "match3"
+    pack = assets._read(pid)
+    roles = sorted(a["role"] for a in pack["assets"] if a["kind"] == "image")
+    assert roles == ["background"] + ["tile"] * 5
+    assert [slot for slot, _name, _kind in artslots.slots_of("match3", pid)][:5] == [f"tile.{i}" for i in range(5)]      # the Tweaker sees them as tiles
+    assert assets.load_for_render(pid)["images"]["tile"] and assets.load_for_render(pid)["images"]["background"]
+
+
+def test_a_list_in_a_single_object_field_is_cut_to_its_first_item():
+    """Regression: the model answered gem = "golden coin, a skull, a compass, and a key" and every tile came out as a cluster of four objects."""
+    plan = T.plan_theme("pirates", answer({**plan_of("match3"), "gem": "golden coin, a skull, a compass, and a key"}), T.GAMES["match3"])
+    assert plan["gem"] == "golden coin"
+    plan = T.plan_theme("pirates", answer({**plan_of("merge_up"), "level2": "a wooden barrel with an iron band"}), T.GAMES["merge_up"])
+    assert plan["level2"] == "wooden barrel"
+
+
+def test_a_flagship_hook_fits_the_one_line_slogan_box():
+    """Regression: a 34-character hook wrapped to two lines and covered the title and the score bar of Match-3."""
+    plan = T.plan_theme("pirates", answer({**plan_of("match3"), "hook": "Match the relics to find the gold!"}), T.GAMES["match3"])
+    assert len(plan["hook"]) <= 26 and not plan["hook"].endswith(" ")
+
+
+def test_a_game_without_theme_support_is_rejected():
+    with pytest.raises(T.ThemeError, match="theme to ad works for"):
+        T.run("pirate island", call=answer(PLAN), template_run=None, repair=None, module="tap_score")
+
+
 def test_a_theme_that_is_too_short_or_long_is_rejected():
     for bad in ("", "  ", "x" * (T.MAX_THEME + 1)):
         with pytest.raises(T.ThemeError):
@@ -159,6 +235,8 @@ def test_studio_button_queues_a_theme_job_and_follows_it(tmp_path, monkeypatch):
     try:
         status, body = _post(port, "/api/theme-run", {"theme": " "})
         assert status == 400 and "3..200" in body["error"]
+        status, body = _post(port, "/api/theme-run", {"theme": "pirate island", "module": "tap_score"})
+        assert status == 400 and "theme to ad works for" in body["error"]
         with sync_playwright() as p:
             b = p.chromium.launch(channel="chrome", headless=True)
             pg = b.new_page(viewport={"width": 1280, "height": 900})

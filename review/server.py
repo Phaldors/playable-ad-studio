@@ -509,7 +509,8 @@ class H(PackRoutes, BaseHTTPRequestHandler):
 
     @submit_errors
     def _theme_run(self):
-        job = manager().submit_theme(self._json(4000).get("theme"))
+        body = self._json(4000)
+        job = manager().submit_theme(body.get("theme"), body.get("module") or "cannon_smash")
         self._send(200, {"ok": True, "id": job["id"]})
 
     def _template(self, action):

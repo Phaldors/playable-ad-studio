@@ -1,7 +1,7 @@
 /* ---------------- i18n: default English, optional Turkish ---------------- */
 var I = {
  tagline:['Local AI Studio for Playable Ads','Playable Reklamlar için Yerel AI Stüdyosu'], tab_gen:['Create','Üret'], tab_runs:['Studio','Stüdyo'], tab_assets:['Assets','Varlıklar'], tab_ai:['AI Art','AI Görsel'], tab_ana:['Insights','İçgörüler'], ana_sep:['Data lab · synthetic UA ▸','Veri laboratuvarı · sentetik UA ▸'], syn_ua:['<b>Synthetic data.</b> The attribution rows (impressions, installs, spend, D7 revenue) are generated for this demo or come from a CSV you upload. No real ad network or MMP is connected, so these numbers say nothing about real campaign performance.','<b>Sentetik veri.</b> Atıf satırları (gösterim, kurulum, harcama, 7. gün geliri) bu demo için üretilir ya da yüklediğin bir CSV den gelir. Gerçek bir reklam ağı ya da MMP bağlı değil, bu sayılar gerçek kampanya performansı hakkında bir şey söylemez.'], syn_sql:['<b>Mixed data.</b> <code>runs</code>, <code>variants</code> and <code>decisions</code> are real records of this studio; the Star Schema tables (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>) hold synthetic attribution data.','<b>Karışık veri.</b> <code>runs</code>, <code>variants</code> ve <code>decisions</code> bu stüdyonun gerçek kayıtları; yıldız şema tabloları (<code>dim_creatives</code>, <code>dim_networks</code>, <code>fact_ad_events</code>) sentetik atıf verisi içerir.'], tab_review:['Review →','İnceleme →'],
- new_title:['Create','Üret'], new_sub:['Pick a template, choose what should vary (hook, CTA, palette…), and get up to 30 variants, each run through the automatic checks. Or start from a brief.','Bir şablon seç, neyin değişeceğini belirle (hook, CTA, palet…); 30 varyanta kadar üretilsin, her biri otomatik kontrolden geçsin. İstersen brief ile başla.'],
+ new_title:['Create','Üret'], new_sub:['Pick a template, choose what should vary (hook, CTA, palette…), and get up to 30 variants, each run through the automatic checks.','Bir şablon seç, neyin değişeceğini belirle (hook, CTA, palet…); 30 varyanta kadar üretilsin, her biri otomatik kontrolden geçsin.'],
  preset_l:['Start from a ready brief','Hazır brief ile başla'], fill:['Fill','Doldur'], gname_l:['Game name (fictional, max 40 chars)','Oyun adı (kurgusal, en çok 40 karakter)'], cta_l:['CTA text (max 20)','CTA metni (en çok 20)'],
  genre_l:['Genre','Tür'], aud_l:['Audience','Kitle'], tone_l:['Tone','Ton'], h_type:['Game type','Oyun türü'], mod_l:['Module (locked choice)','Modül (kilitli seçim)'],
  mech_l:['How is it played? (your own description; the system picks a fitting module)','Oyun nasıl oynanır? (kendi tarifin; sistem uygun modülü seçer)'],
@@ -27,7 +27,7 @@ var I = {
  vs0:['Write your own description; the system picks style, scene, font and character from it.','Kendi tarifini yaz; sistem stil, sahne, font ve karakteri ona göre seçer.'], vs1:['Style words: <i>{0}</i> · suggested locks are in the Advanced section.','Stil kelimeleri: <i>{0}</i> · önerilen kilitler Gelişmiş bölümünde.'],
  l_module:['module','modül'], l_style:['style','stil'], l_scene:['scene','sahne'], l_font:['font','font'], l_char:['character','karakter'], l_muted:['muted','sessiz'], l_pack:['pack','paket'], nolocks:['no locks: the orchestrator chooses','kilit yok: orkestratör seçer'],
  est:['Estimated time: {0}–{1} min (local models)','Tahmini süre: {0}–{1} dk (yerel modellerle)'], error:['Error','Hata'],
- th_title:['Write a theme, get an ad','Temayı yaz, reklam çıksın'], th_sub:['Local models draw the art, build Cannon Smash variants and run the gates. Takes several minutes; you approve the result.','Yerel modeller çizimleri üretir, Cannon Smash varyantlarını kurar ve kapılardan geçirir. Birkaç dakika sürer; sonucu sen onaylarsın.'],
+ th_title:['Write a theme, get an ad','Temayı yaz, reklam çıksın'], th_sub:['Pick a game, write a theme: local models draw its art, build variants and run the gates. Takes several minutes; you approve the result.','Bir oyun seç, bir tema yaz: yerel modeller oyunun görsellerini üretir, varyantları kurar ve kapılardan geçirir. Birkaç dakika sürer; sonucu sen onaylarsın.'],
  th_ph:['e.g. pirate island at sunset','örn. gün batımında korsan adası'], th_go:['Make the ad','Reklamı üret'], th_short:['Write at least 3 characters.','En az 3 karakter yaz.'],
  st_theme:['plan','plan'], st_art:['art','çizim'], st_pack:['pack','paket'], st_critic:['critic','eleştirmen'], st_repair:['repair','onarım'],
  st_module:['module','modül'], st_config:['config','config'], st_gates:['gates','kapılar'], st_variants:['variants','varyantlar'], st_warn:['warnings','uyarılar'], st_report:['report','rapor'],
@@ -244,13 +244,13 @@ function generate(){
 var STAGES = [['st_module', /\[modül\]/], ['st_config', /\[config\]/], ['st_gates', /\[kapılar\]/], ['st_variants', /\[varyant\]/], ['st_warn', /inceleme hazırlığı|hook_match=/], ['st_report', /Rapor:|Report:/]];
 var THEME_STAGES = [['st_theme', /\[tema\] plan/], ['st_art', /\[sanat\]/], ['st_critic', /\[eleştirmen\]/], ['st_pack', /\[paket\]/], ['st_variants', /\[varyant\]/], ['st_repair', /\[ajan\]/], ['st_report', /Rapor:|Report:/]];
 function themeGo(){
-  var theme = $('th_text').value.trim(); $('thErr').textContent = '';
+  var theme = $('th_text').value.trim(), game = $('th_game').value || 'cannon_smash'; $('thErr').textContent = '';
   if(theme.length < 3){ $('thErr').textContent = t('th_short'); return; }
   $('thGo').disabled = true;
-  api('/api/theme-run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: theme }) }).then(function(r){
+  api('/api/theme-run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: theme, module: game }) }).then(function(r){
     $('thGo').disabled = false;
     if(!r.ok){ $('thErr').textContent = r.error || t('error'); return; }
-    startLoading(r.id, { game_name: theme, genre: 'cannon_smash', preferred_module: 'cannon_smash' }, THEME_STAGES);
+    startLoading(r.id, { game_name: theme, genre: game, preferred_module: game }, THEME_STAGES);
   }).catch(function(e){ $('thGo').disabled = false; $('thErr').textContent = String(e && e.message || e); });
 }
 /* display translation of log lines (stage detection is done with raw Turkish text, only display is translated) */
@@ -375,12 +375,13 @@ function tplThumbs(){
 }
 function tplBuildGrid(){
   if(!OPT || !$('tplGrid')){ return; }
+  $('th_game').innerHTML = OPT.module.map(function(m){ return '<option value="' + esc(m.id) + '">' + esc(m.label_en && LANG !== 'tr' ? m.label_en : m.label) + '</option>'; }).join('');
   $('tplGrid').innerHTML = OPT.module.map(function(m){ return '<button type="button" data-tm="' + esc(m.id) + '" onclick="tplPick(\'' + esc(m.id) + '\')"><div class="tph"><img alt="" loading="lazy" src="/api/template-thumb/' + encodeURIComponent(m.id) + '.jpg" onerror="this.parentNode.classList.add(\'miss\')"></div><div class="tpn">' + esc(mlabel(m)) + '</div></button>'; }).join('');
   tplThumbs();
   if(!TPL.module || !OPT.module.some(function(m){ return m.id === TPL.module; })){ TPL.module = ''; if(OPT.module[0]){ tplPick(OPT.module[0].id); } }
   else { tplMarkGrid(); }
 }
-function tplMarkGrid(){ document.querySelectorAll('#tplGrid button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tm') === TPL.module); }); }
+function tplMarkGrid(){ if($('th_game') && TPL.module){ $('th_game').value = TPL.module; } document.querySelectorAll('#tplGrid button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tm') === TPL.module); }); }
 function tplPick(id){ TPL.module = id; tplMarkGrid(); tplLoadPools(); }
 function tplLangChanged(){ tplLoadPools(); }
 function tplLoadPools(){

@@ -94,3 +94,22 @@ def test_applying_the_contrast_tip_for_the_button_satisfies_both_rules(theme):
     tip = next(x for x in contrast_feedback(theme) if x.startswith("theme.cta_bg"))
     new = {**theme, **{k: v for k, v in re.findall(r"theme\.(cta_bg|cta_fg) (#[0-9a-f]{6})", tip.split("in one patch: ")[1])}}
     assert contrast(new["cta_bg"], new["bg"]) >= MIN_CTA_BG_CONTRAST and contrast(new["cta_fg"], new["cta_bg"]) >= MIN_TEXT_CONTRAST
+
+
+def test_a_theme_run_is_scored_from_its_recorded_critic_trace(tmp_path, monkeypatch):
+    flow = {"module": "match3", "theme": "pirates", "sec": 400, "critic": [
+        {"round": 0, "tag": "t0", "ok": True}, {"round": 0, "tag": "t1", "ok": False}, {"round": 0, "tag": "t2", "ok": False},
+        {"round": 1, "tag": "t1", "ok": True}, {"tag": "t2", "needs_a_look": "x"}]}
+    row = E.theme_run_row(flow, {"theme_flow": {"passed": ["v00"]}}, "r1")
+    assert (row["sprites"], row["accepted_first_try"], row["accepted_after_redraw"], row["flagged"], row["gates_passed"]) == (3, 1, 1, 1, True)
+    assert E.theme_run_row({"theme": "x", "critic": []}, {}, "r2") is None                     # no critic ran: nothing to score
+    metrics = E.score_theme([row, {**row, "gates_passed": False, "accepted_first_try": 3, "accepted_after_redraw": 0, "flagged": 0}])
+    assert metrics["runs_with_a_passing_variant"]["value"] == 0.5
+    assert metrics["sprites_accepted_first_try"]["hits"] == 4 and metrics["sprites_accepted_in_the_end"]["hits"] == 5 and metrics["sprites_accepted_in_the_end"]["n"] == 6
+    runs = tmp_path / "runs" / "r1"
+    runs.mkdir(parents=True)
+    (runs / "theme_flow.json").write_text(json.dumps(flow))
+    (runs / "manifest.json").write_text(json.dumps({"theme_flow": {"passed": []}}))
+    monkeypatch.setattr(E, "OUT", tmp_path / "evals")
+    assert [r["gates_passed"] for r in E.record_theme_runs(tmp_path / "runs")] == [False]
+    assert json.loads((tmp_path / "evals" / "theme_runs.json").read_text())[0]["run"] == "r1"
