@@ -144,7 +144,7 @@ eval(fs.readFileSync(%(logic)s, 'utf8') + ';global.CSLogic = CSLogic;');
 const params = %(params)s, SEED = %(seed)s;
 function play(share, botSeed){
   const L = CSLogic.makeLayout(params, CSLogic.rngOf(SEED)), w = new CSLogic.World(L), rnd = CSLogic.rngOf(botSeed), need = Math.ceil(L.TOTAL * params.goal / 100);
-  if (params.intro){ const s = CSLogic.introShot(L); w.hit(s.t, s.lx, s.ly); w.runToRest(420); }
+  if (params.intro){ const s = CSLogic.introShot(L); w.hit(s.t, s.lx, s.ly); w.runToRest(900); }
   let shots = 0;
   while (shots < params.shots && w.cleared() < need){
     let aim = rnd() < share ? w.bestShot(6) : null;
@@ -153,7 +153,7 @@ function play(share, botSeed){
       const it = live[Math.floor(rnd() * live.length)], c = w.center(it);
       aim = { t: it.t, lx: c.x + (rnd() - .5) * it.w * .6, ly: c.y + (rnd() - .5) * it.h * .6 };
     }
-    w.hit(aim.t, aim.lx, aim.ly); w.runToRest(420); shots++;
+    w.hit(aim.t, aim.lx, aim.ly); w.runToRest(900); shots++;
   }
   const won = w.cleared() >= need; w.destroy(); return [won, shots];
 }

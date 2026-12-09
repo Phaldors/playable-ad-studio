@@ -893,7 +893,7 @@ var TW_TR = {
  'Asset Pack (2D / 3D .glb & Audio)':'Varlık paketi (2D / 3D .glb ve ses)', 'None (built-in art)':'Yok (yerleşik görsel)', 'Character / Mascot (2D AI)':'Karakter / maskot (2D YZ)', 'AI Pack Mascot':'Paket maskotu (YZ)', 'None':'Yok',
  'Style':'Stil', 'Language':'Dil', 'Sound':'Ses', 'On':'Açık', 'Off':'Kapalı', 'Music Theme':'Müzik teması', 'Auto (pack or synth)':'Otomatik (paket veya sentez)', 'Pack Music (uploaded)':'Paket müziği (yüklenen)',
  'Scene (fallback)':'Sahne (yedek)', 'Palette':'Palet', 'Details — gameplay sliders and difficulty':'Ayrıntılar: oynanış kaydırıcıları ve zorluk',
- 'Difficulty':'Zorluk', 'Measure':'Ölç', 'Too Long':'Çok uzun', 'Too Hard':'Çok zor', 'Easy':'Kolay', 'Sweet Spot':'İdeal nokta', 'Hard':'Zor', 'Balanced':'Dengeli',
+ 'Difficulty':'Zorluk', 'Liquid pictures are hidden: set liquid to pictures to change them.':'Sıvı görselleri gizli: değiştirmek için sıvıyı "pictures" yap.', 'Background':'Arka plan', 'Board frame':'Tahta çerçevesi', 'Empty cell':'Boş göz', 'Piece tray':'Parça tepsisi', 'Bottle glass':'Şişe camı', 'Stopper':'Tıpa', 'Title banner':'Başlık tabelası', 'Play button':'Oyna butonu', 'Score chip':'Skor etiketi', 'Round button':'Yuvarlak buton', 'Bomb':'Bomba', 'Rainbow orb':'Gökkuşağı küresi', 'Row rocket':'Satır roketi', 'Column rocket':'Sütun roketi', 'Mascot idle':'Maskot · bekliyor', 'Mascot happy':'Maskot · mutlu', 'Mascot wow':'Maskot · şaşkın', 'Mascot sad':'Maskot · üzgün', 'Measure':'Ölç', 'Too Long':'Çok uzun', 'Too Hard':'Çok zor', 'Easy':'Kolay', 'Sweet Spot':'İdeal nokta', 'Hard':'Zor', 'Balanced':'Dengeli',
  'Casual player':'Acemi oyuncu', 'Careful player':'Dikkatli oyuncu', 'Time to finish':'Bitirme süresi', 'Moves':'Hamle', 'Local AI & QA':'Yerel YZ ve kalite kontrol', '100% Local · $0':'%100 yerel · 0 $',
  'QA checks':'Kalite kontrolleri', 'VLM Visual QA':'VLM görsel kontrol', 'Fix Assets':'Varlıkları onar', '4 UA Hooks (A/B)':'4 UA kancası (A/B)',
  'VLM Visual QA is advisory.':'VLM görsel kontrol yalnızca tavsiye niteliğindedir.', 'not reliably':'güvenilir biçimde değil',
@@ -1065,13 +1065,16 @@ function twSlots(){
 function twSlotsDraw(slots, pack){
   var box = $('twSlots'); if(!box){ return; }
   if(!slots.length){ box.innerHTML = ''; return; }
+  var smooth = TW_CFG && TW_CFG.module === 'bottle_sort' && (document.querySelector('#twParams input[data-pk="liquid"]') || {}).value === '1';
+  if(smooth){ slots = slots.filter(function(x){ return !x.keep; }); }     // drawn liquid does not use the liquid pictures
   box.innerHTML = '<label style="margin-top:10px">Game art — change one part at a time</label>' +
+    (smooth ? '<div class="hint" style="margin:0 0 6px">Liquid pictures are hidden: set liquid to pictures to change them.</div>' : '') +
     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px">' + slots.map(function(x){
       var thumb = x.asset && x.kind === 'image' ? '<img alt="" src="/asset/' + esc(pack) + '/' + x.asset + '?t=' + x.asset + '" style="width:100%;height:46px;object-fit:contain">'
         : '<div style="height:46px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut)">' + (x.asset ? '3D model' : 'built-in') + '</div>';
       return '<div style="border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center">' + thumb + '<div style="font-size:11px;margin:3px 0">' + esc(x.name) + '</div>' +
         '<label class="sec" style="display:inline-block;margin:0;padding:2px 7px;font-size:11px;cursor:pointer;border:1px solid var(--line2);border-radius:8px">Change<input type="file" data-slot="' + esc(x.slot) + '" accept="' + (x.kind === 'model' ? '.glb' : 'image/png,image/webp,image/jpeg') + '" onchange="twSlotSet(this)" style="display:none"></label>' +
-        (x.asset ? ' <button class="sec" title="Use the built-in art" data-slot="' + esc(x.slot) + '" onclick="twSlotClear(this)" style="padding:2px 7px;font-size:11px">×</button>' : '') + '</div>';
+        (x.asset && !x.keep ? ' <button class="sec" title="Use the built-in art" data-slot="' + esc(x.slot) + '" onclick="twSlotClear(this)" style="padding:2px 7px;font-size:11px">×</button>' : '') + '</div>';
     }).join('') + '</div><div class="err" id="twSlotErr"></div>';
   twTr(box);
 }
@@ -1244,6 +1247,7 @@ function twRender(){
 }
 var TW_RL_T = null, TW_RL_LAST = null;
 function twParamDeb(){
+  if(TW_CFG && TW_CFG.module === 'bottle_sort'){ twSlots(); }     // the liquid pictures come and go with the liquid setting
   twDeb();
   clearTimeout(TW_RL_T);
   TW_RL_T = setTimeout(function(){ var m = $('twRlMsg'), b = $('twRlBadge'); if(m){ m.textContent = 'Settings changed. Press Measure to play the level again.'; } if(b){ b.textContent = 'Not evaluated'; b.style.color = 'var(--mut)'; } }, 450);

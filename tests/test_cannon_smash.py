@@ -1,4 +1,5 @@
 """cannon_smash (3D cannon shot tower destruction): compiled file compatible with source, game logic rules, gates."""
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -40,7 +41,7 @@ def test_rl_balance_uses_real_logic_and_orders_difficulty():
     from studio.ext_modules.cannon_smash.rl_balance import evaluate_balance
     base = {"towers": 2, "cols": 3, "rows": 5, "shots": 4, "goal": 70, "stone": 2, "bars": 1, "jars": 3}
     easy, hard = evaluate_balance(base, "auto", "easy"), evaluate_balance(base, "auto", "hard")
-    assert easy["greedy_win_pct"] > hard["greedy_win_pct"] and easy["greedy_win_pct"] >= 80
+    assert easy["random_win_pct"] > hard["random_win_pct"] and easy["greedy_win_pct"] >= 80
     assert easy["random_win_pct"] <= easy["greedy_win_pct"]
 
 
@@ -104,7 +105,7 @@ def test_can_keep_firing_while_blocks_are_still_moving(tmp_path):
             page.wait_for_timeout(3500)
             left.append(page.evaluate("window.__ad.shotsLeft()"))
         b.close()
-    assert left == [10, 9, 8, 7], left
+    assert left == [7, 6, 5, 4], left
 
 
 def test_shots_follow_each_other_quickly_and_running_out_loses(tmp_path):
@@ -149,7 +150,7 @@ def test_opening_shot_is_free_silent_and_can_be_switched_off(tmp_path):
             page.goto(f.as_uri())
             page.wait_for_timeout(3500)
             assert (page.evaluate("window.__ad.cleared()") > 0) == bool(intro)
-            assert page.evaluate("window.__ad.shotsLeft()") == 10 and page.evaluate("Sound.count()") == 0
+            assert page.evaluate("window.__ad.shotsLeft()") == 7 and page.evaluate("Sound.count()") == 0
             page.close()
         b.close()
 
@@ -239,3 +240,58 @@ console.log(JSON.stringify(ids.map(id => { const w = fresh(), it = w.byId(id), c
     assert out.returncode == 0, out.stderr[-800:]
     gone = json.loads(out.stdout)                  # counted at the moment of the hit, before anything falls
     assert gone and min(gone) >= 3, gone
+
+
+def test_nothing_is_left_hanging_when_the_world_goes_to_rest():
+    """A piece that left the stand must be down, and the stand must really be still, before the physics stops."""
+    import shutil
+
+    import pytest
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    d = ROOT / "studio" / "ext_modules" / "cannon_smash"
+    js = r"""
+const fs = require('fs'); global.Matter = require(%r);
+eval(fs.readFileSync(%r, 'utf8') + ';global.CSLogic = CSLogic;');
+const P = {towers: 1, cols: 6, rows: 9, shots: 10, goal: 100, stone: 0, bars: 0, jars: 0, intro: 1};
+let shots = 0, hanging = 0;
+for (const layout of [5, 7, 8]) for (let seed = 1; seed <= 4; seed++) {
+  const w = new CSLogic.World(CSLogic.makeLayout({...P, layout}, CSLogic.rngOf(5))), rnd = CSLogic.rngOf(seed * 13);
+  for (let i = 0; i < 8; i++) {
+    const live = w.items.filter(it => !it.gone && !it.fell); if (!live.length) break;
+    const it = live[Math.floor(rnd() * live.length)], c = w.center(it);
+    w.hit(it.t, c.x, c.y); let n = 0; while (!w.atRest() && n < 1800) { w.step(); n++; } shots++;
+    if (n < 1800) hanging += w.items.filter(x => x.fell && !x.gone && x.body.bounds.max.y < 1.2 * 40).length;
+  }
+  w.destroy();
+}
+console.log(JSON.stringify([shots, hanging]));
+""" % (str(d / "matter.min.js"), str(d / "cannon_smash.logic.js"))
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=300)
+    assert out.returncode == 0, out.stderr[-500:]
+    shots, hanging = json.loads(out.stdout.strip().splitlines()[-1])
+    assert shots > 50 and hanging == 0
+
+
+def test_pieces_that_left_the_stand_disappear_from_the_screen(tmp_path):
+    from playwright.sync_api import sync_playwright
+
+    from studio.config import validate_config
+    from studio.example import EXAMPLES
+    from studio.render import render_html
+    cfg, err = validate_config(EXAMPLES["cannon_smash"])
+    assert not err, err
+    f = tmp_path / "cs.html"
+    f.write_text(render_html(cfg))
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(channel="chrome", headless=True, args=["--disable-renderer-backgrounding", "--disable-background-timer-throttling"])
+        page = b.new_page(viewport={"width": 390, "height": 844})
+        page.goto(f.as_uri())
+        page.wait_for_timeout(3000)
+        for _ in range(2):
+            aim = page.evaluate("window.__ad.best()")
+            page.evaluate("([x, y]) => window.__ad.fire(x, y)", [aim["x"], aim["y"]])
+            page.wait_for_function("!window.__ad.busy()", timeout=60000)
+            page.wait_for_function("window.__ad.leaving() === 0", timeout=15000)       # no new shot needed to finish the fall
+        assert page.evaluate("window.__ad.cleared()") > 0
+        b.close()

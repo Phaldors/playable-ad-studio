@@ -43,9 +43,9 @@ def scale(cfg: dict, s: float) -> None:
     if s == 1:
         return
     p = cfg["params"]
-    if p["towers"] == 1 and p["cols"] >= 5:   # one wide stand; casual player on the castle (studio.difficulty): 13 shots 93-100%, 10 shots 60%, 9 shots 40%
+    if p["towers"] == 1 and p["cols"] >= 5:   # one wide stand; casual player on the castle (studio.difficulty): 9 shots over 90%, 7 shots 57%, 6 shots 23%
         if s < 1:
-            p.update(shots=min(30, p["shots"] + 3), stone=0)
+            p.update(shots=min(30, p["shots"] + 2), stone=0)
         else:
             p.update(shots=max(2, p["shots"] - 1))
         return
@@ -79,7 +79,7 @@ SPEC = ModuleSpec(
         "module": "cannon_smash", "seed": 5, "style": "polished", "font": "rounded", "scene": "none", "character": "none", "sound": True, "juice": {"combo": False, "praise": False},
         "theme": {"bg": "#d9f1ff", "fg": "#0a1a40", "accent": "#ffd23f", "cta_bg": "#14206b", "cta_fg": "#ffffff"},
         "texts": {"title": "Cannon Smash", "hook": "Smash the tower!", "win": "Tower down!", "cta": "PLAY FREE"},
-        "params": {"towers": 1, "cols": 6, "rows": 9, "shots": 10, "goal": 100, "stone": 0, "bars": 0, "jars": 0, "layout": 7, "env": 0, "intro": 1, "cannon_turn": 0},
+        "params": {"towers": 1, "cols": 6, "rows": 9, "shots": 7, "goal": 100, "stone": 0, "bars": 0, "jars": 0, "layout": 7, "env": 0, "intro": 1, "cannon_turn": 0},
         "difficulty": [],
     },
 )

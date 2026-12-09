@@ -80,6 +80,7 @@ var CSLogic = (function(){
       body.csId = b.id;
       var it = { id: b.id, t: b.t, k: b.k, w: b.w, h: b.h, c: b.c, hp: b.hp, hp0: b.hp0, body: body, gone: false, fell: false, shat: false };
       if(s){ M.Body.setPosition(body, { x: s.x, y: s.y }); M.Body.setAngle(body, s.a); M.Body.setVelocity(body, { x: s.vx, y: s.vy }); M.Body.setAngularVelocity(body, s.av); it.hp = s.hp; it.gone = s.gone; it.fell = s.fell; it.shat = s.shat; }
+      if(it.fell){ body.collisionFilter.mask = GROUND; }
       if(!it.gone){ add.push(body); }
       self.items.push(it);
     });
@@ -149,13 +150,15 @@ var CSLogic = (function(){
       if(it.gone){ return; }
       var b = it.body;
       // off the stand = below the board, or past its side edge and on the way down (pieces piled on the ground can sit higher than the board)
-      if(!it.fell){ var lx = b.position.x / U - ofx(self.L, it.t); if(b.position.y > 0.35 * U || ((lx < -1 || lx > self.L.CW + 1) && b.velocity.y > -0.5)){ it.fell = true; self.ev.push({ type: 'fall', id: it.id }); } }
-      if(!it.fell && !b.isSleeping && (b.speed > 0.08 || Math.abs(b.angularSpeed) > 0.002)){ moving = true; }
+      if(!it.fell){ var lx = b.position.x / U - ofx(self.L, it.t); if(b.position.y > 0.35 * U || ((lx < -1 || lx > self.L.CW + 1) && b.velocity.y > -0.5)){ it.fell = true; b.collisionFilter.mask = GROUND; self.ev.push({ type: 'fall', id: it.id }); } }   // out of the game: nothing may catch it on the way down
+      if(!b.isSleeping && (b.speed > 0.08 || Math.abs(b.angularSpeed) > 0.002 || (it.fell && b.bounds.max.y < (PLATC - 0.2) * U))){ moving = true; }   // a fallen piece counts until it is down
     });
     this.restN = moving ? 0 : this.restN + 1;
+    // a tower that starts to lean is slower than the speed limit above: also look at how far pieces really got, or it would freeze half way down
+    if(this.steps % 20 === 0){ this.items.forEach(function(it){ if(it.gone || it.fell){ return; } var b = it.body, w = it.was; if(w && (Math.hypot(b.position.x - w[0], b.position.y - w[1]) > 1 || Math.abs(b.angle - w[2]) > 0.025)){ self.restN = 0; } it.was = [b.position.x, b.position.y, b.angle]; }); }
   };
   World.prototype.atRest = function(){ return this.restN >= 36; };      // slow tilting block should also end
-  World.prototype.runToRest = function(maxSteps){ var n = 0; while(!this.atRest() && n++ < (maxSteps || 420)){ this.step(); } this.ev.length = 0; };
+  World.prototype.runToRest = function(maxSteps){ var n = 0; while(!this.atRest() && n++ < (maxSteps || 900)){ this.step(); } this.ev.length = 0; };
   World.prototype.cleared = function(){ var n = 0; this.items.forEach(function(it){ if(it.shat || it.fell){ n += it.w * it.h; } }); return n; };
   World.prototype.snapshot = function(){
     var byId = {}; this.items.forEach(function(it){ var b = it.body; byId[it.id] = { x: b.position.x, y: b.position.y, a: b.angle, vx: b.velocity.x, vy: b.velocity.y, av: b.angularVelocity, hp: it.hp, gone: it.gone, fell: it.fell, shat: it.shat }; });

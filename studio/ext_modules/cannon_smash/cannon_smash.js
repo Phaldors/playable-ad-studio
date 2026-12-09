@@ -4189,6 +4189,7 @@ var CSLogic = (function(){
       body.csId = b.id;
       var it = { id: b.id, t: b.t, k: b.k, w: b.w, h: b.h, c: b.c, hp: b.hp, hp0: b.hp0, body: body, gone: false, fell: false, shat: false };
       if(s){ M.Body.setPosition(body, { x: s.x, y: s.y }); M.Body.setAngle(body, s.a); M.Body.setVelocity(body, { x: s.vx, y: s.vy }); M.Body.setAngularVelocity(body, s.av); it.hp = s.hp; it.gone = s.gone; it.fell = s.fell; it.shat = s.shat; }
+      if(it.fell){ body.collisionFilter.mask = GROUND; }
       if(!it.gone){ add.push(body); }
       self.items.push(it);
     });
@@ -4258,13 +4259,15 @@ var CSLogic = (function(){
       if(it.gone){ return; }
       var b = it.body;
       // off the stand = below the board, or past its side edge and on the way down (pieces piled on the ground can sit higher than the board)
-      if(!it.fell){ var lx = b.position.x / U - ofx(self.L, it.t); if(b.position.y > 0.35 * U || ((lx < -1 || lx > self.L.CW + 1) && b.velocity.y > -0.5)){ it.fell = true; self.ev.push({ type: 'fall', id: it.id }); } }
-      if(!it.fell && !b.isSleeping && (b.speed > 0.08 || Math.abs(b.angularSpeed) > 0.002)){ moving = true; }
+      if(!it.fell){ var lx = b.position.x / U - ofx(self.L, it.t); if(b.position.y > 0.35 * U || ((lx < -1 || lx > self.L.CW + 1) && b.velocity.y > -0.5)){ it.fell = true; b.collisionFilter.mask = GROUND; self.ev.push({ type: 'fall', id: it.id }); } }   // out of the game: nothing may catch it on the way down
+      if(!b.isSleeping && (b.speed > 0.08 || Math.abs(b.angularSpeed) > 0.002 || (it.fell && b.bounds.max.y < (PLATC - 0.2) * U))){ moving = true; }   // a fallen piece counts until it is down
     });
     this.restN = moving ? 0 : this.restN + 1;
+    // a tower that starts to lean is slower than the speed limit above: also look at how far pieces really got, or it would freeze half way down
+    if(this.steps % 20 === 0){ this.items.forEach(function(it){ if(it.gone || it.fell){ return; } var b = it.body, w = it.was; if(w && (Math.hypot(b.position.x - w[0], b.position.y - w[1]) > 1 || Math.abs(b.angle - w[2]) > 0.025)){ self.restN = 0; } it.was = [b.position.x, b.position.y, b.angle]; }); }
   };
   World.prototype.atRest = function(){ return this.restN >= 36; };      // slow tilting block should also end
-  World.prototype.runToRest = function(maxSteps){ var n = 0; while(!this.atRest() && n++ < (maxSteps || 420)){ this.step(); } this.ev.length = 0; };
+  World.prototype.runToRest = function(maxSteps){ var n = 0; while(!this.atRest() && n++ < (maxSteps || 900)){ this.step(); } this.ev.length = 0; };
   World.prototype.cleared = function(){ var n = 0; this.items.forEach(function(it){ if(it.shat || it.fell){ n += it.w * it.h; } }); return n; };
   World.prototype.snapshot = function(){
     var byId = {}; this.items.forEach(function(it){ var b = it.body; byId[it.id] = { x: b.position.x, y: b.position.y, a: b.angle, vx: b.velocity.x, vy: b.velocity.y, av: b.angularVelocity, hp: it.hp, gone: it.gone, fell: it.fell, shat: it.shat }; });
@@ -4548,7 +4551,7 @@ var CSLogic = (function(){
       var m = meshes[it.id]; if(!m || it.gone){ return; }
       var c = world.center(it); m.position.set(TX[it.t] - TWW / 2 + c.x * CELLU, PLAT + c.y * CELLU * (c.y < 0 ? PLAT / 1.465 : 1), TZ[it.t] + (c.y < 0.3 ? Math.min(2.4, (0.3 - c.y) * 0.45) : 0)); m.rotation.z = -c.a;
       if(it.fell && dt && it.body.speed > 0.6){ m.rotation.x += dt * (2 + it.id % 3) * (it.id % 2 ? 1 : -1); m.rotation.y += dt * (1.5 + it.id % 4 * 0.6); }
-      if(it.fell && dt){ fadeT[it.id] = (fadeT[it.id] || 0) + dt; if(fadeT[it.id] > 2.6){ var k = Math.max(0, 1 - (fadeT[it.id] - 2.6) / 0.5); m.scale.setScalar(Math.max(0.001, k)); if(k <= 0){ scene.remove(m); delete meshes[it.id]; } } }
+      if(it.fell && dt){ fadeT[it.id] = (fadeT[it.id] || 0) + dt; if(fadeT[it.id] > 1.1){ var k = Math.max(0, 1 - (fadeT[it.id] - 1.1) / 0.4); m.scale.setScalar(Math.max(0.001, k)); if(k <= 0){ scene.remove(m); delete meshes[it.id]; } } }
     });
   }
 
@@ -4623,10 +4626,12 @@ var CSLogic = (function(){
     var cur = anims; anims = []; cur.forEach(function(a){ if(a(dt)){ anims.push(a); } });   // ensure items added during animation (collision -> debris -> collapse) do not disappear
     if(shakeT > 0){ shakeT -= dt; var k = Math.max(0, shakeT) / 0.3; camera.position.set(camBase.x + (Math.random() - .5) * .22 * k * shakeA, camBase.y + (Math.random() - .5) * .16 * k * shakeA, camBase.z); if(shakeT <= 0){ camera.position.copy(camBase); } }
     if(physOn){ phAcc += dt; var ns = 0; while(phAcc >= 1 / 60 && ns < 5){ world.step(); phAcc -= 1 / 60; ns++; handleEv(); if(world.atRest() && world.steps > phMin){ physOn = false; break; } } syncMeshes(dt); score();
-      if(physOn && world.steps - hitStep > 540){ physOn = false; } }
+      if(physOn && world.steps - hitStep > 1800){ physOn = false; } }   // safety only: the world says when it is at rest
+    var leaving = world.items.some(function(it){ return it.fell && !it.gone && meshes[it.id]; });
+    if(leaving && !physOn){ syncMeshes(dt); }   // pieces off the stand keep fading out after the physics has stopped, or they would hang there
     judge();
     renderer.render(scene, camera);
-    if(anims.length || shakeT > 0 || physOn){ requestAnimationFrame(frame); } else { rafOn = false; }
+    if(anims.length || shakeT > 0 || physOn || leaving){ requestAnimationFrame(frame); } else { rafOn = false; }
   }
   function kick(){ if(!rafOn){ rafOn = true; last = performance.now(); requestAnimationFrame(frame); } }
   window.addEventListener('resize', function(){ frameCamera(); placeHud(); renderer.render(scene, camera); });
@@ -4723,7 +4728,7 @@ var CSLogic = (function(){
     if(over){ return; }
     if(world.cleared() >= need){ win(); return; }
     if(praiseAt && (world.steps >= praiseAt || !physOn)){ praise(); }
-    if(shots <= 0 && !inFlight && (!physOn || world.steps - hitStep > 300)){ over = true; Art.lose(world.cleared() >= need * 0.6 ? 'So close!' : 'Out of shots!'); }
+    if(shots <= 0 && !inFlight && (!physOn || world.steps - hitStep > 600)){ over = true; Art.lose(world.cleared() >= need * 0.6 ? 'So close!' : 'Out of shots!'); }
   }
   function win(){ over = true; slowmo(1.2, 0.22); closeUp(); setTimeout(finish, 1000); }
   function finish(){ hookEl.textContent = cfg.texts.win; cta.classList.add('pulse'); Sound.play('win'); winShow(); }
@@ -4747,7 +4752,7 @@ var CSLogic = (function(){
     live.forEach(function(it){ var c = world.center(it), n = 0; live.forEach(function(o){ var q = world.center(o); if(o.t === it.t && q.y > c.y + 0.5 && Math.abs(q.x - c.x) < 0.8){ n++; } }); if(n > most){ most = n; pick = { x: c.x, y: c.y, t: it.t }; } });
     if(!pick){ return null; } var s = toScreen(cellPoint(pick.x + pick.t * (CW + GAP), pick.y, pick.t)); return { x: s.x, y: s.y }; }
   if(window.Juice){ Juice.hint(function(){ if(over || inFlight || physOn){ return null; } var s = hintScreen(); if(!s){ return null; } proxy.style.cssText = 'left:' + (s.x - 20) + 'px;top:' + (s.y - 20) + 'px;width:40px;height:40px'; return { from: proxy }; }); }
-  window.__ad = { busy: function(){ return inFlight > 0 || physOn; }, stats: function(){ return { total: TOTAL, need: need, shots: shots }; }, shotsLeft: function(){ return shots; }, solved: function(){ return world.cleared() >= need; }, cleared: function(){ return world.cleared(); },
+  window.__ad = { leaving: function(){ return world.items.filter(function(it){ return it.fell && !it.gone && meshes[it.id]; }).length; }, busy: function(){ return inFlight > 0 || physOn; }, stats: function(){ return { total: TOTAL, need: need, shots: shots }; }, shotsLeft: function(){ return shots; }, solved: function(){ return world.cleared() >= need; }, cleared: function(){ return world.cleared(); },
     best: bestScreen, fire: fire, fireCell: function(lx, ly, tt){ var s = toScreen(cellPoint(lx + tt * (CW + GAP), ly, tt)); fire(s.x, s.y); },
     blocks: function(){ return world.items.map(function(it){ var c = world.center(it); return { id: it.id, t: it.t, k: it.k, x: c.x - it.w / 2, y: c.y - it.h / 2, w: it.w, h: it.h, gone: it.gone, fell: it.fell }; }); } };
 })();
