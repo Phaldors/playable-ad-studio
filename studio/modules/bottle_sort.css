@@ -84,3 +84,8 @@ body .btube:not(.pkg) .blayer.sm:first-child{border-radius:0 0 50% 50% / 0 0 40%
 body .btube .blayer.sm.surf::after{content:"";position:absolute;left:0;right:0;top:-3px;height:7px;border-radius:50%;background:var(--lq);filter:brightness(1.28)}
 body.bs-smooth .btube.pkg .bglass{opacity:.45}
 body.bs-smooth .btube.pkg.done{filter:drop-shadow(0 0 3px var(--acc-hi))}
+
+/* liquid colours: the glass picture washed them out, so the liquid is more saturated and the glass lighter */
+body .btube .blayer:not(.pk){filter:saturate(1.55) brightness(1.1)}
+body .btube.pkg .bglass{opacity:.34}
+body.bs-smooth .btube.pkg .bglass{opacity:.3}

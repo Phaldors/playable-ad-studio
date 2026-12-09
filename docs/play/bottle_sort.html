@@ -537,6 +537,11 @@ body .btube .blayer.sm.surf::after{content:"";position:absolute;left:0;right:0;t
 body.bs-smooth .btube.pkg .bglass{opacity:.45}
 body.bs-smooth .btube.pkg.done{filter:drop-shadow(0 0 3px var(--acc-hi))}
 
+/* liquid colours: the glass picture washed them out, so the liquid is more saturated and the glass lighter */
+body .btube .blayer:not(.pk){filter:saturate(1.55) brightness(1.1)}
+body .btube.pkg .bglass{opacity:.34}
+body.bs-smooth .btube.pkg .bglass{opacity:.3}
+
 </style></head><body class="st-polished">
 <div id="bg"></div>
 <div id="hud"><div id="title"></div><div id="hook"></div><div id="score"></div></div>
@@ -1223,7 +1228,7 @@ var Mascot = (function(){
   function perch(){
     var bar = document.querySelector(PERCH); if(!bar){ return false; }
     var t = bar.getBoundingClientRect().top, h = av.offsetHeight;
-    av.style.bottom = 'auto'; av.style.top = Math.round(t - h + 6) + 'px';
+    av.style.bottom = 'auto'; av.style.top = Math.round(t - h - 6) + 'px';
     if(hookBox && !document.body.classList.contains('ended')){ hookBox.style.left = (av.offsetWidth + 18) + 'px'; hookBox.style.top = Math.round(t - h / 2 - hookBox.offsetHeight / 2) + 'px'; }
     return true;
   }

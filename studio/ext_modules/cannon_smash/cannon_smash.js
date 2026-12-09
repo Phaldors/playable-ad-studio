@@ -4402,7 +4402,7 @@ var CSLogic = (function(){
     var g = new THREE.Group(); var tr = new THREE.Mesh(new THREE.CylinderGeometry(.12 * s, .16 * s, .9 * s, 8), new THREE.MeshLambertMaterial({ color: 0x8a5a2b })); tr.position.y = .45 * s; g.add(tr);
     if(SNOW){ [[1.0, 0x2f8f5a, 1.0], [0.75, 0x3aa56a, 1.55], [0.5, 0xffffff, 2.0]].forEach(function(q){ var cn = new THREE.Mesh(new THREE.ConeGeometry(.75 * s * q[0], .9 * s, 12), new THREE.MeshLambertMaterial({ color: q[1] })); cn.position.y = q[2] * s; g.add(cn); }); }
     else { var cr = new THREE.Mesh(new THREE.SphereGeometry(.7 * s, 14, 12), new THREE.MeshLambertMaterial({ color: 0x3fae4f })); cr.position.y = 1.3 * s; g.add(cr); } g.position.set(x, 0, z); scene.add(g); }
-  [[-8.5, -18, 1.1], [9, -19, 1.2], [-13.5, -15, 1.0], [13, -16, 1.1], [-5.5, -23, 1.2], [5, -24, 1.1], [-17, -21, 1.2], [16, -22, 1.1]].forEach(function(p){ tree(p[0], p[1], p[2]); });
+  [[-8.5, -18, 1.1], [9, -19, 1.2], [-13.5, -15, 1.0], [13, -16, 1.1], [-5.5, -23, 1.2], [5, -24, 1.1], [-17, -21, 1.2], [16, -22, 1.1]].forEach(function(p){ /* background trees removed: they pulled the eye away from the tower */ });
 
   // background scenery: layered hills drawn with canvas, tree row, windmill, village houses, hot air balloon
   var bgT = aiTex('cs_backdrop', function(){ return tex(2048, 420, function(g, w, h){

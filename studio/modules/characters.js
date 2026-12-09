@@ -101,7 +101,7 @@ var Mascot = (function(){
   function perch(){
     var bar = document.querySelector(PERCH); if(!bar){ return false; }
     var t = bar.getBoundingClientRect().top, h = av.offsetHeight;
-    av.style.bottom = 'auto'; av.style.top = Math.round(t - h + 6) + 'px';
+    av.style.bottom = 'auto'; av.style.top = Math.round(t - h - 6) + 'px';
     if(hookBox && !document.body.classList.contains('ended')){ hookBox.style.left = (av.offsetWidth + 18) + 'px'; hookBox.style.top = Math.round(t - h / 2 - hookBox.offsetHeight / 2) + 'px'; }
     return true;
   }

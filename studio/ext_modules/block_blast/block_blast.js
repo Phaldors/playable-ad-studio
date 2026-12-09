@@ -92,7 +92,7 @@
   var TRAYIMG = window.Assets && Assets.byTag('item', 'tray')[0]; if(TRAYIMG){ trayEl.classList.add('pkt'); trayEl.style.setProperty('--tray', 'url(' + TRAYIMG.src + ')'); }   // package tray visual
   var mini = side ? Math.max(12, Math.floor(Math.min((trayH / 3 - 10) / 4, (trayW - 14) / 4))) : Math.max(14, Math.floor(Math.min((trayH - 12) / 4.2, (trayW / 3 - 14) / 4)));
   function paint(){ for(var r2 = 0; r2 < N; r2++){ for(var c2 = 0; c2 < N; c2++){ var v = grid[r2][c2], el = cells[r2][c2]; el.className = 'bb-c' + ((r2 + c2) % 2 ? ' alt' : '') + (v ? ' on' : '') + (USEP && v ? ' pk' : ''); if(USEP){ if(v){ if(el.dataset.v !== String(v)){ el.dataset.v = v; el.innerHTML = Assets.img(Assets.pick('tile', v - 1)); } } else if(el.dataset.v){ el.dataset.v = ''; el.innerHTML = ''; } } else if(v){ Art.jelly(el, COLS[(v - 1) % COLS.length]); } if(!v){ el.style.removeProperty('--c'); el.style.background = ''; el.style.boxShadow = ''; } } }
-    scoreEl.textContent = cleared + ' / ' + P.goal_lines;
+    scoreEl.classList.add('bb-score'); scoreEl.textContent = cleared + ' / ' + P.goal_lines + ' lines';
     if(infoEl){ infoEl.textContent = '▣ ' + piecesLeft; }
     if(hudMv){ hudMv.textContent = '▣ ' + piecesLeft; var low = piecesLeft <= 2 && !won; hudMv.classList.toggle('low', low); if(low && !over && window.Mascot && Mascot.mood){ Mascot.mood('sad'); } }
     if(hudFill && hudTxt){ hudFill.style.width = Math.min(100, Math.round(cleared / Math.max(1, P.goal_lines) * 100)) + '%'; hudTxt.textContent = cleared + ' / ' + P.goal_lines + ' lines'; } }

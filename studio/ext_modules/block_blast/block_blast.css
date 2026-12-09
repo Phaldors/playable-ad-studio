@@ -60,3 +60,7 @@ body .bb-tray.pkt::before{content:"";position:absolute;inset:0;border:20px solid
 }
 /* a soft dark pool behind the board, so it stands out on pale scenery */
 #field::before{content:"";position:absolute;inset:-3% 0;pointer-events:none;background:radial-gradient(closest-side,rgba(14,10,40,.72) 55%,rgba(14,10,40,0))}
+
+/* goal pill: plain text "2 / 4 lines" (the gem icon read as an unexplained star) and kept inside the header board */
+#score.bb-score::before{display:none}
+#score.bb-score{font-size:min(3.3vmin,12.5px);padding-left:14px;padding-right:14px;margin-right:12px}
