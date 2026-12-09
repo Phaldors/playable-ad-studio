@@ -16,6 +16,7 @@ A person still approves in Studio. The critic checks content (right object, no p
 import argparse
 import io
 import json
+import os
 import re
 import time
 import urllib.request
@@ -29,6 +30,7 @@ from . import artgen, assets
 ROOT = Path(__file__).resolve().parent.parent
 MODULE = "cannon_smash"
 LORA = Path.home() / "pa_lora" / "flagship.safetensors"
+USE_LORA = os.environ.get("PA_THEME_LORA", "1") != "0"      # PA_THEME_LORA=0 draws the sprites with the base model only (experiment 010: the LoRA's benefit is not shown)
 MAX_TRIES = 3
 MAX_THEME = 200
 
@@ -229,7 +231,7 @@ def draw(s: dict, work: Path, generate: Callable, seed: int) -> tuple[list[dict]
     row = {"tag": s["tag"], "prompt": s["prompt"], "tries": 0, "ok": True}
     for attempt in range(MAX_TRIES if s["kind"] == "sprite" else 1):
         use = seed + attempt * 101
-        path = generate(s["prompt"], work / f"{s['tag']}_{use}.png", use, LORA if s["kind"] == "sprite" else None, s["w"], s["h"])
+        path = generate(s["prompt"], work / f"{s['tag']}_{use}.png", use, LORA if (s["kind"] == "sprite" and USE_LORA) else None, s["w"], s["h"])
         row.update(tries=attempt + 1, seed=use)
         raw = Image.open(path)
         if s["kind"] != "sprite":
@@ -327,7 +329,7 @@ def critique(plan: dict, drawn: dict, work: Path, generate: Callable, critic, fr
 
 # ---------------------------------------------------------------- 4. pack
 def build_pack(theme: str, pictures: list[dict]) -> str:
-    pid = assets.create_pack(f"Theme: {theme}"[:60], "studio", True, "generated locally: FLUX.2 klein + flagship LoRA (experiments/models.json)")["id"]
+    pid = assets.create_pack(f"Theme: {theme}"[:60], "studio", True, ("generated locally: FLUX.2 klein + flagship LoRA (experiments/models.json)" if USE_LORA else "generated locally: FLUX.2 klein, no LoRA"))["id"]
     for p in pictures:
         assets.add_image(pid, p["data"], p.get("role", "item"), p.get("tags", [p["tag"]]), p["tag"])
     return pid
@@ -454,7 +456,7 @@ def main():
     from . import templaterun
     from .llm import _call
     ready, info = artgen.mflux_ready()               # fail before spending a model call
-    if not ready or not LORA.exists():
+    if not ready or (USE_LORA and not LORA.exists()):
         raise SystemExit(info if not ready else f"style LoRA not found: {LORA}")
     try:
         man = run(req.get("theme"), a.out, module=req.get("module") or MODULE, call=lambda m, s: _call(a.model, m, s, num_predict=900), template_run=templaterun.run,
