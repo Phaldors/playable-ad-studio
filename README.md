@@ -129,6 +129,15 @@ python3.12 -m venv .venv
 .venv/bin/python review/server.py 8767         # http://localhost:8767
 ```
 
+With Docker instead (Chromium for the gates and Node are inside the image; Ollama stays on your machine and is reached through `OLLAMA_HOST`):
+
+```bash
+docker compose up --build            # http://localhost:8767 (STUDIO_PORT=8790 docker compose up for another port)
+docker compose exec studio python -m studio.doctor
+```
+
+Without Ollama the template path (variants, gates, export) still works. Add `--profile n8n` to also start the optional n8n container. Checked on 2026-12-09: page served, foreign Host header refused, all five games load, a two-variant template run passed its gates inside the container.
+
 From the command line: `.venv/bin/python -m studio.pipeline examples/gem_crush.json --variants 4`
 
 Tests:

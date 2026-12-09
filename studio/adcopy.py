@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import json
 import urllib.request
+from .endpoints import OLLAMA_URL as _OLLAMA
 
-GENERATE_URL = "http://127.0.0.1:11434/api/generate"
+GENERATE_URL = _OLLAMA + "/api/generate"
 PROMPT_MODEL = "gemma4:26b"
 LANGUAGES = {"en": "English", "tr": "Turkish", "es": "Spanish", "de": "German"}
 STYLES = ("polished", "jelly", "chunky")

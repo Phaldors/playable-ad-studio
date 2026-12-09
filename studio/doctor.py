@@ -12,9 +12,10 @@ import socket
 import sys
 import urllib.request
 from pathlib import Path
+from .endpoints import OLLAMA_URL as _OLLAMA
 
 ROOT = Path(__file__).resolve().parent.parent
-OLLAMA_URL = "http://localhost:11434"
+OLLAMA_URL = _OLLAMA
 MODELS = {"gemma4:26b": "writes the config from a brief (orchestrator)", "qwen3-vl:32b-instruct": "hook-vs-game judge (advisory)"}
 PACKAGES = [("pydantic", "pydantic"), ("langgraph", "langgraph"), ("PIL", "pillow"), ("playwright", "playwright")]
 

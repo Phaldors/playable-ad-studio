@@ -28,6 +28,7 @@ import jobs  # noqa: E402
 import rundata  # noqa: E402
 from packroutes import PackRoutes, assets_mod  # noqa: E402
 from studio import ledger  # noqa: E402
+from studio.endpoints import OLLAMA_URL  # noqa: E402
 
 RUNS = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE.parent / "runs"
 RUN_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]*$")
@@ -98,7 +99,7 @@ def validate_brief(raw):
 
 def ollama_status():
     try:
-        tags = json.load(urllib.request.urlopen("http://localhost:11434/api/tags", timeout=2))["models"]
+        tags = json.load(urllib.request.urlopen(OLLAMA_URL + "/api/tags", timeout=2))["models"]
         have = {m["name"] for m in tags}
         return {"ollama": True, "models": sorted(have), "need": {k: {"ok": k in have, "for": v} for k, v in NEED_MODELS.items()}}
     except Exception:  # noqa: BLE001
@@ -229,8 +230,9 @@ class H(PackRoutes, BaseHTTPRequestHandler):
         """Prevents other websites from accessing the local server (CSRF and DNS rebinding): Host must be this server's address, Origin must be the same source if present,
         reject if the browser says 'cross-site' in state-changing requests. Server listens only on 127.0.0.1; this check closes attacks coming via the browser."""
         port = self.server.server_address[1]
-        hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
-        hosts |= {f"{n.strip().lower()}:{port}" for n in os.environ.get("STUDIO_ALLOWED_HOSTS", "").split(",") if n.strip()}   # Docker: the n8n container calls "studio:8767"
+        ports = {port, int(os.environ.get("STUDIO_PUBLIC_PORT") or port)}                   # Docker may publish the port under another number on the host
+        hosts = {f"{h}:{p}" for h in ("127.0.0.1", "localhost") for p in ports}
+        hosts |= {f"{n.strip().lower()}:{p}" for n in os.environ.get("STUDIO_ALLOWED_HOSTS", "").split(",") if n.strip() for p in ports}   # Docker: the n8n container calls "studio:8767"
         if (self.headers.get("Host") or "").lower() not in hosts:
             self._send(403, {"error": "unexpected Host header"}); return False
         origin = self.headers.get("Origin")
@@ -700,7 +702,7 @@ class H(PackRoutes, BaseHTTPRequestHandler):
         """The installed model names, or None after answering that Ollama is not running."""
         status = ollama_status()
         if not status.get("ollama"):
-            self._send(503, {"error": "Local Ollama is not running on 127.0.0.1:11434"})
+            self._send(503, {"error": "Local Ollama is not reachable (set OLLAMA_HOST if it is not on 127.0.0.1:11434)"})
             return None
         return status.get("models") or []
 

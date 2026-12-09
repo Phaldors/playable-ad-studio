@@ -3,7 +3,7 @@ services:
     build: .
     container_name: playable-ad-studio
     ports:
-      - "127.0.0.1:8767:8767"   # host-local only: the studio has no login
+      - "127.0.0.1:${STUDIO_PORT:-8767}:8767"   # host-local only: the studio has no login; STUDIO_PORT changes the host port
     volumes:
       - ./runs:/app/runs
       - ./assets:/app/assets
@@ -11,12 +11,14 @@ services:
       - OLLAMA_HOST=http://host.docker.internal:11434
       - STUDIO_HOST=0.0.0.0
       - STUDIO_ALLOWED_HOSTS=studio
+      - STUDIO_PUBLIC_PORT=${STUDIO_PORT:-8767}
       - N8N_STUDIO_URL=http://studio:8767
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
-  n8n:
+  n8n:                          # optional: `docker compose --profile n8n up --build` also starts it
+    profiles: ["n8n"]
     image: n8nio/n8n:latest
     container_name: playable-ad-n8n
     ports:

@@ -24,8 +24,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import gates
 from .checks import touch_drag
+from .endpoints import OLLAMA_URL as _OLLAMA
 
-URL = "http://localhost:11434"
+URL = _OLLAMA
 DEFAULT_MODEL = "qwen3-vl:8b-instruct"
 VW, VH = 390, 844
 PRE_MS = 500             # game clock advances this much just before a NEXT action (timers/locks should be released)

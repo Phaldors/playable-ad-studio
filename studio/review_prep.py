@@ -18,8 +18,9 @@ from . import gates
 from .checks import check_g17, touch_drag
 from .config import validate_config
 from .render import render_html
+from .endpoints import OLLAMA_URL as _OLLAMA
 
-URL = "http://localhost:11434"
+URL = _OLLAMA
 DEFAULT_MODEL = "qwen3-vl:32b-instruct"
 
 # Frozen prompt (experiments/007-golden-set/run_judge_hookmulti_noclause.py). Changing it counts as a new experiment.

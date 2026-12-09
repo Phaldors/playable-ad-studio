@@ -27,4 +27,4 @@ If a piece is missing the studio keeps working without it: no `mflux` means the 
 
 **Windows.** Not tested at all.
 
-**Docker.** `docker compose up --build` starts the studio and n8n, but it is not exercised in CI.
+**Docker.** `docker compose up --build` starts the studio (n8n only with `--profile n8n`). It is not exercised in CI; it was run by hand on 2026-12-09 (see the README).

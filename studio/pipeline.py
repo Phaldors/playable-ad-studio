@@ -17,11 +17,12 @@ from pathlib import Path
 from .brief import Brief
 from .orchestrator import ROOT, _slug, run as orchestrate
 from .review_prep import DEFAULT_MODEL as DEFAULT_JUDGE, prepare
+from .endpoints import OLLAMA_URL as _OLLAMA
 
 
 def _ollama_digest(name: str) -> str | None:
     try:
-        tags = json.load(urllib.request.urlopen("http://localhost:11434/api/tags", timeout=5))["models"]
+        tags = json.load(urllib.request.urlopen(_OLLAMA + "/api/tags", timeout=5))["models"]
         return next((m["digest"][:12] for m in tags if m["name"] == name), None)
     except Exception:  # noqa: BLE001
         return None

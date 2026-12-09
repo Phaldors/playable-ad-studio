@@ -10,8 +10,9 @@ from pydantic import Field, create_model
 
 from .brief import Brief
 from .config import EXTERNAL, MODULES, DecorName, JuiceSpec, MusicName, SfxName, Texts, Theme
+from .endpoints import OLLAMA_URL as _OLLAMA
 
-URL = "http://localhost:11434"
+URL = _OLLAMA
 
 MODULE_DOC = {
     "tap_score": "targets appear on screen and the player taps them to score",

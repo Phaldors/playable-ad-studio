@@ -9,10 +9,11 @@ import json
 import tempfile
 import urllib.request
 from pathlib import Path
+from .endpoints import OLLAMA_URL as _OLLAMA
 
 PORTRAIT = (390, 806)
 LANDSCAPE = (806, 390)
-OLLAMA_CHAT = "http://127.0.0.1:11434/api/chat"
+OLLAMA_CHAT = _OLLAMA + "/api/chat"
 
 
 def pick_model(models):
