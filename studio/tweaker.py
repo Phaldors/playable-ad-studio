@@ -56,7 +56,7 @@ def networks_zip(config: AdConfig, store_url: str | None, balance_report: dict) 
             archive.writestr(f"{network}.html", export.wrap_html(html, network, store_url=store_url or config.store_url))
         archive.writestr("config.json", json.dumps(config.model_dump(), indent=2, ensure_ascii=False))
         if balance_report:
-            archive.writestr("rl_balance_report.json", json.dumps(balance_report, indent=2, ensure_ascii=False))
+            archive.writestr("difficulty_report.json", json.dumps(balance_report, indent=2, ensure_ascii=False))
     return buffer.getvalue()
 
 

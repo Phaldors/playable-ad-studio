@@ -1,5 +1,6 @@
 """The difficulty panel must report games that were really played, and say so when it only has a formula."""
 import copy
+import json
 
 from studio import balance, difficulty
 from studio.config import validate_config
@@ -33,3 +34,14 @@ def test_every_bot_reaches_an_end():
     for module in difficulty.GAMES:
         result = difficulty.measure(copy.deepcopy(EXAMPLES[module]), runs=2)
         assert result["careful_moves"] > 0, (module, result)
+
+
+def test_a_run_keeps_the_result_until_the_level_changes(tmp_path):
+    cfg = copy.deepcopy(EXAMPLES["cannon_smash"])
+    (tmp_path / "variants").mkdir()
+    (tmp_path / "variants" / "v00.config.json").write_text(json.dumps(cfg))
+    assert difficulty.saved(tmp_path, "v00", cfg) is None
+    first = difficulty.measure_variant(tmp_path, "v00")
+    assert difficulty.saved(tmp_path, "v00", cfg) == first
+    cfg["params"]["shots"] += 1
+    assert difficulty.saved(tmp_path, "v00", cfg) is None

@@ -197,7 +197,6 @@ class H(PackRoutes, BaseHTTPRequestHandler):
         (r"/api/template-(plan|run)", "_template"),
         (r"/api/template-thumbs", "_make_template_thumbs"),
         (r"/api/brandkit", "_brandkit"),
-        (r"/api/sim/(match3|block_blast|bottle_sort|merge_up)", "_simulate"),
         (r"/api/analytics/sql", "_analytics_sql"),
         (r"/api/analytics/ua/promote", "_ua_promote"),
         (r"/api/analytics/ua/upload", "_ua_upload"),
@@ -215,6 +214,7 @@ class H(PackRoutes, BaseHTTPRequestHandler):
         (r"/api/ai/enhance-prompt", "_enhance_prompt"),
         (r"/api/job/([a-f0-9]{10})/cancel", "_cancel_job"),
         (r"/api/run/([A-Za-z0-9_-]+)/thumbs", "_make_run_thumbs"),
+        (r"/api/run/([A-Za-z0-9_-]+)/difficulty/(v\d{2,3})", "_difficulty"),
         (r"/api/run/([A-Za-z0-9_-]+)/video", "_make_video"),
         (r"/api/run/([A-Za-z0-9_-]+)/revise", "_revise"),
         (r"/api/run/([A-Za-z0-9_.-]+)/delete", "_delete_run"),
@@ -400,6 +400,16 @@ class H(PackRoutes, BaseHTTPRequestHandler):
             self._send(200, rundata.run_view(d, rid))
         else:
             self._send(404, {"error": "yok"})
+
+    def _difficulty(self, rid, variant):
+        d = run_dir(rid)
+        if not d or not (d / "variants" / f"{variant}.config.json").exists():
+            return self._send(404, {"error": "variant not found"})
+        from studio import difficulty
+        try:
+            return self._send(200, {"ok": True, "difficulty": difficulty.measure_variant(d, variant)})
+        except Exception as e:  # noqa: BLE001
+            return self._send(200, {"ok": False, "error": f"playing the level failed: {str(e)[:160]}"})
 
     def _run_brief(self, rid):
         d = run_dir(rid)
@@ -761,11 +771,6 @@ class H(PackRoutes, BaseHTTPRequestHandler):
         self._send(200, {"brand_theme": fields["brand_theme"], "adjusted": fields["adjusted"]})
 
     @errors_as_400(240)
-    def _simulate(self, game):
-        request = self._json(4000)
-        from studio import sim_agent
-        self._send(200, sim_agent.simulate_request(game, request))
-
     def _metrics(self):
         from studio import metrics
         self._send(200, metrics.compute(RUNS))

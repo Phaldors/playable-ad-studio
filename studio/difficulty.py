@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import shutil
 import subprocess
@@ -203,6 +204,36 @@ def measure(config: dict, runs: int = 30) -> dict:
     seconds = round(OPENING_S + careful_moves * per_move, 1)
     return {"module": cfg.module, "careful_won": careful_won, "careful_moves": careful_moves, "casual_win_pct": casual_pct, "runs": runs,
             "seconds": seconds, "verdict": verdict(careful_won, casual_pct, seconds)}
+
+
+def _key(config: dict) -> str:
+    """Changes when anything that decides a result changes: the level, the game's code, or the bots."""
+    h = hashlib.sha256(json.dumps([config.get("module"), config.get("seed"), config.get("params")], sort_keys=True).encode())
+    root, module = Path(__file__).parent, str(config.get("module"))
+    for path in [Path(__file__), root / "modules" / f"{module}.js", *sorted((root / "ext_modules" / module).glob("*.js"))]:
+        if path.is_file():
+            h.update(path.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def saved(run_dir: Path, variant: str, config: dict) -> dict | None:
+    """The stored result of a variant, unless the level or the game has changed since."""
+    try:
+        result = json.loads((run_dir / "difficulty" / f"{variant}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return result if result.get("key") == _key(config) else None
+
+
+def measure_variant(run_dir: Path, variant: str) -> dict:
+    """Result of one variant of a run: the stored one, or a new measurement that is then stored."""
+    config = json.loads((run_dir / "variants" / f"{variant}.config.json").read_text(encoding="utf-8"))
+    result = saved(run_dir, variant, config)
+    if result is None:
+        result = {**measure(config), "key": _key(config)}
+        (run_dir / "difficulty").mkdir(exist_ok=True)
+        (run_dir / "difficulty" / f"{variant}.json").write_text(json.dumps(result), encoding="utf-8")
+    return result
 
 
 def main() -> int:

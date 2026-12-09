@@ -72,7 +72,7 @@ A real fault that passed every automatic gate: a stray "A" on all six blocks (an
 
 - **Live editor:** texts, colours, mascot, music and difficulty with a phone preview and no model call; save as a new variant, compare two, export.
 - **Local AI checks:** gate run on the edited ad, a vision model's opinion of two screenshots (advisory), suggested fixes and four hook angles in EN, TR, ES or DE.
-- **Difficulty panel:** for Cannon Smash it runs the game's own physics with a random and a greedy bot. For the other games it is a formula estimate from the parameters, not a simulation. The preset buttons apply fixed values; Cannon Smash's middle and hard presets are currently too hard for its default towers.
+- **Difficulty report:** for Match-3, Block Blast, Bottle Sort, Merge Up and Cannon Smash, bots play the built game on its own level: a careful player takes the best move it sees, a casual one does so half of the time (30 games). It shows who wins, the move count, an estimated time and a verdict (too easy, too hard, too long, balanced). Neither player is calibrated against people. The other games show a formula estimate, labelled as not played.
 - **Export:** AppLovin, Unity, ironSource, Meta, Google and Mintegral wrappers with a static compliance report, plus 9:16, 1:1 and 16:9 video.
 - **Asset repair:** measures every sprite with plain image maths, repairs what it can and regenerates the rest with FLUX.2; a cut-off sprite is never replaced without your choice. [How far it was checked](docs/FIX_ASSETS.md).
 - **Automation:** exports an n8n workflow that calls the studio (not run end to end), and `docker compose up --build` starts both.
@@ -135,7 +135,7 @@ On 2026-12-08 the full run passed 1,283 of 1,283. Gate checks run in real time, 
 Not part of the flow above. These run on generated or uploaded sample data, so no number here describes a real campaign.
 
 - **Attribution warehouse:** SQL star schema with a read-only explorer, Bayesian A/B winner promotion into a retrieval memory, and a [dbt project](warehouse_dbt/README.md) with 7 models and 42 data tests, run on DuckDB and BigQuery Sandbox.
-- **Gameplay simulator:** random, greedy and tabular Q-learning players for four puzzle games. With the default levels the Q-learning player did **not** beat the greedy rule in any of the four, and in Match-3 it won less often than random play (50% against 65%, about 100 games each).
+- **Gameplay simulator (command-line experiment):** random, greedy and tabular Q-learning players on Python copies of four puzzle games. The Studio does not use it; its difficulty report plays the built ads. With the default levels the Q-learning player did **not** beat the greedy rule in any of the four, and in Match-3 it won less often than random play (50% against 65%, about 100 games each).
 
 ## Repository map
 

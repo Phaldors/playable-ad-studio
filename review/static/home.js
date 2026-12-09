@@ -52,9 +52,9 @@ var I = {
  ana_h_mod:['Module performance','Modül performansı'], ana_p_mod:['Per game module: runs, variants, gate pass rate and human accepts.','Oyun modülü başına üretim, varyant, kapı geçme oranı ve insan kabulleri.'],
  ana_h_axis:['A/B axis performance','A/B eksen performansı'], ana_p_axis:['Gate pass rate and human acceptance rate per variation axis.','Her varyasyon ekseni için kapı geçme ve insan kabul oranı.'],
  ana_h_gates:['Top failing gates','En çok hata veren kapılar'], ana_p_gates:['The gates that fail most often across all variants.','Tüm varyantlarda en sık kalan kapılar.'],
- ana_t_over:['Overview & judge','Genel bakış ve yargıç'], ana_t_rl:['RL simulator (4 games)','RL simülatörü (4 oyun)'],
+ ana_t_over:['Overview & judge','Genel bakış ve yargıç'],
  ai_enh:['Enhance','Geliştir'], ai_p_royal:['Match-3 Royal (4 tiles + background)','Match-3 Royal (4 taş + arka plan)'], ai_p_boost:['Match-3 boosters (4)','Match-3 güçlendiriciler (4)'], ai_p_mascot:['Reactive mascot (3 moods)','Tepki veren maskot (3 ruh hali)'], ai_p_dungeon:['Dungeon rescue pack','Zindan kurtarma paketi'], ai_p_bakery:['Cozy bakery merge (6)','Rahat fırın birleştirme (6)'],
- rw_hard:['Difficulty','Zorluk'], rw_hard_one:['Measure','Ölç'], rw_hard_all:['Measure all','Hepsini ölç'], rw_hard_none:['Not measured yet','Henüz ölçülmedi'], rw_hard_busy:['Bots are playing…','Botlar oynuyor…'],
+ rw_hard:['Difficulty','Zorluk'], rw_hard_nobot:['No bot for this game','Bu oyun için bot yok'], rw_hard_busy:['Bots are playing…','Botlar oynuyor…'],
  rw_hard_nums:['Casual player wins {0}% · careful player {1} · about {2} s · {3} moves','Acemi oyuncu %{0} kazanıyor · dikkatli oyuncu {1} · yaklaşık {2} sn · {3} hamle'], rw_hard_wins:['wins','kazanıyor'], rw_hard_loses:['loses','kaybediyor'],
  band_too_easy:['Too Easy','Çok kolay'], band_too_hard:['Too Hard','Çok zor'], band_too_long:['Too Long','Çok uzun'], band_balanced:['Balanced','Dengeli'], band_sweet_spot:['Sweet Spot','İdeal nokta'],
  rw_keys:['<kbd>J</kbd> <kbd>K</kbd> move · <kbd>A</kbd> approve · <kbd>R</kbd> reject · <kbd>E</kbd> edit','<kbd>J</kbd> <kbd>K</kbd> gezin · <kbd>A</kbd> onayla · <kbd>R</kbd> reddet · <kbd>E</kbd> düzenle'], rw_openrun:['Open <svg class="ic"><use href="#i-arrow"/></svg>','Aç <svg class="ic"><use href="#i-arrow"/></svg>'], rw_unsaved:['You have unsaved changes. Leave without saving?','Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?'], rw_editback:['← Variants','← Varyantlar'], rw_editing:['Editing {0}','{0} düzenleniyor'], rw_back:['← Studio','← Stüdyo'], rw_cmp:['A/B Compare','A/B Karşılaştır'], rw_video:['Video ad (MP4)','Video Reklam (MP4)'], rw_report:['QA report','QA Raporu'], rw_f_all:['All','Hepsi'], rw_f_pass:['Passed','Geçenler'], rw_f_fail:['Failed','Kalanlar'], rw_f_unch:['Not checked','Denetlenmeyen'], rw_f_app:['Approved','Onaylananlar'], rw_f_und:['Undecided','Karar bekleyen'], rw_passed:['{0} of {1} passed the gates','{1} varyantın {0} tanesi kapıdan geçti'], rw_expn:['Export approved ({0})','Onaylıları indir ({0})'], rw_base:['The base variant','Taban varyant'], rw_diff:['Differs from the base','Tabandan farkı'], rw_gates:['Gate checks','Kapı kontrolleri'], rw_decision:['Decision','Karar'], rw_open:['Open playable','Oyunu aç'], rw_edit:['Edit this variant','Bu varyantı düzenle'], rw_g_ok:['Passed','Geçti'], rw_g_fail:['Failed: {0}','Kaldı: {0}'], rw_g_none:['Not checked','Denetlenmedi'], rw_dec_a:['Approved','Onaylandı'], rw_dec_r:['Rejected','Reddedildi'], rw_dec_w:['Waiting for you','Senin kararını bekliyor'], rw_dec_o:['Revision requested','Revizyon istendi'], rw_empty:['No variants match this filter.','Bu filtreye uyan varyant yok.'], rw_approve:['Approve {0}','{0} onayla'], rw_reject:['Reject {0}','{0} reddet'], rw_missing:['Could not open this production.','Bu üretim açılamadı.'],
@@ -648,7 +648,7 @@ function rwLeave(){ rwStop(); clearTimeout(TW_T); clearTimeout(TW_RL_T); TW_CFG 
 function rwEditClose(){
   if(!rwGuard()){ return; }
   var id = RW.id; rwLeave();
-  api('/api/run/' + encodeURIComponent(id)).then(function(r){ if(r.variants){ RW.data = r; if(!r.variants.some(function(v){ return v.id === RW.sel; })){ RW.sel = r.variants[0].id; } rwDraw(); } }).catch(function(){});
+  api('/api/run/' + encodeURIComponent(id)).then(function(r){ if(r.variants){ RW.data = r; if(!r.variants.some(function(v){ return v.id === RW.sel; })){ RW.sel = r.variants[0].id; } rwDraw(); rwMeasure(); } }).catch(function(){});
 }
 function rwApproved(v){ var d = v.decision && v.decision.decision; return d === 'kabul' || d === 'onay'; }
 function rwRejected(v){ var d = v.decision && v.decision.decision; return d === 'red' || d === 'ret'; }
@@ -666,7 +666,7 @@ function showRun(id, fromHash, retry){
     $('rwMeta').textContent = (r.module || '') + ' · ' + r.variants.length;
     $('rwCmp').onclick = function(){ rwStop(); openCompare(id); }; $('rwVid').onclick = function(){ rwStop(); openVideo(id); }; $('rwRep').onclick = function(){ rwStop(); report(id); };
     $('rwExp').onclick = function(){ dlApproved(id); };
-    rwDraw(); rwThumbs();
+    rwDraw(); rwThumbs(); rwMeasure();
   }).catch(function(){
     if(!retry){ setTimeout(function(){ if(RW.id === id && !RW.data){ showRun(id, true, true); } }, 800); }
     else { $('rwGrid').innerHTML = '<div class="rw-empty">' + esc(t('rw_missing')) + '</div>'; }
@@ -727,7 +727,7 @@ function rwDraw(keepFrame){
   $('rwGrid').innerHTML = shown.length ? shown.map(function(v){
     var tag = (v.axes || []).join(' + ') || (v.id === 'v00' ? t('rw_base') : '');
     return '<div class="rw-card' + (RW.sel === v.id ? ' sel' : '') + '" role="listitem" tabindex="0" onkeydown="kbClick(event)" onclick="rwSelect(\'' + esc(v.id) + '\')">' + rwThumb(v) +
-      '<div class="rw-row"><span class="rw-id">' + esc(v.id) + '</span>' + rwBadge(v) + '</div><div class="rw-tag">' + esc(tag) + '</div>' + (rwDiffBadge(v.id) ? '<div class="rw-row">' + rwDiffBadge(v.id) + '</div>' : '') +
+      '<div class="rw-row"><span class="rw-id">' + esc(v.id) + '</span>' + rwBadge(v) + '</div><div class="rw-tag">' + esc(tag) + '</div>' + (v.difficulty ? '<div class="rw-row">' + rwDiffBadge(v) + '</div>' : '') +
       '<div class="rw-acts"><button class="a' + (rwApproved(v) ? ' on' : '') + '" aria-label="' + esc(t('rw_approve', v.id)) + '" onclick="rwDecide(\'' + esc(v.id) + '\',\'approved\',event)"><svg class="ic"><use href="#i-check"/></svg></button><button class="r' + (rwRejected(v) ? ' on' : '') + '" aria-label="' + esc(t('rw_reject', v.id)) + '" onclick="rwDecide(\'' + esc(v.id) + '\',\'rejected\',event)"><svg class="ic"><use href="#i-x"/></svg></button></div></div>';
   }).join('') : '<div class="rw-empty" style="grid-column:1/-1">' + esc(t('rw_empty')) + '</div>';
   rwInspect(keepFrame);
@@ -744,36 +744,33 @@ function rwInspect(keepFrame){
   $('rwInsp').innerHTML = '<div class="rw-phone"><iframe id="rwFrame" data-v="' + esc(v.id) + '" title="' + esc(v.id) + '" sandbox="allow-scripts"></iframe></div><div id="rwInspMeta">' + rwInspMeta(v, dif, gtxt, dtxt) + '</div>';
   setFrame($('rwFrame'), '/run/' + RW.id + '/variants/' + v.id + '.html');
 }
-/* Difficulty: bots play the variant's own level (studio/difficulty.py). Results live until the page is reloaded. */
-var RW_DIFF = {};
-function rwDiffKey(vid){ return RW.id + '/' + vid; }
+/* Difficulty: bots play the variant's own level (studio/difficulty.py). The server stores each result; opening a run measures what is missing, one at a time. */
+var RW_BUSY = {};
 function rwDiffHtml(v){
-  var r = RW_DIFF[rwDiffKey(v.id)];
-  var btns = '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sec sm" onclick="rwMeasure([\'' + esc(v.id) + '\'])">' + esc(t('rw_hard_one')) + '</button>' +
-    (RW.data.variants.length > 1 ? '<button class="sec sm" onclick="rwMeasure(RW.data.variants.map(function(x){ return x.id; }))">' + esc(t('rw_hard_all')) + '</button>' : '') + '</div>';
-  if(!r){ return '<div class="rw-v">' + esc(t('rw_hard_none')) + '</div>' + btns; }
-  if(r === 'busy'){ return '<div class="rw-v">' + esc(t('rw_hard_busy')) + '</div>'; }
-  if(!r.ok){ return '<div class="rw-v">' + esc(r.error || 'failed') + '</div>' + btns; }
-  return '<div class="rw-v">' + rwDiffBadge(v.id) + '</div><div class="rw-v">' + esc(t('rw_hard_nums', r.random_win_pct, t(r.rl_win_pct >= 50 ? 'rw_hard_wins' : 'rw_hard_loses'), r.avg_duration_s, r.moves == null ? '—' : r.moves)) + '</div>' + btns;
+  var r = v.difficulty;
+  if(!v.measurable){ return '<div class="rw-v">' + esc(t('rw_hard_nobot')) + '</div>'; }
+  if(r){ return '<div class="rw-v">' + rwDiffBadge(v) + '</div><div class="rw-v">' + esc(t('rw_hard_nums', r.casual_win_pct, t(r.careful_won ? 'rw_hard_wins' : 'rw_hard_loses'), r.seconds, r.careful_moves)) + '</div>'; }
+  if(v.difficultyError){ return '<div class="rw-v">' + esc(v.difficultyError) + '</div>'; }
+  return '<div class="rw-v">' + esc(t('rw_hard_busy')) + '</div>';
 }
-function rwDiffBadge(vid){
-  var r = RW_DIFF[rwDiffKey(vid)]; if(!r || r === 'busy' || !r.ok){ return ''; }
+function rwDiffBadge(v){
+  var r = v.difficulty; if(!r){ return ''; }
   return '<span class="rw-b" style="color:' + esc(r.verdict.color) + ';border:1px solid ' + esc(r.verdict.color) + '66">' + esc(t('band_' + r.verdict.band.toLowerCase().replace(/ /g, '_'))) + '</span>';
 }
-function rwMeasure(ids){
-  var run = RW.id, queue = ids.slice();
-  queue.forEach(function(vid){ RW_DIFF[run + '/' + vid] = 'busy'; });
-  rwDraw(true);
-  (function next(){
-    var vid = queue.shift(); if(!vid){ return; }
-    api('/api/run/' + encodeURIComponent(run) + '/config/' + encodeURIComponent(vid)).then(function(c){
-      return api('/api/tweak/rl-balance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ config: c.config || c, action: 'eval' }) });
-    }).catch(function(e){ return { ok: false, error: String(e) }; }).then(function(r){
-      RW_DIFF[run + '/' + vid] = r;
-      if(RW.id === run){ rwDraw(true); }
-      next();
+function rwMeasure(){
+  var run = RW.id; if(RW_BUSY[run] || !RW.data){ return; }
+  var v = RW.data.variants.filter(function(x){ return x.measurable && !x.difficulty && !x.difficultyError; })[0]; if(!v){ return; }
+  RW_BUSY[run] = true;
+  api('/api/run/' + encodeURIComponent(run) + '/difficulty/' + encodeURIComponent(v.id), { method: 'POST' })
+    .catch(function(e){ return { ok: false, error: String(e) }; })
+    .then(function(r){
+      RW_BUSY[run] = false;
+      if(RW.id !== run || !RW.data){ return; }
+      var now = RW.data.variants.filter(function(x){ return x.id === v.id; })[0];
+      if(now){ if(r.ok){ now.difficulty = r.difficulty; } else { now.difficultyError = r.error || 'failed'; } }
+      if($('rwEdit').style.display === 'none'){ rwDraw(true); }
+      rwMeasure();
     });
-  })();
 }
 function rwInspMeta(v, dif, gtxt, dtxt){
   return '<div class="rw-row"><b style="font-size:14px">' + esc(v.id) + '</b>' + rwBadge(v) + '</div>' +
@@ -905,7 +902,7 @@ var TW_TR = {
  'Review note (optional)':'İnceleme notu (isteğe bağlı)', 'Primary BG':'Ana arka plan', 'Accent':'Vurgu', 'CTA BG':'CTA arka planı',
  'Check the selected asset pack for shadows, loose specks, bad framing and low contrast, and repair them':'Seçili paketi gölge, dağınık lekeler, kötü kadraj ve düşük kontrast için tara ve onar',
  'Saving…':'Kaydediliyor…', 'Saving as new variant…':'Yeni varyant olarak kaydediliyor…', 'Running 36 headless Chrome strict gates…':'36 katı kapı başsız Chrome ile çalışıyor…',
- 'Packaging 6 Ad Networks + RL report (.zip)…':'6 reklam ağı + RL raporu paketleniyor (.zip)…', 'Generating n8n workflow JSON…':'n8n iş akışı JSON\'u üretiliyor…',
+ 'Packaging 6 Ad Networks + difficulty report (.zip)…':'6 reklam ağı + zorluk raporu paketleniyor (.zip)…', 'Generating n8n workflow JSON…':'n8n iş akışı JSON\'u üretiliyor…',
  '✓ Downloaded n8n Workflow JSON (ready for Import from File)':'✓ n8n iş akışı JSON\'u indirildi (Dosyadan içe aktar ile kullanıma hazır)',
  'Playing the level…':'Seviye oynanıyor…', 'Press Measure: bots play this level and report who wins.':'Ölç\'e bas: botlar bu seviyeyi oynayıp kimin kazandığını söyler.', 'Settings changed. Press Measure to play the level again.':'Ayarlar değişti. Yeniden oynatmak için Ölç\'e bas.', 'Render error':'Oluşturma hatası',
  'Repair automatically':'Otomatik onar', '↩ Restore original':'↩ Orijinali geri yükle', 'Keep the original':'Orijinali koru', 'Use this':'Bunu kullan', 'Fixing…':'Onarılıyor…', 'Auto-Fix with AI':'YZ ile otomatik onar',
@@ -1654,7 +1651,7 @@ function twSaveAiHook(i){
 function twExportZip(){
   if(!TW_CFG){ return; }
   var b = $('twZipBtn'), s = $('twSaveMsg');
-  b.disabled = true; s.textContent = 'Packaging 6 Ad Networks + RL report (.zip)…';
+  b.disabled = true; s.textContent = 'Packaging 6 Ad Networks + difficulty report (.zip)…';
   fetch('/api/tweak/export-zip', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ config: twCollectConfig(), rl_report: TW_RL_LAST || {} })
@@ -2064,7 +2061,7 @@ var ANA_SQLS = [
 ];
 function setSql(i){ $('anaSql').value = ANA_SQLS[i] || ANA_SQLS[0]; runSql(); }
 function anaSub(id){
-  ['overview','ua','rl','sql'].forEach(function(k){
+  ['overview','ua','sql'].forEach(function(k){
     var p = $('ap-' + k); if(p){ p.style.display = (k === id) ? '' : 'none'; }
   });
   document.querySelectorAll('#anaTabs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-at') === id); });
@@ -2072,7 +2069,6 @@ function anaSub(id){
 /* A rate as a thin bar plus the number, for the Insights tables. */
 function pbar(v, kind){ return v == null ? '—' : '<span class="pb"><i class="' + kind + '" style="width:' + Math.max(3, Math.min(100, v)) + '%"></i></span>' + v + '%'; }
 function loadAnalytics(){
-  onSimGame();
   loadUa();
   api('/api/analytics').then(function(d){
     var k = d.kpi || {}, a = d.agreement || {};
@@ -2180,49 +2176,6 @@ function uploadUaCsv(inp){
 }
 function resetUaCsv(){
   api('/api/analytics/ua/reset', { method: 'POST' }).then(function(){ loadUa(); runSql(); });
-}
-function onSimGame(){
-  var g = $('simGame') ? $('simGame').value : 'match3';
-  var epsHtml = '<div><label>Episodes / Policy</label><select id="simEps"><option value="60">60</option><option value="120" selected>120</option><option value="250">250</option></select></div>';
-  if(g === 'match3'){
-    $('simFields').innerHTML = '<div class="row3"><div><label>Grid Size</label><select id="simSize"><option value="5">5×5</option><option value="6">6×6</option></select></div><div><label>Moves</label><input id="simMoves" type="number" min="5" max="20" value="10"></div><div><label>Goal Score</label><input id="simGoal" type="number" min="90" max="600" value="300"></div></div>' +
-      '<div class="row3"><div><label>Ice Blockers</label><input id="simIce" type="number" min="0" max="12" value="4"></div><div><label>2-HP Crates</label><input id="simCrates" type="number" min="0" max="8" value="2"></div>' + epsHtml + '</div>';
-  } else if(g === 'block_blast'){
-    $('simFields').innerHTML = '<div class="row3"><div><label>Grid Size</label><select id="simSize"><option value="6">6×6</option><option value="7" selected>7×7</option><option value="8">8×8</option></select></div><div><label>Goal Lines</label><input id="simGoal" type="number" min="2" max="6" value="4"></div><div><label>Prefill Ratio</label><input id="simPrefill" type="number" step="0.05" min="0.05" max="0.4" value="0.28"></div></div>' +
-      '<div class="row2"><div><label>Extra Piece Slack</label><input id="simSlack" type="number" min="1" max="8" value="3"></div>' + epsHtml + '</div>';
-  } else if(g === 'bottle_sort'){
-    $('simFields').innerHTML = '<div class="row3"><div><label>Colors</label><input id="simColors" type="number" min="2" max="6" value="4"></div><div><label>Tube Capacity</label><input id="simCap" type="number" min="3" max="5" value="4"></div><div><label>Empty Tubes</label><input id="simEmpty" type="number" min="1" max="3" value="2"></div></div>' +
-      '<div class="row2"><div><label>Max Moves</label><input id="simMoves" type="number" min="10" max="50" value="24"></div>' + epsHtml + '</div>';
-  } else {
-    $('simFields').innerHTML = '<div class="row3"><div><label>Grid (Cols × Rows)</label><select id="simSize"><option value="3">3×3</option><option value="4" selected>4×4</option><option value="5">5×5</option></select></div><div><label>Starting Items</label><input id="simItems" type="number" min="4" max="14" value="8"></div><div><label>Target Tier</label><input id="simTarget" type="number" min="3" max="7" value="5"></div></div>' +
-      '<div class="row2"><div><label>Move Slack</label><input id="simSlack" type="number" min="0" max="10" value="3"></div>' + epsHtml + '</div>';
-  }
-}
-function runSim(){
-  var g = $('simGame') ? $('simGame').value : 'match3';
-  var eps = +$('simEps').value, payload = { episodes: eps };
-  if(g === 'match3'){
-    payload = { size: +$('simSize').value, moves: +$('simMoves').value, goal: +$('simGoal').value, ice: +$('simIce').value, crates: +$('simCrates').value, episodes: eps };
-  } else if(g === 'block_blast'){
-    payload = { size: +$('simSize').value, goal_lines: +$('simGoal').value, prefill: +$('simPrefill').value, slack: +$('simSlack').value, episodes: eps };
-  } else if(g === 'bottle_sort'){
-    payload = { colors: +$('simColors').value, capacity: +$('simCap').value, empty: +$('simEmpty').value, max_moves: +$('simMoves').value, episodes: eps };
-  } else {
-    var sz = +$('simSize').value;
-    payload = { cols: sz, rows: sz, items: +$('simItems').value, target: +$('simTarget').value, slack: +$('simSlack').value, episodes: eps };
-  }
-  $('simGo').disabled = true; $('simVerdict').textContent = 'Training Q-Learning policy & simulating ' + g + ' episodes…';
-  api('/api/sim/' + g, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  }).then(function(r){
-    $('simGo').disabled = false;
-    if(r.error){ $('simVerdict').textContent = r.error; return; }
-    $('simVerdict').textContent = '✓ ' + r.verdict + ' (Q-table: ' + r.learned_states + ' states)';
-    $('simOut').innerHTML = '<table class="atbl"><tr><th>Policy</th><th>Episodes</th><th>Win Rate</th><th>Near-Miss Rate</th><th>Avg Moves</th><th>Avg Score</th></tr>' +
-      (r.policies || []).map(function(p){
-        return '<tr><td><b>' + esc(p.policy) + '</b></td><td>' + p.episodes + '</td><td><b>' + p.win_rate_pct + '%</b></td><td>' + p.near_miss_rate_pct + '%</td><td>' + p.avg_moves + '</td><td>' + p.avg_score + '</td></tr>';
-      }).join('') + '</table>';
-  }).catch(function(e){ $('simGo').disabled = false; $('simVerdict').textContent = String(e); });
 }
 function runRag(){
   var q = ($('ragQ').value || '').trim();

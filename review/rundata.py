@@ -1,8 +1,9 @@
-"""Read side of the runs folder for the server: one run's view, the run list, approved variants, exported decisions. Standard library only."""
+"""Read side of the runs folder for the server: one run's view, the run list, approved variants, exported decisions."""
 import hashlib
 import json
 from datetime import datetime
 
+from studio import difficulty
 from studio.ledger import latest_decisions, pending_revisions, read_jsonl
 
 APPROVED = {"kabul", "onay"}   # the review page writes "kabul"; the Project Studio / A/B pick writes "onay"
@@ -20,7 +21,8 @@ def run_view(d, rid):
         config_path = d / "variants" / f"{v['id']}.config.json"
         config = json.loads(config_path.read_text()) if config_path.exists() else {}
         variants.append({**v, "texts": config.get("texts", {}), "theme": config.get("theme", {}), "review": reviewed.get(v["id"]),
-                         "decision": decisions.get(v["id"]), "revisions": [r for r in revisions if r["variant"] == v["id"]]})
+                         "decision": decisions.get(v["id"]), "revisions": [r for r in revisions if r["variant"] == v["id"]],
+                         "measurable": config.get("module") in difficulty.GAMES, "difficulty": difficulty.saved(d, v["id"], config)})
     return {"id": rid, "status": man.get("status"), "brief": man.get("brief"), "module": man.get("module"), "model": man.get("model"),
             "module_reason": man.get("module_reason"), "gates": man.get("gates"), "attempts": len(man.get("attempts", [])), "prepared": review is not None,
             "pending_revisions": len(pending_revisions(d)), "judge_model": (review or {}).get("judge_model"), "variants": variants,

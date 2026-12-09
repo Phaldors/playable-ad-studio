@@ -34,7 +34,7 @@ console.log(JSON.stringify({ rw: rw / NR * 100, gw: gw / NG * 100 }));
 PRESETS = {"easy": {"shots": 5, "goal": 70}, "sweet_spot": {"shots": 4, "goal": 75}, "hard": {"shots": 4, "goal": 85}}   # measured (2 towers 3x5, auto pattern): master player ~90% / ~79% / ~36%
 
 
-WIDE_PRESETS = {"easy": {"shots": 21, "goal": 100, "stone": 0}, "sweet_spot": {"shots": 17, "goal": 100, "stone": 0}, "hard": {"shots": 17, "goal": 100, "stone": 1}}   # one wide stand (1 x 6x9)
+WIDE_PRESETS = {"easy": {"shots": 13, "goal": 100, "stone": 0}, "sweet_spot": {"shots": 10, "goal": 100, "stone": 0}, "hard": {"shots": 9, "goal": 100, "stone": 0}}   # one wide stand (1 x 6x9)
 
 
 def _sim(params: dict) -> tuple[float, float]:

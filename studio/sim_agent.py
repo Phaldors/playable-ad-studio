@@ -7,6 +7,8 @@ ice, 2-HP crates, boosters) under three policies:
   3. qlearning  — tabular TD Q-Learning agent trained via epsilon-greedy episodes
                   over compact tactical state/action abstractions
 
+A command-line experiment on Python copies of the games; the Studio's difficulty report plays the built ads instead (studio/difficulty.py).
+
 Outputs Win Rate %, Near-Miss Rate % (lost with >= 75% goal or <= 1 blocker),
 Average Moves Used, Average Score, and a playable-ad balance verdict.
 """
@@ -1011,23 +1013,3 @@ def simulate_merge_up(spec: MergeUpSpec, episodes: int = 100, train_episodes: in
         "spec": {"cols": spec.cols, "rows": spec.rows, "items": spec.items, "target": spec.target, "slack": spec.slack},
         "policies": res, "verdict": verdict, "learned_states": len(agent.q),
     }
-
-
-# What the web UI may ask for: spec class, simulator, default episode count, and (min, max, default) per field.
-REQUESTS = {
-    "match3": (LevelSpec, simulate_level, 120, {"size": (5, 6, 5), "kinds": (3, 5, 4), "moves": (5, 20, 10), "goal": (90, 600, 300),
-                                                "ice": (0, 12, 4), "crates": (0, 8, 0)}),
-    "block_blast": (BlockBlastSpec, simulate_block_blast, 100, {"size": (6, 8, 7), "goal_lines": (2, 6, 4), "prefill": (0.05, 0.4, 0.28),
-                                                                "slack": (1, 8, 3)}),
-    "bottle_sort": (BottleSortSpec, simulate_bottle_sort, 100, {"colors": (2, 6, 4), "capacity": (3, 5, 4), "empty": (1, 3, 2),
-                                                                "max_moves": (10, 50, 24), "pours": (0, 30, 0)}),
-    "merge_up": (MergeUpSpec, simulate_merge_up, 100, {"cols": (3, 5, 4), "rows": (3, 5, 4), "items": (4, 16, 8), "target": (3, 7, 5),
-                                                       "slack": (0, 10, 3)}),
-}
-
-
-def simulate_request(game: str, body: dict) -> dict:
-    """Run one simulation from untrusted input: every field is converted to the default's type and clamped to its range."""
-    spec_class, simulate, default_episodes, limits = REQUESTS[game]
-    spec = spec_class(**{name: max(low, min(high, type(default)(body.get(name, default)))) for name, (low, high, default) in limits.items()})
-    return simulate(spec, episodes=max(20, min(400, int(body.get("episodes", default_episodes)))))

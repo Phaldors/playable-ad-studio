@@ -22,8 +22,8 @@ PRESETS = {
     },
     "bottle_sort": {
         "easy": {"colors": 3, "capacity": 3, "empty": 2, "pours": 5},
-        "sweet_spot": {"colors": 4, "capacity": 4, "empty": 2, "pours": 7},
-        "hard": {"colors": 5, "capacity": 4, "empty": 1, "pours": 11},
+        "sweet_spot": {"colors": 4, "capacity": 4, "empty": 1, "pours": 9},
+        "hard": {"colors": 4, "capacity": 4, "empty": 1, "pours": 12},
     },
     "merge_up": {
         "easy": {"target": 4, "items": 8, "moves": 16},

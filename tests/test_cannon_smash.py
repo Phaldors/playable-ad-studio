@@ -104,7 +104,7 @@ def test_can_keep_firing_while_blocks_are_still_moving(tmp_path):
             page.wait_for_timeout(3500)
             left.append(page.evaluate("window.__ad.shotsLeft()"))
         b.close()
-    assert left == [17, 16, 15, 14], left
+    assert left == [10, 9, 8, 7], left
 
 
 def test_shots_follow_each_other_quickly_and_running_out_loses(tmp_path):
@@ -149,7 +149,7 @@ def test_opening_shot_is_free_silent_and_can_be_switched_off(tmp_path):
             page.goto(f.as_uri())
             page.wait_for_timeout(3500)
             assert (page.evaluate("window.__ad.cleared()") > 0) == bool(intro)
-            assert page.evaluate("window.__ad.shotsLeft()") == 17 and page.evaluate("Sound.count()") == 0
+            assert page.evaluate("window.__ad.shotsLeft()") == 10 and page.evaluate("Sound.count()") == 0
             page.close()
         b.close()
 

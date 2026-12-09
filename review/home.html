@@ -267,7 +267,6 @@
 <section id="p-ana" style="display:none">
  <div class="ana-tabs" id="anaTabs">
   <button type="button" class="on" data-at="overview" onclick="anaSub('overview')" data-i="ana_t_over"></button>
-  <button type="button" data-at="rl" onclick="anaSub('rl')" data-i="ana_t_rl"></button>
   <span class="ana-sep" data-i="ana_sep" title="The attribution tables behind these two tabs are synthetic (generated or uploaded by you); no real ad network is connected">Data lab · synthetic UA ▸</span>
   <button type="button" class="synth" data-at="ua" onclick="anaSub('ua')">UA &amp; Bayesian A/B</button>
   <button type="button" class="synth" data-at="sql" onclick="anaSub('sql')">SQL &amp; RAG Memory</button>
@@ -320,25 +319,6 @@
     <div><h3 style="margin:0 0 6px;font-size:14px">By Ad Network</h3><div id="uaNet" style="overflow:auto"></div></div>
     <div><h3 style="margin:0 0 6px;font-size:14px">Top Creatives (Bayesian P(beat baseline))</h3><div id="uaTop" style="overflow:auto"></div></div>
    </div>
-  </div>
- </div>
- <div class="ana-pane" id="ap-rl" style="display:none">
-  <div class="card">
-   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-    <div><h2>Multi-Game RL Gameplay Simulator (Random vs. Greedy vs. Q-Learning)</h2><p class="s" style="margin:0">Simulate player policies across 4 flagship puzzle genres to measure Win Rate %, Near-Miss tension, and difficulty balance.</p></div>
-    <select aria-label="Game to simulate" id="simGame" onchange="onSimGame()" style="width:auto;min-width:190px;font-weight:700">
-     <option value="match3">Match-3 Puzzle</option>
-     <option value="block_blast">Block Blast</option>
-     <option value="bottle_sort">Bottle Sort</option>
-     <option value="merge_up">Merge Up</option>
-    </select>
-   </div>
-   <div id="simFields" style="margin-top:10px"></div>
-   <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <button class="primary" id="simGo" onclick="runSim()">▶ Run RL Simulation</button>
-    <span id="simVerdict" class="hint" style="margin:0;font-weight:600"></span>
-   </div>
-   <div id="simOut" style="margin-top:12px;overflow:auto"></div>
   </div>
  </div>
  <div class="ana-pane" id="ap-sql" style="display:none">
