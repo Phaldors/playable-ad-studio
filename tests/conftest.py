@@ -1,4 +1,5 @@
 import pytest
+import re
 import sys
 from pathlib import Path
 
@@ -17,8 +18,17 @@ def home_source():
 SLOW_FILES = {"test_new_mechanics.py", "test_gate_fixtures.py"}
 
 
+# Frozen games: only the developed ones are worked on. Their tests still run in the full suite but not in the fast tier (they carry `slow` too).
+FROZEN_MODULES = ("draw_shield", "gate_rush", "odd_one", "pin_pull", "tap_away", "laundry_rush", "tidy_sort", "tap_score", "memory", "catch", "runner", "drag_drop", "sort")
+FROZEN_FILES = {"test_draw_shield.py", "test_gate_rush.py", "test_odd_one.py"}
+_FROZEN_ID = re.compile(r"\[(?:[^\]]*-)?(" + "|".join(FROZEN_MODULES) + r")(?:-[^\]]*)?\]$")
+
+
 def pytest_collection_modifyitems(items):
     for item in items:
         matrix = item.name.startswith("test_variant_passes_gates[") and not item.name.endswith("-00]")
-        if matrix or item.path.name in SLOW_FILES:
+        frozen = item.path.name in FROZEN_FILES or bool(_FROZEN_ID.search(item.name))
+        if frozen:
+            item.add_marker(pytest.mark.frozen)
+        if matrix or frozen or item.path.name in SLOW_FILES:
             item.add_marker(pytest.mark.slow)

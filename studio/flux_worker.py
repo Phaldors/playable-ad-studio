@@ -74,9 +74,13 @@ def serve(sock_path: str, idle: float = 600.0, worker: Worker | None = None) -> 
     if os.path.exists(sock_path):
         os.unlink(sock_path)
     srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    srv.bind(sock_path)
-    os.chmod(sock_path, 0o600)
+    tmp = sock_path + ".t"                     # the socket file appears at bind(), before listen(): publish it only once it accepts connections
+    if os.path.exists(tmp):
+        os.unlink(tmp)
+    srv.bind(tmp)
+    os.chmod(tmp, 0o600)
     srv.listen(4)
+    os.rename(tmp, sock_path)
     srv.settimeout(idle)
     try:
         while True:

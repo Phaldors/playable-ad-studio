@@ -193,6 +193,7 @@ def test_run_id_is_parsed_regardless_of_output_directory_name(tmp_path, monkeypa
 def test_favicon_is_silent_and_final_log_is_complete(app):
     base, _ = app
     assert urllib.request.urlopen(base + "/favicon.ico").status == 204
+    assert urllib.request.urlopen(base + "/apple-touch-icon.png").status == 204        # browsers ask for it by themselves: no 404 in the console
     _, r = post(base + "/api/generate", {"brief": BRIEF})
     j = wait(base, r["id"], {"done"})
     full = get(f"{base}/api/job/{r['id']}")

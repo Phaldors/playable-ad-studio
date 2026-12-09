@@ -159,7 +159,7 @@ class H(PackRoutes, BaseHTTPRequestHandler):
         (r"/review", "_review_page"),
         (r"(/static/home\.(?:css|js))", "_ui_static"),
         (r"/(?:logo|favicon)\.svg", "_logo"),
-        (r"/favicon\.ico", "_no_favicon"),
+        (r"/(?:favicon\.ico|apple-touch-icon(?:-precomposed)?\.png)", "_no_favicon"),
         (r"/ui-font/inter\.woff2", "_ui_font"),
         (r"/font/(rounded|chunky|fantasy|scifi|comic)\.woff2", "_game_font"),
         (r"/glb-preview/([a-z0-9-]+)/([a-f0-9]{10})", "_glb_preview"),

@@ -277,6 +277,7 @@ def test_template_mode_brand_colours_become_the_base_theme_and_switch_the_palett
             pg.wait_for_selector("#tplGrid > *")
             pg.wait_for_selector("#ax_on_palette")
             pg.check("#ax_on_palette")
+            pg.click("details.more > summary >> nth=0")                  # brand colours sit under "More settings"
             pg.check("#tpl_brand")
             pg.fill("#tpl_bk_pri", "#102030")
             pg.wait_for_function("window.TPL && TPL.theme && TPL.theme.bg === '#102030'")
