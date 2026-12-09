@@ -1,0 +1,102 @@
+{
+ "by_type": {
+  "clean": {
+   "n": 13,
+   "vlm": 0,
+   "gate": 0,
+   "either": 0,
+   "gate_n": 13,
+   "vlm_ci": [
+    0.0,
+    0.23
+   ],
+   "gate_ci": [
+    0.0,
+    0.23
+   ]
+  },
+  "stray_text": {
+   "n": 13,
+   "vlm": 13,
+   "gate": 0,
+   "either": 13,
+   "gate_n": 13,
+   "vlm_ci": [
+    0.77,
+    1.0
+   ],
+   "gate_ci": [
+    0.0,
+    0.23
+   ]
+  },
+  "board_blank": {
+   "n": 13,
+   "vlm": 7,
+   "gate": 0,
+   "either": 7,
+   "gate_n": 13,
+   "vlm_ci": [
+    0.29,
+    0.77
+   ],
+   "gate_ci": [
+    0.0,
+    0.23
+   ]
+  },
+  "board_offscreen": {
+   "n": 13,
+   "vlm": 6,
+   "gate": 0,
+   "either": 6,
+   "gate_n": 13,
+   "vlm_ci": [
+    0.23,
+    0.71
+   ],
+   "gate_ci": [
+    0.0,
+    0.23
+   ]
+  },
+  "hud_clipped": {
+   "n": 13,
+   "vlm": 0,
+   "gate": 0,
+   "either": 0,
+   "gate_n": 13,
+   "vlm_ci": [
+    0.0,
+    0.23
+   ],
+   "gate_ci": [
+    0.0,
+    0.23
+   ]
+  },
+  "board_covered": {
+   "n": 13,
+   "vlm": 13,
+   "gate": 0,
+   "either": 13,
+   "gate_n": 13,
+   "vlm_ci": [
+    0.77,
+    1.0
+   ],
+   "gate_ci": [
+    0.0,
+    0.23
+   ]
+  }
+ },
+ "all_defects": {
+  "n": 65,
+  "vlm": 39,
+  "gate": 0,
+  "either": 39,
+  "gate_n": 65
+ },
+ "auc": 0.95
+}

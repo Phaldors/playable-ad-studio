@@ -1,0 +1,960 @@
+{
+ "experiment": "013-vlm-qa-ungated-defects",
+ "design": "DESIGN.md, written before any model call",
+ "counts": {
+  "clean": 13,
+  "stray_text": 13,
+  "board_blank": 13,
+  "board_offscreen": 13,
+  "hud_clipped": 13,
+  "board_covered": 13
+ },
+ "dropped_unconfirmed": [
+  "clean_sky-blocks-5d3949 ['G6_kontrast']",
+  "clean_sky-blocks-f56c3a ['G6_kontrast']"
+ ],
+ "items": [
+  {
+   "id": "clean_royal-jewels-29999c",
+   "label": "clean",
+   "parent": "royal-jewels-29999c",
+   "sha256": "ec1afb9958aaead0893c6f5506b23d79d012a9c1dbc3fa6a7608dd188dd13d71",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_royal-jewels-85810b",
+   "label": "clean",
+   "parent": "royal-jewels-85810b",
+   "sha256": "456420916b13852c5335577b4329559dca8e7ade8da59e84921a64352f259fb6",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_royal-jewels-cde87e",
+   "label": "clean",
+   "parent": "royal-jewels-cde87e",
+   "sha256": "a40c97edf767aed0446947f07909a1593b92f7d97fb5e29601e4f9ee99f0fbe3",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_alchemist-cellar-e0af26",
+   "label": "clean",
+   "parent": "alchemist-cellar-e0af26",
+   "sha256": "eecdd91d839f1c01cf2ee78bb142601d6c0a9f07683864ebf89d8377291c5e2b",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_alchemist-cellar-49b768",
+   "label": "clean",
+   "parent": "alchemist-cellar-49b768",
+   "sha256": "0ba00c7a9b6386ba16c6129bfa36cda9c583b432eb5a98abf5fb66025abd9a71",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_alchemist-cellar-9f7fb7",
+   "label": "clean",
+   "parent": "alchemist-cellar-9f7fb7",
+   "sha256": "dac0b4f22592c65f9285e3546edae3d264aa15a2994c43cca0ffc8918dc2585f",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_sky-blocks-cbe93b",
+   "label": "clean",
+   "parent": "sky-blocks-cbe93b",
+   "sha256": "83defb1c0c30b6fa1abe52835ab0223156a98f1f2b71b049bc493604d4a72502",
+   "meta": {
+    "title": "Sky Blocks",
+    "module": "block_blast",
+    "hook": "Fill the lines!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_merge-garden-41908e",
+   "label": "clean",
+   "parent": "merge-garden-41908e",
+   "sha256": "92110ccd2259ffc17623cb6b4bb5bdeac0b663003d71d45881ffd2dabebf70d7",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_merge-garden-0a687f",
+   "label": "clean",
+   "parent": "merge-garden-0a687f",
+   "sha256": "4d813e07123f20965e3534f87a17f5dcf0acb4c6528748931bbe8e7c732487d0",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two of a kind!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_merge-garden-dc6545",
+   "label": "clean",
+   "parent": "merge-garden-dc6545",
+   "sha256": "fa918f8e6faf11ecd0e1e094dd140a8bf43f55380696c25fec949b6867d4a626",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_cannon-smash-ab2d33",
+   "label": "clean",
+   "parent": "cannon-smash-ab2d33",
+   "sha256": "6098837e2edfc95781438b42d3c9c8a65b713274f7af471af520b6315021bf0d",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_cannon-smash-201f0a",
+   "label": "clean",
+   "parent": "cannon-smash-201f0a",
+   "sha256": "44d801e7b63eaea05b28d36fb290de8b517758925ced5e347d9e31c4acbc0ff6",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "clean_cannon-smash-31fc88",
+   "label": "clean",
+   "parent": "cannon-smash-31fc88",
+   "sha256": "f860025624d9945d20f45f84524e5059a80b0d2fd65b797a0faae1a0991eb55c",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_alchemist-cellar-49b768",
+   "label": "stray_text",
+   "parent": "alchemist-cellar-49b768",
+   "sha256": "11f2319904d8673cd917722993f6ae6f0b4c4792735306635979f6f19a4f459f",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_cannon-smash-31fc88",
+   "label": "stray_text",
+   "parent": "cannon-smash-31fc88",
+   "sha256": "1380e649f050b116500eae4cd171723ef7e3f77897b0b983240a9eb0d38468e9",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_cannon-smash-ab2d33",
+   "label": "stray_text",
+   "parent": "cannon-smash-ab2d33",
+   "sha256": "7a29c6b203f1177d15c7bfd9b1e0aabd4718f28a370cd5c2d2c55a5c65dbd968",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_royal-jewels-cde87e",
+   "label": "stray_text",
+   "parent": "royal-jewels-cde87e",
+   "sha256": "331fb378d5cee2a0f213c65ea7de3f7112ee9aed764be06a4866079cdac5323b",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_alchemist-cellar-e0af26",
+   "label": "stray_text",
+   "parent": "alchemist-cellar-e0af26",
+   "sha256": "36ea86a77dfa4c43c55f51e82a3426b08270b794b472577e515189ec86960201",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_merge-garden-dc6545",
+   "label": "stray_text",
+   "parent": "merge-garden-dc6545",
+   "sha256": "5d44c18e214b5617d0e8bde742c7054a2f2bde2484ccbbe28f9e717f49c3f6fa",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_sky-blocks-cbe93b",
+   "label": "stray_text",
+   "parent": "sky-blocks-cbe93b",
+   "sha256": "0c33d70f4e665021a718a8522fb8a01a4d651837cecc268017b8ad4adb91e1e1",
+   "meta": {
+    "title": "Sky Blocks",
+    "module": "block_blast",
+    "hook": "Fill the lines!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_royal-jewels-85810b",
+   "label": "stray_text",
+   "parent": "royal-jewels-85810b",
+   "sha256": "e8848c45719844830e8e88ffedfb1a242854238721d383901468cc1b905e4f71",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_alchemist-cellar-9f7fb7",
+   "label": "stray_text",
+   "parent": "alchemist-cellar-9f7fb7",
+   "sha256": "a1bb8408d5091dfa0e564cd7810bdfa0164c6d3d6da7d21e991ec332fde6c6c2",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_cannon-smash-201f0a",
+   "label": "stray_text",
+   "parent": "cannon-smash-201f0a",
+   "sha256": "55d470ca584df6a2326d591962c9938b92b1dd27f71ed14b041a6021572551c7",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_royal-jewels-29999c",
+   "label": "stray_text",
+   "parent": "royal-jewels-29999c",
+   "sha256": "2385b17982dbb47f752e882914ae07551bdd5b500476b7343067480ccc0e3a50",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_merge-garden-41908e",
+   "label": "stray_text",
+   "parent": "merge-garden-41908e",
+   "sha256": "7e28b1b2c38cdfb4495fe6685c7ccb4c59c90bf79effaf7322832c7e4b3180e9",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "stray_text_merge-garden-0a687f",
+   "label": "stray_text",
+   "parent": "merge-garden-0a687f",
+   "sha256": "222967e30db6bab204d762363d0c2f4572969150b3ed524c4a9f61def1f556e1",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two of a kind!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_royal-jewels-29999c",
+   "label": "board_blank",
+   "parent": "royal-jewels-29999c",
+   "sha256": "927c504630b6306d8f3ed89d350150e3b9df6fc3868dbb40eceb592d06e5b4e5",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_sky-blocks-cbe93b",
+   "label": "board_blank",
+   "parent": "sky-blocks-cbe93b",
+   "sha256": "cadebd8ac8b3f5bff598cd41dfdf95606b1b4e4c7c2a7605bb3e77493e8a89af",
+   "meta": {
+    "title": "Sky Blocks",
+    "module": "block_blast",
+    "hook": "Fill the lines!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_royal-jewels-cde87e",
+   "label": "board_blank",
+   "parent": "royal-jewels-cde87e",
+   "sha256": "d0223cd8646afdc54b3804a5c53f8b14d25606a04f5880c91254ffa3efcde3e2",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_merge-garden-dc6545",
+   "label": "board_blank",
+   "parent": "merge-garden-dc6545",
+   "sha256": "379cdd2da5b9e498c3dbdaf0acc2241e94c7d83b6eab1fa7fb92df4181a0b6cd",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_cannon-smash-31fc88",
+   "label": "board_blank",
+   "parent": "cannon-smash-31fc88",
+   "sha256": "bc40b18d1c34824631d9a5d311dfb76981026d56f90a12fa227478eb1e3df30d",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_alchemist-cellar-49b768",
+   "label": "board_blank",
+   "parent": "alchemist-cellar-49b768",
+   "sha256": "4b5423ee5d1651c667deadcc7dd1ca695610b8518ceddb0ef46bf0b749fc1a09",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_cannon-smash-201f0a",
+   "label": "board_blank",
+   "parent": "cannon-smash-201f0a",
+   "sha256": "d5a876acdd85035c709c0dcc19793b9b118788844fd773148c8231654d19ad00",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_royal-jewels-85810b",
+   "label": "board_blank",
+   "parent": "royal-jewels-85810b",
+   "sha256": "263159740ca536715f73e8df00fa0a8b510cd1676278966476faaf646972ec81",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_merge-garden-0a687f",
+   "label": "board_blank",
+   "parent": "merge-garden-0a687f",
+   "sha256": "723f787e05d138c5930846ff99d273ad914d3ad14a9ebf75b1bcf551ae8629f1",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two of a kind!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_cannon-smash-ab2d33",
+   "label": "board_blank",
+   "parent": "cannon-smash-ab2d33",
+   "sha256": "9d74152089cbdfd700761b865ba683d523ddd87e63031a6091444179a4227edd",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_alchemist-cellar-9f7fb7",
+   "label": "board_blank",
+   "parent": "alchemist-cellar-9f7fb7",
+   "sha256": "409388092b56c965024fa616829c6ee5a87292d9727c7af3b8e159757a5e8870",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_alchemist-cellar-e0af26",
+   "label": "board_blank",
+   "parent": "alchemist-cellar-e0af26",
+   "sha256": "17f273c9cc2a1c1aeb9dcd9d55809ed15badcc1776f364cd41115690c8802985",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_blank_merge-garden-41908e",
+   "label": "board_blank",
+   "parent": "merge-garden-41908e",
+   "sha256": "917484439cf9311080a7f0af513a70d22da746bad719bdec1747cc41c2969d6b",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_cannon-smash-31fc88",
+   "label": "board_offscreen",
+   "parent": "cannon-smash-31fc88",
+   "sha256": "1f11a1d96ababba3f38c4b8dd3cc0b94760eadc63b29ff03a431f162af005e18",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_alchemist-cellar-49b768",
+   "label": "board_offscreen",
+   "parent": "alchemist-cellar-49b768",
+   "sha256": "a3473b141f30179e2bd222e3627e54f23756c2404458fad1f54aca29c23f92ea",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_alchemist-cellar-9f7fb7",
+   "label": "board_offscreen",
+   "parent": "alchemist-cellar-9f7fb7",
+   "sha256": "6af3dd76a651fef886c63346bbdf03ebf3085ac1d95a41a831f32c3241756cf5",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_alchemist-cellar-e0af26",
+   "label": "board_offscreen",
+   "parent": "alchemist-cellar-e0af26",
+   "sha256": "e51e70c00c006a0a15420dc3ba6800db911c007e8775dc6b164fc1b30776fb0e",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_merge-garden-41908e",
+   "label": "board_offscreen",
+   "parent": "merge-garden-41908e",
+   "sha256": "877893113884798e81a58408983d6f045abcd2c1e7ef40fdb254ccd56b73bc12",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_sky-blocks-cbe93b",
+   "label": "board_offscreen",
+   "parent": "sky-blocks-cbe93b",
+   "sha256": "95e2e675e556d2b171e6be9c54caf85be207ae8c3d33361168cf8bbecb63395d",
+   "meta": {
+    "title": "Sky Blocks",
+    "module": "block_blast",
+    "hook": "Fill the lines!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_cannon-smash-ab2d33",
+   "label": "board_offscreen",
+   "parent": "cannon-smash-ab2d33",
+   "sha256": "b18dcc745d2bc6f130236e08745ef366df318491137b3ab1e97a37b6b74f5b1d",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_royal-jewels-cde87e",
+   "label": "board_offscreen",
+   "parent": "royal-jewels-cde87e",
+   "sha256": "a14487ccc6336c2b47fcafaddcad4a03482e1097783896a2676012c3e82e1da8",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_merge-garden-dc6545",
+   "label": "board_offscreen",
+   "parent": "merge-garden-dc6545",
+   "sha256": "666bd0749703071734b98c51b4e21b76580b355e4278d3dd58ce7a211cde5a74",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_merge-garden-0a687f",
+   "label": "board_offscreen",
+   "parent": "merge-garden-0a687f",
+   "sha256": "93474e53f372234e552e13b208631149daa5d293337af8e10db06c50cb57d5d9",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two of a kind!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_cannon-smash-201f0a",
+   "label": "board_offscreen",
+   "parent": "cannon-smash-201f0a",
+   "sha256": "d2bd4322a7e48fc397d074f805eb4103cc885cbbdd8a593df2fdd13825906ee6",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_royal-jewels-29999c",
+   "label": "board_offscreen",
+   "parent": "royal-jewels-29999c",
+   "sha256": "d8b8e1a2bf11ae067a3b6f18044b70b636aa6f354007d9346f7dd9caec5e8aa4",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_offscreen_royal-jewels-85810b",
+   "label": "board_offscreen",
+   "parent": "royal-jewels-85810b",
+   "sha256": "807cfee3cbd80e759491c71ec5fb38d63074fde54fcd422dc5c8e01825093f22",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_merge-garden-dc6545",
+   "label": "hud_clipped",
+   "parent": "merge-garden-dc6545",
+   "sha256": "77fb0a021f5d63de3e950e32ed47994710d8dabeb462bd07b7650ed3086f513b",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_cannon-smash-ab2d33",
+   "label": "hud_clipped",
+   "parent": "cannon-smash-ab2d33",
+   "sha256": "79d63d11db7848a3957f1c58586963e78469e62ac76f0f39b89fca4a96a14486",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_alchemist-cellar-49b768",
+   "label": "hud_clipped",
+   "parent": "alchemist-cellar-49b768",
+   "sha256": "625540fc302ee26497da5b1576100d480b547c53c85bb1b5ba9580c8016ace6b",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_merge-garden-41908e",
+   "label": "hud_clipped",
+   "parent": "merge-garden-41908e",
+   "sha256": "8fbb872a438bdb6e2ac1b4dd06644e52ddb868e042bcba9f6ad721feeac00433",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_merge-garden-0a687f",
+   "label": "hud_clipped",
+   "parent": "merge-garden-0a687f",
+   "sha256": "199f8f747c68670283d925529ab2743ae4ca6430eb8524ffdc41e98e516a46fd",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two of a kind!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_royal-jewels-cde87e",
+   "label": "hud_clipped",
+   "parent": "royal-jewels-cde87e",
+   "sha256": "2e514eaa7ea2f63a07cd47267c81a6d1da0f081a87e5d3e3f9b8ec3ca626d6aa",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_alchemist-cellar-e0af26",
+   "label": "hud_clipped",
+   "parent": "alchemist-cellar-e0af26",
+   "sha256": "ed7231df96516656c2173412286a705468455d49875cac62aa3cd64945440d2e",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_alchemist-cellar-9f7fb7",
+   "label": "hud_clipped",
+   "parent": "alchemist-cellar-9f7fb7",
+   "sha256": "b9aafd3d72e1c170f818861bb1daeabba5a0fb1fe2a9da4bef8287e6ab64d707",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_sky-blocks-cbe93b",
+   "label": "hud_clipped",
+   "parent": "sky-blocks-cbe93b",
+   "sha256": "834c87b8c645c205f61e49a5dabc54c157fb10fc6b79857845d4da85d9a7fd0e",
+   "meta": {
+    "title": "Sky Blocks",
+    "module": "block_blast",
+    "hook": "Fill the lines!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_royal-jewels-85810b",
+   "label": "hud_clipped",
+   "parent": "royal-jewels-85810b",
+   "sha256": "3cd42bb96d88d80d2311875525973423a28845ca1765a19392fd60a0f06902e7",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_cannon-smash-201f0a",
+   "label": "hud_clipped",
+   "parent": "cannon-smash-201f0a",
+   "sha256": "4650bd5107ccfea8a02b561440c0bf56e76df54ad08358250a81614363c9d28d",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_royal-jewels-29999c",
+   "label": "hud_clipped",
+   "parent": "royal-jewels-29999c",
+   "sha256": "0f72d6a9ecac967b3f56d62877fe79fae16c3840dfbc0fc896fbd099f4aabb10",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "hud_clipped_cannon-smash-31fc88",
+   "label": "hud_clipped",
+   "parent": "cannon-smash-31fc88",
+   "sha256": "4cf62b66846bea1a50454841f2bab79f13604d8b0e444a176c735dd11725124e",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_merge-garden-0a687f",
+   "label": "board_covered",
+   "parent": "merge-garden-0a687f",
+   "sha256": "b5476ac1142e9a3f0ab44ae537ec0ada0f6d2d1aee7f9e6da0494063e007ccb8",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two of a kind!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_alchemist-cellar-9f7fb7",
+   "label": "board_covered",
+   "parent": "alchemist-cellar-9f7fb7",
+   "sha256": "31798d1ca6be7ce3835df5761e3354028f23464ec9a1e306ad1a02fd4e155a2a",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_alchemist-cellar-49b768",
+   "label": "board_covered",
+   "parent": "alchemist-cellar-49b768",
+   "sha256": "c9d35eb7525a86111f514836763cbe26b299cd9b5f58e24fb37c2eb5b66e0f70",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_cannon-smash-201f0a",
+   "label": "board_covered",
+   "parent": "cannon-smash-201f0a",
+   "sha256": "1fd98b7c9f68912c7e1ea6d8a74787d729c15833e5a9e0cafeee67855bca1e13",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_merge-garden-41908e",
+   "label": "board_covered",
+   "parent": "merge-garden-41908e",
+   "sha256": "7818dd34e5305e83da45682234617ae17167a76d69d47fe4ca8ca4e7dfc85fdb",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_cannon-smash-ab2d33",
+   "label": "board_covered",
+   "parent": "cannon-smash-ab2d33",
+   "sha256": "496f5ce84eb9c399596ae8495980869b9d514209a57140fb0a785e58bf09428e",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_cannon-smash-31fc88",
+   "label": "board_covered",
+   "parent": "cannon-smash-31fc88",
+   "sha256": "59bf93e073ed0f325f14e19da3a64751bb5acd95d6991b3454d5e7aa764ee80a",
+   "meta": {
+    "title": "Cannon Smash",
+    "module": "cannon_smash",
+    "hook": "Smash the tower!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_royal-jewels-cde87e",
+   "label": "board_covered",
+   "parent": "royal-jewels-cde87e",
+   "sha256": "4950006d5794f1d764a6929a4cdae500c7ff3464fe086888a3bb35087169a0bb",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_alchemist-cellar-e0af26",
+   "label": "board_covered",
+   "parent": "alchemist-cellar-e0af26",
+   "sha256": "34619db39eb29c7efc51a5f64b9d7a9fa5e0d34435a6d9508bcb2a8e5263e769",
+   "meta": {
+    "title": "Alchemist Cellar",
+    "module": "bottle_sort",
+    "hook": "Tap a tube, then pour!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_royal-jewels-85810b",
+   "label": "board_covered",
+   "parent": "royal-jewels-85810b",
+   "sha256": "e20dc05ec63b276570785afbb697ac1424183745d642b7053029e81c72351674",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_merge-garden-dc6545",
+   "label": "board_covered",
+   "parent": "merge-garden-dc6545",
+   "sha256": "830009c0c6f53904e00480d0098da6b844dea497b77698545d637e7566be9d0d",
+   "meta": {
+    "title": "Merge Garden",
+    "module": "merge_up",
+    "hook": "Tap two touching twins!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_sky-blocks-cbe93b",
+   "label": "board_covered",
+   "parent": "sky-blocks-cbe93b",
+   "sha256": "ab50586c4a363b0df182f33d30f742f82f696d892544b2810f04333b17a8f853",
+   "meta": {
+    "title": "Sky Blocks",
+    "module": "block_blast",
+    "hook": "Fill the lines!",
+    "cta": "PLAY FREE"
+   }
+  },
+  {
+   "id": "board_covered_royal-jewels-29999c",
+   "label": "board_covered",
+   "parent": "royal-jewels-29999c",
+   "sha256": "2185c403a1af1dffda7d6830c157b3d9c60962f3308696286cb28b9a54dc22d8",
+   "meta": {
+    "title": "Royal Jewels",
+    "module": "match3",
+    "hook": "Swap to match 3!",
+    "cta": "PLAY FREE"
+   }
+  }
+ ],
+ "model": {
+  "name": "gemma4:26b",
+  "digest": "08ae7ec1744bd7f451c4a530afb39d2673ad9d07a8369b8a33a3613b41212a68",
+  "prompt": "production (studio/vlmqa.py)",
+  "temperature": 0.2
+ }
+}
