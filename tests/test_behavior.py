@@ -374,8 +374,21 @@ def test_bottle_sort_generated_puzzles_are_solvable_and_deterministic(browser, t
         assert seen[0] == seen[1], "aynı tohum farklı puzzle üretti"
 
 
+def test_bottle_sort_short_puzzle_opens_with_a_free_silent_pour(open_ad):
+    page, errors, _ = open_ad("bottle_sort")
+    before = page.evaluate("window.__ad.tubes()")
+    page.wait_for_timeout(1500)
+    assert page.evaluate("window.__ad.tubes()") != before and page.evaluate("window.__ad.moves()") == 0
+    assert len(page.evaluate("window.__ad.solve()")) == 7 and page.evaluate("Sound.count()") == 0
+    boxes = page.evaluate("[...document.querySelectorAll('.btube')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })")
+    assert not [(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:] if a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1]
+    assert not errors, errors
+
+
 def test_bottle_sort_illegal_pour_and_selection(open_ad):
     page, errors, _ = open_ad("bottle_sort")
+    page.wait_for_timeout(1200)   # let the opening pour finish, then set a known full state
+    page.evaluate("window.__ad.load([[0,1,0,1],[1,0,1,0],[2,3,2,3],[3,2,3,2],[],[]])")
     tubes = page.evaluate("window.__ad.tubes()")
     # find two full tubes with different colored tops: cannot be poured
     pair = next((i, j) for i in range(len(tubes)) for j in range(len(tubes)) if i != j and tubes[i] and tubes[j] and tubes[i][-1] != tubes[j][-1] and len(tubes[j]) == 4)

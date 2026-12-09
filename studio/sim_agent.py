@@ -624,6 +624,7 @@ class BottleSortSpec:
     capacity: int = 4
     empty: int = 2
     max_moves: int = 24
+    pours: int = 0          # 0 = full puzzle; N = nearly sorted start (the game's short ad mode)
 
 
 class BottleSortEnv:
@@ -656,6 +657,9 @@ class BottleSortEnv:
         return n
 
     def _init_tubes(self) -> None:
+        if self.spec.pours:
+            self.tubes = self._nearly_sorted(self.spec.pours)
+            return
         units = [c for c in range(self.N) for _ in range(self.CAP)]
         for _ in range(25):
             self.rng.shuffle(units)
@@ -664,6 +668,24 @@ class BottleSortEnv:
                 self.tubes = ts
                 return
         self.tubes = [units[i * self.CAP:(i + 1) * self.CAP] for i in range(self.N)] + [[] for _ in range(self.spec.empty)]
+
+    def _nearly_sorted(self, pours: int) -> list[list[int]]:
+        """Undo `pours` moves from the solved state, so about that many pours solve it again."""
+        ts = [[c] * self.CAP for c in range(self.N)] + [[] for _ in range(self.spec.empty)]
+        done, last = 0, None
+        for _ in range(pours * 20):
+            if done >= pours:
+                break
+            i, j = self.rng.sample(range(self.TUBES), 2)       # move k units of j's top colour back onto i
+            if not ts[j] or len(ts[i]) >= self.CAP or (j, i) == last or (ts[i] and ts[i][-1] == ts[j][-1]):
+                continue
+            run = self._run(ts[j])
+            k = self.rng.randint(1, min(run, self.CAP - len(ts[i])))
+            if k == run and run < len(ts[j]):
+                continue                                         # that pour could not be repeated forwards
+            ts[i] += [ts[j].pop() for _ in range(k)]
+            done, last = done + 1, (i, j)
+        return ts
 
     def complete_count(self) -> int:
         return sum(1 for t in self.tubes if self._complete(t))
@@ -998,7 +1020,7 @@ REQUESTS = {
     "block_blast": (BlockBlastSpec, simulate_block_blast, 100, {"size": (6, 8, 7), "goal_lines": (2, 6, 4), "prefill": (0.05, 0.4, 0.28),
                                                                 "slack": (1, 8, 3)}),
     "bottle_sort": (BottleSortSpec, simulate_bottle_sort, 100, {"colors": (2, 6, 4), "capacity": (3, 5, 4), "empty": (1, 3, 2),
-                                                                "max_moves": (10, 50, 24)}),
+                                                                "max_moves": (10, 50, 24), "pours": (0, 30, 0)}),
     "merge_up": (MergeUpSpec, simulate_merge_up, 100, {"cols": (3, 5, 4), "rows": (3, 5, 4), "items": (4, 16, 8), "target": (3, 7, 5),
                                                        "slack": (0, 10, 3)}),
 }

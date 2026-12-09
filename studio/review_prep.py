@@ -227,7 +227,7 @@ def prepare(run_dir: Path, judge: bool = True, model: str = DEFAULT_MODEL, only:
                     p = cfg.get("params") or {}
                     spec = sim_agent.BottleSortSpec(
                         colors=int(p.get("colors", 4)), capacity=int(p.get("capacity", 4)),
-                        empty=int(p.get("empty", 2)),
+                        empty=int(p.get("empty", 2)), pours=int(p.get("pours", 0)),
                     )
                     sim = sim_agent.simulate_bottle_sort(spec, episodes=60, train_episodes=80)
                     qp = next((x for x in sim["policies"] if x["policy"] == "qlearning"), sim["policies"][-1])

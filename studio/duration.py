@@ -56,7 +56,7 @@ def _match3(p, d):
 
 
 def _bottle_sort(p, d):
-    moves = 2 * p["colors"] + 2                                 # assumption: good player ~2 moves / color + 2
+    moves = p.get("pours") or 2 * p["colors"] + 2              # short puzzle: known; else assume ~2 moves / color + 2
     return _t(moves * 1.6, 0.6 * moves)                         # move = select + pour (1.6 action)
 
 

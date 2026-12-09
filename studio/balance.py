@@ -18,9 +18,9 @@ PRESETS = {
         "hard": {"goal_lines": 6, "prefill": 0.32, "slack": 1},
     },
     "bottle_sort": {
-        "easy": {"colors": 3, "capacity": 3, "empty": 2},
-        "sweet_spot": {"colors": 4, "capacity": 4, "empty": 2},
-        "hard": {"colors": 5, "capacity": 4, "empty": 1},
+        "easy": {"colors": 3, "capacity": 3, "empty": 2, "pours": 5},
+        "sweet_spot": {"colors": 4, "capacity": 4, "empty": 2, "pours": 7},
+        "hard": {"colors": 5, "capacity": 4, "empty": 1, "pours": 11},
     },
     "merge_up": {
         "easy": {"target": 4, "items": 8, "moves": 16},
@@ -54,7 +54,8 @@ def _pressure(module: str, p: dict) -> float:
         slack = float(p.get("slack", 3))
         return (goal * 0.24) + prefill * 1.4 + (8.0 - size) * 0.08 - slack * 0.07
     if module == "bottle_sort":
-        return (float(p.get("colors", 4)) * float(p.get("capacity", 4))) / max(1.0, (float(p.get("empty", 2)) * 8.5))
+        left = min(1.0, float(p.get("pours") or 14) / 14.0)      # a nearly sorted start is proportionally easier
+        return left * (float(p.get("colors", 4)) * float(p.get("capacity", 4))) / max(1.0, (float(p.get("empty", 2)) * 8.5))
     if module == "merge_up":
         return (float(p.get("target", 5)) * 2.6) / max(1.0, float(p.get("moves", 14)))
     budget = float(p.get("moves") or p.get("time_limit_s") or 14)

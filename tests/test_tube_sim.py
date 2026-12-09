@@ -27,7 +27,7 @@ def test_python_generator_matches_the_real_game(browser, colors, capacity, empty
     for seed in (0, 1, 2, 7, 13, 42, 99, 1234):
         raw = copy.deepcopy(EXAMPLES["bottle_sort"])
         raw["seed"] = seed
-        raw["params"].update(colors=colors, capacity=capacity, empty=empty)
+        raw["params"].update(colors=colors, capacity=capacity, empty=empty, pours=0, intro=0)   # the replica covers the full puzzle
         cfg, err = validate_config(raw)
         assert not err, err
         page = browser.new_page()

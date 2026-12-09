@@ -169,6 +169,8 @@ def _apply(cfg: dict, axis: str, rng: random.Random, lang: str = "en") -> None:
             pr = cfg["params"]
             pr["colors"] = min(5, max(3, round(pr["colors"] * s)))
             pr["empty"] = 2 if s < 1 else (1 if s > 1 else pr["empty"])
+            if pr.get("pours"):
+                pr["pours"] = min(30, max(3, round(pr["pours"] * s)))
             return
         if m == "match3":
             pr = cfg["params"]

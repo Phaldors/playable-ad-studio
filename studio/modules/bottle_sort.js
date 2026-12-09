@@ -84,12 +84,47 @@
     return best;
   }
 
-  var tubes = generate(), sel = -1, moves = 0, won = false, els = [], ls = 0, hist = [], busy = false;
+  // ---- shortest solution, breadth first. Only used near the end of a puzzle, where the state space is small.
+  function shortest(start, maxDepth, budget){
+    if(solved(start)){ return []; }
+    var seen = {}, level = [{ ts: start, path: [] }], nodes = 0; seen[key(start)] = 1;
+    for(var d = 0; d < maxDepth && level.length; d++){
+      var next = [];
+      for(var n = 0; n < level.length; n++){ var ts = level[n].ts;
+        for(var i = 0; i < ts.length; i++){ if(!ts[i].length || complete(ts[i])){ continue; }
+          for(var j = 0; j < ts.length; j++){
+            if(!canPour(ts, i, j) || (!ts[j].length && run(ts[i]) === ts[i].length)){ continue; }
+            var nx = clone(ts); doPour(nx, i, j); var k = key(nx); if(seen[k]){ continue; } seen[k] = 1;
+            var path = level[n].path.concat([[i, j]]);
+            if(solved(nx)){ return path; }
+            if(++nodes > budget){ return null; }
+            next.push({ ts: nx, path: path });
+          } } }
+      level = next;
+    }
+    return null;
+  }
+  function best(ts, budget){ return (P.pours && shortest(ts, P.pours + 3, 6000)) || solve(ts, budget); }
+  // short ad puzzle: walk the solver's path forward until exactly `pours` pours (plus the free opening one) are left
+  function shorten(ts){
+    var want = P.pours + (P.intro ? 1 : 0), sol = P.pours ? solve(ts, 40000) : null;
+    if(!sol){ return ts; }
+    var states = [ts];
+    sol.forEach(function(m){ var nx = clone(states[states.length - 1]); doPour(nx, m[0], m[1]); states.push(nx); });
+    for(var i = states.length - 2; i >= 0; i--){ var p = shortest(states[i], want, 60000); if(!p){ return states[i + 1]; } if(p.length >= want){ return states[i]; } }
+    return ts;
+  }
+
+  var tubes = shorten(generate()), sel = -1, moves = 0, won = false, els = [], ls = 0, hist = [], busy = false;
   // ---- layout: 32px visual target HUD on top, 1 or 2 rows of tubes below
   var hudTop = 34, fw = field.clientWidth, fh = field.clientHeight - hudTop, rows = 1, bestLs = 0;
+  var side = document.getElementById('mascot') && window.innerWidth > window.innerHeight ? Math.round(Math.min(window.innerHeight * 0.22, 96)) : 0;   // landscape: the mascot stands at the left edge
+  fw -= side;
   for(var r = 1; r <= 2; r++){
     var cols = Math.ceil(TUBES / r), l = Math.min(fw / cols * 0.62, fh / r * 0.84 / CAP);
-    if(l > bestLs){ bestLs = l; rows = r; }
+    // a glass picture sets the tube width from its own proportion: fit with that width, or neighbouring bottles overlap
+    if(GLASS && GLASS.w && GLASS.h){ l = Math.min((fw / cols * 0.84 * GLASS.h / GLASS.w - 10) / CAP, (fh / r * 0.9 - 10) / CAP); }
+    if(l > bestLs * (r === 2 && TUBES > 4 ? 0.92 : 1)){ bestLs = l; rows = r; }       // two roomy rows beat one packed row of nearly the same size
   }
   ls = Math.floor(bestLs);
   var bsHud = document.createElement('div'); bsHud.className = 'bs-hud';
@@ -102,9 +137,9 @@
     var rr = Math.floor(t / cols), cc = t % cols, inRow = rr === rows - 1 ? TUBES - cols * (rows - 1) : cols;
     var el = document.createElement('div'); el.className = 'btube';
     el.style.width = tw + 'px'; el.style.height = th + 'px'; el.style.borderRadius = '6px 6px ' + Math.round(tw * 0.5) + 'px ' + Math.round(tw * 0.5) + 'px';
-    el.style.left = (fw / inRow * cc + (fw / inRow - tw) / 2) + 'px';
+    el.style.left = (side + fw / inRow * cc + (fw / inRow - tw) / 2) + 'px';
     el.style.top = (hudTop + fh / rows * rr + (fh / rows - th) / 2) + 'px';
-    (function(idx){ el.addEventListener('click', function(){ tap(idx); }); })(t);
+    (function(idx){ el.addEventListener('click', function(){ touched(); tap(idx); }); })(t);
     field.appendChild(el); els.push(el);
     var cap = document.createElement('div'); cap.className = 'bcap';        // cap/plug falling into the mouth of the completed tube
     var capH = Math.max(10, Math.round(tw * 0.34)), capW = tw + Math.round(tw * 0.14);
@@ -118,7 +153,7 @@
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     els.forEach(function(e){ var l = parseFloat(e.style.left), tp = parseFloat(e.style.top); x0 = Math.min(x0, l); y0 = Math.min(y0, tp); x1 = Math.max(x1, l + tw); y1 = Math.max(y1, tp + th); });
     var pad = Math.round(ls * 0.5), vp = Math.round(ls * 0.28), b = document.createElement('div'); b.className = 'board bstage';
-    var px0 = Math.max(4, x0 - pad), px1 = Math.min(fw - 4, x1 + pad), py0 = Math.max(hudTop, y0 - vp), py1 = Math.min(field.clientHeight, y1 + vp);   // never wider or taller than the play field
+    var px0 = Math.max(side + 4, x0 - pad), px1 = Math.min(side + fw - 4, x1 + pad), py0 = Math.max(hudTop, y0 - vp), py1 = Math.min(field.clientHeight, y1 + vp);   // never wider or taller than the play field
     b.style.left = px0 + 'px'; b.style.top = py0 + 'px'; b.style.width = (px1 - px0) + 'px'; b.style.height = (py1 - py0) + 'px';
     field.insertBefore(b, field.firstChild);
   })();
@@ -201,9 +236,17 @@
     }
   }
   draw();
+  // ---- opening pour: the ad plays one move by itself (not counted, no undo); a faster player cancels it
+  var intro = null, played = false;
+  function touched(){ played = true; if(intro){ clearTimeout(intro); intro = null; sel = -1; } }
+  if(P.intro){ intro = setTimeout(function(){
+    var m = best(tubes, 20000); if(played || !m || !m.length){ intro = null; return; }
+    sel = m[0][0]; draw();
+    intro = setTimeout(function(){ intro = null; sel = m[0][0]; tap(m[0][1]); hist = []; moves = 0; draw(); }, 350);
+  }, 600); }
   window.__ad = {
     n: TUBES, tubes: function(){ return clone(tubes); }, solved: function(){ return solved(tubes); }, moves: function(){ return moves; },
-    solve: function(){ return solve(tubes, 200000); }, deadlocked: function(){ return deadlocked(tubes); }, undo: undo, load: function(ts){ tubes = clone(ts); hist = []; sel = -1; busy = false; draw(); }, capOn: function(i){ return caps[i].classList.contains('on'); }, rect: function(i){ var r = els[i].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    solve: function(){ return best(tubes, 200000); }, deadlocked: function(){ return deadlocked(tubes); }, undo: undo, load: function(ts){ tubes = clone(ts); hist = []; sel = -1; busy = false; draw(); }, capOn: function(i){ return caps[i].classList.contains('on'); }, rect: function(i){ var r = els[i].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   };
-  if(window.Juice){ Juice.hint(function(){ if(won || busy){ return null; } var sol = solve(tubes, 20000); return (sol && sol.length) ? { from: els[sol[0][0]], then: els[sol[0][1]], glow: true } : null; }); }
+  if(window.Juice){ Juice.hint(function(){ if(won || busy){ return null; } var sol = best(tubes, 20000); return (sol && sol.length) ? { from: els[sol[0][0]], then: els[sol[0][1]], glow: true } : null; }); }
 })();
