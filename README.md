@@ -16,6 +16,10 @@ By **Yusuf Arda Kuş**. A local studio for playable ads: pick one of five develo
 
 **🎮 Play these five in your browser (no install): [phaldors.github.io/playable-ad-studio/play](https://phaldors.github.io/playable-ad-studio/play/)**. Each is one offline HTML file of about 1 MB, with art drawn locally by FLUX.2.
 
+<p align="center"><img src="docs/img/finding_judge_vs_gates.gif" width="640" alt="One ad, six cases: a vision-model judge and the browser gates each miss different injected faults"></p>
+
+**What the checks catch, measured:** on 65 injected faults the vision judge flags 39, the earlier gates 16, together 49, with 0 of 13 clean ads flagged. Details in [Measuring the model parts](#measuring-the-model-parts).
+
 ## Two ways in
 
 Playable ads are the short interactive ads that mobile games run to get installs. A creative team needs many variants of one idea, and every variant has to be checked before money goes behind it.
