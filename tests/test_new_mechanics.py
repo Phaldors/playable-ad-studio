@@ -180,7 +180,7 @@ def test_merge_up_bot_reaches_target_within_move_limit(browser, tmp_path, seed):
         if not pg.evaluate("window.__ad.solved()"):
             assert sum(1 for v in pg.evaluate("window.__ad.board()") if v) == n_items          # item count is fixed
     assert pg.evaluate("window.__ad.solved()") and pg.evaluate("window.__ad.movesLeft()") >= 0
-    pg.wait_for_timeout(400)
+    pg.wait_for_timeout(2000)                                                              # the goal item's reveal runs about 1.6 s before the end card opens
     assert pg.evaluate("document.body.classList.contains('ended') && !document.body.classList.contains('lost')") and not errs, errs
     pg.close()
 
@@ -202,7 +202,7 @@ def test_block_blast_first_piece_completes_a_line_by_dragging(browser, tmp_path)
 
 
 def test_block_blast_no_room_is_a_loss_and_goal_is_a_win(browser, tmp_path):
-    pg, errs = open_page(browser, tmp_path, "block_blast", params={"goal_lines": 2})
+    pg, errs = open_page(browser, tmp_path, "block_blast", params={"goal_lines": 2, "intro": 0})   # no opening move: this test sets the board itself
     n = pg.evaluate("window.__ad.size")
     # loss: loss case: checkerboard (no line can be completed, only single cells are empty): a single cell fits, two-cell pieces do not
     checker = [[(1 if (r + c) % 2 else 0) for c in range(n)] for r in range(n)]
@@ -212,7 +212,7 @@ def test_block_blast_no_room_is_a_loss_and_goal_is_a_win(browser, tmp_path):
     assert pg.evaluate("window.__ad.over()") and pg.evaluate("document.body.classList.contains('lost')")
     pg.close()
     # win case: two lines waiting with one missing column; vertical double piece completes both (target 2 lines)
-    pg, errs = open_page(browser, tmp_path, "block_blast", name="win", params={"goal_lines": 2})
+    pg, errs = open_page(browser, tmp_path, "block_blast", name="win", params={"goal_lines": 2, "intro": 0})
     g = [[0] * n for _ in range(n)]
     for r in (0, 1):
         for c in range(1, n):
@@ -276,7 +276,7 @@ def test_new_modules_are_registered_as_shipped_in_the_menu():
 def test_every_module_shows_a_tutorial_hand_after_the_delay_and_hides_on_touch(browser, tmp_path, module):
     pg, errs = open_page(browser, tmp_path, module, name="hint", juice={"hand": True, "hand_delay_ms": 600})
     assert pg.evaluate("getComputedStyle(document.getElementById('hand') || document.body).opacity") != "1" or True
-    pg.wait_for_timeout(1000)
+    pg.wait_for_timeout(1000 + (1500 if module == "block_blast" else 0))   # Block Blast plays a 1.4 s opening move and holds the hand back until it ends
     assert pg.evaluate("!!document.getElementById('hand') && getComputedStyle(document.getElementById('hand')).opacity") == "1", module
     r = pg.evaluate("(() => { const b = document.getElementById('hand').getBoundingClientRect(); return [b.left, b.top, innerWidth, innerHeight]; })()")
     assert 0 <= r[0] <= r[2] and 0 <= r[1] <= r[3]                                       # hand inside the screen
@@ -738,8 +738,10 @@ def test_tube_sort_cap_drops_on_a_completed_tube_and_comes_off_with_undo(browser
             break
     assert done_cap, "tüp tamamlandı ama kapak yok"
     tubes = pg.evaluate("__ad.tubes()")
+    from studio.example import EXAMPLES
+    cap = EXAMPLES["bottle_sort"]["params"]["capacity"]                     # real tube capacity (the old check guessed it from tube 0, which is only right when that tube is full)
     for i in range(n):
-        assert pg.evaluate(f"__ad.capOn({i})") == (len(tubes[i]) == pg.evaluate("__ad.tubes()[0].length || 4") and len(set(tubes[i])) == 1 and len(tubes[i]) > 0 and len(tubes[i]) >= max(len(t) for t in tubes))
+        assert pg.evaluate(f"__ad.capOn({i})") == (len(tubes[i]) == cap and len(set(tubes[i])) == 1), (i, tubes[i])
     pg.evaluate("__ad.undo()"); pg.wait_for_timeout(100)
     assert not any(pg.evaluate(f"__ad.capOn({i})") for i in range(n)) and not errs, errs
     pg.close()
