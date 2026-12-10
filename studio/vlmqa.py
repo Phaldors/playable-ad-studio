@@ -94,7 +94,26 @@ def prompt_strict(orient, title, module, hook, cta):
     )
 
 
+def prompt_regions(orient, title, module, hook, cta):
+    """Condition V2 of experiment 014: narrow yes/no questions about regions of the screen (true = a problem), no score prior.
+    Not the production prompt unless experiment 014 shows it is better (see experiments/014-vlm-qa-heldout/README.md)."""
+    return (
+        f"You are a strict QA reviewer of ONE {orient} playable ad screenshot. Game: {title} | Mechanic: {module} | Hook: {hook} | CTA: {cta}. "
+        "Answer each question with true (a problem) or false (fine), looking only at what is visible: "
+        "board_not_whole: the main play area (the board or field of the game) is hidden, cut off by the screen edge, or much smaller than the screen allows; "
+        "hud_not_whole: the title / score bar at the top is cut off by the screen edge or missing; "
+        "board_covered: something sits on top of the play area and hides part of it; "
+        "error_text: there is text that looks like a code error (for example undefined, NaN, null, [object Object]); "
+        "other_problem: anything else that looks broken. "
+        "Do not assume the ad is fine. Return STRICT JSON ONLY: "
+        '{"board_not_whole": true|false, "hud_not_whole": true|false, "board_covered": true|false, "error_text": true|false, "other_problem": true|false, '
+        '"score": 0-100, "ok": true|false, "cta_ok": true|false, "cta_detail": "short", "clarity_ok": true|false, "clarity_detail": "short", '
+        '"layout_detail": "short factual observation", "suggestion": "1 concrete fix or empty string"}'
+    )
+
+
 DEFECT_KEYS = ("clipped", "missing", "covered", "tiny", "low_contrast")
+REGION_KEYS = ("board_not_whole", "hud_not_whole", "board_covered", "error_text", "other_problem")
 
 
 def audit_one(model, img_b64, orient, title, module, hook, cta, prompt_fn=prompt):
@@ -116,11 +135,20 @@ def audit_one(model, img_b64, orient, title, module, hook, cta, prompt_fn=prompt
     return json.loads(((ro.get("message") or {}).get("content") or "{}").strip())
 
 
-def combine(ap, al):
+PASS_SCORE_DEFAULT = 78
+PASS_SCORE = {"gemma4": 93}    # lowest mean score a PASS needs, per model family; calibrated on experiments 013/014 (clean ads score 93-95 with gemma4 and this prompt, faulty ones usually lower)
+
+
+def pass_score_for(model):
+    """The PASS threshold for a model: the calibrated one for a family that was measured, otherwise the old 78 (an unmeasured model is not held to another model's scale)."""
+    return next((v for k, v in PASS_SCORE.items() if k in (model or "")), PASS_SCORE_DEFAULT)
+
+
+def combine(ap, al, pass_score=PASS_SCORE_DEFAULT):
     """Turn the two raw answers (portrait, landscape) into the endpoint's result fields. Answers from `prompt_strict` carry one boolean per defect: any `true`
     makes that orientation not ok (the production prompt has no such keys, so its behaviour is unchanged)."""
     for a in (ap, al):
-        if any(a.get(k) is True for k in DEFECT_KEYS):
+        if any(a.get(k) is True for k in DEFECT_KEYS + REGION_KEYS):
             a["ok"] = False
             a["score"] = min(int(a.get("score", 85)), 70)
     sp = max(0, min(100, int(ap.get("score", 85))))
@@ -130,7 +158,7 @@ def combine(ap, al):
     l_ok = bool(al.get("ok", sl >= 75))
     cta_ok = bool(ap.get("cta_ok", True)) and bool(al.get("cta_ok", True))
     clr_ok = bool(ap.get("clarity_ok", True)) and bool(al.get("clarity_ok", True))
-    verdict = "PASS" if (p_ok and l_ok and score >= 78) else ("WARN" if score >= 58 else "FAIL")
+    verdict = "PASS" if (p_ok and l_ok and score >= pass_score) else ("WARN" if score >= 58 else "FAIL")
     checks = [
         {"name": "CTA Visibility", "status": "pass" if cta_ok else "warn", "detail": str(ap.get("cta_detail") or al.get("cta_detail") or "CTA visible")},
         {"name": "First-3s Clarity", "status": "pass" if clr_ok else "warn", "detail": str(ap.get("clarity_detail") or al.get("clarity_detail") or "Clear gameplay goal")},
@@ -161,7 +189,7 @@ def audit_config(cfg, model):
     args = (cfg.texts.title, cfg.module, cfg.texts.hook, cfg.texts.cta)
     ap = audit_one(model, b64_p, "Phone Portrait (9:16)", *args)
     al = audit_one(model, b64_l, "Phone Landscape (16:9)", *args)
-    return combine(ap, al)
+    return combine(ap, al, pass_score_for(model))
 
 
 def describe_sprite(model, png_bytes: bytes) -> str:

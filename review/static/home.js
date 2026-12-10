@@ -1022,7 +1022,7 @@ function openTweaker(runId, vid){
           '</div>' +
         '</div>' +
         '<div id="twQaBadge" style="margin-top:6px;font-size:11px;font-weight:700"></div>' +
-        '<div id="twVlmNote" class="hint" style="margin:6px 0 0;font-size:11px"><b>VLM Visual QA is advisory.</b> Measured on 108 test ads (experiment 012): it flags a missing (12/12) or off-screen (12/12) CTA, but <b>not reliably</b> a covered (5/12), washed-out (1/12) or tiny (0/12) one. A PASS is not a readability check; the gate QA decides.</div>' +
+        '<div id="twVlmNote" class="hint" style="margin:6px 0 0;font-size:11px"><b>VLM Visual QA is advisory.</b> Measured on 108 test ads (experiment 012, PASS needs a score of 93): it flags a missing (12/12) or off-screen (12/12) CTA, a covered (10/12) or washed-out (8/12) one, but <b>not</b> a tiny (1/12) one, and wrongly flags 8 of 48 clean ads. A PASS is not a readability check; the gate QA decides.</div>' +
         '<div id="twAssetFix" style="margin-top:8px;display:none"></div>' +
         '<div id="twAiOut" style="margin-top:8px;display:none"></div>' +
       '</div>' +

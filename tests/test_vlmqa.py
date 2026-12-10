@@ -72,7 +72,14 @@ def test_audit_config_wires_capture_ask_and_combine(monkeypatch):
     assert not err
     r = vlmqa.audit_config(cfg, "gemma4:26b")
     assert [c[1] for c in calls] == ["P", "L"] and "9:16" in calls[0][2] and "16:9" in calls[1][2]
-    assert r["score"] == 90 and r["verdict"] == "PASS"
+    assert r["score"] == 90 and r["verdict"] == "WARN"      # gemma4 is held to 93 (experiments 013/014); the old threshold was 78
+
+
+def test_pass_score_is_calibrated_per_model_family():
+    assert vlmqa.pass_score_for("gemma4:26b") == 93
+    assert vlmqa.pass_score_for("qwen3-vl:8b") == vlmqa.PASS_SCORE_DEFAULT == 78       # an unmeasured model keeps the old threshold
+    assert vlmqa.combine({"score": 92}, {"score": 94})["verdict"] == "PASS"            # mean 93, old rule
+    assert vlmqa.combine({"score": 92}, {"score": 94}, 94)["verdict"] == "WARN"
 
 
 def test_studio_card_states_the_measured_recall_of_experiment_012(home_source):
@@ -85,5 +92,5 @@ def test_studio_card_states_the_measured_recall_of_experiment_012(home_source):
     note = home[home.index('id="twVlmNote"'):][:700]
     for label, word in (("missing", "missing"), ("clipped", "off-screen"), ("covered", "covered"), ("low_contrast", "washed-out"), ("tiny", "tiny")):
         rs = [r for r in rows if r["label"] == label]
-        k = sum(r["result"]["verdict"] != "PASS" for r in rs)
+        k = sum(vlmqa.combine({k_: v for k_, v in r["p"].items() if not k_.startswith("_")}, {k_: v for k_, v in r["l"].items() if not k_.startswith("_")}, vlmqa.pass_score_for("gemma4:26b"))["verdict"] != "PASS" for r in rs)
         assert f"{word} ({k}/{len(rs)})" in note, (label, k, len(rs))
