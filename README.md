@@ -109,6 +109,8 @@ A real fault that passed every automatic gate: a stray "A" on all six blocks (an
 | Ad judge against human labels | no better than always giving the most common answer on 4 of 5 questions | 42 |
 | Style metric for the LoRA | AUC 0.57, close to chance. A blind pick by one person chose the picture *without* the LoRA as closer to the training sprites in 15 of 16 pairs, so the LoRA's benefit is not shown ([010](experiments/010-flagship-lora/)) | 32 |
 
+**Main finding: a vision-model judge is a smoke alarm, not a gate.** On faults the gates measure, the model flags 50% (30/60); on faults the gates do not measure, the gates flag 0 of 65 and the model 60%. They fail in different places, so the gates stay the only blocking checks and the model's verdict is a flag, not an approval. A stricter score threshold raised recall on a held-out set from 40 to 74 of 92 faults with 0 of 25 clean ads flagged, but it has no margin and wrongly flagged 8 of 48 clean ads on an older set, so it depends on the model, the prompt and the temperature together. Limits: CSS-injected faults, first frame only, one model, one pass, no human labels. Details and frozen designs: [012](experiments/012-vlm-qa-accuracy/), [013](experiments/013-vlm-qa-ungated-defects/), [014](experiments/014-vlm-qa-heldout/).
+
 Earlier model comparisons (which LLM fills configs best, four languages, a hook-versus-game flagger) are written up with their sample sizes in [`experiments/`](experiments/).
 
 ## The games
