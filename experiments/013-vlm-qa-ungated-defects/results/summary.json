@@ -33,52 +33,52 @@
   "board_blank": {
    "n": 13,
    "vlm": 7,
-   "gate": 0,
-   "either": 7,
+   "gate": 11,
+   "either": 13,
    "gate_n": 13,
    "vlm_ci": [
     0.29,
     0.77
    ],
    "gate_ci": [
-    0.0,
-    0.23
+    0.58,
+    0.96
    ]
   },
   "board_offscreen": {
    "n": 13,
    "vlm": 6,
-   "gate": 0,
-   "either": 6,
+   "gate": 3,
+   "either": 9,
    "gate_n": 13,
    "vlm_ci": [
     0.23,
     0.71
    ],
    "gate_ci": [
-    0.0,
-    0.23
+    0.08,
+    0.5
    ]
   },
   "hud_clipped": {
    "n": 13,
    "vlm": 0,
-   "gate": 0,
-   "either": 0,
+   "gate": 1,
+   "either": 1,
    "gate_n": 13,
    "vlm_ci": [
     0.0,
     0.23
    ],
    "gate_ci": [
-    0.0,
-    0.23
+    0.01,
+    0.33
    ]
   },
   "board_covered": {
    "n": 13,
    "vlm": 13,
-   "gate": 0,
+   "gate": 1,
    "either": 13,
    "gate_n": 13,
    "vlm_ci": [
@@ -86,16 +86,16 @@
     1.0
    ],
    "gate_ci": [
-    0.0,
-    0.23
+    0.01,
+    0.33
    ]
   }
  },
  "all_defects": {
   "n": 65,
   "vlm": 39,
-  "gate": 0,
-  "either": 39,
+  "gate": 16,
+  "either": 49,
   "gate_n": 65
  },
  "auc": 0.95

@@ -24,29 +24,29 @@
 {"id": "stray_text_royal-jewels-29999c", "label": "stray_text", "failed": []}
 {"id": "stray_text_merge-garden-41908e", "label": "stray_text", "failed": []}
 {"id": "stray_text_merge-garden-0a687f", "label": "stray_text", "failed": []}
-{"id": "board_blank_royal-jewels-29999c", "label": "board_blank", "failed": []}
-{"id": "board_blank_sky-blocks-cbe93b", "label": "board_blank", "failed": []}
-{"id": "board_blank_royal-jewels-cde87e", "label": "board_blank", "failed": []}
-{"id": "board_blank_merge-garden-dc6545", "label": "board_blank", "failed": []}
+{"id": "board_blank_royal-jewels-29999c", "label": "board_blank", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
+{"id": "board_blank_sky-blocks-cbe93b", "label": "board_blank", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
+{"id": "board_blank_royal-jewels-cde87e", "label": "board_blank", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
+{"id": "board_blank_merge-garden-dc6545", "label": "board_blank", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
 {"id": "board_blank_cannon-smash-31fc88", "label": "board_blank", "failed": []}
-{"id": "board_blank_alchemist-cellar-49b768", "label": "board_blank", "failed": []}
-{"id": "board_blank_cannon-smash-201f0a", "label": "board_blank", "failed": []}
-{"id": "board_blank_royal-jewels-85810b", "label": "board_blank", "failed": []}
-{"id": "board_blank_merge-garden-0a687f", "label": "board_blank", "failed": []}
+{"id": "board_blank_alchemist-cellar-49b768", "label": "board_blank", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
+{"id": "board_blank_cannon-smash-201f0a", "label": "board_blank", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
+{"id": "board_blank_royal-jewels-85810b", "label": "board_blank", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
+{"id": "board_blank_merge-garden-0a687f", "label": "board_blank", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
 {"id": "board_blank_cannon-smash-ab2d33", "label": "board_blank", "failed": []}
-{"id": "board_blank_alchemist-cellar-9f7fb7", "label": "board_blank", "failed": []}
-{"id": "board_blank_alchemist-cellar-e0af26", "label": "board_blank", "failed": []}
-{"id": "board_blank_merge-garden-41908e", "label": "board_blank", "failed": []}
+{"id": "board_blank_alchemist-cellar-9f7fb7", "label": "board_blank", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
+{"id": "board_blank_alchemist-cellar-e0af26", "label": "board_blank", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
+{"id": "board_blank_merge-garden-41908e", "label": "board_blank", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
 {"id": "board_offscreen_cannon-smash-31fc88", "label": "board_offscreen", "failed": []}
 {"id": "board_offscreen_alchemist-cellar-49b768", "label": "board_offscreen", "failed": []}
 {"id": "board_offscreen_alchemist-cellar-9f7fb7", "label": "board_offscreen", "failed": []}
 {"id": "board_offscreen_alchemist-cellar-e0af26", "label": "board_offscreen", "failed": []}
-{"id": "board_offscreen_merge-garden-41908e", "label": "board_offscreen", "failed": []}
-{"id": "board_offscreen_sky-blocks-cbe93b", "label": "board_offscreen", "failed": []}
+{"id": "board_offscreen_merge-garden-41908e", "label": "board_offscreen", "failed": ["Gp_oynanabilir[l]", "Gp_oynanabilir[p]"]}
+{"id": "board_offscreen_sky-blocks-cbe93b", "label": "board_offscreen", "failed": ["Gp_oynanabilir[l]"]}
 {"id": "board_offscreen_cannon-smash-ab2d33", "label": "board_offscreen", "failed": []}
 {"id": "board_offscreen_royal-jewels-cde87e", "label": "board_offscreen", "failed": []}
 {"id": "board_offscreen_merge-garden-dc6545", "label": "board_offscreen", "failed": []}
-{"id": "board_offscreen_merge-garden-0a687f", "label": "board_offscreen", "failed": []}
+{"id": "board_offscreen_merge-garden-0a687f", "label": "board_offscreen", "failed": ["Gp_oynanabilir[l]"]}
 {"id": "board_offscreen_cannon-smash-201f0a", "label": "board_offscreen", "failed": []}
 {"id": "board_offscreen_royal-jewels-29999c", "label": "board_offscreen", "failed": []}
 {"id": "board_offscreen_royal-jewels-85810b", "label": "board_offscreen", "failed": []}
@@ -60,14 +60,14 @@
 {"id": "hud_clipped_alchemist-cellar-9f7fb7", "label": "hud_clipped", "failed": []}
 {"id": "hud_clipped_sky-blocks-cbe93b", "label": "hud_clipped", "failed": []}
 {"id": "hud_clipped_royal-jewels-85810b", "label": "hud_clipped", "failed": []}
-{"id": "hud_clipped_cannon-smash-201f0a", "label": "hud_clipped", "failed": []}
+{"id": "hud_clipped_cannon-smash-201f0a", "label": "hud_clipped", "failed": ["G3d_cta_open[p]"]}
 {"id": "hud_clipped_royal-jewels-29999c", "label": "hud_clipped", "failed": []}
 {"id": "hud_clipped_cannon-smash-31fc88", "label": "hud_clipped", "failed": []}
 {"id": "board_covered_merge-garden-0a687f", "label": "board_covered", "failed": []}
 {"id": "board_covered_alchemist-cellar-9f7fb7", "label": "board_covered", "failed": []}
 {"id": "board_covered_alchemist-cellar-49b768", "label": "board_covered", "failed": []}
 {"id": "board_covered_cannon-smash-201f0a", "label": "board_covered", "failed": []}
-{"id": "board_covered_merge-garden-41908e", "label": "board_covered", "failed": []}
+{"id": "board_covered_merge-garden-41908e", "label": "board_covered", "failed": ["Gp_oynanabilir[p]"]}
 {"id": "board_covered_cannon-smash-ab2d33", "label": "board_covered", "failed": []}
 {"id": "board_covered_cannon-smash-31fc88", "label": "board_covered", "failed": []}
 {"id": "board_covered_royal-jewels-cde87e", "label": "board_covered", "failed": []}
